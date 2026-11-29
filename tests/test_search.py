@@ -207,7 +207,15 @@ class TestApi:
 
     def test_health_reports_enabled_and_loaded_books(self, client):
         body = client.get("/api/health").json()
-        assert body["books"] == ["kitzur-shulchan-arukh", "mesillat-yesharim", "kuzari"]
+        assert body["books"] == [
+            "kitzur-shulchan-arukh",
+            "shulchan-arukh",
+            "mishneh-torah",
+            "tur",
+            "arukh-hashulchan",
+            "mesillat-yesharim",
+            "kuzari",
+        ]
         assert "kitzur-shulchan-arukh" in body["loadedBooks"]
 
     def test_books_endpoint_describes_enabled_books_without_loading_them(self, client):
@@ -215,6 +223,10 @@ class TestApi:
         assert body["default"] == "kitzur-shulchan-arukh"
         assert [book["id"] for book in body["books"]] == [
             "kitzur-shulchan-arukh",
+            "shulchan-arukh",
+            "mishneh-torah",
+            "tur",
+            "arukh-hashulchan",
             "mesillat-yesharim",
             "kuzari",
         ]
@@ -226,6 +238,10 @@ class TestApi:
         assert kitzur["loaded"] is True
         assert kitzur["group"] == {"id": "halakha", "he": "הלכה", "en": "Halakhah"}
         assert [book["group"]["id"] for book in body["books"]] == [
+            "halakha",
+            "halakha",
+            "halakha",
+            "halakha",
             "halakha",
             "mussar",
             "machshava",
@@ -344,9 +360,55 @@ class TestOtherBooks:
         )
 
     @pytest.mark.parametrize(
+        ("book", "other_licenses"),
+        [
+            ("kitzur-shulchan-arukh", []),
+            ("tur", []),
+            ("shulchan-arukh", ["unknown"]),
+            ("mishneh-torah", ["CC-BY-SA", "unknown"]),
+            ("arukh-hashulchan", ["CC-BY-SA"]),
+        ],
+    )
+    def test_a_book_lists_the_licenses_some_of_its_parts_carry_instead(
+        self, client, book, other_licenses
+    ):
+        listed = {b["id"]: b for b in client.get("/api/books").json()["books"]}[book]
+        assert listed["otherLicenses"] == other_licenses
+
+    def test_mishneh_torah_units_are_grouped_by_sefer(self, client):
+        units = client.get("/api/units", params={"book": "mishneh-torah"}).json()["units"]
+        assert {u["workEn"] for u in units} >= {"Introduction", "Sefer Madda", "Sefer Shoftim"}
+        assert len({u["en"] for u in units}) == 88
+
+    def test_arukh_hashulchan_has_all_four_parts_of_the_shulchan_arukh(self, client):
+        units = client.get("/api/units", params={"book": "arukh-hashulchan"}).json()["units"]
+        assert {
+            "ערוך השולחן, אורח חיים",
+            "ערוך השולחן, יורה דעה",
+            "ערוך השולחן, אבן העזר",
+            "ערוך השולחן, חושן משפט",
+        } <= {u["he"] for u in units}
+
+    def test_the_tur_has_every_siman_of_orach_chayim(self, client):
+        body = client.get(
+            "/api/search",
+            params={"q": "נטילת ידים", "book": "tur", "unit": "טור, אורח חיים", "limit": 200},
+        ).json()
+        assert body["groups"][0]["total"] > 0
+        corpus = library.corpus("tur")
+        oc = corpus.unit_by_en("Tur, Orach Chayim")
+        assert oc.ref_at(len(oc) - 1)[0] == 697
+
+    @pytest.mark.parametrize(
         ("book", "word", "citation_en", "url"),
         [
             ("kuzari", "הכוזרי", "Kuzari 1:3", "https://www.sefaria.org/Kuzari.1.3"),
+            (
+                "shulchan-arukh",
+                "נטילת ידים",
+                "Shulchan Arukh, Orach Chayim 4:1",
+                "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.4.1",
+            ),
             (
                 "mesillat-yesharim",
                 "זריזות",

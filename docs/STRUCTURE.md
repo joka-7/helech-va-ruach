@@ -25,9 +25,13 @@ helech-va-ruach/
 │   ├── main.py      # FastAPI application.
 │   └── search.py    # Talmud search: exact word, attached-prefix, exact phrase, and KWIC context.
 ├── data/
+│   ├── arukh-hashulchan.json.gz
 │   ├── kitzur-shulchan-arukh.json.gz
 │   ├── kuzari.json.gz
-│   └── mesillat-yesharim.json.gz
+│   ├── mesillat-yesharim.json.gz
+│   ├── mishneh-torah.json.gz
+│   ├── shulchan-arukh.json.gz
+│   └── tur.json.gz
 ├── docs/
 │   ├── HLD.md
 │   ├── LLD.md

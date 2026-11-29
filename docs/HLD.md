@@ -28,16 +28,16 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   gzipped JSON; search has no upstream to be slow, rate-limited or down.
 - *Memory-bounded.* The deploy target is a 512 MB Render plan. A book is loaded
   on first use and then stays in memory, so `ENABLED_BOOKS` is the memory
-  switch. **The three current books have not been measured on a deployed
-  server**; the figures from shas-radar (the Bavli at about 168 MB for 1.86M
-  words) are the only reference, and the larger halakha books (the Public
-  Domain halakha texts in the spike total roughly 4.5M words) must be measured
-  before they are enabled.
+  switch. Measured on a local server (Python 3.13, **not** Render's 3.12.7), after
+  one search in each book: 69 MB at boot with the default book, 183 MB with the
+  six smaller books, 318 MB with all seven (peak 379 MB while Arukh HaShulchan,
+  about 3.2M words, loads). That leaves about 130 MB of the 512 MB plan before
+  commentaries or more books; re-measure on Render before adding to it.
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.
 
 **Not built yet:** a section reader, commentaries beside a section, a
-study-cycle calendar, the larger books, and the Az Kavanu link-back.
+study-cycle calendar, more mussar and thought books, and the Az Kavanu link-back.
 
 ## Static view
 

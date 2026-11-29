@@ -14,7 +14,7 @@ Written by `scripts/build_dataset.py: write_dataset`; header fields first.
   "source": "https://github.com/Sefaria/Sefaria-Export",
   "textSource": "Sefaria's Hebrew edition",
   "license": "Public Domain",
-  "versionTitle": "…",
+  "otherLicenses": [],                  // licenses some units carry instead
   "unitCount": 2,
   "wordCount": 31879,
   "units": [
@@ -22,6 +22,7 @@ Written by `scripts/build_dataset.py: write_dataset`; header fields first.
       "he": "מסילת ישרים, הקדמה", "en": "Mesillat Yesharim, Introduction",
       "sefariaTitle": "Mesillat Yesharim, Introduction",
       "work": "Mesillat Yesharim", "workHe": "מסילת ישרים",
+      "version": "…",                     // the Sefaria version this unit came from
       "citationScheme": "section",        // per unit; falls back to the book's
       "sections": [ { "ref": [43], "segments": ["…"] } ]
     }
@@ -29,7 +30,8 @@ Written by `scripts/build_dataset.py: write_dataset`; header fields first.
 }
 ```
 
-A unit may also carry `license` when it differs from the book's.
+A unit also carries `license` when it differs from the book's (`otherLicenses` in
+the header lists those, and `/api/books` passes it on).
 
 ## `app/hebrew.py` — normalization primitives
 
@@ -123,14 +125,26 @@ analyze body. `http_exception_handler` is the single place that shapes it.
 
 ## `scripts/build_dataset.py` — corpus build
 
-`find_leaf` locates a text in Sefaria's table of contents by title;
-`version_file` names a version's file the way the export writes it (without
-`:` and `?`); `schema_units` walks the schema tree into leaves; `build_unit`
-picks the scheme by nesting depth (1 → `section`, 2 → `chapter`, 3 →
-`chapter-segment`), cleans each segment with `clean_segment` (markup,
-footnotes and entities removed) and drops a unit with no text. `build_book`
-checks the license against `BookSpec.allowed_licenses` and stops if it is not
-allowed. Works with numbering deeper than three levels are rejected.
+A `BookSpec` names a book's `texts` (Sefaria titles) or a table-of-contents
+`category` (minus `skip_categories`), the book's `license`, and
+`license_preference` (allowed licenses, best first). `versions` can list exact
+version titles per text, best first, for a text no single version covers.
+
+- `find_leaf` / `category_leaves` locate texts in Sefaria's table of contents;
+  the latter also returns the category that holds each text (the group, for
+  Mishneh Torah's sefarim).
+- `pick_version` chooses among a text's versions by license preference, or
+  validates an explicit one; no allowed license is an error.
+- `version_file` names a version's file the way the export writes it (without
+  `:` and `?`).
+- `schema_units` walks the schema tree into leaves; `build_unit` picks the scheme
+  by nesting depth (1 → `section`, 2 → `chapter`, 3 → `chapter-segment`), cleans
+  each segment with `clean_segment` (markup, footnotes and entities removed) and
+  drops a unit with no text. Numbering deeper than three levels is rejected.
+- `build_text` builds one text's units from its chosen version(s); a unit comes
+  from the first version that has it, and carries `license` if it differs from the
+  book's. `build_book` builds every text (8 threads), requires unique unit names,
+  and writes `otherLicenses`.
 
 ## Logging
 

@@ -16,20 +16,25 @@ bundled locally so the running app never touches the network for search.
 
 ## Status
 
-Search over three starter books, one per group. The section reader, the
-commentaries beside a section, the study-cycle calendar and the larger books
-(Mishneh Torah, Tur, Shulchan Arukh, Arukh HaShulchan, and more mussar and
-thought) are planned and **not built yet**.
+Search over seven books: five of הלכה, and one each of מוסר and מחשבת ישראל.
+The section reader, the commentaries beside a section, the study-cycle
+calendar and more mussar and thought books are planned and **not built yet**.
 
 | Group | Book (id) | Cited as | License | Words |
 | --- | --- | --- | --- | --- |
 | הלכה | Kitzur Shulchan Arukh (`kitzur-shulchan-arukh`) | `קיצור שלחן ערוך ה:י` (siman:seif) | Public Domain | 164,986 |
+| הלכה | Shulchan Arukh (`shulchan-arukh`), 4 parts and an introduction | `שולחן ערוך, אורח חיים ד:א` | Public Domain; the introduction is `unknown` | 724,818 |
+| הלכה | Mishneh Torah (`mishneh-torah`), 88 texts grouped by sefer | `משנה תורה, הלכות תשובה א:א` | Public Domain; 5 texts CC-BY-SA, 5 `unknown` | 784,417 |
+| הלכה | Tur (`tur`), 4 parts with introductions | `טור, אורח חיים ד:א` | Public Domain | 705,505 |
+| הלכה | Arukh HaShulchan (`arukh-hashulchan`), all 4 parts | `ערוך השולחן, אורח חיים ד:א` | Public Domain; Orach Chaim is CC-BY-SA | 3,179,974 |
 | מוסר | Mesillat Yesharim (`mesillat-yesharim`) | `מסילת ישרים, הקדמה מ״ג`, chapter:section for the body | Public Domain | 31,879 |
 | מחשבת ישראל | Kuzari (`kuzari`) | `הכוזרי א:ג` (maamar:section) | CC-BY-SA (credit required, share-alike) | 47,703 |
 
 The texts come from [Sefaria's public export](https://github.com/Sefaria/Sefaria-Export).
-Licenses are Sefaria's own version records; the footer credits the selected book
-with its text source and license.
+Licenses are Sefaria's own version records. A book whose parts come from
+versions under different licenses lists the others (`otherLicenses` in
+`/api/books`), and the footer credits them with the selected book. Parts
+recorded as `unknown` are included on purpose, credited as such.
 
 ## Quick start
 
@@ -110,8 +115,10 @@ build step, and CI fails if the committed bundle differs from a fresh build.
 
 `render.yaml` describes a Render web service (the API and the UI) and
 `vercel.json` a Vercel front end that proxies `/api/*` to it. The service and
-project names there are `helech-va-ruach`; nothing has been deployed yet. Memory
-for these three books has not been measured on a deployed server.
+project names there are `helech-va-ruach`; nothing has been deployed yet. With all
+seven books loaded the server measured 318 MB resident (379 MB peak while Arukh
+HaShulchan loads) on a local run under Python 3.13; it has not been measured on
+Render, which pins 3.12.7.
 
 ## Repository layout
 

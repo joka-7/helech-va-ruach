@@ -206,6 +206,7 @@ def books_endpoint() -> dict[str, Any]:
                 "source": header["source"],
                 "textSource": header["textSource"],
                 "license": header["license"],
+                "otherLicenses": header.get("otherLicenses", []),
                 "loaded": library.is_loaded(book.id),
             }
         )

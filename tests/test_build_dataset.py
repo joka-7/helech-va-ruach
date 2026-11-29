@@ -184,6 +184,84 @@ class TestFindLeaf:
             build_dataset.find_leaf(self.CONTENTS, title)
 
 
+class TestPickVersion:
+    CANDIDATES: ClassVar[list[tuple[str, str | None]]] = [
+        ("Wikisource", "CC-BY-SA"),
+        ("Torat Emet", "Public Domain"),
+        ("Odd", "unknown"),
+    ]
+    PREFERENCE = ("Public Domain", "CC-BY-SA", "unknown")
+
+    def test_prefers_the_earlier_license_whatever_the_listed_order(self):
+        assert build_dataset.pick_version(self.CANDIDATES, self.PREFERENCE, None) == (
+            "Torat Emet",
+            "Public Domain",
+        )
+
+    def test_an_explicit_version_wins_over_the_preference(self):
+        assert build_dataset.pick_version(self.CANDIDATES, self.PREFERENCE, "Wikisource") == (
+            "Wikisource",
+            "CC-BY-SA",
+        )
+
+    def test_a_license_outside_the_preference_is_not_allowed(self):
+        with pytest.raises(ValueError, match="license"):
+            build_dataset.pick_version([("Odd", "unknown")], ("Public Domain",), None)
+
+    def test_an_explicit_version_must_exist_and_be_allowed(self):
+        with pytest.raises(ValueError, match="Missing"):
+            build_dataset.pick_version(self.CANDIDATES, self.PREFERENCE, "Missing")
+        with pytest.raises(ValueError, match="license"):
+            build_dataset.pick_version(self.CANDIDATES, ("Public Domain",), "Wikisource")
+
+
+class TestCategoryLeaves:
+    CONTENTS: ClassVar[list[dict[str, object]]] = [
+        {
+            "category": "Halakhah",
+            "contents": [
+                {
+                    "category": "Mishneh Torah",
+                    "contents": [
+                        {
+                            "category": "Sefer Madda",
+                            "heCategory": "ספר המדע",
+                            "contents": [{"title": "MT, A", "categories": ["x"]}],
+                        },
+                        {
+                            "category": "Commentary",
+                            "contents": [{"title": "Kesef Mishneh"}],
+                        },
+                        {"title": "MT, Intro", "categories": ["y"]},
+                    ],
+                }
+            ],
+        }
+    ]
+
+    def test_gives_each_text_with_the_category_that_holds_it(self):
+        found = build_dataset.category_leaves(
+            self.CONTENTS, ("Halakhah", "Mishneh Torah"), ("Commentary",)
+        )
+        assert [(leaf["title"], he, en) for leaf, he, en in found] == [
+            ("MT, A", "ספר המדע", "Sefer Madda"),
+            ("MT, Intro", None, None),
+        ]
+
+    def test_a_missing_path_is_an_error(self):
+        with pytest.raises(KeyError):
+            build_dataset.category_leaves(self.CONTENTS, ("Nope",), ())
+
+
+class TestOtherLicenses:
+    def test_lists_the_licenses_that_differ_from_the_books_own(self):
+        units = [{"license": "CC-BY-SA"}, {}, {"license": "unknown"}, {"license": "CC-BY-SA"}]
+        assert build_dataset.other_licenses(units) == ["CC-BY-SA", "unknown"]
+
+    def test_none_when_every_unit_has_the_books_license(self):
+        assert build_dataset.other_licenses([{}, {}]) == []
+
+
 class TestCountWords:
     def test_counts_words_in_every_segment_of_every_unit(self):
         units = [
@@ -194,6 +272,18 @@ class TestCountWords:
 
 
 class TestSpecs:
+    def test_a_named_version_list_is_a_tuple_so_its_order_cannot_change(self):
+        for spec in build_dataset.SPECS.values():
+            assert all(isinstance(v, tuple) and v for v in spec.versions.values())
+
+    def test_every_spec_names_its_texts_or_a_category_not_both(self):
+        for spec in build_dataset.SPECS.values():
+            assert bool(spec.texts) != bool(spec.category)
+
+    def test_the_books_own_license_is_one_it_allows(self):
+        for spec in build_dataset.SPECS.values():
+            assert spec.license in spec.license_preference
+
     def test_every_book_has_a_unique_output_file(self):
         outputs = [spec.output for spec in build_dataset.SPECS.values()]
         assert len(set(outputs)) == len(outputs)

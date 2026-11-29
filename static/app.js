@@ -1523,7 +1523,11 @@
     } else {
       node.appendChild(document.createTextNode("Sefaria"));
     }
-    node.appendChild(document.createTextNode(", " + book.license + "."));
+    var credit = ", " + book.license;
+    if (book.otherLicenses.length) {
+      credit += "; " + t(locale, "footer.otherLicenses", { licenses: book.otherLicenses.join(", ") });
+    }
+    node.appendChild(document.createTextNode(credit + "."));
   }
 
   // The picker only appears when there is a real choice, so a deployment

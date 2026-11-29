@@ -71,6 +71,16 @@ KNOWN_BOOKS: tuple[Book, ...] = (
         "kitzur-shulchan-arukh.json.gz",
         "halakha",
     ),
+    Book("shulchan-arukh", "שולחן ערוך", "Shulchan Arukh", "shulchan-arukh.json.gz", "halakha"),
+    Book("mishneh-torah", "משנה תורה", "Mishneh Torah", "mishneh-torah.json.gz", "halakha"),
+    Book("tur", "טור", "Tur", "tur.json.gz", "halakha"),
+    Book(
+        "arukh-hashulchan",
+        "ערוך השולחן",
+        "Arukh HaShulchan",
+        "arukh-hashulchan.json.gz",
+        "halakha",
+    ),
     Book(
         "mesillat-yesharim",
         "מסילת ישרים",

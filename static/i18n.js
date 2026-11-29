@@ -135,6 +135,7 @@ var I18N = (function () {
       "error.code.unknown_book": "הספר המבוקש אינו קיים",
       "footer.attributionHtml":
         "הטקסטים מתוך <a href=\"https://github.com/Sefaria/Sefaria-Export\" rel=\"noopener noreferrer\" target=\"_blank\">Sefaria</a>; הרישיון של כל ספר מצוין כאן.",
+      "footer.otherLicenses": "חלקים מסוימים ברישיון: {licenses}",
       "footer.credit": "נבנה על ידי joka-7",
       "footer.attribution.from": "מתוך",
       "footer.link.github": "GitHub",
@@ -252,6 +253,7 @@ var I18N = (function () {
       "error.code.unknown_book": "That book isn't available",
       "footer.attributionHtml":
         "Texts from <a href=\"https://github.com/Sefaria/Sefaria-Export\" rel=\"noopener noreferrer\" target=\"_blank\">Sefaria</a>; each book's license is shown here.",
+      "footer.otherLicenses": "some parts under: {licenses}",
       "footer.credit": "Built by joka-7",
       "footer.attribution.from": "from",
       "footer.link.github": "GitHub",
@@ -369,6 +371,7 @@ var I18N = (function () {
       "error.code.unknown_book": "Ce livre n'est pas disponible",
       "footer.attributionHtml":
         "Textes provenant de <a href=\"https://github.com/Sefaria/Sefaria-Export\" rel=\"noopener noreferrer\" target=\"_blank\">Sefaria</a> ; la licence de chaque livre est indiquée ici.",
+      "footer.otherLicenses": "certaines parties sous licence : {licenses}",
       "footer.credit": "Créé par joka-7",
       "footer.attribution.from": "provenant de",
       "footer.link.github": "GitHub",

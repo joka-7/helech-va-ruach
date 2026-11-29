@@ -21,6 +21,7 @@ text can blend in a second version with a different license.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import gzip
 import html
 import json
@@ -29,8 +30,8 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -64,15 +65,32 @@ def clean_segment(text: str) -> str:
 
 @dataclass(frozen=True)
 class BookSpec:
-    """Which Sefaria text a book is, and what is allowed into it."""
+    """Which Sefaria texts a book is made of, and what is allowed into it.
+
+    A book is either the explicit ``texts`` (by Sefaria title) or every text under
+    ``category`` in the table of contents, minus ``skip_categories``.
+    """
 
     id: str
     output: str  # file name under data/
-    title: str  # Sefaria's title of the text
-    version: str | None  # exact Sefaria version title; None = the text's only version
-    allowed_licenses: frozenset[str]
     text_source: str
+    license: str  # the book's own license; a unit under another carries its own
+    # Licenses a version may have, best first. A text with several versions gets the
+    # one whose license comes earliest; a version with any other license is refused.
+    license_preference: tuple[str, ...]
+    texts: tuple[str, ...] = ()
+    category: tuple[str, ...] = ()
+    skip_categories: tuple[str, ...] = ()
+    # Exact Sefaria version titles for a text, best first, where no one version covers all
+    # of it or the preference would pick wrongly. A unit comes from the first version
+    # that has it.
+    versions: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    # One group title (Hebrew, English) for every unit, instead of the text's own
+    # title or the table-of-contents category that holds it.
+    work: tuple[str, str] | None = None
 
+
+PUBLIC_DOMAIN_FIRST = ("Public Domain", "CC0", "CC-BY", "CC-BY-SA", "CC-BY-NC", "unknown")
 
 SPECS: dict[str, BookSpec] = {
     spec.id: spec
@@ -80,26 +98,82 @@ SPECS: dict[str, BookSpec] = {
         BookSpec(
             id="kitzur-shulchan-arukh",
             output="kitzur-shulchan-arukh.json.gz",
-            title="Kitzur Shulchan Arukh",
-            version=None,
-            allowed_licenses=frozenset({"Public Domain"}),
             text_source="Torat Emet",
+            license="Public Domain",
+            license_preference=("Public Domain",),
+            texts=("Kitzur Shulchan Arukh",),
         ),
         BookSpec(
             id="mesillat-yesharim",
             output="mesillat-yesharim.json.gz",
-            title="Mesillat Yesharim",
-            version=None,
-            allowed_licenses=frozenset({"Public Domain"}),
             text_source="Sefaria's Hebrew edition",
+            license="Public Domain",
+            license_preference=("Public Domain",),
+            texts=("Mesillat Yesharim",),
         ),
         BookSpec(
             id="kuzari",
             output="kuzari.json.gz",
-            title="Kuzari",
-            version=None,
-            allowed_licenses=frozenset({"CC-BY-SA"}),
             text_source="Sefaria's Hebrew edition",
+            license="CC-BY-SA",
+            license_preference=("CC-BY-SA",),
+            texts=("Kuzari",),
+        ),
+        BookSpec(
+            id="mishneh-torah",
+            output="mishneh-torah.json.gz",
+            text_source="Torat Emet and Wikisource",
+            license="Public Domain",
+            license_preference=("Public Domain", "CC-BY-SA", "unknown"),
+            category=("Halakhah", "Mishneh Torah"),
+            skip_categories=("Commentary",),
+        ),
+        BookSpec(
+            id="tur",
+            output="tur.json.gz",
+            text_source="Vilna 1923 and Warsaw 1861",
+            license="Public Domain",
+            license_preference=("Public Domain",),
+            texts=("Tur",),
+            versions={
+                "Tur": (
+                    "Orach Chaim, Vilna, 1923",
+                    "Yoreh Deah, Vilna, 1923",
+                    "Even HaEzer, Vilna, 1923",
+                    "Choshen Mishpat, Vilna, 1923",
+                    "Warsaw 1861",
+                )
+            },
+        ),
+        BookSpec(
+            id="shulchan-arukh",
+            output="shulchan-arukh.json.gz",
+            text_source="Lemberg editions and Torat Emet",
+            license="Public Domain",
+            license_preference=("Public Domain", "unknown"),
+            texts=(
+                "Shulchan Arukh, Introduction",
+                "Shulchan Arukh, Orach Chayim",
+                "Shulchan Arukh, Yoreh De'ah",
+                "Shulchan Arukh, Even HaEzer",
+                "Shulchan Arukh, Choshen Mishpat",
+            ),
+            work=("שולחן ערוך", "Shulchan Arukh"),
+        ),
+        BookSpec(
+            id="arukh-hashulchan",
+            output="arukh-hashulchan.json.gz",
+            text_source="Vilna 1923-29 and Wikisource",
+            license="Public Domain",
+            license_preference=("Public Domain", "CC-BY-SA"),
+            texts=("Arukh HaShulchan",),
+            versions={
+                "Arukh HaShulchan": (
+                    "Aruch HaShulchan, Vilna 1923-29",
+                    "Aruch HaShulchan, Choshen Mishpat. Vilna 1923-29",
+                    "Arukh HaShulchan, Orach Chayim -- Wikisource",
+                )
+            },
         ),
     )
 }
@@ -238,6 +312,79 @@ def build_unit(unit: Unit, group_he: str, group_en: str) -> dict[str, Any] | Non
     }
 
 
+def pick_version(
+    candidates: Sequence[tuple[str, str | None]],
+    preference: Sequence[str],
+    explicit: str | None,
+) -> tuple[str, str]:
+    """Choose which of a text's versions to build from.
+
+    Args:
+        candidates: ``(version title, license)`` for every Hebrew version, in the
+            export's order.
+        preference: Allowed licenses, best first.
+        explicit: A version title that must be used, if the spec names one.
+
+    Returns:
+        The chosen ``(version title, license)``.
+
+    Raises:
+        ValueError: If the explicit version is missing, or the chosen version (or every
+            version) has a license outside ``preference``.
+    """
+    if explicit is not None:
+        match = next((c for c in candidates if c[0] == explicit), None)
+        if match is None:
+            raise ValueError(f"version {explicit!r} not among {[c[0] for c in candidates]}")
+        candidates = [match]
+    allowed = [(v, lic) for v, lic in candidates if lic is not None and lic in preference]
+    if not allowed:
+        raise ValueError(
+            f"no version has an allowed license {list(preference)}: "
+            f"{[(c[0], c[1]) for c in candidates]}"
+        )
+    return min(allowed, key=lambda c: preference.index(c[1]))
+
+
+def category_leaves(
+    contents: Sequence[dict[str, Any]], path: Sequence[str], skip: Sequence[str]
+) -> list[tuple[dict[str, Any], str | None, str | None]]:
+    """The texts under a category path, each with the category that directly holds it.
+
+    Returns:
+        ``(leaf, Hebrew category, English category)`` in table-of-contents order; the
+        category names are ``None`` for a text directly under ``path``.
+
+    Raises:
+        KeyError: If ``path`` is not in the table of contents.
+    """
+    for name in path:
+        match = next((c for c in contents if c.get("category") == name), None)
+        if match is None:
+            raise KeyError(f"category {name!r} is not in the table of contents")
+        contents = match.get("contents", [])
+
+    def collect(
+        nodes: Sequence[dict[str, Any]], he: str | None, en: str | None
+    ) -> list[tuple[dict[str, Any], str | None, str | None]]:
+        found: list[tuple[dict[str, Any], str | None, str | None]] = []
+        for node in nodes:
+            if "category" not in node:
+                found.append((node, he, en))
+            elif node["category"] not in skip:
+                found.extend(
+                    collect(node.get("contents", []), node.get("heCategory"), node["category"])
+                )
+        return found
+
+    return collect(contents, None, None)
+
+
+def other_licenses(units: Sequence[dict[str, Any]]) -> list[str]:
+    """The licenses units carry of their own (a unit under the book's license carries none)."""
+    return sorted({unit["license"] for unit in units if "license" in unit})
+
+
 def count_words(units: Sequence[dict[str, Any]]) -> int:
     """Words in the segments of every unit."""
     return sum(
@@ -245,43 +392,85 @@ def count_words(units: Sequence[dict[str, Any]]) -> int:
     )
 
 
-def build_book(spec: BookSpec) -> dict[str, Any]:
-    """Download one work, check its license, and shape it as a dataset."""
-    print(f"Fetching {spec.title}…", file=sys.stderr)
-    toc = fetch_json(f"{EXPORT}/table_of_contents.json")
-    leaf = find_leaf(toc, spec.title)
-    base = f"{EXPORT}/json/" + urllib.parse.quote("/".join([*leaf["categories"], spec.title]))
+def build_text(
+    spec: BookSpec,
+    leaf: dict[str, Any],
+    group: tuple[str, str] | None,
+) -> list[dict[str, Any]]:
+    """Download one text, choose and check its version, and shape its units.
+
+    Args:
+        spec: The book being built.
+        leaf: The text's table-of-contents entry.
+        group: ``(Hebrew, English)`` title for the units' ``work``; the text's own
+            title when ``None``.
+    """
+    title = leaf["title"]
+    base = f"{EXPORT}/json/" + urllib.parse.quote("/".join([*leaf["categories"], title]))
     merged = fetch_json(f"{base}/Hebrew/merged.json")
     versions = [entry[0] for entry in merged["versions"]]
-    version = spec.version or (versions[0] if len(versions) == 1 else None)
-    if version is None or version not in versions:
-        raise SystemExit(f"{spec.title}: version {spec.version!r} not among {versions}")
+    fetched: dict[str, dict[str, Any]] = {}
 
-    data = fetch_json(f"{base}/Hebrew/{version_file(version)}")
-    if data.get("license") not in spec.allowed_licenses:
-        raise SystemExit(
-            f"{spec.title}: version {version!r} is licensed {data.get('license')!r}, "
-            f"not one of {sorted(spec.allowed_licenses)}"
+    def candidate(version: str) -> tuple[str, str | None]:
+        fetched[version] = fetch_json(f"{base}/Hebrew/{version_file(version)}")
+        return version, fetched[version].get("license")
+
+    wanted = spec.versions.get(title) or ()
+    candidates = [candidate(v) for v in (wanted or versions)]
+    try:
+        chosen = (
+            [pick_version(candidates, spec.license_preference, v) for v in wanted]
+            if wanted
+            else [pick_version(candidates, spec.license_preference, None)]
         )
+    except ValueError as exc:
+        raise SystemExit(f"{title}: {exc}") from exc
 
     # A text with no parts has no schema: it is one unit titled as the work.
-    schema = (
-        data.get("schema")
-        or merged.get("schema")
-        or {"heTitle": merged["heTitle"], "enTitle": merged["title"]}
-    )
-    units = [
-        entry
-        for unit in schema_units(schema, data["text"], [], [])
-        if (entry := build_unit(unit, merged["heTitle"], merged["title"]))
-    ]
+    group_he, group_en = group or (merged["heTitle"], merged["title"])
+    units: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for version, license_name in chosen:
+        data = fetched[version]
+        schema = (
+            data.get("schema")
+            or merged.get("schema")
+            or {"heTitle": merged["heTitle"], "enTitle": merged["title"]}
+        )
+        for unit in schema_units(schema, data["text"], [], []):
+            entry = build_unit(unit, group_he, group_en)
+            if entry is None or entry["he"] in seen:
+                continue
+            seen.add(entry["he"])
+            entry["version"] = version
+            if license_name != spec.license:
+                entry["license"] = license_name
+            units.append(entry)
+    return units
+
+
+def build_book(spec: BookSpec) -> dict[str, Any]:
+    """Download a book's texts, check their licenses, and shape them as a dataset."""
+    print(f"Fetching {spec.id}…", file=sys.stderr)
+    toc = fetch_json(f"{EXPORT}/table_of_contents.json")
+    if spec.category:
+        targets = [
+            (leaf, (he, en) if he and en and not spec.work else spec.work)
+            for leaf, he, en in category_leaves(toc, spec.category, spec.skip_categories)
+        ]
+    else:
+        targets = [(find_leaf(toc, title), spec.work) for title in spec.texts]
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        per_text = list(pool.map(lambda target: build_text(spec, *target), targets))
+    units = [unit for text_units in per_text for unit in text_units]
     if not units:
-        raise SystemExit(f"{spec.title}: no text found")
+        raise SystemExit(f"{spec.id}: no text found")
     names = [unit["he"] for unit in units]
     if len(set(names)) != len(names):
-        raise SystemExit(f"{spec.title}: unit names are not unique")
+        raise SystemExit(f"{spec.id}: unit names are not unique")
     for unit in units:
-        print(f"  {unit['en']:<40} {len(unit['sections']):>5} sections", file=sys.stderr)
+        print(f"  {unit['en']:<48} {len(unit['sections']):>5} sections", file=sys.stderr)
 
     return {
         "book": spec.id,
@@ -290,8 +479,8 @@ def build_book(spec: BookSpec) -> dict[str, Any]:
         "citationScheme": max(units, key=lambda unit: len(unit["sections"]))["citationScheme"],
         "source": SOURCE,
         "textSource": spec.text_source,
-        "license": data["license"],
-        "versionTitle": version,
+        "license": spec.license,
+        "otherLicenses": other_licenses(units),
         "unitCount": len(units),
         "wordCount": count_words(units),
         "units": units,
