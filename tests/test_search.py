@@ -224,6 +224,12 @@ class TestApi:
         assert kitzur["tractates"] == 1
         assert kitzur["license"] == "Public Domain"
         assert kitzur["loaded"] is True
+        assert kitzur["group"] == {"id": "halakha", "he": "הלכה", "en": "Halakhah"}
+        assert [book["group"]["id"] for book in body["books"]] == [
+            "halakha",
+            "mussar",
+            "machshava",
+        ]
 
     @pytest.mark.parametrize(
         "path",

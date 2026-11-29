@@ -5,7 +5,7 @@
   "installCommand": null,
   "outputDirectory": "static",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://shas-radar.onrender.com/api/:path*" }
+    { "source": "/api/:path*", "destination": "https://helech-va-ruach.onrender.com/api/:path*" }
   ],
   "headers": [
     {

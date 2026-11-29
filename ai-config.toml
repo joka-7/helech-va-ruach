@@ -3,7 +3,7 @@
 # target tool to it. See .ai/README.md.
 
 [project]
-name = "shas-radar"
+name = "helech-va-ruach"
 
 [stack]
 # FastAPI service serving a vanilla-JS frontend (static/) from the same

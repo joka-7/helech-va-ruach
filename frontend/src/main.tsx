@@ -6,7 +6,7 @@
  * things, both already documented at the boundary they cross:
  *   - the `localStorage` key this writes `AgentConfig` JSON to (browserAi.ts,
  *     the small module app.js imports to run an analysis, reads it back);
- *   - the `shas-radar:locale-changed` CustomEvent app.js dispatches on
+ *   - the `helech-va-ruach:locale-changed` CustomEvent app.js dispatches on
  *     `setLocale()`, so a language switch while the dialog is open updates
  *     this picker's labels without a remount.
  * That keeps app.js free of any build step of its own -- only this widget's
@@ -26,9 +26,9 @@ import {
 import { ModelPicker, type Locale } from "modeldispatcher-react-ui";
 import "modeldispatcher-react-ui/styles.css";
 
-const CONFIG_KEYS = { config: "shas-radar:ai-config" };
-const FAVORITE_KEY = "shas-radar:ai-external-chat-favorite";
-const LOCALE_CHANGED_EVENT = "shas-radar:locale-changed";
+const CONFIG_KEYS = { config: "helech-va-ruach:ai-config" };
+const FAVORITE_KEY = "helech-va-ruach:ai-external-chat-favorite";
+const LOCALE_CHANGED_EVENT = "helech-va-ruach:locale-changed";
 
 function isLocale(value: string): value is Locale {
   return value === "en" || value === "fr" || value === "he";

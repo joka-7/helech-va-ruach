@@ -25,7 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import ai
-from .books import DEFAULT_BOOK, BookLibrary, UnknownBookError
+from .books import DEFAULT_BOOK, GROUPS, BookLibrary, UnknownBookError
 from .corpus import Corpus
 from .search import (
     DEFAULT_CONTEXT,
@@ -196,6 +196,11 @@ def books_endpoint() -> dict[str, Any]:
                 "id": book.id,
                 "he": book.he,
                 "en": book.en,
+                "group": {
+                    "id": book.group,
+                    "he": GROUPS[book.group][0],
+                    "en": GROUPS[book.group][1],
+                },
                 "citationScheme": header["citationScheme"],
                 "tractates": header["tractateCount"],
                 "source": header["source"],

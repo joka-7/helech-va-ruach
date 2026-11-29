@@ -2,8 +2,8 @@
 
 ## Reporting a vulnerability
 
-Please report security vulnerabilities in shas-radar privately, using
-GitHub's [private vulnerability reporting](https://github.com/joka-7/shas-radar/security/advisories/new)
+Please report security vulnerabilities in helech-va-ruach privately, using
+GitHub's [private vulnerability reporting](https://github.com/joka-7/helech-va-ruach/security/advisories/new)
 (Security tab → "Report a vulnerability"), rather than opening a public issue.
 
 You'll get an acknowledgement as soon as possible. If the report is confirmed,

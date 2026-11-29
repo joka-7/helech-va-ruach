@@ -1,5 +1,5 @@
 /*
- * Shas Radar — service worker.
+ * Helech va-Ruach — service worker.
  *
  * Two jobs:
  *
@@ -20,7 +20,7 @@
  * The API is deliberately excluded: a search result is not the app, and a stale
  * one would be worse than an honest error.
  */
-var CACHE = "shas-radar-shell-v1";
+var CACHE = "helech-va-ruach-shell-v1";
 
 // Enough to render the page and have it ask for data. Fonts and icons are not
 // listed -- they get cached opportunistically below if and when they are used.
@@ -32,8 +32,6 @@ var SHELL = [
   "/app.js",
   "/styles.css",
   "/manifest.json",
-  "/calendar-bavli.json",
-  "/calendar-mishnah.json",
 ];
 
 self.addEventListener("install", function (event) {

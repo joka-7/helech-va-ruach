@@ -1,6 +1,6 @@
 /**
  * Runs an analysis in the visitor's browser with their own key(s), so the key
- * never reaches the shas-radar server.
+ * never reaches the helech-va-ruach server.
  *
  * Built as its own small entry, static/vendor/model-picker/browser-ai.js (no
  * React), which static/app.js loads with a dynamic `import()` the first time
@@ -20,7 +20,7 @@ import {
 } from "modeldispatcher-browser-agent";
 
 /** The localStorage key the picker (main.tsx) writes the visitor's config to. */
-const CONFIG_KEYS = { config: "shas-radar:ai-config" };
+const CONFIG_KEYS = { config: "helech-va-ruach:ai-config" };
 
 /** Same cap the server used when it made these calls (app/ai.py). */
 const MAX_TOKENS = 500;

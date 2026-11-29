@@ -36,7 +36,7 @@ function b(t) {
     throw new Error("Remote Ollama must use HTTPS. For local testing, use http://localhost:11434");
   return e.origin;
 }
-async function d(t) {
+async function p(t) {
   var n;
   const e = await t.json().catch(() => ({}));
   return ((n = e == null ? void 0 : e.error) == null ? void 0 : n.message) ?? `HTTP ${t.status}`;
@@ -70,7 +70,7 @@ async function I(t, e, o = {}) {
   var a, s;
   const n = await u(j, { method: "POST", headers: C(t), body: JSON.stringify(k(t, e, o)) }, o.signal);
   if (!n.ok)
-    throw new Error(await d(n));
+    throw new Error(await p(n));
   return ((s = (a = (await n.json()).content) == null ? void 0 : a[0]) == null ? void 0 : s.text) ?? "";
 }
 const K = 1024;
@@ -93,15 +93,15 @@ function M(t, e) {
   };
 }
 async function L(t, e, o = {}) {
-  var s, i, c, p, f;
+  var s, i, c, d, f;
   const n = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(t.model)}:generateContent`, r = await u(n, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": t.apiKey },
     body: JSON.stringify(M(e, o))
   }, o.signal);
   if (!r.ok)
-    throw new Error(await d(r));
-  return ((f = (p = (c = (i = (s = (await r.json()).candidates) == null ? void 0 : s[0]) == null ? void 0 : i.content) == null ? void 0 : c.parts) == null ? void 0 : p[0]) == null ? void 0 : f.text) ?? "";
+    throw new Error(await p(r));
+  return ((f = (d = (c = (i = (s = (await r.json()).candidates) == null ? void 0 : s[0]) == null ? void 0 : i.content) == null ? void 0 : c.parts) == null ? void 0 : d[0]) == null ? void 0 : f.text) ?? "";
 }
 const R = 1024;
 function B(t, e) {
@@ -148,7 +148,7 @@ async function Y(t, e, o, n, r) {
     body: JSON.stringify(J(e, o, n))
   }, n.signal);
   if (!a.ok)
-    throw new Error(await d(a));
+    throw new Error(await p(a));
   return a;
 }
 async function G(t, e, o, n = {}) {
@@ -208,7 +208,7 @@ async function V(t, e, o = {}) {
     }
   throw new g(a);
 }
-const Z = { config: "shas-radar:ai-config" }, tt = 500;
+const Z = { config: "helech-va-ruach:ai-config" }, tt = 500;
 class l extends Error {
   constructor(o, n) {
     super(n);

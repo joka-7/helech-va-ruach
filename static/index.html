@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2b3a55" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0d1420" media="(prefers-color-scheme: dark)">
-  <meta name="description" id="meta-description" content="חיפוש ולימוד בכל הש״ס: מילים, ביטויים ומשפטים עם הקשר מתכוונן, וקריאת הדף עם רש״י.">
-  <title id="doc-title">ש״ס רדאר — חיפוש ולימוד</title>
+  <meta name="description" id="meta-description" content="חיפוש בהלכה, במוסר ובמחשבת ישראל: מילים, ביטויים ומשפטים עם הקשר מתכוונן.">
+  <title id="doc-title">הלך ורוח — חיפוש בהלכה, מוסר ומחשבת ישראל</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,14 +18,14 @@
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="ש״ס רדאר">
+  <meta name="apple-mobile-web-app-title" content="הלך ורוח">
 </head>
 <body>
   <header class="header">
     <div class="wrap header-wrap">
       <div class="header-top">
         <img class="app-icon" alt="" aria-hidden="true" src="/icons/app-icon.png" width="120" height="120">
-        <h1 class="title" data-i18n="header.title">ש״ס רדאר</h1>
+        <h1 class="title" data-i18n="header.title">הלך ורוח</h1>
         <button type="button" class="settings-btn" id="settings-btn" data-i18n-aria-label="settings.button" aria-label="הגדרות">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="3"/>
@@ -33,12 +33,7 @@
           </svg>
         </button>
       </div>
-      <p class="subtitle" data-i18n="header.subtitle">חיפוש ולימוד בכל הש״ס — מילים, ביטויים ומשפטים, עם הקשר</p>
-      <div class="view-tabs" id="view-tabs" role="group" data-i18n-aria-label="view.ariaLabel" aria-label="תצוגה">
-        <button type="button" class="view-tab active" data-view="search" aria-pressed="true" data-i18n="view.search">חיפוש</button>
-        <button type="button" class="view-tab" data-view="read" aria-pressed="false" data-i18n="view.read">לימוד</button>
-        <button type="button" class="view-tab" data-view="dafyomi" aria-pressed="false" data-i18n="view.dafyomi">דף יומי</button>
-      </div>
+      <p class="subtitle" data-i18n="header.subtitle">חיפוש בהלכה, במוסר ובמחשבת ישראל — מילים, ביטויים ומשפטים, עם הקשר</p>
     </div>
   </header>
 
@@ -48,7 +43,7 @@
       <div class="field">
         <textarea
           class="input" id="q" name="q" dir="rtl" rows="1"
-          placeholder="לדוגמה: אביי, רבא"
+          placeholder="לדוגמה: שבת, מלאכה"
           enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
         <button class="submit" type="submit" id="submit">
           <span class="submit-text" data-i18n="search.button">חיפוש</span>
@@ -82,27 +77,27 @@
         <select class="select" id="book"></select>
       </div>
 
-      <div class="field field-filter">
-        <label class="label label-inline" for="tractate" data-i18n="tractate.label">מסכת (אופציונלי)</label>
+      <div class="field field-filter" id="tractate-field" hidden>
+        <label class="label label-inline" for="tractate" data-i18n="tractate.label">חלק (אופציונלי)</label>
         <select class="select" id="tractate">
-          <option value="" data-i18n="tractate.all">כל הש״ס</option>
+          <option value="" data-i18n="tractate.all">כל הספר</option>
         </select>
       </div>
 
       <details class="how-it-works">
         <summary data-i18n="howItWorks.title">איך זה עובד?</summary>
-        <p data-i18n="howItWorks.p1">מילה בודדת — נמצאת גם עם אותיות שימוש בתחילתה (ד/ל/ו/כ/ב וכו׳), כגון שחיפוש "אביי" מוצא גם "דאביי" ו"לאביי".</p>
+        <p data-i18n="howItWorks.p1">מילה בודדת — נמצאת גם עם אותיות שימוש בתחילתה (ד/ל/ו/כ/ב וכו׳), כגון שחיפוש "שבת" מוצא גם "בשבת" ו"לשבת".</p>
         <p data-i18n="howItWorks.p2">כמה מילים ברצף (ללא פסיק) — נמצא ברצף הזה, כולל כשלמילה הראשונה יש אות שימוש בתחילתה.</p>
         <p data-i18n="howItWorks.p3">פסיק מפריד בין כמה מונחים נפרדים לחיפוש (עד 5 בבת אחת).</p>
       </details>
 
       <div class="chips" id="examples" role="group" data-i18n-aria-label="examples.ariaLabel" aria-label="דוגמאות">
-        <button class="chip" type="button" dir="rtl" data-q="אביי">אביי</button>
-        <button class="chip" type="button" dir="rtl" data-q="רבא">רבא</button>
-        <button class="chip" type="button" dir="rtl" data-q="אמר רבא">אמר רבא</button>
-        <button class="chip" type="button" dir="rtl" data-q="אביי, רבא">אביי, רבא</button>
-        <button class="chip" type="button" dir="rtl" data-q="הלכה כרבי עקיבא">הלכה כרבי עקיבא</button>
-        <button class="chip" type="button" dir="rtl" data-q="אמר רב יהודה אמר רב">אמר רב יהודה אמר רב</button>
+        <button class="chip" type="button" dir="rtl" data-q="שבת">שבת</button>
+        <button class="chip" type="button" dir="rtl" data-q="שבת, מלאכה">שבת, מלאכה</button>
+        <button class="chip" type="button" dir="rtl" data-q="בית הכנסת">בית הכנסת</button>
+        <button class="chip" type="button" dir="rtl" data-q="הרמב״ם">הרמב״ם</button>
+        <button class="chip" type="button" dir="rtl" data-q="זריזות">זריזות</button>
+        <button class="chip" type="button" dir="rtl" data-q="קריאת שמע">קריאת שמע</button>
       </div>
     </form>
 
@@ -113,100 +108,15 @@
 
     <div class="search-head" id="search-head">
       <h2 class="search-title" id="search-title" dir="auto"></h2>
-      <div class="reader-icons" id="search-tools" hidden>
-        <button type="button" class="ibtn" id="search-save" aria-pressed="false" data-i18n-aria-label="reader.save"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
-        <button type="button" class="ibtn" id="search-download" data-i18n-aria-label="reader.download"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg></button>
-        <details class="reader-saved" id="search-saved">
-          <summary class="ibtn" data-i18n-aria-label="reader.savedList"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span class="badge" hidden></span></summary>
-          <div class="reader-commentaries-panel reader-saved-panel" id="search-saved-panel"></div>
-        </details>
-      </div>
     </div>
 
     <section id="results" class="results" aria-live="polite" aria-busy="false"></section>
 
-    <section class="dafyomi" id="dafyomi" hidden>
-      <div class="cal-top">
-        <div class="seg" id="calendar-book" role="group" data-i18n-aria-label="calendar.book" aria-label="ספר">
-          <button type="button" data-book="bavli" aria-pressed="true" data-i18n="calendar.bavli">גמרא</button>
-          <button type="button" data-book="mishnah" aria-pressed="false" data-i18n="calendar.mishnah">משנה</button>
-        </div>
-        <div class="seg" id="calendar-kind" role="group" data-i18n-aria-label="calendar.kind" aria-label="לוח">
-          <button type="button" data-kind="gregorian" aria-pressed="true" data-i18n="calendar.gregorian">לועזי</button>
-          <button type="button" data-kind="hebrew" aria-pressed="false" data-i18n="calendar.hebrew">עברי</button>
-        </div>
-        <button type="button" class="cal-today" id="dafyomi-today" data-i18n="dafyomi.today">היום</button>
-      </div>
-      <div class="cal-nav">
-        <button type="button" class="ibtn" id="dafyomi-prev" data-i18n-aria-label="dafyomi.prev" aria-label="החודש הקודם"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <h2 class="cal-title" id="dafyomi-title" aria-live="polite"></h2>
-        <button type="button" class="ibtn" id="dafyomi-next" data-i18n-aria-label="dafyomi.next" aria-label="החודש הבא"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
-      </div>
-      <div class="cal-day" id="calendar-day" hidden>
-        <p class="cal-day-title" id="calendar-day-title" lang="he" dir="auto"></p>
-        <div class="cal-day-actions">
-          <button type="button" class="copy" id="calendar-day-open" data-i18n="calendar.open">פתיחה בקורא</button>
-          <button type="button" class="copy" id="calendar-day-done" aria-pressed="false"></button>
-        </div>
-      </div>
-      <div class="dafyomi-grid" id="dafyomi-grid"></div>
-    </section>
-
-    <section class="reader" id="reader" hidden>
-      <div class="reader-controls">
-        <div class="reader-row">
-          <select class="select reader-tractate" id="reader-tractate" data-i18n-aria-label="reader.tractate" aria-label="מסכת"></select>
-          <select class="select reader-daf" id="reader-daf" data-i18n-aria-label="reader.daf" aria-label="דף"></select>
-          <div class="seg reader-amud" id="reader-amud" role="group" data-i18n-aria-label="reader.amud" aria-label="עמוד">
-            <button type="button" data-amud="a" aria-pressed="false" data-i18n="reader.amud.a">א</button>
-            <button type="button" data-amud="b" aria-pressed="false" data-i18n="reader.amud.b">ב</button>
-          </div>
-        </div>
-        <div class="reader-row reader-views">
-          <div class="seg" id="reader-viewmode" role="group" data-i18n-aria-label="reader.view" aria-label="תצוגה">
-            <button type="button" data-view="vocalized" aria-pressed="true" data-i18n="reader.view.vocalized">עם ניקוד</button>
-            <button type="button" data-view="page" aria-pressed="false" data-i18n="reader.view.page">צורת הדף</button>
-            <button type="button" data-view="steinsaltz" aria-pressed="false" data-i18n="reader.steinsaltz" hidden>שטיינזלץ</button>
-          </div>
-          <a class="reader-print" id="reader-print-link" target="_blank" rel="noopener noreferrer" data-i18n="reader.view.print" hidden>הדפוס המקורי (PDF)</a>
-        </div>
-      </div>
-      <div class="reader-nav">
-        <button type="button" class="copy reader-step reader-prev" data-i18n="reader.previous">העמוד הקודם</button>
-        <details class="reader-commentaries" id="reader-commentaries" hidden>
-          <summary data-i18n="reader.commentaries">פירושים</summary>
-          <div class="reader-commentaries-panel" id="reader-commentaries-panel"></div>
-        </details>
-        <button type="button" class="copy reader-step reader-next" data-i18n="reader.next">העמוד הבא</button>
-      </div>
-      <div class="reader-card">
-        <header class="reader-head">
-          <h2 class="reader-citation" id="reader-citation" lang="he" dir="rtl" aria-live="polite"></h2>
-          <div class="reader-icons" id="reader-tools" hidden>
-            <button type="button" class="ibtn" id="reader-kavanu" data-i18n-aria-label="reader.kavanuDone" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
-            <button type="button" class="ibtn" id="reader-done" aria-pressed="false" data-i18n-aria-label="reader.done"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-            <button type="button" class="ibtn" id="reader-save" aria-pressed="false" data-i18n-aria-label="reader.save"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
-            <button type="button" class="ibtn" id="reader-download" data-i18n-aria-label="reader.download"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg></button>
-            <details class="reader-saved" id="reader-saved">
-              <summary class="ibtn" data-i18n-aria-label="reader.savedList"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span class="badge" hidden></span></summary>
-              <div class="reader-commentaries-panel reader-saved-panel" id="reader-saved-panel"></div>
-            </details>
-          </div>
-        </header>
-        <article class="reader-page" id="reader-page" aria-live="polite" aria-busy="false"></article>
-      </div>
-      <div class="reader-nav">
-        <button type="button" class="copy reader-step reader-prev" data-i18n="reader.previous">העמוד הקודם</button>
-        <button type="button" class="copy reader-step reader-next" data-i18n="reader.next">העמוד הבא</button>
-      </div>
-    </section>
   </main>
 
   <footer class="footer wrap">
     <p id="footer-attribution">
-      נוסח הש״ס: <strong>מהדורת William Davidson</strong> — מתוך
-      <a href="https://github.com/Sefaria/Sefaria-Export" rel="noopener noreferrer" target="_blank">Sefaria</a>,
-      CC-BY-NC.
+      הטקסטים מתוך <a href="https://github.com/Sefaria/Sefaria-Export" rel="noopener noreferrer" target="_blank">Sefaria</a>; הרישיון של כל ספר מצוין כאן.
     </p>
     <p class="footer-credit">
       <span data-i18n="footer.credit">נבנה על ידי joka-7</span>
@@ -307,7 +217,7 @@
             </svg>
             <span class="footer-link-label" data-i18n="footer.link.site">אתר</span>
           </a>
-          <a href="https://github.com/joka-7/shas-radar" rel="noopener noreferrer" target="_blank" aria-label="View repository" title="View repository">
+          <a href="https://github.com/joka-7/helech-va-ruach" rel="noopener noreferrer" target="_blank" aria-label="View repository" title="View repository">
             <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
               <path d="M4.72 3.22a.75.75 0 0 1 1.06 1.06L2.06 8l3.72 3.72a.75.75 0 1 1-1.06 1.06L.47 8.53a.75.75 0 0 1 0-1.06l4.25-4.25Zm6.56 0a.75.75 0 1 0-1.06 1.06L13.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06l4.25-4.25a.75.75 0 0 0 0-1.06l-4.25-4.25Z"/>
             </svg>
@@ -326,7 +236,7 @@
             </svg>
             <span class="footer-link-label" data-i18n="footer.link.email">אימייל</span>
           </a>
-          <a href="https://github.com/joka-7/shas-radar/issues/new" rel="noopener noreferrer" target="_blank" aria-label="Report an issue" title="Report an issue">
+          <a href="https://github.com/joka-7/helech-va-ruach/issues/new" rel="noopener noreferrer" target="_blank" aria-label="Report an issue" title="Report an issue">
             <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
               <path d="M2 2h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6l-3 3v-3H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/>
             </svg>
