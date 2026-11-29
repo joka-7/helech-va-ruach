@@ -1,0 +1,32 @@
+# One-click deploy to Render: https://render.com/deploy
+services:
+  - type: web
+    name: shas-radar
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      # Origins allowed to call this API from a browser (comma-separated).
+      # The UI is also deployed to Vercel, which makes that copy cross-origin;
+      # see app/main.py for the allowlist and static/config.js for why. Leave
+      # unset and the default in app/main.py applies -- set it here only when
+      # the frontend moves to a domain that default doesn't cover.
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Which books are searchable (comma-separated ids, app/books.py). Unset
+      # means just the Bavli. Every book adds to resident memory once someone
+      # selects it -- see docs/HLD.md -- so this is the switch for the 512MB
+      # free plan. Rashi adds about 137MB once used, so all five books reach
+      # about 384MB. The Read tab and the "Rashi on this page" sections need it.
+      - key: ENABLED_BOOKS
+        value: bavli,yerushalmi,mishnah,tosefta,rashi
+      # Commentaries shown beside a page but not searched (app/commentary_store.py).
+      # Each is read a tractate at a time, so it is cheap: Steinsaltz measured at
+      # about 26MB on top of all five books (about 418MB of the 512MB); with Tosafot
+      # too, touching every tractate of both reached about 425MB.
+      - key: ENABLED_COMMENTARIES
+        value: steinsaltz,tosafot

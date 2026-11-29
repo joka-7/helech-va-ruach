@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b3a55" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d1420" media="(prefers-color-scheme: dark)">
+  <meta name="description" id="meta-description" content="חיפוש ולימוד בכל הש״ס: מילים, ביטויים ומשפטים עם הקשר מתכוונן, וקריאת הדף עם רש״י.">
+  <title id="doc-title">ש״ס רדאר — חיפוש ולימוד</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ש״ס רדאר">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap header-wrap">
+      <div class="header-top">
+        <img class="app-icon" alt="" aria-hidden="true" src="/icons/app-icon.png" width="120" height="120">
+        <h1 class="title" data-i18n="header.title">ש״ס רדאר</h1>
+        <button type="button" class="settings-btn" id="settings-btn" data-i18n-aria-label="settings.button" aria-label="הגדרות">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+      <p class="subtitle" data-i18n="header.subtitle">חיפוש ולימוד בכל הש״ס — מילים, ביטויים ומשפטים, עם הקשר</p>
+      <div class="view-tabs" id="view-tabs" role="group" data-i18n-aria-label="view.ariaLabel" aria-label="תצוגה">
+        <button type="button" class="view-tab active" data-view="search" aria-pressed="true" data-i18n="view.search">חיפוש</button>
+        <button type="button" class="view-tab" data-view="read" aria-pressed="false" data-i18n="view.read">לימוד</button>
+        <button type="button" class="view-tab" data-view="dafyomi" aria-pressed="false" data-i18n="view.dafyomi">דף יומי</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <form class="search" id="search-form" autocomplete="off">
+      <label class="label" for="q" data-i18n="search.label">מילה בודדת, מילים ברצף או מופרדות בפסיק</label>
+      <div class="field">
+        <textarea
+          class="input" id="q" name="q" dir="rtl" rows="1"
+          placeholder="לדוגמה: אביי, רבא"
+          enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        <button class="submit" type="submit" id="submit">
+          <span class="submit-text" data-i18n="search.button">חיפוש</span>
+        </button>
+        <button class="clear" type="button" id="clear" data-i18n-aria-label="search.clearAriaLabel" aria-label="ניקוי החיפוש" hidden>
+          <span aria-hidden="true">&#10005;</span>
+        </button>
+      </div>
+
+      <div class="controls">
+        <div class="stepper" id="stepper-before">
+          <span class="stepper-label" data-i18n="stepper.before">מילים לפני</span>
+          <div class="stepper-row">
+            <button type="button" class="stepper-btn" data-step="-1" data-i18n-aria-label="stepper.less" aria-label="פחות">−</button>
+            <output class="stepper-value">5</output>
+            <button type="button" class="stepper-btn" data-step="1" data-i18n-aria-label="stepper.more" aria-label="יותר">+</button>
+          </div>
+        </div>
+        <div class="stepper" id="stepper-after">
+          <span class="stepper-label" data-i18n="stepper.after">מילים אחרי</span>
+          <div class="stepper-row">
+            <button type="button" class="stepper-btn" data-step="-1" data-i18n-aria-label="stepper.less" aria-label="פחות">−</button>
+            <output class="stepper-value">5</output>
+            <button type="button" class="stepper-btn" data-step="1" data-i18n-aria-label="stepper.more" aria-label="יותר">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field field-filter" id="book-field" hidden>
+        <label class="label label-inline" for="book" data-i18n="book.label">ספר</label>
+        <select class="select" id="book"></select>
+      </div>
+
+      <div class="field field-filter">
+        <label class="label label-inline" for="tractate" data-i18n="tractate.label">מסכת (אופציונלי)</label>
+        <select class="select" id="tractate">
+          <option value="" data-i18n="tractate.all">כל הש״ס</option>
+        </select>
+      </div>
+
+      <details class="how-it-works">
+        <summary data-i18n="howItWorks.title">איך זה עובד?</summary>
+        <p data-i18n="howItWorks.p1">מילה בודדת — נמצאת גם עם אותיות שימוש בתחילתה (ד/ל/ו/כ/ב וכו׳), כגון שחיפוש "אביי" מוצא גם "דאביי" ו"לאביי".</p>
+        <p data-i18n="howItWorks.p2">כמה מילים ברצף (ללא פסיק) — נמצא ברצף הזה, כולל כשלמילה הראשונה יש אות שימוש בתחילתה.</p>
+        <p data-i18n="howItWorks.p3">פסיק מפריד בין כמה מונחים נפרדים לחיפוש (עד 5 בבת אחת).</p>
+      </details>
+
+      <div class="chips" id="examples" role="group" data-i18n-aria-label="examples.ariaLabel" aria-label="דוגמאות">
+        <button class="chip" type="button" dir="rtl" data-q="אביי">אביי</button>
+        <button class="chip" type="button" dir="rtl" data-q="רבא">רבא</button>
+        <button class="chip" type="button" dir="rtl" data-q="אמר רבא">אמר רבא</button>
+        <button class="chip" type="button" dir="rtl" data-q="אביי, רבא">אביי, רבא</button>
+        <button class="chip" type="button" dir="rtl" data-q="הלכה כרבי עקיבא">הלכה כרבי עקיבא</button>
+        <button class="chip" type="button" dir="rtl" data-q="אמר רב יהודה אמר רב">אמר רב יהודה אמר רב</button>
+      </div>
+    </form>
+
+    <div class="waking" id="waking" role="status" aria-live="polite" hidden>
+      <span class="waking-dot" aria-hidden="true"></span>
+      <span data-i18n="waking.message">מעיר את השרת… בפעם הראשונה אחרי זמן מנוחה זה עלול לקחת כדקה.</span>
+    </div>
+
+    <div class="search-head" id="search-head">
+      <h2 class="search-title" id="search-title" dir="auto"></h2>
+      <div class="reader-icons" id="search-tools" hidden>
+        <button type="button" class="ibtn" id="search-save" aria-pressed="false" data-i18n-aria-label="reader.save"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
+        <button type="button" class="ibtn" id="search-download" data-i18n-aria-label="reader.download"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg></button>
+        <details class="reader-saved" id="search-saved">
+          <summary class="ibtn" data-i18n-aria-label="reader.savedList"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span class="badge" hidden></span></summary>
+          <div class="reader-commentaries-panel reader-saved-panel" id="search-saved-panel"></div>
+        </details>
+      </div>
+    </div>
+
+    <section id="results" class="results" aria-live="polite" aria-busy="false"></section>
+
+    <section class="dafyomi" id="dafyomi" hidden>
+      <div class="cal-top">
+        <div class="seg" id="calendar-book" role="group" data-i18n-aria-label="calendar.book" aria-label="ספר">
+          <button type="button" data-book="bavli" aria-pressed="true" data-i18n="calendar.bavli">גמרא</button>
+          <button type="button" data-book="mishnah" aria-pressed="false" data-i18n="calendar.mishnah">משנה</button>
+        </div>
+        <div class="seg" id="calendar-kind" role="group" data-i18n-aria-label="calendar.kind" aria-label="לוח">
+          <button type="button" data-kind="gregorian" aria-pressed="true" data-i18n="calendar.gregorian">לועזי</button>
+          <button type="button" data-kind="hebrew" aria-pressed="false" data-i18n="calendar.hebrew">עברי</button>
+        </div>
+        <button type="button" class="cal-today" id="dafyomi-today" data-i18n="dafyomi.today">היום</button>
+      </div>
+      <div class="cal-nav">
+        <button type="button" class="ibtn" id="dafyomi-prev" data-i18n-aria-label="dafyomi.prev" aria-label="החודש הקודם"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <h2 class="cal-title" id="dafyomi-title" aria-live="polite"></h2>
+        <button type="button" class="ibtn" id="dafyomi-next" data-i18n-aria-label="dafyomi.next" aria-label="החודש הבא"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="cal-day" id="calendar-day" hidden>
+        <p class="cal-day-title" id="calendar-day-title" lang="he" dir="auto"></p>
+        <div class="cal-day-actions">
+          <button type="button" class="copy" id="calendar-day-open" data-i18n="calendar.open">פתיחה בקורא</button>
+          <button type="button" class="copy" id="calendar-day-done" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="dafyomi-grid" id="dafyomi-grid"></div>
+    </section>
+
+    <section class="reader" id="reader" hidden>
+      <div class="reader-controls">
+        <div class="reader-row">
+          <select class="select reader-tractate" id="reader-tractate" data-i18n-aria-label="reader.tractate" aria-label="מסכת"></select>
+          <select class="select reader-daf" id="reader-daf" data-i18n-aria-label="reader.daf" aria-label="דף"></select>
+          <div class="seg reader-amud" id="reader-amud" role="group" data-i18n-aria-label="reader.amud" aria-label="עמוד">
+            <button type="button" data-amud="a" aria-pressed="false" data-i18n="reader.amud.a">א</button>
+            <button type="button" data-amud="b" aria-pressed="false" data-i18n="reader.amud.b">ב</button>
+          </div>
+        </div>
+        <div class="reader-row reader-views">
+          <div class="seg" id="reader-viewmode" role="group" data-i18n-aria-label="reader.view" aria-label="תצוגה">
+            <button type="button" data-view="vocalized" aria-pressed="true" data-i18n="reader.view.vocalized">עם ניקוד</button>
+            <button type="button" data-view="page" aria-pressed="false" data-i18n="reader.view.page">צורת הדף</button>
+            <button type="button" data-view="steinsaltz" aria-pressed="false" data-i18n="reader.steinsaltz" hidden>שטיינזלץ</button>
+          </div>
+          <a class="reader-print" id="reader-print-link" target="_blank" rel="noopener noreferrer" data-i18n="reader.view.print" hidden>הדפוס המקורי (PDF)</a>
+        </div>
+      </div>
+      <div class="reader-nav">
+        <button type="button" class="copy reader-step reader-prev" data-i18n="reader.previous">העמוד הקודם</button>
+        <details class="reader-commentaries" id="reader-commentaries" hidden>
+          <summary data-i18n="reader.commentaries">פירושים</summary>
+          <div class="reader-commentaries-panel" id="reader-commentaries-panel"></div>
+        </details>
+        <button type="button" class="copy reader-step reader-next" data-i18n="reader.next">העמוד הבא</button>
+      </div>
+      <div class="reader-card">
+        <header class="reader-head">
+          <h2 class="reader-citation" id="reader-citation" lang="he" dir="rtl" aria-live="polite"></h2>
+          <div class="reader-icons" id="reader-tools" hidden>
+            <button type="button" class="ibtn" id="reader-kavanu" data-i18n-aria-label="reader.kavanuDone" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+            <button type="button" class="ibtn" id="reader-done" aria-pressed="false" data-i18n-aria-label="reader.done"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+            <button type="button" class="ibtn" id="reader-save" aria-pressed="false" data-i18n-aria-label="reader.save"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
+            <button type="button" class="ibtn" id="reader-download" data-i18n-aria-label="reader.download"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg></button>
+            <details class="reader-saved" id="reader-saved">
+              <summary class="ibtn" data-i18n-aria-label="reader.savedList"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span class="badge" hidden></span></summary>
+              <div class="reader-commentaries-panel reader-saved-panel" id="reader-saved-panel"></div>
+            </details>
+          </div>
+        </header>
+        <article class="reader-page" id="reader-page" aria-live="polite" aria-busy="false"></article>
+      </div>
+      <div class="reader-nav">
+        <button type="button" class="copy reader-step reader-prev" data-i18n="reader.previous">העמוד הקודם</button>
+        <button type="button" class="copy reader-step reader-next" data-i18n="reader.next">העמוד הבא</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <p id="footer-attribution">
+      נוסח הש״ס: <strong>מהדורת William Davidson</strong> — מתוך
+      <a href="https://github.com/Sefaria/Sefaria-Export" rel="noopener noreferrer" target="_blank">Sefaria</a>,
+      CC-BY-NC.
+    </p>
+    <p class="footer-credit">
+      <span data-i18n="footer.credit">נבנה על ידי joka-7</span>
+      <a href="https://jk-dev-7.vercel.app" rel="noopener noreferrer" target="_blank" aria-label="jk.dev portfolio" title="jk.dev portfolio">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+      </a>
+    </p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!--
+    Native <dialog> rather than a hand-rolled overlay: focus trapping,
+    Escape-to-close, and the ::backdrop all come for free. `method="dialog"`
+    on the form means the close (✕) button needs no JS handler at all.
+    Holds the install action and the language switcher (moved out of the
+    header banner) as their own sections, above the AI section -- content
+    beyond this static shell (the provider tabs, key lists, the
+    external-AI links) is built by app.js.
+  -->
+  <dialog id="ai-settings-dialog" class="ai-settings-dialog">
+    <form method="dialog" class="ai-settings-form">
+      <div class="ai-settings-head">
+        <h2 data-i18n="settings.heading">הגדרות</h2>
+        <button type="submit" class="dialog-close" data-i18n-aria-label="settings.close" aria-label="סגירה">✕</button>
+      </div>
+
+      <!--
+        Install used to be a plain position:fixed button of its own, kept
+        deliberately outside <header> and its stacking context (see git
+        history on this repo and on פסוק לשם for why an in-header install
+        control went unresponsive on real devices). Living inside this
+        dialog instead of the header's normal flow keeps that same
+        isolation while giving the header nothing but icon + title + the
+        one settings entry point.
+      -->
+      <section class="settings-section">
+        <button type="button" class="settings-install-btn" id="install-btn" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 3v11.5"/>
+            <path d="M7.5 10.5 12 15l4.5-4.5"/>
+            <path d="M5 19h14"/>
+          </svg>
+          <span data-i18n="install.button">התקנה</span>
+        </button>
+      </section>
+
+      <section class="settings-section">
+        <h3 class="settings-section-title" data-i18n="settings.languageHeading">שפה</h3>
+        <div class="lang-switch" id="lang-switch" role="group" aria-label="Language / שפה / Langue">
+          <button type="button" class="lang-btn" data-lang="he" lang="he">עברית</button>
+          <button type="button" class="lang-btn" data-lang="en" lang="en">English</button>
+          <button type="button" class="lang-btn" data-lang="fr" lang="fr">Français</button>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3 class="settings-section-title" data-i18n="aiSettings.heading">הגדרות AI</h3>
+        <p class="ai-settings-desc" data-i18n="aiSettings.description">
+          &quot;מצא קשר בין התוצאות&quot; נעזר במודל שפה (AI) עם מפתח אישי משלכם — חינמי אצל כמה מהספקים. בלי מפתח אפשר לשאול AI חיצוני (ChatGPT, Claude ועוד) בלחיצה.
+        </p>
+        <p class="ai-settings-trust" data-i18n="aiSettings.trustNote">
+          מפתח שתוסיפו נשמר רק בדפדפן שלכם (localStorage), והדפדפן שולח אותו ישירות לספק שבחרתם — הוא לא נשלח לשרת של האפליקציה בכלל.
+        </p>
+
+        <!--
+          The provider/model/key picker itself is a mounted React island
+          (frontend/src/main.tsx -> static/vendor/model-picker/), not
+          hand-rolled here -- it's the same <ModelPicker> every other app in
+          this framework renders, including its own "pick a favorite free AI
+          app" section. See frontend/README.md for why this one widget has a
+          build step when the rest of this app deliberately doesn't.
+        -->
+        <div id="ai-model-picker-root"></div>
+        <p class="ai-settings-note" data-i18n="aiSettings.localModels">
+          מודל מקומי (Ollama) עובד גם כאן — הדפדפן שלכם פונה אליו ישירות. צריך להפעיל את Ollama עם OLLAMA_ORIGINS שמתיר את האתר הזה.
+        </p>
+      </section>
+
+      <section class="settings-section">
+        <h3 class="settings-section-title" data-i18n="settings.linksHeading">קישורים</h3>
+        <div class="footer-links settings-links">
+          <a href="https://github.com/joka-7" rel="noopener noreferrer" target="_blank" aria-label="GitHub" title="GitHub">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+            </svg>
+            <span class="footer-link-label" data-i18n="footer.link.github">GitHub</span>
+          </a>
+          <a href="https://jk-dev-7.vercel.app" rel="noopener noreferrer" target="_blank" aria-label="jk.dev portfolio" title="jk.dev portfolio">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            <span class="footer-link-label" data-i18n="footer.link.site">אתר</span>
+          </a>
+          <a href="https://github.com/joka-7/shas-radar" rel="noopener noreferrer" target="_blank" aria-label="View repository" title="View repository">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <path d="M4.72 3.22a.75.75 0 0 1 1.06 1.06L2.06 8l3.72 3.72a.75.75 0 1 1-1.06 1.06L.47 8.53a.75.75 0 0 1 0-1.06l4.25-4.25Zm6.56 0a.75.75 0 1 0-1.06 1.06L13.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06l4.25-4.25a.75.75 0 0 0 0-1.06l-4.25-4.25Z"/>
+            </svg>
+            <span class="footer-link-label" data-i18n="footer.link.repo">קוד</span>
+          </a>
+          <a href="/privacy.html" aria-label="Privacy" title="Privacy">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span class="footer-link-label" data-i18n="footer.link.privacy">פרטיות</span>
+          </a>
+          <a href="mailto:joka.dev.7@gmail.com" rel="noopener noreferrer" aria-label="Send feedback by email" title="Send feedback by email">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+              <rect x="1" y="3" width="14" height="10" rx="1.5"/>
+              <path d="M1.5 4l6.5 5 6.5-5"/>
+            </svg>
+            <span class="footer-link-label" data-i18n="footer.link.email">אימייל</span>
+          </a>
+          <a href="https://github.com/joka-7/shas-radar/issues/new" rel="noopener noreferrer" target="_blank" aria-label="Report an issue" title="Report an issue">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <path d="M2 2h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6l-3 3v-3H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/>
+            </svg>
+            <span class="footer-link-label" data-i18n="footer.link.feedback">משוב</span>
+          </a>
+        </div>
+      </section>
+    </form>
+  </dialog>
+
+  <!--
+    Step-by-step "how to install" -- replaces the old plain-toast hint.
+    Same native-<dialog> shell as the settings one above; only the steps
+    (iOS Share-then-Add vs. a generic browser-menu path) are built by app.js,
+    since which set applies depends on the visitor's own browser.
+  -->
+  <dialog id="install-help-dialog" class="ai-settings-dialog install-help-dialog">
+    <form method="dialog" class="ai-settings-form">
+      <div class="ai-settings-head">
+        <h2 data-i18n="install.helpHeading">איך להתקין</h2>
+        <button type="submit" class="dialog-close" data-i18n-aria-label="aiSettings.close" aria-label="סגירה">✕</button>
+      </div>
+      <ol id="install-help-steps" class="install-help-steps"></ol>
+    </form>
+  </dialog>
+
+  <!--
+    Continue chatting about an AI "find connections" answer. Same native
+    <dialog> shell as the two above; the conversation itself (bubbles +
+    composer) is built/updated by app.js (openAiChat/sendChatMessage),
+    since it's seeded from whichever connections-section answer opened it.
+    Kept client-side only (see app/ai.py's module docstring): nothing about
+    the conversation is stored server-side between requests.
+  -->
+  <dialog id="ai-chat-dialog" class="ai-settings-dialog ai-chat-dialog">
+    <form method="dialog" class="ai-settings-form ai-chat-form">
+      <div class="ai-settings-head">
+        <h2 data-i18n="chat.heading">שיחה עם ה-AI</h2>
+        <button type="submit" class="dialog-close" data-i18n-aria-label="settings.close" aria-label="סגירה">✕</button>
+      </div>
+      <div class="ai-chat-messages" id="ai-chat-messages"></div>
+      <div class="ai-chat-composer">
+        <textarea
+          class="input ai-chat-input" id="ai-chat-input" rows="1" dir="rtl"
+          placeholder="שאלו שאלת המשך…"
+          autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        <button type="button" class="submit" id="ai-chat-send" data-i18n="chat.send">שליחה</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/config.js"></script>
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
