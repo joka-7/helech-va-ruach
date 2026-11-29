@@ -8,7 +8,7 @@ calls. ``app.books`` decides which datasets are loaded and when.
 Unlike the Tanakh, where "a verse" is a natural, short, citable unit, the
 Talmud is continuous running prose -- a segment can be one sentence or one
 word. A context-window search needs to be able to reach past a segment's own
-boundary, so each tractate is flattened into one long sequential token
+boundary, so each unit is flattened into one long sequential token
 stream; a match's context is just a slice of that stream, regardless of which
 segment(s) it crosses. Segment boundaries are kept separately, only to serve
 the "show full paragraph" expansion.
@@ -57,7 +57,7 @@ from .hebrew import tokenize
 
 
 class Segment:
-    """One paragraph of running text and its token range in the tractate's stream."""
+    """One paragraph of running text and its token range in the unit's stream."""
 
     __slots__ = ("end", "start", "text")
 
@@ -72,7 +72,7 @@ class WordIndex:
 
     A dict of one ``array.array`` per distinct word costs about 100 bytes of
     object overhead per word before it holds a single position -- more than
-    the positions themselves, since over half of a tractate's distinct words
+    the positions themselves, since over half of a unit's distinct words
     occur exactly once. Here the sorted distinct words sit in one list, each
     word's slice of one shared positions array is found through an offsets
     array, and a lookup is a binary search.
@@ -83,7 +83,7 @@ class WordIndex:
     def __init__(self, tokens: Sequence[str]):
         """
         Args:
-            tokens: A tractate's normalized token stream, in reading order.
+            tokens: A unit's normalized token stream, in reading order.
         """
         self._words: list[str] = sorted(set(tokens))
         word_id = {word: index for index, word in enumerate(self._words)}
@@ -121,8 +121,8 @@ class WordIndex:
                 yield word, self._positions[self._offsets[index] : self._offsets[index + 1]]
 
 
-class Tractate:
-    """One tractate's full token stream, plus the indexes built over it."""
+class Unit:
+    """One unit's full token stream, plus the indexes built over it."""
 
     __slots__ = (
         "by_word",
@@ -130,30 +130,30 @@ class Tractate:
         "he",
         "license",
         "scheme",
-        "seder_en",
-        "seder_he",
         "sefaria_title",
         "segment_refs",
         "segment_starts",
         "segments",
         "tokens",
         "tokens_raw",
+        "work_en",
+        "work_he",
     )
 
     def __init__(
         self,
         he: str,
         en: str,
-        seder_he: str,
-        seder_en: str,
+        work_he: str,
+        work_en: str,
         sefaria_title: str,
         scheme: CitationScheme,
         license: str,
     ):
         self.he = he
         self.en = en
-        self.seder_he = seder_he
-        self.seder_en = seder_en
+        self.work_he = work_he
+        self.work_en = work_en
         self.sefaria_title = sefaria_title
         self.scheme = scheme
         self.license = license
@@ -173,10 +173,10 @@ class Tractate:
         return len(self.tokens)
 
     def add_segment(self, ref: Ref, text: str) -> None:
-        """Tokenize one segment and append it to the tractate's stream.
+        """Tokenize one segment and append it to the unit's stream.
 
         Raises:
-            ValueError: If ``ref`` does not fit this tractate's citation scheme, or
+            ValueError: If ``ref`` does not fit this unit's citation scheme, or
                 comes before the previous segment's (segments are kept in reading
                 order, which :meth:`segments_under` relies on).
         """
@@ -249,7 +249,7 @@ class Tractate:
 
 
 class Corpus:
-    """All 37 tractates, indexed for search."""
+    """All 37 units, indexed for search."""
 
     def __init__(self, dataset: dict[str, Any]):
         self.book: str = dataset["book"]
@@ -262,37 +262,37 @@ class Corpus:
         if self.scheme_name not in CITATION_SCHEMES:
             raise ValueError(f"unknown citation scheme {self.scheme_name!r}")
 
-        self.tractates: list[Tractate] = []
-        for entry in dataset["tractates"]:
+        self.units: list[Unit] = []
+        for entry in dataset["units"]:
             # A unit may be cited differently from its book (an introduction has one
             # level of numbering, the body two), so the scheme can be set per unit.
             unit_scheme = entry.get("citationScheme", self.scheme_name)
             if unit_scheme not in CITATION_SCHEMES:
                 raise ValueError(f"{entry['en']}: unknown citation scheme {unit_scheme!r}")
-            tractate = Tractate(
+            unit = Unit(
                 entry["he"],
                 entry["en"],
-                entry["sederHe"],
-                entry["seder"],
+                entry["workHe"],
+                entry["work"],
                 entry["sefariaTitle"],
                 CITATION_SCHEMES[unit_scheme],
-                entry.get("license", self.license),  # a tractate may be licensed apart
+                entry.get("license", self.license),  # a unit may be licensed apart
             )
             for section in entry["sections"]:
                 ref = tuple(section["ref"])
                 for segment_text in section["segments"]:
-                    tractate.add_segment(ref, segment_text)
-            tractate.build_index()
-            self.tractates.append(tractate)
+                    unit.add_segment(ref, segment_text)
+            unit.build_index()
+            self.units.append(unit)
 
     def __len__(self) -> int:
-        return sum(len(t) for t in self.tractates)
+        return sum(len(t) for t in self.units)
 
-    def tractate_by_name(self, name_he: str) -> Tractate | None:
-        return next((t for t in self.tractates if t.he == name_he), None)
+    def unit_by_name(self, name_he: str) -> Unit | None:
+        return next((t for t in self.units if t.he == name_he), None)
 
-    def tractate_by_en(self, name_en: str) -> Tractate | None:
-        return next((t for t in self.tractates if t.en == name_en), None)
+    def unit_by_en(self, name_en: str) -> Unit | None:
+        return next((t for t in self.units if t.en == name_en), None)
 
 
 def load_corpus(path: Path) -> Corpus:

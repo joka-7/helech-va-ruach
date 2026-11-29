@@ -34,8 +34,8 @@
   var results = document.getElementById("results");
   var toastEl = document.getElementById("toast");
   var wakingEl = document.getElementById("waking");
-  var tractateSelect = document.getElementById("tractate");
-  var tractateField = document.getElementById("tractate-field");
+  var unitSelect = document.getElementById("unit");
+  var unitField = document.getElementById("unit-field");
   var bookSelect = document.getElementById("book");
   var bookField = document.getElementById("book-field");
   var langSwitch = document.getElementById("lang-switch");
@@ -54,23 +54,23 @@
 
   // The current UI language, and enough state to redraw without a network
   // round-trip when it changes: the last successful search response (plus
-  // the before/after/tractate it was made with), the tractate list (its
-  // option labels are locale-dependent), and the footer's word/tractate
+  // the before/after/unit it was made with), the unit list (its
+  // option labels are locale-dependent), and the footer's word/unit
   // totals.
   var locale = loadLocale();
   var lastSearchData = null;
   var searchAnswer = null; // the AI answer shown for the results on screen: {text, groups}
   var lastSnapshot = null;
-  var lastTractates = null;
+  var lastUnits = null;
 
   // The books the API offers (GET /api/books), and which one is selected.
-  // "" means the server's own default until the list arrives. tractatesBook
-  // is the book whose tractate list was requested last, so a slower, older
+  // "" means the server's own default until the list arrives. unitsBook
+  // is the book whose unit list was requested last, so a slower, older
   // response never overwrites a newer one.
   var lastBooks = null;
   var bookDefault = "";
   var selectedBook = loadStoredBook();
-  var tractatesBook = null;
+  var unitsBook = null;
 
   function loadLocale() {
     try {
@@ -140,8 +140,8 @@
     }, 1900);
   }
 
-  // Tractate/seder names switch with the locale using the English name
-  // already carried on every match and in /api/tractates. There's no
+  // Unit/work names switch with the locale using the English name
+  // already carried on every match and in /api/units. There's no
   // separate set of French names, so French falls back to English rather
   // than leaving just this one label in Hebrew.
   function localizedName(he, en) {
@@ -151,7 +151,7 @@
   // Free hosts sleep the server when idle; show a notice only once a request
   // has been pending a couple of seconds, so it never flashes on a normal
   // warm response. Reference-counted since the initial page load fires two
-  // requests (health + tractate list) at once.
+  // requests (health + unit list) at once.
   var WAKE_DELAY_MS = 2500;
   var wakeTimer = null;
   var wakingRefs = 0;
@@ -413,7 +413,7 @@
     if (book && lastBooks.length > 1) {
       head.appendChild(el("span", "badge", localizedName(book.he, book.en)));
     }
-    head.appendChild(el("span", "badge badge-tractate", localizedName(result.tractate.he, result.tractate.en)));
+    head.appendChild(el("span", "badge badge-unit", localizedName(result.unit.he, result.unit.en)));
     head.appendChild(hebrewSpan("span", "badge", result.citation));
     var kindLabel = t(locale, result.kind === "exact" ? "matchKind.exact" : "matchKind.withPrefix");
     head.appendChild(el("span", "badge", kindLabel));
@@ -571,7 +571,7 @@
         offset: String(state.shownCount),
         limit: String(PAGE_SIZE),
       });
-      if (snapshot.tractate) params.set("tractate", snapshot.tractate);
+      if (snapshot.unit) params.set("unit", snapshot.unit);
       if (snapshot.book) params.set("book", snapshot.book);
 
       apiFetch("/api/search?" + params.toString())
@@ -1181,7 +1181,7 @@
     renderFooterAttribution();
 
     if (lastBooks) populateBookSelect();
-    if (lastTractates) populateTractateSelect(lastTractates);
+    if (lastUnits) populateUnitSelect(lastUnits);
 
     // Tells the mounted <ModelPicker> island to relabel itself -- it has no
     // other way to learn about a locale switch (see frontend/src/main.tsx).
@@ -1365,8 +1365,8 @@
 
     // Snapshotted so a later "show more" click on this render keeps
     // requesting with the same context/filter, even if the steppers or the
-    // tractate filter change in the meantime for the *next* search.
-    var snapshot = { before: before, after: after, tractate: tractateSelect.value, book: selectedBook };
+    // unit filter change in the meantime for the *next* search.
+    var snapshot = { before: before, after: after, unit: unitSelect.value, book: selectedBook };
 
     var params = new URLSearchParams({
       q: query,
@@ -1374,7 +1374,7 @@
       after: String(snapshot.after),
       limit: String(PAGE_SIZE),
     });
-    if (snapshot.tractate) params.set("tractate", snapshot.tractate);
+    if (snapshot.unit) params.set("unit", snapshot.unit);
     if (snapshot.book) params.set("book", snapshot.book);
 
     apiFetch("/api/search?" + params.toString(), { signal: controller.signal })
@@ -1452,44 +1452,44 @@
     if (query) runSearch(query, false);
   });
 
-  // Populate the tractate filter, grouped by seder. Re-callable so a
-  // language switch can relabel the options (tractate/seder names switch
+  // Populate the unit filter, grouped by work. Re-callable so a
+  // language switch can relabel the options (unit/work names switch
   // with the locale) without a new network request, while keeping whatever
   // was selected -- option values are always the Hebrew name, unaffected
   // by locale.
-  function populateTractateSelect(data) {
-    lastTractates = data;
-    var previousValue = tractateSelect.value;
+  function populateUnitSelect(data) {
+    lastUnits = data;
+    var previousValue = unitSelect.value;
 
-    tractateSelect.querySelectorAll("optgroup").forEach(function (group) {
+    unitSelect.querySelectorAll("optgroup").forEach(function (group) {
       group.remove();
     });
 
-    var bySeder = {};
+    var byWork = {};
     var order = [];
-    data.tractates.forEach(function (tr) {
-      var seder = localizedName(tr.sederHe, tr.sederEn);
-      if (!bySeder[seder]) {
-        bySeder[seder] = [];
-        order.push(seder);
+    data.units.forEach(function (tr) {
+      var work = localizedName(tr.workHe, tr.workEn);
+      if (!byWork[work]) {
+        byWork[work] = [];
+        order.push(work);
       }
-      bySeder[seder].push(tr);
+      byWork[work].push(tr);
     });
-    order.forEach(function (seder) {
+    order.forEach(function (work) {
       var group = document.createElement("optgroup");
-      group.label = seder;
-      bySeder[seder].forEach(function (tr) {
+      group.label = work;
+      byWork[work].forEach(function (tr) {
         var option = document.createElement("option");
         option.value = tr.he;
         option.textContent = localizedName(tr.he, tr.en);
         group.appendChild(option);
       });
-      tractateSelect.appendChild(group);
+      unitSelect.appendChild(group);
     });
 
-    tractateSelect.value = previousValue;
+    unitSelect.value = previousValue;
     // A book with one part has nothing to choose between.
-    tractateField.hidden = data.tractates.length < 2;
+    unitField.hidden = data.units.length < 2;
   }
 
   function bookById(id) {
@@ -1552,37 +1552,37 @@
     bookDefault = data.default;
     if (!bookById(selectedBook)) selectedBook = bookDefault;
     populateBookSelect();
-    // The tractate list was requested before the book list was known; refetch
+    // The unit list was requested before the book list was known; refetch
     // it if the stored choice turned out to be a different (or no longer
     // available) book.
-    if ((tractatesBook || bookDefault) !== selectedBook) loadTractates();
+    if ((unitsBook || bookDefault) !== selectedBook) loadUnits();
   }
 
-  function loadTractates() {
+  function loadUnits() {
     var requested = selectedBook;
-    tractatesBook = requested;
-    var path = "/api/tractates" + (requested ? "?book=" + encodeURIComponent(requested) : "");
+    unitsBook = requested;
+    var path = "/api/units" + (requested ? "?book=" + encodeURIComponent(requested) : "");
     var disarm = armWaking();
     apiFetch(path)
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        if (tractatesBook !== requested) return; // a newer request has replaced this one
-        populateTractateSelect(data);
+        if (unitsBook !== requested) return; // a newer request has replaced this one
+        populateUnitSelect(data);
       })
-      .catch(function () { /* the filter just stays at "all tractates" */ })
+      .catch(function () { /* the filter just stays at "all units" */ })
       .then(disarm);
   }
 
   bookSelect.addEventListener("change", function () {
     selectedBook = bookSelect.value;
     saveBook(selectedBook);
-    tractateSelect.value = "";
-    populateTractateSelect({ tractates: [] });
+    unitSelect.value = "";
+    populateUnitSelect({ units: [] });
     renderFooterAttribution();
-    loadTractates();
+    loadUnits();
   });
 
-  loadTractates();
+  loadUnits();
 
   var disarmBooksWaking = armWaking();
   apiFetch("/api/books")

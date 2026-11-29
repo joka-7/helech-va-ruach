@@ -140,8 +140,8 @@ class TestBuildUnit:
             "he": "כוזרי",
             "en": "Kuzari",
             "sefariaTitle": "Kuzari",
-            "seder": "Kuzari",
-            "sederHe": "הכוזרי",
+            "work": "Kuzari",
+            "workHe": "הכוזרי",
             "citationScheme": "chapter",
             "sections": [
                 {"ref": [1, 1], "segments": ["א ב"]},

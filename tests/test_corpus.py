@@ -3,7 +3,7 @@
 import pytest
 
 from app.citation import CITATION_SCHEMES
-from app.corpus import Tractate, WordIndex
+from app.corpus import Unit, WordIndex
 
 # positions:   0     1     2     3     4     5     6
 TOKENS = ["אמר", "רבא", "אמר", "דאביי", "רבא", "אביי", "ואביי"]
@@ -47,21 +47,19 @@ class TestWordIndexSuffixMatches:
         assert list(WordIndex(TOKENS).suffix_matches("תתת")) == []
 
 
-def make_unit() -> Tractate:
-    tractate = Tractate(
-        "ספר", "Book", "קבוצה", "Group", "Book", CITATION_SCHEMES["chapter-segment"], "CC0"
-    )
+def make_unit() -> Unit:
+    unit = Unit("ספר", "Book", "קבוצה", "Group", "Book", CITATION_SCHEMES["chapter-segment"], "CC0")
     for ref, text in [
         ((2, 1, 1), "אמר רבא"),
         ((2, 1, 2), "אמר אביי"),
         ((2, 2, 1), "דבר אחר"),
         ((3, 1, 1), "עוד דבר"),
     ]:
-        tractate.add_segment(ref, text)
-    return tractate
+        unit.add_segment(ref, text)
+    return unit
 
 
-class TestTractateSegmentsUnder:
+class TestUnitSegmentsUnder:
     @pytest.mark.parametrize(
         ("prefix", "refs"),
         [
@@ -85,13 +83,13 @@ class TestTractateSegmentsUnder:
             make_unit().segments_under(prefix)
 
 
-class TestTractateAddSegment:
+class TestUnitAddSegment:
     def test_rejects_a_segment_that_comes_before_the_previous_one(self):
-        tractate = make_unit()
+        unit = make_unit()
         with pytest.raises(ValueError, match="out of order"):
-            tractate.add_segment((2, 1, 1), "מאוחר מדי")
+            unit.add_segment((2, 1, 1), "מאוחר מדי")
 
     def test_accepts_a_segment_at_the_same_location(self):
-        tractate = make_unit()
-        tractate.add_segment((3, 1, 1), "עוד קטע")
-        assert len(tractate.segments_under((3, 1))) == 2
+        unit = make_unit()
+        unit.add_segment((3, 1, 1), "עוד קטע")
+        assert len(unit.segments_under((3, 1))) == 2

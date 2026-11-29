@@ -23,14 +23,14 @@ MISSING_FILE = Book("ghost", "רוח", "Ghost", "does-not-exist.json.gz", "mussa
 
 
 class TestReadHeader:
-    def test_reads_the_real_datasets_descriptive_fields_without_its_tractates(self):
+    def test_reads_the_real_datasets_descriptive_fields_without_its_units(self):
         header = read_header(KITZUR.data_path)
         assert header["book"] == "kitzur-shulchan-arukh"
         assert header["citationScheme"] == "chapter"
-        assert header["tractateCount"] == 1
-        assert "tractates" not in header
+        assert header["unitCount"] == 1
+        assert "units" not in header
 
-    def test_rejects_a_file_with_no_header_ahead_of_tractates(self, tmp_path):
+    def test_rejects_a_file_with_no_header_ahead_of_units(self, tmp_path):
         path = tmp_path / "bad.json.gz"
         with gzip.open(path, "wb") as handle:
             handle.write(b'{"book":"x"}')
@@ -152,12 +152,12 @@ class TestDatasets:
         header = library.header(book_id)
         corpus = library.corpus(book_id)
         assert corpus.book == book_id == header["book"]
-        assert len(corpus.tractates) == header["tractateCount"]
+        assert len(corpus.units) == header["unitCount"]
         assert corpus.license == header["license"]
 
     @pytest.mark.parametrize("book_id", [book.id for book in KNOWN_BOOKS])
-    def test_tractate_names_are_unique_within_the_book(self, book_id):
-        names = [t.he for t in library.corpus(book_id).tractates]
+    def test_unit_names_are_unique_within_the_book(self, book_id):
+        names = [t.he for t in library.corpus(book_id).units]
         assert len(set(names)) == len(names)
 
     @pytest.mark.parametrize("book_id", [book.id for book in KNOWN_BOOKS])
@@ -165,7 +165,7 @@ class TestDatasets:
         leftovers = re.compile(r"<[A-Za-z/]|&[A-Za-z#0-9]+;")
         dirty = [
             (t.he, segment.text[:40])
-            for t in library.corpus(book_id).tractates
+            for t in library.corpus(book_id).units
             for segment in t.segments
             if leftovers.search(segment.text)
         ]

@@ -10,11 +10,11 @@
  * placeholder's example text stay Hebrew too, in every locale, for the same
  * reason פסוק לשם's name chips do.
  *
- * Tractate and seder names *do* switch with the locale, using the English
- * names already carried on every match and in /api/tractates -- but only
- * for Hebrew/English. There is no third set of French tractate names to
+ * Unit and work names *do* switch with the locale, using the English
+ * names already carried on every match and in /api/units -- but only
+ * for Hebrew/English. There is no third set of French unit names to
  * fetch or invent, so the French UI falls back to the English name rather
- * than leave it in Hebrew alone; app.js's tractateName()/sederName()
+ * than leave it in Hebrew alone; app.js's unitName()/workName()
  * helpers are what apply that fallback.
  *
  * Loaded before app.js, which owns the interpolation and DOM wiring; this
@@ -51,8 +51,8 @@ var I18N = (function () {
       "stepper.less": "פחות",
       "stepper.more": "יותר",
 
-      "tractate.label": "חלק (אופציונלי)",
-      "tractate.all": "כל הספר",
+      "unit.label": "חלק (אופציונלי)",
+      "unit.all": "כל הספר",
       "book.label": "ספר",
 
       "howItWorks.title": "איך זה עובד?",
@@ -76,7 +76,6 @@ var I18N = (function () {
       "result.showingOf": "מציג {shown} מתוך {totalPhrase}",
       "result.total": { one: "תוצאה אחת", two: "שתי תוצאות", other: "{n} תוצאות" },
       "result.showFullParagraph": "הצג קטע מלא",
-      "error.code.unknown_tractate": "המסכת המבוקשת אינה קיימת",
       "matchKind.exact": "התאמה מדויקת",
       "matchKind.withPrefix": "עם אות שימוש",
       "matchKind.exactTag": "{n} מדויק",
@@ -169,8 +168,8 @@ var I18N = (function () {
       "stepper.less": "Less",
       "stepper.more": "More",
 
-      "tractate.label": "Part (optional)",
-      "tractate.all": "Whole book",
+      "unit.label": "Part (optional)",
+      "unit.all": "Whole book",
       "book.label": "Book",
 
       "howItWorks.title": "How does this work?",
@@ -194,7 +193,6 @@ var I18N = (function () {
       "result.showingOf": "Showing {shown} of {totalPhrase}",
       "result.total": { one: "1 result", other: "{n} results" },
       "result.showFullParagraph": "Show full paragraph",
-      "error.code.unknown_tractate": "That tractate doesn't exist",
       "matchKind.exact": "Exact match",
       "matchKind.withPrefix": "With attached prefix",
       "matchKind.exactTag": "{n} exact",
@@ -287,8 +285,8 @@ var I18N = (function () {
       "stepper.less": "Moins",
       "stepper.more": "Plus",
 
-      "tractate.label": "Partie (optionnel)",
-      "tractate.all": "Tout le livre",
+      "unit.label": "Partie (optionnel)",
+      "unit.all": "Tout le livre",
       "book.label": "Livre",
 
       "howItWorks.title": "Comment ça marche ?",
@@ -312,7 +310,6 @@ var I18N = (function () {
       "result.showingOf": "Affichage de {shown} sur {totalPhrase}",
       "result.total": { one: "1 résultat", other: "{n} résultats" },
       "result.showFullParagraph": "Afficher le passage complet",
-      "error.code.unknown_tractate": "Ce traité n'existe pas",
       "matchKind.exact": "Correspondance exacte",
       "matchKind.withPrefix": "Avec lettre de liaison",
       "matchKind.exactTag": "{n} exact",

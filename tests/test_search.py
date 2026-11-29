@@ -30,18 +30,18 @@ def client():
 
 class TestCorpus:
     def test_the_work_is_one_unit_titled_as_itself(self, corpus):
-        assert [t.en for t in corpus.tractates] == ["Kitzur Shulchan Arukh"]
+        assert [t.en for t in corpus.units] == ["Kitzur Shulchan Arukh"]
 
     def test_word_count_matches_the_committed_dataset(self, corpus):
         assert 150_000 < len(corpus) < 200_000
 
     def test_the_book_opens_at_siman_one(self, corpus):
-        kitzur = corpus.tractates[0]
+        kitzur = corpus.units[0]
         assert kitzur.citation(0) == "קיצור שלחן ערוך א:א"
         assert kitzur.citation_en(0) == "Kitzur Shulchan Arukh 1:1"
 
     def test_the_book_ends_at_siman_221(self, corpus):
-        kitzur = corpus.tractates[0]
+        kitzur = corpus.units[0]
         assert kitzur.ref_at(len(kitzur) - 1)[0] == 221
 
 
@@ -49,12 +49,12 @@ class TestTokenization:
     """The niqqud-fragmentation bug, guarded against regressing."""
 
     def test_a_vocalized_word_is_one_token(self, corpus):
-        kitzur = corpus.tractates[0]
+        kitzur = corpus.units[0]
         assert kitzur.tokens[0] == "שויתי"
         assert any(0x05B0 <= ord(ch) <= 0x05C7 for ch in kitzur.tokens_raw[0])
 
     def test_normalized_form_has_no_niqqud(self, corpus):
-        kitzur = corpus.tractates[0]
+        kitzur = corpus.units[0]
         assert not any(0x05B0 <= ord(ch) <= 0x05C7 for ch in kitzur.tokens[0])
 
 
@@ -68,16 +68,16 @@ class TestFindExactWord:
 
 class TestFindWithPrefix:
     def test_attached_prefixes_are_found(self, corpus):
-        found_words = {m.tractate.tokens[m.start] for m in find_with_prefix(corpus, "שבת")}
+        found_words = {m.unit.tokens[m.start] for m in find_with_prefix(corpus, "שבת")}
         assert {"לשבת", "בשבת", "ושבת"} <= found_words
 
     def test_exact_matches_are_excluded(self, corpus):
         """The two tiers never overlap: an exact hit isn't also a prefix hit."""
         matches = find_with_prefix(corpus, "שבת")
-        assert all(m.tractate.tokens[m.start] != "שבת" for m in matches)
+        assert all(m.unit.tokens[m.start] != "שבת" for m in matches)
 
     def test_a_word_that_merely_starts_with_the_query_is_not_matched(self, corpus):
-        found_words = {m.tractate.tokens[m.start] for m in find_with_prefix(corpus, "שבת")}
+        found_words = {m.unit.tokens[m.start] for m in find_with_prefix(corpus, "שבת")}
         assert "שבתות" not in found_words
 
 
@@ -86,7 +86,7 @@ class TestFindPhrase:
         matches = find_phrase(corpus, ("בית", "הכנסת"))
         assert len(matches) > 10
         for m in matches:
-            assert m.tractate.tokens[m.start : m.start + 2] == ["בית", "הכנסת"]
+            assert m.unit.tokens[m.start : m.start + 2] == ["בית", "הכנסת"]
 
     def test_phrase_length_is_reported(self, corpus):
         assert find_phrase(corpus, ("בית", "הכנסת"))[0].length == 2
@@ -99,15 +99,15 @@ class TestFindPhraseWithPrefix:
     def test_prefixed_first_word_is_found(self, corpus):
         matches = find_phrase_with_prefix(corpus, ("בית", "הכנסת"))
         assert len(matches) > 100
-        assert "לבית" in {m.tractate.tokens[m.start] for m in matches}
+        assert "לבית" in {m.unit.tokens[m.start] for m in matches}
 
     def test_second_word_still_must_match_exactly(self, corpus):
         for m in find_phrase_with_prefix(corpus, ("בית", "הכנסת")):
-            assert m.tractate.tokens[m.start + 1] == "הכנסת"
+            assert m.unit.tokens[m.start + 1] == "הכנסת"
 
     def test_exact_first_word_is_excluded(self, corpus):
         matches = find_phrase_with_prefix(corpus, ("בית", "הכנסת"))
-        assert all(m.tractate.tokens[m.start] != "בית" for m in matches)
+        assert all(m.unit.tokens[m.start] != "בית" for m in matches)
 
     def test_kind_is_with_prefix(self, corpus):
         matches = find_phrase_with_prefix(corpus, ("בית", "הכנסת"))
@@ -146,7 +146,7 @@ class TestKwicContext:
         query = Query.parse("שבת")
         result = search(corpus, [query], limit=1)
         r = result["groups"][0]["results"][0]
-        assert r["citation"].startswith(r["tractate"]["he"])
+        assert r["citation"].startswith(r["unit"]["he"])
         assert r["sefariaUrl"].startswith("https://www.sefaria.org/")
 
 
@@ -191,10 +191,10 @@ class TestMultiQuery:
         assert result["groups"][0]["query"] == "שבת"
         assert result["groups"][1]["query"] == "ברכה"
 
-    def test_tractate_filter_restricts_results(self, corpus):
+    def test_unit_filter_restricts_results(self, corpus):
         query = Query.parse("שבת")
         unfiltered = search(corpus, [query])["groups"][0]["total"]
-        filtered = search(corpus, [query], tractate_filter="קיצור שלחן ערוך")["groups"][0]["total"]
+        filtered = search(corpus, [query], unit_filter="קיצור שלחן ערוך")["groups"][0]["total"]
         assert 0 < filtered == unfiltered
 
 
@@ -202,7 +202,7 @@ class TestApi:
     def test_health(self, client):
         body = client.get("/api/health").json()
         assert body["status"] == "ok"
-        assert body["tractates"] == 1
+        assert body["units"] == 1
         assert body["license"] == "Public Domain"
 
     def test_health_reports_enabled_and_loaded_books(self, client):
@@ -221,7 +221,7 @@ class TestApi:
         kitzur = body["books"][0]
         assert kitzur["en"] == "Kitzur Shulchan Arukh"
         assert kitzur["citationScheme"] == "chapter"
-        assert kitzur["tractates"] == 1
+        assert kitzur["units"] == 1
         assert kitzur["license"] == "Public Domain"
         assert kitzur["loaded"] is True
         assert kitzur["group"] == {"id": "halakha", "he": "הלכה", "en": "Halakhah"}
@@ -235,7 +235,7 @@ class TestApi:
         "path",
         [
             "/api/search?q=שבת&book=nope",
-            "/api/tractates?book=nope",
+            "/api/units?book=nope",
             "/api/proximity?a=שבת&b=מלאכה&book=nope",
         ],
     )
@@ -254,9 +254,9 @@ class TestApi:
         assert first["book"] == "kitzur-shulchan-arukh"
         assert first["ref"] == [first["chapter"], first["section"]]
 
-    def test_tractates_endpoint(self, client):
-        body = client.get("/api/tractates").json()
-        assert [t["en"] for t in body["tractates"]] == ["Kitzur Shulchan Arukh"]
+    def test_units_endpoint(self, client):
+        body = client.get("/api/units").json()
+        assert [t["en"] for t in body["units"]] == ["Kitzur Shulchan Arukh"]
 
     def test_search_single_word(self, client):
         body = client.get("/api/search", params={"q": "שבת"}).json()
@@ -337,7 +337,7 @@ class TestOtherBooks:
     )
     def test_listed_with_its_scheme_and_license(self, client, book, units, license, scheme):
         listed = {b["id"]: b for b in client.get("/api/books").json()["books"]}[book]
-        assert (listed["tractates"], listed["license"], listed["citationScheme"]) == (
+        assert (listed["units"], listed["license"], listed["citationScheme"]) == (
             units,
             license,
             scheme,
@@ -374,7 +374,7 @@ class TestOtherBooks:
     def test_a_works_parts_can_be_filtered_by_name(self, client):
         body = client.get(
             "/api/search",
-            params={"q": "זריזות", "book": "mesillat-yesharim", "tractate": "מסילת ישרים, הקדמה"},
+            params={"q": "זריזות", "book": "mesillat-yesharim", "unit": "מסילת ישרים, הקדמה"},
         ).json()
         assert {r["citationEn"].split(" ")[2] for r in body["groups"][0]["results"]} == {
             "Introduction"

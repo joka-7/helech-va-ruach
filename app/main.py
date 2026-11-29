@@ -55,7 +55,7 @@ library = BookLibrary.from_environ(os.environ)
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     """Load and index the default book at boot, rather than on the first request."""
     corpus = library.corpus(library.default)
-    print(f"Loaded {len(corpus):,} tokens from {len(corpus.tractates)} tractates.")
+    print(f"Loaded {len(corpus):,} tokens from {len(corpus.units)} units.")
     yield
 
 
@@ -176,7 +176,7 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "words": len(corpus),
-        "tractates": len(corpus.tractates),
+        "units": len(corpus.units),
         "source": corpus.source,
         "license": corpus.license,
         "books": [book.id for book in library.books()],
@@ -202,7 +202,7 @@ def books_endpoint() -> dict[str, Any]:
                     "en": GROUPS[book.group][1],
                 },
                 "citationScheme": header["citationScheme"],
-                "tractates": header["tractateCount"],
+                "units": header["unitCount"],
                 "source": header["source"],
                 "textSource": header["textSource"],
                 "license": header["license"],
@@ -212,22 +212,22 @@ def books_endpoint() -> dict[str, Any]:
     return {"default": library.default, "books": books}
 
 
-@app.get("/api/tractates")
-def tractates_endpoint(
+@app.get("/api/units")
+def units_endpoint(
     book: str = Query(DEFAULT_BOOK, description="Book id; see /api/books"),
 ) -> dict[str, Any]:
-    """A book's tractate list, grouped by seder, for the UI's filter picker."""
+    """A book's unit list, grouped by work, for the UI's filter picker."""
     corpus = corpus_for(book)
     return {
-        "tractates": [
+        "units": [
             {
                 "he": t.he,
                 "en": t.en,
-                "sederHe": t.seder_he,
-                "sederEn": t.seder_en,
+                "workHe": t.work_he,
+                "workEn": t.work_en,
                 "words": len(t),
             }
-            for t in corpus.tractates
+            for t in corpus.units
         ]
     }
 
@@ -246,7 +246,7 @@ def search_endpoint(
     limit: int = Query(
         DEFAULT_LIMIT, description="Max results per group; clamped to the allowed range"
     ),
-    tractate: str | None = Query(None, description="Restrict to one tractate (Hebrew name)"),
+    unit: str | None = Query(None, description="Restrict to one unit (Hebrew name)"),
     book: str = Query(DEFAULT_BOOK, description="Book id to search; see /api/books"),
     offset: int = Query(
         0,
@@ -263,7 +263,7 @@ def search_endpoint(
         before=before,
         after=after,
         limit=limit,
-        tractate_filter=tractate,
+        unit_filter=unit,
         offset=offset,
     )
 
@@ -291,12 +291,12 @@ def proximity_endpoint(
     shown = pairs[:limit]
     results = []
     for pair in shown:
-        tr = pair["tractate"]
+        tr = pair["unit"]
         lo, hi = sorted((pair["posA"], pair["posB"]))
         results.append(
             {
                 "text": " ".join(tr.tokens_raw[lo : hi + 1]),
-                "tractate": {"he": tr.he, "en": tr.en},
+                "unit": {"he": tr.he, "en": tr.en},
                 "citation": tr.citation(lo),
                 "sefariaUrl": tr.sefaria_url(lo),
             }

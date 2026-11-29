@@ -458,7 +458,7 @@ body {
   color: var(--text-soft);
   white-space: nowrap;
 }
-.badge-tractate { background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
+.badge-unit { background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
 .badge a { color: inherit; text-decoration: underline; }
 
 .kwic {
@@ -1043,7 +1043,7 @@ body {
 .reader-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin-bottom: .6rem; }
 .reader-row { display: flex; align-items: center; gap: .5rem; min-width: 0; }
 .reader-controls .select { min-width: 0; }
-.reader-tractate { flex: 1 1 0; }
+.reader-unit { flex: 1 1 0; }
 .reader-daf { flex: 0 0 4.75rem; }
 .reader-views .seg { flex: 1 1 auto; }
 .reader-views { gap: .4rem; }

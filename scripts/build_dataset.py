@@ -231,8 +231,8 @@ def build_unit(unit: Unit, group_he: str, group_en: str) -> dict[str, Any] | Non
         "he": unit.he,
         "en": unit.en,
         "sefariaTitle": unit.en,
-        "seder": group_en,
-        "sederHe": group_he,
+        "work": group_en,
+        "workHe": group_he,
         "citationScheme": SCHEME_BY_DEPTH[depth],
         "sections": sections,
     }
@@ -292,16 +292,16 @@ def build_book(spec: BookSpec) -> dict[str, Any]:
         "textSource": spec.text_source,
         "license": data["license"],
         "versionTitle": version,
-        "tractateCount": len(units),
+        "unitCount": len(units),
         "wordCount": count_words(units),
-        "tractates": units,
+        "units": units,
     }
 
 
 def write_dataset(path: Path, dataset: dict[str, Any]) -> None:
     """Write ``dataset`` gzipped.
 
-    The header fields must stay ahead of ``tractates``: ``app.books.read_header``
+    The header fields must stay ahead of ``units``: ``app.books.read_header``
     reads them without parsing the whole file.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -310,7 +310,7 @@ def write_dataset(path: Path, dataset: dict[str, Any]) -> None:
         handle.write(payload)
     size_mb = path.stat().st_size / 1024 / 1024
     print(
-        f"\nWrote {path}: {dataset['tractateCount']} units, "
+        f"\nWrote {path}: {dataset['unitCount']} units, "
         f"{dataset['wordCount']:,} words, {size_mb:.2f} MB gzipped",
         file=sys.stderr,
     )

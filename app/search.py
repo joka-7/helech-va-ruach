@@ -27,7 +27,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from .corpus import Corpus, Tractate
+from .corpus import Corpus, Unit
 from .hebrew import has_hebrew, words
 
 DEFAULT_LIMIT = 50
@@ -64,7 +64,7 @@ class Query:
 class Match:
     """One place in the corpus where a query matched."""
 
-    tractate: Tractate
+    unit: Unit
     start: int  # token position, inclusive
     length: int  # number of tokens the match itself spans
     kind: str  # "exact" | "withPrefix"
@@ -75,8 +75,8 @@ class Match:
 
 def find_exact_word(corpus: Corpus, word_norm: str) -> list[Match]:
     return [
-        Match(tractate=tr, start=pos, length=1, kind="exact")
-        for tr in corpus.tractates
+        Match(unit=tr, start=pos, length=1, kind="exact")
+        for tr in corpus.units
         for pos in tr.by_word.get(word_norm, [])
     ]
 
@@ -84,16 +84,14 @@ def find_exact_word(corpus: Corpus, word_norm: str) -> list[Match]:
 def find_with_prefix(corpus: Corpus, word_norm: str) -> list[Match]:
     """Words that end with the query but aren't the query outright.
 
-    A linear scan over each tractate's distinct vocabulary (tens of thousands
+    A linear scan over each unit's distinct vocabulary (tens of thousands
     of words, not the ~1.9M-token corpus itself) -- measured at ~18ms across
     the whole corpus for a real query, fast enough to run inline.
     """
     matches: list[Match] = []
-    for tr in corpus.tractates:
+    for tr in corpus.units:
         for _, positions in tr.by_word.suffix_matches(word_norm):
-            matches.extend(
-                Match(tractate=tr, start=p, length=1, kind="withPrefix") for p in positions
-            )
+            matches.extend(Match(unit=tr, start=p, length=1, kind="withPrefix") for p in positions)
     return matches
 
 
@@ -101,7 +99,7 @@ def find_phrase(corpus: Corpus, words_norm: tuple[str, ...]) -> list[Match]:
     """Consecutive-word matches for a multi-word query, first word exact."""
     first, rest = words_norm[0], words_norm[1:]
     matches = []
-    for tr in corpus.tractates:
+    for tr in corpus.units:
         for pos in tr.by_word.get(first, []):
             end = pos + len(words_norm)
             if end > len(tr):
@@ -109,7 +107,7 @@ def find_phrase(corpus: Corpus, words_norm: tuple[str, ...]) -> list[Match]:
             if all(
                 tr.tokens[pos + offset] == rest[offset - 1] for offset in range(1, len(words_norm))
             ):
-                matches.append(Match(tractate=tr, start=pos, length=len(words_norm), kind="exact"))
+                matches.append(Match(unit=tr, start=pos, length=len(words_norm), kind="exact"))
     return matches
 
 
@@ -119,13 +117,13 @@ def find_phrase_with_prefix(corpus: Corpus, words_norm: tuple[str, ...]) -> list
     Same "ends with" clitic rule as :func:`find_with_prefix`, applied only
     to the phrase's first word -- every word after it still has to match
     exactly, the same way :func:`find_phrase` requires. A linear scan over
-    each tractate's distinct vocabulary, same cost profile as
+    each unit's distinct vocabulary, same cost profile as
     :func:`find_with_prefix` (tens of thousands of words, not the whole
     corpus), with a phrase check tacked on per candidate position.
     """
     first, rest = words_norm[0], words_norm[1:]
     matches = []
-    for tr in corpus.tractates:
+    for tr in corpus.units:
         for _, positions in tr.by_word.suffix_matches(first):
             for pos in positions:
                 end = pos + len(words_norm)
@@ -136,7 +134,7 @@ def find_phrase_with_prefix(corpus: Corpus, words_norm: tuple[str, ...]) -> list
                     for offset in range(1, len(words_norm))
                 ):
                     matches.append(
-                        Match(tractate=tr, start=pos, length=len(words_norm), kind="withPrefix")
+                        Match(unit=tr, start=pos, length=len(words_norm), kind="withPrefix")
                     )
     return matches
 
@@ -146,10 +144,10 @@ def find_phrase_with_prefix(corpus: Corpus, words_norm: tuple[str, ...]) -> list
 
 def find_proximity(corpus: Corpus, word_a: str, word_b: str, within: int) -> list[dict[str, Any]]:
     """Pairs of positions where ``word_a`` and ``word_b`` occur within
-    ``within`` tokens of each other, in the same tractate, either order.
+    ``within`` tokens of each other, in the same unit, either order.
     """
     results: list[dict[str, Any]] = []
-    for tr in corpus.tractates:
+    for tr in corpus.units:
         positions_a = tr.by_word.get(word_a)
         positions_b = tr.by_word.get(word_b)
         if not positions_a or not positions_b:
@@ -157,7 +155,7 @@ def find_proximity(corpus: Corpus, word_a: str, word_b: str, within: int) -> lis
         for pa in positions_a:
             for pb in positions_b:
                 if pa != pb and abs(pa - pb) <= within:
-                    results.append({"tractate": tr, "posA": pa, "posB": pb})
+                    results.append({"unit": tr, "posA": pa, "posB": pb})
     return results
 
 
@@ -166,7 +164,7 @@ def find_proximity(corpus: Corpus, word_a: str, word_b: str, within: int) -> lis
 
 def serialize_match(corpus: Corpus, match: Match, before: int, after: int) -> dict[str, Any]:
     """Shape one match into a KWIC result: context, citation, deep link."""
-    tr = match.tractate
+    tr = match.unit
     start, end = match.start, match.start + match.length
 
     context_before = " ".join(tr.tokens_raw[max(0, start - before) : start])
@@ -181,8 +179,8 @@ def serialize_match(corpus: Corpus, match: Match, before: int, after: int) -> di
         "before": context_before,
         "match": matched_text,
         "after": context_after,
-        "tractate": {"he": tr.he, "en": tr.en},
-        "seder": {"he": tr.seder_he, "en": tr.seder_en},
+        "unit": {"he": tr.he, "en": tr.en},
+        "work": {"he": tr.work_he, "en": tr.work_en},
         "ref": list(tr.ref_at(start)),
         **tr.ref_fields(start),
         "citation": tr.citation(start),
@@ -201,7 +199,7 @@ def search_one(
     before: int,
     after: int,
     limit: int,
-    tractate_filter: str | None = None,
+    unit_filter: str | None = None,
     offset: int = 0,
 ) -> dict[str, Any]:
     """Run one query (a word or a phrase) and shape its result group.
@@ -222,8 +220,8 @@ def search_one(
         word = query.words_norm[0]
         matches = find_exact_word(corpus, word) + find_with_prefix(corpus, word)
 
-    if tractate_filter:
-        matches = [m for m in matches if m.tractate.he == tractate_filter]
+    if unit_filter:
+        matches = [m for m in matches if m.unit.he == unit_filter]
 
     # Exact matches first, then attached-prefix forms; stable within each tier
     # so results read in a consistent order across repeated searches.
@@ -247,7 +245,7 @@ def search(
     before: int = DEFAULT_CONTEXT,
     after: int = DEFAULT_CONTEXT,
     limit: int = DEFAULT_LIMIT,
-    tractate_filter: str | None = None,
+    unit_filter: str | None = None,
     offset: int = 0,
 ) -> dict[str, Any]:
     """Run every comma-separated query independently (OR)."""
@@ -259,6 +257,6 @@ def search(
         "before": before,
         "after": after,
         "groups": [
-            search_one(corpus, q, before, after, limit, tractate_filter, offset) for q in queries
+            search_one(corpus, q, before, after, limit, unit_filter, offset) for q in queries
         ],
     }

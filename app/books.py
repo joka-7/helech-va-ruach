@@ -24,9 +24,9 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DEFAULT_BOOK = "kitzur-shulchan-arukh"
 
 # The dataset file writes its descriptive fields first and its (large)
-# "tractates" list last, so everything up to this marker is a complete JSON
+# "units" list last, so everything up to this marker is a complete JSON
 # object once closed -- enough to describe a book without loading it.
-_HEADER_END = b',"tractates":'
+_HEADER_END = b',"units":'
 _HEADER_READ_BYTES = 4096
 
 
@@ -89,17 +89,17 @@ def read_header(path: Path) -> dict[str, Any]:
         path: A dataset written by ``scripts/build_dataset.py``.
 
     Returns:
-        Every field that precedes the ``tractates`` list.
+        Every field that precedes the ``units`` list.
 
     Raises:
         BookConfigError: If the file does not start with a header followed by
-            ``tractates``.
+            ``units``.
     """
     with gzip.open(path, "rb") as handle:
         head = handle.read(_HEADER_READ_BYTES)
     end = head.find(_HEADER_END)
     if end < 0:
-        raise BookConfigError(f"{path}: no dataset header found ahead of 'tractates'")
+        raise BookConfigError(f"{path}: no dataset header found ahead of 'units'")
     header: dict[str, Any] = json.loads(head[:end] + b"}")
     return header
 

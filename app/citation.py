@@ -8,7 +8,7 @@ and never looks inside a ``Ref``, so a book numbered differently only
 needs its own scheme.
 
 Refs are stored packed, one ``int`` per paragraph, in an ``array.array("Q")``
-(see ``Tractate.segment_refs``): up to four 16-bit parts.
+(see ``Unit.segment_refs``): up to four 16-bit parts.
 """
 
 from __future__ import annotations
@@ -64,11 +64,11 @@ class CitationScheme(Protocol):
         """Number of parts in this scheme's ``Ref``."""
         ...
 
-    def hebrew(self, tractate_he: str, ref: Ref) -> str:
+    def hebrew(self, unit_he: str, ref: Ref) -> str:
         """The printed citation, e.g. ``ברכות ב.``."""
         ...
 
-    def english(self, tractate_en: str, ref: Ref) -> str:
+    def english(self, unit_en: str, ref: Ref) -> str:
         """The English citation, e.g. ``Berakhot 2a``."""
         ...
 
@@ -98,13 +98,13 @@ class ChapterScheme:
     def arity(self) -> int:
         return self._arity
 
-    def hebrew(self, tractate_he: str, ref: Ref) -> str:
+    def hebrew(self, unit_he: str, ref: Ref) -> str:
         chapter, section = ref[:2]
-        return f"{tractate_he} {he_number(chapter)}:{he_number(section)}"
+        return f"{unit_he} {he_number(chapter)}:{he_number(section)}"
 
-    def english(self, tractate_en: str, ref: Ref) -> str:
+    def english(self, unit_en: str, ref: Ref) -> str:
         chapter, section = ref[:2]
-        return f"{tractate_en} {chapter}:{section}"
+        return f"{unit_en} {chapter}:{section}"
 
     def sefaria_url(self, sefaria_title: str, ref: Ref) -> str:
         return f"https://www.sefaria.org/{sefaria_title.replace(' ', '_')}." + ".".join(
@@ -126,11 +126,11 @@ class SectionScheme:
     def arity(self) -> int:
         return 1
 
-    def hebrew(self, tractate_he: str, ref: Ref) -> str:
-        return f"{tractate_he} {he_number(ref[0])}"
+    def hebrew(self, unit_he: str, ref: Ref) -> str:
+        return f"{unit_he} {he_number(ref[0])}"
 
-    def english(self, tractate_en: str, ref: Ref) -> str:
-        return f"{tractate_en} {ref[0]}"
+    def english(self, unit_en: str, ref: Ref) -> str:
+        return f"{unit_en} {ref[0]}"
 
     def sefaria_url(self, sefaria_title: str, ref: Ref) -> str:
         return f"https://www.sefaria.org/{sefaria_title.replace(' ', '_')}.{ref[0]}"
