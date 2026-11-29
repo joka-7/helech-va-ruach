@@ -277,20 +277,24 @@ class Corpus:
         self.license: str = dataset["license"]
         self.word_count: int = dataset["wordCount"]
 
-        scheme_name = dataset["citationScheme"]
-        if scheme_name not in CITATION_SCHEMES:
-            raise ValueError(f"unknown citation scheme {scheme_name!r}")
-        scheme = CITATION_SCHEMES[scheme_name]
+        self.scheme_name: str = dataset["citationScheme"]
+        if self.scheme_name not in CITATION_SCHEMES:
+            raise ValueError(f"unknown citation scheme {self.scheme_name!r}")
 
         self.tractates: list[Tractate] = []
         for entry in dataset["tractates"]:
+            # A unit may be cited differently from its book (an introduction has one
+            # level of numbering, the body two), so the scheme can be set per unit.
+            unit_scheme = entry.get("citationScheme", self.scheme_name)
+            if unit_scheme not in CITATION_SCHEMES:
+                raise ValueError(f"{entry['en']}: unknown citation scheme {unit_scheme!r}")
             tractate = Tractate(
                 entry["he"],
                 entry["en"],
                 entry["sederHe"],
                 entry["seder"],
                 entry["sefariaTitle"],
-                scheme,
+                CITATION_SCHEMES[unit_scheme],
                 entry.get("license", self.license),  # a tractate may be licensed apart
             )
             for section in entry["sections"]:

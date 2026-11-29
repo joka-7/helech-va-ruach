@@ -2,7 +2,14 @@
 
 import pytest
 
-from app.citation import CITATION_SCHEMES, ChapterScheme, DafScheme, pack_ref, unpack_ref
+from app.citation import (
+    CITATION_SCHEMES,
+    ChapterScheme,
+    DafScheme,
+    SectionScheme,
+    pack_ref,
+    unpack_ref,
+)
 
 
 class TestPackRef:
@@ -146,3 +153,23 @@ class TestFolioCommentScheme:
     def test_rejects_an_arity_it_has_no_meaning_for(self, arity):
         with pytest.raises(ValueError):
             DafScheme(arity)
+
+
+class TestSectionScheme:
+    scheme = SectionScheme()
+
+    def test_cites_a_single_running_number(self):
+        assert self.scheme.arity == 1
+        assert self.scheme.hebrew("מסילת ישרים, הקדמה", (43,)) == "מסילת ישרים, הקדמה מ״ג"
+        assert self.scheme.english("Mesillat Yesharim, Introduction", (43,)) == (
+            "Mesillat Yesharim, Introduction 43"
+        )
+
+    def test_links_to_the_section_on_sefaria(self):
+        assert self.scheme.sefaria_url("Mesillat Yesharim, Introduction", (43,)) == (
+            "https://www.sefaria.org/Mesillat_Yesharim,_Introduction.43"
+        )
+
+    def test_describes_the_ref_and_is_registered(self):
+        assert self.scheme.fields((43,)) == {"section": 43}
+        assert isinstance(CITATION_SCHEMES["section"], SectionScheme)

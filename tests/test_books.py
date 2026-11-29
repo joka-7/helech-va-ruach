@@ -18,16 +18,16 @@ from app.books import (
 )
 from app.main import library
 
-BAVLI = KNOWN_BOOKS[0]
-MISSING_FILE = Book("ghost", "רוח", "Ghost", "does-not-exist.json.gz")
+KITZUR = KNOWN_BOOKS[0]
+MISSING_FILE = Book("ghost", "רוח", "Ghost", "does-not-exist.json.gz", "mussar")
 
 
 class TestReadHeader:
     def test_reads_the_real_datasets_descriptive_fields_without_its_tractates(self):
-        header = read_header(BAVLI.data_path)
-        assert header["book"] == "bavli"
-        assert header["citationScheme"] == "daf"
-        assert header["tractateCount"] == 37
+        header = read_header(KITZUR.data_path)
+        assert header["book"] == "kitzur-shulchan-arukh"
+        assert header["citationScheme"] == "chapter"
+        assert header["tractateCount"] == 1
         assert "tractates" not in header
 
     def test_rejects_a_file_with_no_header_ahead_of_tractates(self, tmp_path):
@@ -43,9 +43,9 @@ class TestBookLibraryConfiguration:
         ("enabled", "default"),
         [
             ([], DEFAULT_BOOK),  # nothing enabled
-            ([BAVLI, BAVLI], DEFAULT_BOOK),  # a book listed twice
-            ([BAVLI], "mishnah"),  # default is not among the enabled books
-            ([BAVLI, MISSING_FILE], DEFAULT_BOOK),  # data file is missing
+            ([KITZUR, KITZUR], DEFAULT_BOOK),  # a book listed twice
+            ([KITZUR], "kuzari"),  # default is not among the enabled books
+            ([KITZUR, MISSING_FILE], DEFAULT_BOOK),  # data file is missing
         ],
     )
     def test_rejects_an_invalid_set_of_books(self, enabled, default):
@@ -55,14 +55,17 @@ class TestBookLibraryConfiguration:
     @pytest.mark.parametrize(
         ("environ", "expected_ids"),
         [
-            ({}, ["bavli"]),
-            ({"ENABLED_BOOKS": "bavli"}, ["bavli"]),
-            ({"ENABLED_BOOKS": " bavli , "}, ["bavli"]),
+            ({}, ["kitzur-shulchan-arukh"]),
+            ({"ENABLED_BOOKS": "kitzur-shulchan-arukh"}, ["kitzur-shulchan-arukh"]),
+            ({"ENABLED_BOOKS": " kitzur-shulchan-arukh , "}, ["kitzur-shulchan-arukh"]),
             (
-                {"ENABLED_BOOKS": "bavli,yerushalmi,mishnah,tosefta,rashi"},
-                ["bavli", "yerushalmi", "mishnah", "tosefta", "rashi"],
+                {"ENABLED_BOOKS": "kitzur-shulchan-arukh,mesillat-yesharim,kuzari"},
+                ["kitzur-shulchan-arukh", "mesillat-yesharim", "kuzari"],
             ),
-            ({"ENABLED_BOOKS": "mishnah,bavli"}, ["mishnah", "bavli"]),  # order is kept
+            (
+                {"ENABLED_BOOKS": "kuzari,kitzur-shulchan-arukh"},
+                ["kuzari", "kitzur-shulchan-arukh"],
+            ),
         ],
     )
     def test_from_environ_reads_enabled_books(self, environ, expected_ids):
@@ -70,7 +73,7 @@ class TestBookLibraryConfiguration:
         assert [book.id for book in library.books()] == expected_ids
         assert library.default == DEFAULT_BOOK
 
-    @pytest.mark.parametrize("value", ["nope", "bavli,nope", ""])
+    @pytest.mark.parametrize("value", ["nope", "kuzari,nope", ""])
     def test_from_environ_rejects_unknown_or_empty_values(self, value):
         with pytest.raises(BookConfigError):
             BookLibrary.from_environ({"ENABLED_BOOKS": value})
@@ -78,31 +81,16 @@ class TestBookLibraryConfiguration:
 
 class TestBookLibraryLookup:
     def test_unknown_book_raises(self):
-        library = BookLibrary([BAVLI])
+        library = BookLibrary([KITZUR])
         with pytest.raises(UnknownBookError):
             library.book("nope")
         with pytest.raises(UnknownBookError):
             library.corpus("nope")
 
     def test_header_describes_a_book_without_loading_it(self):
-        library = BookLibrary([BAVLI])
-        assert library.header("bavli")["license"] == "CC-BY-NC"
-        assert not library.is_loaded("bavli")
-
-
-class TestBookLibraryCommentary:
-    RASHI = next(b for b in KNOWN_BOOKS if b.id == "rashi")
-
-    def test_finds_the_enabled_book_that_comments_on_another(self):
-        library = BookLibrary([BAVLI, self.RASHI])
-        assert library.commentary_for("bavli") is self.RASHI
-
-    @pytest.mark.parametrize("enabled", [[BAVLI], [BAVLI, RASHI]])
-    def test_a_book_nothing_comments_on_has_none(self, enabled):
-        assert BookLibrary(enabled).commentary_for("rashi") is None
-
-    def test_a_commentary_that_is_not_enabled_is_not_offered(self):
-        assert BookLibrary([BAVLI]).commentary_for("bavli") is None
+        library = BookLibrary([KITZUR])
+        assert library.header("kitzur-shulchan-arukh")["license"] == "Public Domain"
+        assert not library.is_loaded("kitzur-shulchan-arukh")
 
 
 class TestBookLibraryLoading:
@@ -114,14 +102,14 @@ class TestBookLibraryLoading:
             return object()
 
         monkeypatch.setattr(books_module, "load_corpus", fake_load)
-        library = BookLibrary([BAVLI])
-        assert not library.is_loaded("bavli")
+        library = BookLibrary([KITZUR])
+        assert not library.is_loaded("kitzur-shulchan-arukh")
 
-        first = library.corpus("bavli")
+        first = library.corpus("kitzur-shulchan-arukh")
 
-        assert library.is_loaded("bavli")
-        assert library.corpus("bavli") is first
-        assert loads == [BAVLI.data_path]
+        assert library.is_loaded("kitzur-shulchan-arukh")
+        assert library.corpus("kitzur-shulchan-arukh") is first
+        assert loads == [KITZUR.data_path]
 
     def test_simultaneous_first_requests_load_the_book_once(self, monkeypatch):
         entered = threading.Event()
@@ -135,13 +123,13 @@ class TestBookLibraryLoading:
             return object()
 
         monkeypatch.setattr(books_module, "load_corpus", slow_load)
-        library = BookLibrary([BAVLI])
+        library = BookLibrary([KITZUR])
         start = threading.Barrier(5)
         seen = []
 
         def request():
             start.wait()
-            seen.append(library.corpus("bavli"))
+            seen.append(library.corpus("kitzur-shulchan-arukh"))
 
         threads = [threading.Thread(target=request) for _ in range(4)]
         for thread in threads:
@@ -182,12 +170,3 @@ class TestDatasets:
             if leftovers.search(segment.text)
         ]
         assert dirty == []
-
-
-class TestRashi:
-    def test_the_one_tractate_under_another_license_carries_it_and_the_rest_do_not(self):
-        corpus = library.corpus("rashi")
-        assert len(corpus.tractates) == 36
-        assert "omitted" not in library.header("rashi")
-        by_license = {t.en: t.license for t in corpus.tractates if t.license != corpus.license}
-        assert by_license == {"Rashi on Sanhedrin": "CC-BY-SA"}

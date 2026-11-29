@@ -26,28 +26,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from . import ai
 from .books import DEFAULT_BOOK, BookLibrary, UnknownBookError
-from .commentary import NoCommentaryError, UnknownTractateError, commentary_for_page
-from .commentary_store import CommentaryStores, UnknownCommentaryError
 from .corpus import Corpus
-from .dafyomi import FIRST_SUPPORTED_DAY, month_days
-from .mishnah_commentary import (
-    MishnahCommentaryStores,
-    UnknownMishnahCommentaryError,
-    mishnah_commentary_on_chapter,
-)
-from .mishnayomi import FIRST_SUPPORTED_DAY as MISHNA_FIRST_DAY
-from .mishnayomi import month_days as mishna_month_days
-from .reader import (
-    NotChapteredBookError,
-    NotPagedBookError,
-    PageNotFoundError,
-    TractateNotFoundError,
-    chapter_numbers,
-    chapter_text,
-    page_json,
-    page_range,
-    page_text,
-)
 from .search import (
     DEFAULT_CONTEXT,
     DEFAULT_LIMIT,
@@ -70,8 +49,6 @@ MAX_QUERIES = 5
 # Built at import, so a bad ENABLED_BOOKS or a missing data file stops the
 # server at startup rather than failing a visitor's request.
 library = BookLibrary.from_environ(os.environ)
-commentary_stores = CommentaryStores.from_environ(os.environ)
-mishnah_commentary_stores = MishnahCommentaryStores.from_environ(os.environ)
 
 
 @asynccontextmanager
@@ -83,9 +60,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="Shas Radar",
+    title="הלך ורוח (Helech va-Ruach)",
     description=(
-        "Search the Babylonian Talmud for words, names, and phrases with surrounding context."
+        "Search halakhah, mussar and Jewish thought for words, names, and phrases "
+        "with surrounding context."
     ),
     version="1.0.0",
     lifespan=lifespan,
@@ -103,7 +81,7 @@ app = FastAPI(
 # Override in the Render dashboard (ALLOWED_ORIGINS, comma-separated) when the
 # frontend moves to a custom domain.
 DEFAULT_ALLOWED_ORIGINS = (
-    "https://shas-radar.vercel.app,http://localhost:3000,http://127.0.0.1:3000"
+    "https://helech-va-ruach.vercel.app,http://localhost:3000,http://127.0.0.1:3000"
 )
 
 ALLOWED_ORIGINS = [
@@ -118,7 +96,7 @@ app.add_middleware(
     # Vercel gives every branch and every deploy its own preview hostname, so
     # those can't be listed one by one. Anchored at both ends, and to this
     # project's name, so it matches this app's previews and nothing else.
-    allow_origin_regex=r"https://shas-radar-[a-z0-9-]+\.vercel\.app",
+    allow_origin_regex=r"https://helech-va-ruach-[a-z0-9-]+\.vercel\.app",
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type"],
     allow_credentials=False,
@@ -207,56 +185,6 @@ def health() -> dict[str, Any]:
     }
 
 
-def commentaries_on(book_id: str) -> list[dict[str, str]]:
-    """Every enabled commentary on a book's pages, the searchable one (Rashi) first."""
-    listed = [
-        {"id": searchable.id, "he": searchable.he, "en": searchable.en}
-        for searchable in [library.commentary_for(book_id)]
-        if searchable
-    ]
-    stored = [
-        {"id": info.id, "he": info.he, "en": info.en}
-        for info in commentary_stores.for_book(book_id)
-    ]
-    # The Mishnah's own commentaries are keyed by chapter and mishna, not by page.
-    if book_id == "mishnah":
-        stored += [
-            {"id": info.id, "he": info.he, "en": info.en}
-            for info in mishnah_commentary_stores.infos()
-        ]
-    return listed + stored
-
-
-@app.get("/api/mishnah-commentary")
-def mishnah_commentary_endpoint(
-    tractate: str = Query(..., description="Tractate of the Mishnah, by Hebrew name"),
-    chapter: int = Query(..., ge=1, le=65535, description="Chapter number"),
-    commentary: str = Query(..., description="Which commentary, from /api/books"),
-) -> dict[str, Any]:
-    """A commentary's comments on each mishna of one chapter of the Mishnah."""
-    try:
-        found = mishnah_commentary_on_chapter(
-            library, mishnah_commentary_stores, commentary, tractate, chapter
-        )
-    except UnknownMishnahCommentaryError:
-        raise HTTPException(
-            status_code=400, detail=error("unknown_commentary", "הפירוש המבוקש אינו קיים")
-        ) from None
-    except UnknownBookError:
-        raise HTTPException(
-            status_code=400, detail=error("unknown_book", "הספר המבוקש אינו קיים")
-        ) from None
-    except TractateNotFoundError:
-        raise HTTPException(
-            status_code=400, detail=error("unknown_tractate", "המסכת המבוקשת אינה קיימת")
-        ) from None
-    except NotChapteredBookError:
-        raise HTTPException(
-            status_code=400, detail=error("not_chaptered", "הספר אינו ממוספר לפי פרקים")
-        ) from None
-    return found.as_dict()
-
-
 @app.get("/api/books")
 def books_endpoint() -> dict[str, Any]:
     """The enabled books and what each one is, without loading any of them."""
@@ -274,104 +202,9 @@ def books_endpoint() -> dict[str, Any]:
                 "textSource": header["textSource"],
                 "license": header["license"],
                 "loaded": library.is_loaded(book.id),
-                "commentary": commentary.id
-                if (commentary := library.commentary_for(book.id))
-                else None,
-                "commentaries": commentaries_on(book.id),
             }
         )
     return {"default": library.default, "books": books}
-
-
-@app.get("/api/commentary")
-def commentary_endpoint(
-    tractate: str = Query(..., description="Tractate of the book, by Hebrew name"),
-    daf: int = Query(..., ge=1, le=65535, description="Page number"),
-    amud: Literal["a", "b"] = Query(..., description="Side of the page"),
-    book: str = Query(DEFAULT_BOOK, description="The book whose page it is; see /api/books"),
-    commentary: str | None = Query(
-        None, description="Which commentary, from /api/books; Rashi when omitted"
-    ),
-) -> dict[str, Any]:
-    """A commentary (Rashi, unless another is named) on one page of a book."""
-    try:
-        page = commentary_for_page(
-            library, commentary_stores, book, tractate, daf, 0 if amud == "a" else 1, commentary
-        )
-    except UnknownCommentaryError:
-        raise HTTPException(
-            status_code=400, detail=error("unknown_commentary", "הפירוש המבוקש אינו קיים")
-        ) from None
-    except UnknownBookError:
-        raise HTTPException(
-            status_code=400, detail=error("unknown_book", "הספר המבוקש אינו קיים")
-        ) from None
-    except NoCommentaryError:
-        raise HTTPException(
-            status_code=400, detail=error("no_commentary", "אין פירוש זמין לספר זה")
-        ) from None
-    except UnknownTractateError:
-        raise HTTPException(
-            status_code=400, detail=error("unknown_tractate", "המסכת המבוקשת אינה קיימת")
-        ) from None
-    return page.as_dict()
-
-
-@app.get("/api/daf")
-def daf_endpoint(
-    tractate: str = Query(..., description="Tractate of the book, by Hebrew name"),
-    daf: int = Query(..., ge=1, le=65535, description="Page number"),
-    amud: Literal["a", "b"] = Query(..., description="Side of the page"),
-    book: str = Query(DEFAULT_BOOK, description="The book to read; see /api/books"),
-) -> dict[str, Any]:
-    """The text of one page of a book, for reading it straight through."""
-    try:
-        page = page_text(library, book, tractate, daf, 0 if amud == "a" else 1)
-    except UnknownBookError:
-        raise HTTPException(
-            status_code=400, detail=error("unknown_book", "הספר המבוקש אינו קיים")
-        ) from None
-    except TractateNotFoundError:
-        raise HTTPException(
-            status_code=400, detail=error("unknown_tractate", "המסכת המבוקשת אינה קיימת")
-        ) from None
-    except NotPagedBookError:
-        raise HTTPException(
-            status_code=400, detail=error("not_paged", "הספר אינו ממוספר לפי דפים")
-        ) from None
-    except PageNotFoundError:
-        raise HTTPException(
-            status_code=400, detail=error("page_not_found", "אין טקסט בעמוד המבוקש")
-        ) from None
-    return page.as_dict()
-
-
-@app.get("/api/mishnah")
-def mishnah_endpoint(
-    tractate: str = Query(..., description="Tractate of the book, by Hebrew name"),
-    chapter: int = Query(..., ge=1, le=65535, description="Chapter number"),
-    book: str = Query("mishnah", description="The book to read; see /api/books"),
-) -> dict[str, Any]:
-    """The text of one chapter of the Mishnah, for reading it straight through."""
-    try:
-        page = chapter_text(library, book, tractate, chapter)
-    except UnknownBookError:
-        raise HTTPException(
-            status_code=400, detail=error("unknown_book", "הספר המבוקש אינו קיים")
-        ) from None
-    except TractateNotFoundError:
-        raise HTTPException(
-            status_code=400, detail=error("unknown_tractate", "המסכת המבוקשת אינה קיימת")
-        ) from None
-    except NotChapteredBookError:
-        raise HTTPException(
-            status_code=400, detail=error("not_chaptered", "הספר אינו ממוספר לפי פרקים")
-        ) from None
-    except PageNotFoundError:
-        raise HTTPException(
-            status_code=400, detail=error("page_not_found", "אין טקסט בפרק המבוקש")
-        ) from None
-    return page.as_dict()
 
 
 @app.get("/api/tractates")
@@ -388,86 +221,9 @@ def tractates_endpoint(
                 "sederHe": t.seder_he,
                 "sederEn": t.seder_en,
                 "words": len(t),
-                "chapters": len(chapter_numbers(t)) or None,
-                "pageRange": (
-                    {"first": page_json(pages[0]), "last": page_json(pages[1])}
-                    if (pages := page_range(t))
-                    else None
-                ),
             }
             for t in corpus.tractates
         ]
-    }
-
-
-@app.get("/api/dafyomi")
-def dafyomi_endpoint(
-    month: str = Query(
-        ..., pattern=r"^\d{4}-(0[1-9]|1[0-2])$", description="The Gregorian month, YYYY-MM"
-    ),
-) -> dict[str, Any]:
-    """The Daf Yomi of every day of a month, for the calendar."""
-    year, number = (int(part) for part in month.split("-"))
-    try:
-        days = month_days(year, number)
-    except ValueError:
-        raise HTTPException(
-            status_code=400,
-            detail=error("month_out_of_range", f"החישוב זמין מ-{FIRST_SUPPORTED_DAY}"),
-        ) from None
-    bavli = library.corpus(DEFAULT_BOOK)
-    return {
-        "month": month,
-        "days": [
-            {
-                "date": day.date.isoformat(),
-                "tractate": {"he": day.tractate.he, "en": day.tractate.en},
-                "daf": day.daf,
-                # Shekalim, Kinnim and Middot are in the cycle but are not Bavli pages here.
-                "inBavli": bavli.tractate_by_name(day.tractate.he) is not None,
-            }
-            for day in days
-        ],
-    }
-
-
-@app.get("/api/mishnayomi")
-def mishnayomi_endpoint(
-    month: str = Query(
-        ..., pattern=r"^\d{4}-(0[1-9]|1[0-2])$", description="The Gregorian month, YYYY-MM"
-    ),
-) -> dict[str, Any]:
-    """The Mishna Yomi of every day of a month, for the calendar."""
-    year, number = (int(part) for part in month.split("-"))
-    try:
-        days = mishna_month_days(year, number)
-        corpus = library.corpus("mishnah")
-    except UnknownBookError:
-        raise HTTPException(
-            status_code=400, detail=error("unknown_book", "הספר המבוקש אינו קיים")
-        ) from None
-    except ValueError:
-        raise HTTPException(
-            status_code=400,
-            detail=error("month_out_of_range", f"החישוב זמין מ-{MISHNA_FIRST_DAY}"),
-        ) from None
-    names = {t.en.removeprefix("Mishnah "): {"he": t.he, "en": t.en} for t in corpus.tractates}
-    return {
-        "month": month,
-        "days": [
-            {
-                "date": day.date.isoformat(),
-                "mishnayot": [
-                    {
-                        "tractate": names[ref.tractate],
-                        "chapter": ref.chapter,
-                        "mishnah": ref.mishnah,
-                    }
-                    for ref in day.mishnayot
-                ],
-            }
-            for day in days
-        ],
     }
 
 

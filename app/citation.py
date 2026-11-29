@@ -162,7 +162,32 @@ class ChapterScheme:
         return dict(zip(("chapter", "section", "segment"), ref, strict=False))
 
 
+class SectionScheme:
+    """A single running number: ``(section,)``.
+
+    For a unit with one level of numbering, such as an introduction whose
+    paragraphs are cited by their position alone.
+    """
+
+    @property
+    def arity(self) -> int:
+        return 1
+
+    def hebrew(self, tractate_he: str, ref: Ref) -> str:
+        return f"{tractate_he} {he_number(ref[0])}"
+
+    def english(self, tractate_en: str, ref: Ref) -> str:
+        return f"{tractate_en} {ref[0]}"
+
+    def sefaria_url(self, sefaria_title: str, ref: Ref) -> str:
+        return f"https://www.sefaria.org/{sefaria_title.replace(' ', '_')}.{ref[0]}"
+
+    def fields(self, ref: Ref) -> dict[str, int | str]:
+        return {"section": ref[0]}
+
+
 CITATION_SCHEMES: dict[str, CitationScheme] = {
+    "section": SectionScheme(),
     "daf": DafScheme(),
     "daf-line": DafScheme(3),
     "daf-comment": DafScheme(4),
