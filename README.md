@@ -86,7 +86,7 @@ text. `GET /api/proximity` finds two words within N tokens of each other.
 ## API
 
 ```http
-GET  /api/health
+GET  /api/health                         -- status, loaded books, commit, and the process's memory (residentMb, peakMb) on Linux
 GET  /api/books                          -- enabled books, their group, license and source
 GET  /api/units?book=kuzari              -- a book's units, for the filter picker
 GET  /api/search?q=שבת,ברכה&book=kitzur-shulchan-arukh&unit=...&before=5&after=5&limit=50&offset=0
