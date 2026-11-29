@@ -1,0 +1,113 @@
+"""Tests for app/citation.py: ref packing and the folio citation scheme."""
+
+import pytest
+
+from app.citation import (
+    CITATION_SCHEMES,
+    ChapterScheme,
+    SectionScheme,
+    pack_ref,
+    unpack_ref,
+)
+
+
+class TestPackRef:
+    @pytest.mark.parametrize(
+        ("ref", "arity"),
+        [
+            ((2, 0), 2),
+            ((176, 1), 2),
+            ((0, 0), 2),
+            ((65535, 65535), 2),
+            ((1, 2, 3), 3),
+            ((7, 0, 65535, 1), 4),
+            ((9,), 1),
+        ],
+    )
+    def test_round_trips(self, ref, arity):
+        assert unpack_ref(pack_ref(ref, arity), arity) == ref
+
+    @pytest.mark.parametrize(
+        ("ref", "arity"),
+        [
+            ((1,), 2),  # too few parts for the scheme
+            ((1, 2, 3), 2),  # too many parts for the scheme
+            ((65536, 0), 2),  # part does not fit in 16 bits
+            ((-1, 0), 2),  # negative part
+            ((1, 2, 3, 4, 5), 5),  # more parts than can be packed
+            ((), 0),  # empty
+        ],
+    )
+    def test_rejects_refs_that_do_not_fit(self, ref, arity):
+        with pytest.raises(ValueError):
+            pack_ref(ref, arity)
+
+
+class TestChapterScheme:
+    pair = CITATION_SCHEMES["chapter"]
+    triple = CITATION_SCHEMES["chapter-segment"]
+
+    @pytest.mark.parametrize(
+        ("ref", "hebrew", "english", "url", "fields"),
+        [
+            (
+                (1, 1),
+                "משנה ברכות א:א",
+                "Mishnah Berakhot 1:1",
+                "https://www.sefaria.org/Mishnah_Berakhot.1.1",
+                {"chapter": 1, "section": 1},
+            ),
+            (
+                (3, 15),  # 15 is written ט״ו, not יה
+                "משנה ברכות ג:ט״ו",
+                "Mishnah Berakhot 3:15",
+                "https://www.sefaria.org/Mishnah_Berakhot.3.15",
+                {"chapter": 3, "section": 15},
+            ),
+        ],
+    )
+    def test_cites_a_chapter_and_section(self, ref, hebrew, english, url, fields):
+        assert self.pair.hebrew("משנה ברכות", ref) == hebrew
+        assert self.pair.english("Mishnah Berakhot", ref) == english
+        assert self.pair.sefaria_url("Mishnah Berakhot", ref) == url
+        assert self.pair.fields(ref) == fields
+
+    def test_a_third_part_is_in_the_link_but_not_the_printed_citation(self):
+        ref = (2, 3, 4)
+        assert self.triple.hebrew("תלמוד ירושלמי ברכות", ref) == "תלמוד ירושלמי ברכות ב:ג"
+        assert self.triple.english("Jerusalem Talmud Berakhot", ref) == (
+            "Jerusalem Talmud Berakhot 2:3"
+        )
+        assert self.triple.sefaria_url("Jerusalem Talmud Berakhot", ref) == (
+            "https://www.sefaria.org/Jerusalem_Talmud_Berakhot.2.3.4"
+        )
+        assert self.triple.fields(ref) == {"chapter": 2, "section": 3, "segment": 4}
+
+    @pytest.mark.parametrize(("scheme", "arity"), [(pair, 2), (triple, 3)])
+    def test_arity(self, scheme, arity):
+        assert scheme.arity == arity
+
+    @pytest.mark.parametrize("arity", [0, 1, 4])
+    def test_rejects_an_arity_it_has_no_meaning_for(self, arity):
+        with pytest.raises(ValueError):
+            ChapterScheme(arity)
+
+
+class TestSectionScheme:
+    scheme = SectionScheme()
+
+    def test_cites_a_single_running_number(self):
+        assert self.scheme.arity == 1
+        assert self.scheme.hebrew("מסילת ישרים, הקדמה", (43,)) == "מסילת ישרים, הקדמה מ״ג"
+        assert self.scheme.english("Mesillat Yesharim, Introduction", (43,)) == (
+            "Mesillat Yesharim, Introduction 43"
+        )
+
+    def test_links_to_the_section_on_sefaria(self):
+        assert self.scheme.sefaria_url("Mesillat Yesharim, Introduction", (43,)) == (
+            "https://www.sefaria.org/Mesillat_Yesharim,_Introduction.43"
+        )
+
+    def test_describes_the_ref_and_is_registered(self):
+        assert self.scheme.fields((43,)) == {"section": 43}
+        assert isinstance(CITATION_SCHEMES["section"], SectionScheme)

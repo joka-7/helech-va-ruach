@@ -1,0 +1,145 @@
+# High-level design — הלך ורוח (Helech va-Ruach)
+
+What the system is, why it is shaped this way, and how a request flows through
+it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
+[`STRUCTURE.md`](STRUCTURE.md).
+
+## Requirements
+
+**Functional.**
+
+- Given a Hebrew word, name or phrase (up to 5, comma/semicolon-separated,
+  OR'd together), find every occurrence in the selected book and return it as
+  KWIC: a configurable window of words before and after, plus the full
+  paragraph on demand.
+- A query matches three ways: exact, with an attached Hebrew prefix on the
+  matched word, and exact phrase (with the same prefix allowance on the
+  phrase's first word only).
+- Every result carries a citation in the book's own numbering and a Sefaria
+  deep link. A proximity search finds two words within N tokens.
+- Books are grouped (הלכה, מוסר, מחשבת ישראל) and may be split into units
+  that can be filtered by name.
+- Optional: ask a language model what connects the results the visitor
+  ticked, using the visitor's own key, from the browser.
+
+**Non-functional.**
+
+- *No runtime network for search.* Each book ships in the repository as one
+  gzipped JSON; search has no upstream to be slow, rate-limited or down.
+- *Memory-bounded.* The deploy target is a 512 MB Render plan. A book is loaded
+  on first use and then stays in memory, so `ENABLED_BOOKS` is the memory
+  switch. Measured on a local server (Python 3.13, **not** Render's 3.12.7), after
+  one search in each book: 69 MB at boot with the default book, 183 MB with the
+  six smaller books, 318 MB with all seven (peak 379 MB while Arukh HaShulchan,
+  about 3.2M words, loads). That leaves about 130 MB of the 512 MB plan before
+  commentaries or more books; re-measure on Render before adding to it.
+- *Privacy.* The server never calls an AI model and holds no key; a visitor's
+  key stays in their browser.
+
+**Not built yet:** a section reader, commentaries beside a section, a
+study-cycle calendar, more mussar and thought books, and the Az Kavanu link-back.
+
+## Static view
+
+```mermaid
+flowchart LR
+    subgraph Browser
+        UI["static/ — index.html, app.js, i18n.js, sw.js"]
+        AI["static/vendor/model-picker — AI settings island"]
+    end
+    subgraph Service["FastAPI service (app/)"]
+        MAIN["main.py — HTTP boundary"]
+        BOOKS["books.py — registry, lazy loading"]
+        CORPUS["corpus.py — units, word index"]
+        SEARCH["search.py — matching, KWIC"]
+        HEB["hebrew.py — normalization"]
+        CITE["citation.py — refs and citations"]
+        PROMPT["ai.py — prompt builder"]
+    end
+    DATA[("data/*.json.gz")]
+    SEFARIA[("Sefaria export")]
+    UI -->|same origin /api| MAIN
+    MAIN --> BOOKS --> CORPUS
+    MAIN --> SEARCH --> CORPUS
+    MAIN --> PROMPT
+    CORPUS --> HEB
+    CORPUS --> CITE
+    BOOKS -->|read once, on first use| DATA
+    SEFARIA -.->|scripts/build_dataset.py, build time only| DATA
+    AI -.->|visitor's own key, from the browser| VENDOR[("AI vendor")]
+```
+
+Directory map: see [`STRUCTURE.md`](STRUCTURE.md) (generated; CI fails on drift).
+
+The same `static/` directory is served two ways: by the app itself, and by
+Vercel as the public front end, where `vercel.json` rewrites `/api/*` to the
+Render service so the browser only ever talks to the origin it loaded the page
+from. `app/main.py` still carries a small CORS allowlist for a split setup.
+
+## Dynamic view
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant M as main.py
+    participant L as BookLibrary
+    participant S as search.py
+    B->>M: GET /api/search?q=…&book=…
+    M->>M: parse_queries (split, validate Hebrew, max 5)
+    M->>L: corpus(book)
+    alt first request for this book
+        L->>L: read data file, tokenize, index (one lock per book)
+    end
+    L-->>M: Corpus
+    M->>S: search(corpus, queries, before, after, limit, unit, offset)
+    S-->>M: groups of KWIC results with citations
+    M-->>B: JSON
+```
+
+The default book is loaded at boot (`lifespan` in `app/main.py`), so the first
+visitor does not pay for it.
+
+## Data storage
+
+- **Primary store:** `data/<book>.json.gz`, one file per book, committed.
+  Header fields come first and the `units` list last, so `/api/books` can
+  describe a book without loading it (`app/books.py: read_header`).
+- **In memory:** per unit, an interned token stream, packed refs and a word
+  index (`app/corpus.py`).
+- **Cache, blob storage, backup/DR:** none. The datasets are rebuildable from
+  Sefaria with `scripts/build_dataset.py`, and the repository is the backup.
+- **Browser:** `localStorage` for the language, the selected book and the AI
+  settings; nothing about searches is stored yet (saved pages and searches
+  return with the reader).
+
+## Configuration and secrets
+
+| Key | Where | Effect |
+| --- | --- | --- |
+| `ENABLED_BOOKS` | environment, `render.yaml` | Comma-separated book ids; unset = the default book only. A bad id or missing data file stops startup. |
+| `ALLOWED_ORIGINS` | environment | Extra CORS origins; unset uses the default in `app/main.py`. |
+| `RENDER_GIT_COMMIT` | set by Render | Echoed by `/api/health`. |
+
+There are no secrets on the server. A visitor's AI key is theirs, in their
+browser.
+
+## Validation at the edge
+
+`app/main.py` validates every request before the service layer sees it: the
+query must contain Hebrew letters and at most five terms (`parse_queries`),
+`before`/`after`/`limit` are clamped (`app/search.py`), `within` is bounded,
+an unknown book is a 400 with a stable code, and `POST /api/analyze/prompt`
+rejects any field it does not know (`extra="forbid"`), so a stale client that
+still sends a key gets a 422 and the key is never used. Datasets are trusted
+input produced by the build script, which checks each version's license
+against the book's allowed list.
+
+## Integration-test strategy
+
+`tests/test_search.py` drives the real app (`TestClient`) against the real
+committed datasets, so a regression in the data, the index or the HTTP layer
+shows up in one place. Pure pieces have their own file per module
+(`test_hebrew.py`, `test_citation.py`, `test_corpus.py`, `test_books.py`,
+`test_ai.py`, `test_build_dataset.py`). The front end has no unit tests; it
+was checked by driving a browser. CI runs ruff, `mypy app`, pytest with a
+95% coverage floor, a docs-tree drift check and a frontend-bundle drift check.

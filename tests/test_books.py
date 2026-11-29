@@ -1,0 +1,172 @@
+"""Tests for app/books.py: the book registry, configuration, and lazy loading."""
+
+import gzip
+import re
+import threading
+
+import pytest
+
+import app.books as books_module
+from app.books import (
+    DEFAULT_BOOK,
+    KNOWN_BOOKS,
+    Book,
+    BookConfigError,
+    BookLibrary,
+    UnknownBookError,
+    read_header,
+)
+from app.main import library
+
+KITZUR = KNOWN_BOOKS[0]
+MISSING_FILE = Book("ghost", "רוח", "Ghost", "does-not-exist.json.gz", "mussar")
+
+
+class TestReadHeader:
+    def test_reads_the_real_datasets_descriptive_fields_without_its_units(self):
+        header = read_header(KITZUR.data_path)
+        assert header["book"] == "kitzur-shulchan-arukh"
+        assert header["citationScheme"] == "chapter"
+        assert header["unitCount"] == 1
+        assert "units" not in header
+
+    def test_rejects_a_file_with_no_header_ahead_of_units(self, tmp_path):
+        path = tmp_path / "bad.json.gz"
+        with gzip.open(path, "wb") as handle:
+            handle.write(b'{"book":"x"}')
+        with pytest.raises(BookConfigError):
+            read_header(path)
+
+
+class TestBookLibraryConfiguration:
+    @pytest.mark.parametrize(
+        ("enabled", "default"),
+        [
+            ([], DEFAULT_BOOK),  # nothing enabled
+            ([KITZUR, KITZUR], DEFAULT_BOOK),  # a book listed twice
+            ([KITZUR], "kuzari"),  # default is not among the enabled books
+            ([KITZUR, MISSING_FILE], DEFAULT_BOOK),  # data file is missing
+        ],
+    )
+    def test_rejects_an_invalid_set_of_books(self, enabled, default):
+        with pytest.raises(BookConfigError):
+            BookLibrary(enabled, default)
+
+    @pytest.mark.parametrize(
+        ("environ", "expected_ids"),
+        [
+            ({}, ["kitzur-shulchan-arukh"]),
+            ({"ENABLED_BOOKS": "kitzur-shulchan-arukh"}, ["kitzur-shulchan-arukh"]),
+            ({"ENABLED_BOOKS": " kitzur-shulchan-arukh , "}, ["kitzur-shulchan-arukh"]),
+            (
+                {"ENABLED_BOOKS": "kitzur-shulchan-arukh,mesillat-yesharim,kuzari"},
+                ["kitzur-shulchan-arukh", "mesillat-yesharim", "kuzari"],
+            ),
+            (
+                {"ENABLED_BOOKS": "kuzari,kitzur-shulchan-arukh"},
+                ["kuzari", "kitzur-shulchan-arukh"],
+            ),
+        ],
+    )
+    def test_from_environ_reads_enabled_books(self, environ, expected_ids):
+        library = BookLibrary.from_environ(environ)
+        assert [book.id for book in library.books()] == expected_ids
+        assert library.default == DEFAULT_BOOK
+
+    @pytest.mark.parametrize("value", ["nope", "kuzari,nope", ""])
+    def test_from_environ_rejects_unknown_or_empty_values(self, value):
+        with pytest.raises(BookConfigError):
+            BookLibrary.from_environ({"ENABLED_BOOKS": value})
+
+
+class TestBookLibraryLookup:
+    def test_unknown_book_raises(self):
+        library = BookLibrary([KITZUR])
+        with pytest.raises(UnknownBookError):
+            library.book("nope")
+        with pytest.raises(UnknownBookError):
+            library.corpus("nope")
+
+    def test_header_describes_a_book_without_loading_it(self):
+        library = BookLibrary([KITZUR])
+        assert library.header("kitzur-shulchan-arukh")["license"] == "Public Domain"
+        assert not library.is_loaded("kitzur-shulchan-arukh")
+
+
+class TestBookLibraryLoading:
+    def test_loads_on_first_use_and_returns_the_same_corpus_after(self, monkeypatch):
+        loads = []
+
+        def fake_load(path):
+            loads.append(path)
+            return object()
+
+        monkeypatch.setattr(books_module, "load_corpus", fake_load)
+        library = BookLibrary([KITZUR])
+        assert not library.is_loaded("kitzur-shulchan-arukh")
+
+        first = library.corpus("kitzur-shulchan-arukh")
+
+        assert library.is_loaded("kitzur-shulchan-arukh")
+        assert library.corpus("kitzur-shulchan-arukh") is first
+        assert loads == [KITZUR.data_path]
+
+    def test_simultaneous_first_requests_load_the_book_once(self, monkeypatch):
+        entered = threading.Event()
+        release = threading.Event()
+        calls = []
+
+        def slow_load(path):
+            calls.append(path)
+            entered.set()
+            release.wait(timeout=5)
+            return object()
+
+        monkeypatch.setattr(books_module, "load_corpus", slow_load)
+        library = BookLibrary([KITZUR])
+        start = threading.Barrier(5)
+        seen = []
+
+        def request():
+            start.wait()
+            seen.append(library.corpus("kitzur-shulchan-arukh"))
+
+        threads = [threading.Thread(target=request) for _ in range(4)]
+        for thread in threads:
+            thread.start()
+        start.wait()
+        entered.wait(timeout=5)
+        release.set()
+        for thread in threads:
+            thread.join(timeout=5)
+
+        assert len(calls) == 1
+        assert len({id(corpus) for corpus in seen}) == 1
+
+
+class TestDatasets:
+    """Every shipped dataset, as loaded by the app, holds up its end of the contract."""
+
+    @pytest.mark.parametrize("book_id", [book.id for book in KNOWN_BOOKS])
+    def test_header_matches_the_loaded_corpus(self, book_id):
+        header = library.header(book_id)
+        corpus = library.corpus(book_id)
+        assert corpus.book == book_id == header["book"]
+        assert len(corpus.units) == header["unitCount"]
+        assert corpus.license == header["license"]
+
+    @pytest.mark.parametrize("book_id", [book.id for book in KNOWN_BOOKS])
+    def test_unit_names_are_unique_within_the_book(self, book_id):
+        names = [t.he for t in library.corpus(book_id).units]
+        assert len(set(names)) == len(names)
+
+    @pytest.mark.parametrize("book_id", [book.id for book in KNOWN_BOOKS])
+    def test_no_markup_or_entities_survive_in_the_text(self, book_id):
+        leftovers = re.compile(r"<[A-Za-z/]|&[A-Za-z#0-9]+;")
+        dirty = [
+            (t.he, segment.text[:40])
+            for t in library.corpus(book_id).units
+            for segment in t.segments
+            if leftovers.search(segment.text)
+        ]
+        assert dirty == []

@@ -1,0 +1,146 @@
+"""Where a passage sits in its book, and how that location is cited.
+
+A passage's location is a ``Ref``: a short tuple of small integers in the
+source text's own numbering (for the Shulchan Arukh, ``(siman, seif)``). A
+``CitationScheme`` turns a ``Ref`` into the printed citation, the English
+citation, and the Sefaria deep link. Search code asks the unit for these
+and never looks inside a ``Ref``, so a book numbered differently only
+needs its own scheme.
+
+Refs are stored packed, one ``int`` per paragraph, in an ``array.array("Q")``
+(see ``Unit.segment_refs``): up to four 16-bit parts.
+"""
+
+from __future__ import annotations
+
+from typing import Protocol
+
+from .hebrew import he_number
+
+Ref = tuple[int, ...]
+
+MAX_REF_PARTS = 4
+_PART_BITS = 16
+_PART_MASK = (1 << _PART_BITS) - 1
+MAX_PART_VALUE = _PART_MASK
+
+
+def pack_ref(ref: Ref, arity: int) -> int:
+    """Pack ``ref`` into one integer, most significant part first.
+
+    Args:
+        ref: The location, one integer per part.
+        arity: How many parts the book's scheme uses; ``ref`` must match.
+
+    Returns:
+        The packed integer, at most ``MAX_REF_PARTS * 16`` bits wide.
+
+    Raises:
+        ValueError: If ``ref`` has the wrong number of parts, or a part does
+            not fit in 16 bits.
+    """
+    if not 1 <= arity <= MAX_REF_PARTS:
+        raise ValueError(f"arity must be 1-{MAX_REF_PARTS}, got {arity}")
+    if len(ref) != arity:
+        raise ValueError(f"expected {arity} ref parts, got {ref!r}")
+    packed = 0
+    for part in ref:
+        if not 0 <= part <= _PART_MASK:
+            raise ValueError(f"ref part {part} out of range 0-{_PART_MASK} in {ref!r}")
+        packed = (packed << _PART_BITS) | part
+    return packed
+
+
+def unpack_ref(packed: int, arity: int) -> Ref:
+    """Invert :func:`pack_ref` for a scheme of the given ``arity``."""
+    return tuple((packed >> (_PART_BITS * (arity - 1 - i))) & _PART_MASK for i in range(arity))
+
+
+class CitationScheme(Protocol):
+    """How one book's locations are cited. See the module docstring."""
+
+    @property
+    def arity(self) -> int:
+        """Number of parts in this scheme's ``Ref``."""
+        ...
+
+    def hebrew(self, unit_he: str, ref: Ref) -> str:
+        """The printed citation, e.g. ``ברכות ב.``."""
+        ...
+
+    def english(self, unit_en: str, ref: Ref) -> str:
+        """The English citation, e.g. ``Berakhot 2a``."""
+        ...
+
+    def sefaria_url(self, sefaria_title: str, ref: Ref) -> str:
+        """The deep link to this location on Sefaria."""
+        ...
+
+    def fields(self, ref: Ref) -> dict[str, int | str]:
+        """Extra result fields that describe ``ref`` (chapter and section, for a chaptered book)."""
+        ...
+
+
+class ChapterScheme:
+    """Chapter and section: ``(chapter, section)``, optionally with a third part.
+
+    Cited as ``chapter:section`` (Mishnah, Tosefta, Yerushalmi). A third part,
+    the Yerushalmi's segment within a halakhah, is part of the Sefaria link but
+    not of the printed citation.
+    """
+
+    def __init__(self, arity: int):
+        if arity not in (2, 3):
+            raise ValueError(f"a chapter scheme has 2 or 3 parts, not {arity}")
+        self._arity = arity
+
+    @property
+    def arity(self) -> int:
+        return self._arity
+
+    def hebrew(self, unit_he: str, ref: Ref) -> str:
+        chapter, section = ref[:2]
+        return f"{unit_he} {he_number(chapter)}:{he_number(section)}"
+
+    def english(self, unit_en: str, ref: Ref) -> str:
+        chapter, section = ref[:2]
+        return f"{unit_en} {chapter}:{section}"
+
+    def sefaria_url(self, sefaria_title: str, ref: Ref) -> str:
+        return f"https://www.sefaria.org/{sefaria_title.replace(' ', '_')}." + ".".join(
+            str(part) for part in ref
+        )
+
+    def fields(self, ref: Ref) -> dict[str, int | str]:
+        return dict(zip(("chapter", "section", "segment"), ref, strict=False))
+
+
+class SectionScheme:
+    """A single running number: ``(section,)``.
+
+    For a unit with one level of numbering, such as an introduction whose
+    paragraphs are cited by their position alone.
+    """
+
+    @property
+    def arity(self) -> int:
+        return 1
+
+    def hebrew(self, unit_he: str, ref: Ref) -> str:
+        return f"{unit_he} {he_number(ref[0])}"
+
+    def english(self, unit_en: str, ref: Ref) -> str:
+        return f"{unit_en} {ref[0]}"
+
+    def sefaria_url(self, sefaria_title: str, ref: Ref) -> str:
+        return f"https://www.sefaria.org/{sefaria_title.replace(' ', '_')}.{ref[0]}"
+
+    def fields(self, ref: Ref) -> dict[str, int | str]:
+        return {"section": ref[0]}
+
+
+CITATION_SCHEMES: dict[str, CitationScheme] = {
+    "section": SectionScheme(),
+    "chapter": ChapterScheme(2),
+    "chapter-segment": ChapterScheme(3),
+}

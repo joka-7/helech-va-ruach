@@ -1,0 +1,160 @@
+# Low-level design — הלך ורוח (Helech va-Ruach)
+
+Module contracts, the dataset schema, the error contract and the test plan.
+Context is in [`HLD.md`](HLD.md).
+
+## Dataset schema (`data/<book>.json.gz`)
+
+Written by `scripts/build_dataset.py: write_dataset`; header fields first.
+
+```jsonc
+{
+  "book": "mesillat-yesharim",
+  "citationScheme": "chapter",          // how the book's largest unit is cited
+  "source": "https://github.com/Sefaria/Sefaria-Export",
+  "textSource": "Sefaria's Hebrew edition",
+  "license": "Public Domain",
+  "otherLicenses": [],                  // licenses some units carry instead
+  "unitCount": 2,
+  "wordCount": 31879,
+  "units": [
+    {
+      "he": "מסילת ישרים, הקדמה", "en": "Mesillat Yesharim, Introduction",
+      "sefariaTitle": "Mesillat Yesharim, Introduction",
+      "work": "Mesillat Yesharim", "workHe": "מסילת ישרים",
+      "version": "…",                     // the Sefaria version this unit came from
+      "citationScheme": "section",        // per unit; falls back to the book's
+      "sections": [ { "ref": [43], "segments": ["…"] } ]
+    }
+  ]
+}
+```
+
+A unit also carries `license` when it differs from the book's (`otherLicenses` in
+the header lists those, and `/api/books` passes it on).
+
+## `app/hebrew.py` — normalization primitives
+
+- `tokenize(text) -> list[(raw, normalized)]`: runs of Hebrew letters and
+  their niqqud, in reading order. `raw` keeps niqqud and any abbreviation
+  mark; `normalized` drops niqqud and geresh/gershayim and folds final
+  letters. A maqaf or any other non-letter splits words.
+- `words(text)`: the normalized words of a query, by the same rule.
+- Geresh (`׳`, `'`, `’`) and gershayim (`״`, `"`) between letters stay inside
+  the word, and a trailing geresh belongs to it; a trailing double quote does
+  not (`WORD_RUN`).
+- `he_number(n)`: Hebrew numerals, avoiding the divine name (15, 16).
+- `normalize_finals`, `strip_marks`, `has_hebrew`.
+
+## `app/citation.py` — locations and how they are cited
+
+A `Ref` is a tuple of 1 to 4 integers, packed 16 bits each into one `int`
+(`pack_ref`, `unpack_ref`). A scheme (`CitationScheme` protocol) turns a ref
+into the Hebrew citation, the English citation, the Sefaria URL and result
+fields.
+
+| Scheme | Arity | Hebrew citation | Sefaria URL |
+| --- | --- | --- | --- |
+| `section` | 1 | `<unit> מ״ג` | `<Title>.43` |
+| `chapter` | 2 | `<unit> ה:י` | `<Title>.5.10` |
+| `chapter-segment` | 3 | `<unit> ה:י` | `<Title>.5.10.1` |
+
+Spaces in a title become underscores in the URL. The URL convention follows
+Sefaria's and has **not been opened against the live site**; spot-check after
+deploying.
+
+## `app/books.py` — which books exist, and which are loaded
+
+`KNOWN_BOOKS` lists `Book(id, he, en, data_file, group)`; `GROUPS` maps a group
+id to its Hebrew and English names. `BookLibrary.from_environ` reads
+`ENABLED_BOOKS` and validates it at startup (`BookConfigError`: empty set,
+duplicate, default not enabled, data file missing). `corpus(book_id)` loads on
+first use with one lock per book so two simultaneous first requests read the
+file once. `header(book_id)` describes a book without loading it.
+
+Errors: `BookError` ← `UnknownBookError`, `BookConfigError`.
+
+## `app/corpus.py` — model and indexes
+
+- `Segment(text, start, end)`: one paragraph and its token range.
+- `WordIndex`: three flat arrays (sorted distinct words, shared positions,
+  offsets). `get(word)` is a binary search; `suffix_matches(suffix)` scans the
+  distinct words for those ending with it.
+- `Unit`: one unit's token stream (interned strings), segments, packed refs and
+  index. `add_segment(ref, text)` rejects a ref out of order; `segments_under`,
+  `ref_at`, `citation`, `citation_en`, `sefaria_url`, `ref_fields`.
+- `Corpus(dataset)`: builds a `Unit` per entry, using the entry's scheme or the
+  book's. `unit_by_name`, `unit_by_en`.
+- `load_corpus(path)`: reads and indexes one file, uncached (the library owns
+  caching).
+
+## `app/search.py` — matching, proximity, KWIC
+
+`Query.parse` turns text into normalized words. `find_exact_word`,
+`find_with_prefix`, `find_phrase`, `find_phrase_with_prefix` return `Match`
+objects; `find_proximity` returns pairs within N tokens in one unit. `search`
+runs a list of queries and shapes each match as KWIC with the full paragraph,
+citation and link. Exact matches sort before prefix matches; `before`/`after`
+are clamped to 1–50, `limit` to at most 200, `offset` to at least 0.
+
+## `app/ai.py` — the AI prompt
+
+`build_prompt(groups, locale, history)` returns the system prompt and the
+messages. Caps: 5 groups, per-group and per-result limits, snippet words, and
+20 history turns, enforced here as well as in `main.py`. The system prompt is
+framed for halakhic, mussar and Jewish-thought texts.
+
+## `app/main.py` — HTTP boundary
+
+Wiring: the library is built at import (a bad `ENABLED_BOOKS` stops startup);
+`lifespan` loads the default book; CORS allowlist; a middleware sets
+`Cache-Control: no-cache` on static assets; `static/` is mounted at `/`.
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/health` | status, default book's size, enabled and loaded books, commit |
+| `GET /api/books` | each book: names, group, scheme, unit count, source, license, loaded |
+| `GET /api/units?book=` | a book's units with `workHe`, `workEn` and word counts |
+| `GET /api/search` | `q`, `book`, `unit`, `before`, `after`, `limit`, `offset` |
+| `GET /api/proximity` | `a`, `b`, `within`, `book` |
+| `POST /api/analyze/prompt` | the AI prompt for the browser to send |
+
+Error contract: HTTP 400 with `{"error": <Hebrew message>, "code": <stable>}`
+for `empty`, `too_many`, `invalid_query`, `unknown_book`; 422 for a malformed
+analyze body. `http_exception_handler` is the single place that shapes it.
+
+## `scripts/build_dataset.py` — corpus build
+
+A `BookSpec` names a book's `texts` (Sefaria titles) or a table-of-contents
+`category` (minus `skip_categories`), the book's `license`, and
+`license_preference` (allowed licenses, best first). `versions` can list exact
+version titles per text, best first, for a text no single version covers.
+
+- `find_leaf` / `category_leaves` locate texts in Sefaria's table of contents;
+  the latter also returns the category that holds each text (the group, for
+  Mishneh Torah's sefarim).
+- `pick_version` chooses among a text's versions by license preference, or
+  validates an explicit one; no allowed license is an error.
+- `version_file` names a version's file the way the export writes it (without
+  `:` and `?`).
+- `schema_units` walks the schema tree into leaves; `build_unit` picks the scheme
+  by nesting depth (1 → `section`, 2 → `chapter`, 3 → `chapter-segment`), cleans
+  each segment with `clean_segment` (markup, footnotes and entities removed) and
+  drops a unit with no text. Numbering deeper than three levels is rejected.
+- `build_text` builds one text's units from its chosen version(s); a unit comes
+  from the first version that has it, and carries `license` if it differs from the
+  book's. `build_book` builds every text (8 threads), requires unique unit names,
+  and writes `otherLicenses`.
+
+## Logging
+
+Not designed yet: the only output is one startup line in `app/main.py`. A
+structured logging plan is outstanding.
+
+## Test plan
+
+One test file per module under `tests/`, table-driven where a function has
+many cases. Search and API tests run against the real committed datasets;
+nothing else touches the network, the clock or random numbers. Mocks are used
+only for the loader in `test_books.py` (the I/O boundary). The front end is
+checked by hand in a browser.

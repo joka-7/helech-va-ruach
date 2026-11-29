@@ -1,0 +1,28 @@
+# One-click deploy to Render: https://render.com/deploy
+services:
+  - type: web
+    name: helech-va-ruach
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      # Origins allowed to call this API from a browser (comma-separated).
+      # The UI is also deployed to Vercel, which makes that copy cross-origin;
+      # see app/main.py for the allowlist and static/config.js for why. Leave
+      # unset and the default in app/main.py applies -- set it here only when
+      # the frontend moves to a domain that default doesn't cover.
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Which books are searchable (comma-separated ids, app/books.py). Unset
+      # means just the default book. Each book is loaded the first time someone
+      # selects it and then stays in memory, so this is the switch for the 512MB
+      # free plan. Measured on a local server (Python 3.13, not Render's 3.12.7)
+      # with all seven books loaded: 318MB resident, 379MB peak while the largest
+      # (arukh-hashulchan, about 3.2M words) loads. Re-measure on Render before
+      # adding books; see docs/HLD.md.
+      - key: ENABLED_BOOKS
+        value: kitzur-shulchan-arukh,shulchan-arukh,mishneh-torah,tur,arukh-hashulchan,mesillat-yesharim,kuzari
