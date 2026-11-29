@@ -1,11 +1,11 @@
 """Where a passage sits in its book, and how that location is cited.
 
 A passage's location is a ``Ref``: a short tuple of small integers in the
-source text's own numbering (for the Bavli, ``(daf, amud)``). A
+source text's own numbering (for the Shulchan Arukh, ``(siman, seif)``). A
 ``CitationScheme`` turns a ``Ref`` into the printed citation, the English
-citation, and the Sefaria deep link. Search code asks the tractate for these
-and never looks inside a ``Ref``, so a book whose pages are numbered
-differently only needs its own scheme.
+citation, and the Sefaria deep link. Search code asks the unit for these
+and never looks inside a ``Ref``, so a book numbered differently only
+needs its own scheme.
 
 Refs are stored packed, one ``int`` per paragraph, in an ``array.array("Q")``
 (see ``Tractate.segment_refs``): up to four 16-bit parts.
@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from .hebrew import daf_citation, he_number
+from .hebrew import he_number
 
 Ref = tuple[int, ...]
 
@@ -77,55 +77,8 @@ class CitationScheme(Protocol):
         ...
 
     def fields(self, ref: Ref) -> dict[str, int | str]:
-        """Extra result fields that describe ``ref`` (daf and amud, for the Bavli)."""
+        """Extra result fields that describe ``ref`` (chapter and section, for a chaptered book)."""
         ...
-
-
-_AMUD_CHARS = ("a", "b")
-
-
-class DafScheme:
-    """Folio citation: ``(daf, amud)``, with amud stored as 0 for "a" and 1 for "b".
-
-    A commentary keyed to the same folios adds parts after the amud (Rashi:
-    ``(daf, amud, line, comment)``, arity 4). They are part of the Sefaria
-    link and the result fields, but not of the printed citation.
-    """
-
-    _EXTRA_FIELDS = ("line", "comment")
-
-    def __init__(self, arity: int = 2):
-        if not 2 <= arity <= 2 + len(self._EXTRA_FIELDS):
-            raise ValueError(f"a folio scheme has 2 to 4 parts, not {arity}")
-        self._arity = arity
-
-    @property
-    def arity(self) -> int:
-        return self._arity
-
-    def hebrew(self, tractate_he: str, ref: Ref) -> str:
-        daf, amud = ref[:2]
-        return f"{tractate_he} {daf_citation(daf, _AMUD_CHARS[amud])}"
-
-    def english(self, tractate_en: str, ref: Ref) -> str:
-        daf, amud = ref[:2]
-        return f"{tractate_en} {daf}{_AMUD_CHARS[amud]}"
-
-    # Sefaria's ref-slug convention: spaces in a multi-word title become
-    # underscores, e.g. "Bava Kamma" -> "Bava_Kamma.5a". Sefaria's own site is
-    # unreachable from the build environment to verify directly; this matches
-    # their documented convention -- worth a spot-check once deployed.
-    def sefaria_url(self, sefaria_title: str, ref: Ref) -> str:
-        daf, amud = ref[:2]
-        slug = sefaria_title.replace(" ", "_")
-        extra = "".join(f".{part}" for part in ref[2:])
-        return f"https://www.sefaria.org/{slug}.{daf}{_AMUD_CHARS[amud]}{extra}"
-
-    def fields(self, ref: Ref) -> dict[str, int | str]:
-        daf, amud = ref[:2]
-        named: dict[str, int | str] = {"daf": daf, "amud": _AMUD_CHARS[amud]}
-        named.update(zip(self._EXTRA_FIELDS, ref[2:], strict=False))
-        return named
 
 
 class ChapterScheme:
@@ -188,9 +141,6 @@ class SectionScheme:
 
 CITATION_SCHEMES: dict[str, CitationScheme] = {
     "section": SectionScheme(),
-    "daf": DafScheme(),
-    "daf-line": DafScheme(3),
-    "daf-comment": DafScheme(4),
     "chapter": ChapterScheme(2),
     "chapter-segment": ChapterScheme(3),
 }

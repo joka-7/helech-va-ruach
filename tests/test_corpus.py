@@ -47,15 +47,15 @@ class TestWordIndexSuffixMatches:
         assert list(WordIndex(TOKENS).suffix_matches("תתת")) == []
 
 
-def make_commentary() -> Tractate:
+def make_unit() -> Tractate:
     tractate = Tractate(
-        "רש", "Rashi", "סדר", "Seder", "Rashi", CITATION_SCHEMES["daf-comment"], "CC0"
+        "ספר", "Book", "קבוצה", "Group", "Book", CITATION_SCHEMES["chapter-segment"], "CC0"
     )
     for ref, text in [
-        ((2, 0, 1, 1), "אמר רבא"),
-        ((2, 0, 1, 2), "אמר אביי"),
-        ((2, 1, 1, 1), "דבר אחר"),
-        ((3, 0, 1, 1), "עוד דבר"),
+        ((2, 1, 1), "אמר רבא"),
+        ((2, 1, 2), "אמר אביי"),
+        ((2, 2, 1), "דבר אחר"),
+        ((3, 1, 1), "עוד דבר"),
     ]:
         tractate.add_segment(ref, text)
     return tractate
@@ -65,33 +65,33 @@ class TestTractateSegmentsUnder:
     @pytest.mark.parametrize(
         ("prefix", "refs"),
         [
-            ((2, 0), [(2, 0, 1, 1), (2, 0, 1, 2)]),  # one side of a daf
-            ((2,), [(2, 0, 1, 1), (2, 0, 1, 2), (2, 1, 1, 1)]),  # both sides
-            ((2, 1, 1, 1), [(2, 1, 1, 1)]),  # one exact comment
-            ((3, 1), []),  # a side with nothing on it
+            ((2, 1), [(2, 1, 1), (2, 1, 2)]),  # one section of a chapter
+            ((2,), [(2, 1, 1), (2, 1, 2), (2, 2, 1)]),  # the whole chapter
+            ((2, 2, 1), [(2, 2, 1)]),  # one exact segment
+            ((3, 2), []),  # a section with nothing in it
             ((9,), []),  # past the end
         ],
     )
     def test_gives_the_segments_whose_location_starts_with_the_prefix(self, prefix, refs):
-        assert [ref for ref, _ in make_commentary().segments_under(prefix)] == refs
+        assert [ref for ref, _ in make_unit().segments_under(prefix)] == refs
 
     def test_gives_each_segment_with_its_text(self):
-        (ref, segment), *_ = make_commentary().segments_under((2, 0))
-        assert (ref, segment.text) == ((2, 0, 1, 1), "אמר רבא")
+        (ref, segment), *_ = make_unit().segments_under((2, 1))
+        assert (ref, segment.text) == ((2, 1, 1), "אמר רבא")
 
-    @pytest.mark.parametrize("prefix", [(), (1, 2, 3, 4, 5)])
+    @pytest.mark.parametrize("prefix", [(), (1, 2, 3, 4)])
     def test_rejects_a_prefix_that_does_not_fit_the_scheme(self, prefix):
         with pytest.raises(ValueError):
-            make_commentary().segments_under(prefix)
+            make_unit().segments_under(prefix)
 
 
 class TestTractateAddSegment:
     def test_rejects_a_segment_that_comes_before_the_previous_one(self):
-        tractate = make_commentary()
+        tractate = make_unit()
         with pytest.raises(ValueError, match="out of order"):
-            tractate.add_segment((2, 0, 1, 1), "מאוחר מדי")
+            tractate.add_segment((2, 1, 1), "מאוחר מדי")
 
     def test_accepts_a_segment_at_the_same_location(self):
-        tractate = make_commentary()
-        tractate.add_segment((3, 0, 1, 1), "עוד קטע")
-        assert len(tractate.segments_under((3, 0))) == 2
+        tractate = make_unit()
+        tractate.add_segment((3, 1, 1), "עוד קטע")
+        assert len(tractate.segments_under((3, 1))) == 2

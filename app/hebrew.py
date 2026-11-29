@@ -75,26 +75,6 @@ def strip_marks(text: str) -> str:
 # stay: the print uses them (the end of a statement, abbreviations). A hyphen that
 # sits directly between two letters stays too: it marks a range such as ו-ט, and
 # removing it would split the range into two unrelated letters.
-_MODERN_PUNCTUATION = re.compile(
-    f"[,.;?!\u2013\u2014]|(?<![{HEBREW_LETTERS}])-|-(?![{HEBREW_LETTERS}])"
-)
-
-
-def printed_text(text: str) -> str:
-    """The text as the unpointed, unpunctuated print has it.
-
-    Niqqud and the modern punctuation (comma, period, semicolon, question and
-    exclamation marks, and dashes) are removed and the spacing is tidied. Colon,
-    geresh, gershayim, maqaf, brackets and parentheses stay, and so does a hyphen
-    between two letters (a range such as ו-ט).
-
-    Args:
-        text: Hebrew or Aramaic text, vocalized and punctuated or not.
-
-    Returns:
-        ``text`` on one line, with single spaces between words.
-    """
-    return " ".join(_MODERN_PUNCTUATION.sub(" ", strip_marks(text)).split())
 
 
 def has_hebrew(text: str) -> bool:
@@ -193,8 +173,3 @@ def he_number(value: int) -> str:
     if len(text) == 1:
         return text
     return f"{text[:-1]}״{text[-1]}"
-
-
-def daf_citation(daf: int, amud: str) -> str:
-    """The traditional printed-page citation suffix: ב. for 2a, ל: for 30b."""
-    return he_number(daf) + ("." if amud == "a" else ":")

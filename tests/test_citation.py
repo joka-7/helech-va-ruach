@@ -5,7 +5,6 @@ import pytest
 from app.citation import (
     CITATION_SCHEMES,
     ChapterScheme,
-    DafScheme,
     SectionScheme,
     pack_ref,
     unpack_ref,
@@ -42,46 +41,6 @@ class TestPackRef:
     def test_rejects_refs_that_do_not_fit(self, ref, arity):
         with pytest.raises(ValueError):
             pack_ref(ref, arity)
-
-
-class TestDafScheme:
-    scheme = DafScheme()
-
-    def test_registered_under_the_name_the_dataset_uses(self):
-        assert isinstance(CITATION_SCHEMES["daf"], DafScheme)
-
-    @pytest.mark.parametrize(
-        ("ref", "hebrew", "english", "url", "fields"),
-        [
-            (
-                (2, 0),
-                "ברכות ב.",
-                "Berakhot 2a",
-                "https://www.sefaria.org/Berakhot.2a",
-                {"daf": 2, "amud": "a"},
-            ),
-            (
-                (30, 1),
-                "ברכות ל:",
-                "Berakhot 30b",
-                "https://www.sefaria.org/Berakhot.30b",
-                {"daf": 30, "amud": "b"},
-            ),
-        ],
-    )
-    def test_cites_a_folio(self, ref, hebrew, english, url, fields):
-        assert self.scheme.hebrew("ברכות", ref) == hebrew
-        assert self.scheme.english("Berakhot", ref) == english
-        assert self.scheme.sefaria_url("Berakhot", ref) == url
-        assert self.scheme.fields(ref) == fields
-
-    def test_multi_word_titles_use_underscores_in_the_link(self):
-        assert (
-            self.scheme.sefaria_url("Bava Kamma", (5, 0)) == "https://www.sefaria.org/Bava_Kamma.5a"
-        )
-
-    def test_arity_is_two(self):
-        assert self.scheme.arity == 2
 
 
 class TestChapterScheme:
@@ -132,27 +91,6 @@ class TestChapterScheme:
     def test_rejects_an_arity_it_has_no_meaning_for(self, arity):
         with pytest.raises(ValueError):
             ChapterScheme(arity)
-
-
-class TestFolioCommentScheme:
-    scheme = CITATION_SCHEMES["daf-comment"]
-
-    def test_cites_the_folio_but_links_to_the_comment(self):
-        ref = (2, 0, 1, 3)
-        assert self.scheme.hebrew('רש"י על ברכות', ref) == 'רש"י על ברכות ב.'
-        assert self.scheme.english("Rashi on Berakhot", ref) == "Rashi on Berakhot 2a"
-        assert self.scheme.sefaria_url("Rashi on Berakhot", ref) == (
-            "https://www.sefaria.org/Rashi_on_Berakhot.2a.1.3"
-        )
-        assert self.scheme.fields(ref) == {"daf": 2, "amud": "a", "line": 1, "comment": 3}
-
-    def test_arity_is_four(self):
-        assert self.scheme.arity == 4
-
-    @pytest.mark.parametrize("arity", [1, 5])
-    def test_rejects_an_arity_it_has_no_meaning_for(self, arity):
-        with pytest.raises(ValueError):
-            DafScheme(arity)
 
 
 class TestSectionScheme:
