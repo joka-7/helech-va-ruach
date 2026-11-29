@@ -28,7 +28,9 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   gzipped JSON; search has no upstream to be slow, rate-limited or down.
 - *Memory-bounded.* The deploy target is a 512 MB Render plan. A book is loaded
   on first use and then stays in memory, so `ENABLED_BOOKS` is the memory
-  switch. Measured on a local server (Python 3.13, **not** Render's 3.12.7), after
+  switch. The service runs on Render (<https://helech-va-ruach.onrender.com>);
+  all seven books load there without a restart, but its resident memory has not
+  been read. Measured on a local server (Python 3.13, **not** Render's 3.12.7), after
   one search in each book: 69 MB at boot with the default book, 183 MB with the
   six smaller books, 318 MB with all seven (peak 379 MB while Arukh HaShulchan,
   about 3.2M words, loads). That leaves about 130 MB of the 512 MB plan before

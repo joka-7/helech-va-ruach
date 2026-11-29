@@ -59,9 +59,10 @@ fields.
 | `chapter` | 2 | `<unit> ה:י` | `<Title>.5.10` |
 | `chapter-segment` | 3 | `<unit> ה:י` | `<Title>.5.10.1` |
 
-Spaces in a title become underscores in the URL. The URL convention follows
-Sefaria's and has **not been opened against the live site**; spot-check after
-deploying.
+Spaces in a title become underscores in the URL. On 2026-11-29 the first link
+of each of the 113 units resolved on Sefaria's API (`/api/texts/<ref>`) with
+Hebrew text; later references in a unit follow the same scheme and were not
+checked one by one.
 
 ## `app/books.py` — which books exist, and which are loaded
 

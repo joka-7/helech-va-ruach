@@ -114,11 +114,21 @@ build step, and CI fails if the committed bundle differs from a fresh build.
 ## Deploying
 
 `render.yaml` describes a Render web service (the API and the UI) and
-`vercel.json` a Vercel front end that proxies `/api/*` to it. The service and
-project names there are `helech-va-ruach`; nothing has been deployed yet. With all
-seven books loaded the server measured 318 MB resident (379 MB peak while Arukh
-HaShulchan loads) on a local run under Python 3.13; it has not been measured on
-Render, which pins 3.12.7.
+`vercel.json` a Vercel front end that proxies `/api/*` to it. The Render service
+runs at <https://helech-va-ruach.onrender.com>.
+
+Checked against that deployment on 2026-11-29: `/api/health` and `/api/books`
+list all seven books, and a search in each book loaded it without the service
+restarting (the first search in `arukh-hashulchan` took about 65 s while it
+loaded, 14–19 s for the mid-size books). Resident memory on Render has **not**
+been read: locally, with all seven books loaded, it was 318 MB (379 MB peak
+while Arukh HaShulchan loads) under Python 3.13, and Render pins 3.12.7. Read
+Render's Metrics → Memory for the real figure. The Vercel front end has not been
+checked.
+
+The first link of every one of the 113 units was checked against Sefaria's API
+on the same day and each resolved to Hebrew text. Deeper references use the same
+scheme and were not checked one by one.
 
 ## Repository layout
 
