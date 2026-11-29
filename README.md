@@ -120,11 +120,11 @@ runs at <https://helech-va-ruach.onrender.com>.
 Checked against that deployment on 2026-11-29: `/api/health` and `/api/books`
 list all seven books, and a search in each book loaded it without the service
 restarting (the first search in `arukh-hashulchan` took about 65 s while it
-loaded, 14–19 s for the mid-size books). Resident memory on Render has **not**
-been read: locally, with all seven books loaded, it was 318 MB (379 MB peak
-while Arukh HaShulchan loads) under Python 3.13, and Render pins 3.12.7. Read
-Render's Metrics → Memory for the real figure. The Vercel front end has not been
-checked.
+loaded, 14–19 s for the mid-size books). `/api/health` reports the process's
+memory; read on Render after a search in every book it was **349 MB resident,
+385 MB peak** (71 MB with only the default book), against the 512 MB limit. A
+local run under Python 3.13 gave 318 and 379 MB. The Vercel front end has not
+been checked.
 
 The first link of every one of the 113 units was checked against Sefaria's API
 on the same day and each resolved to Hebrew text. Deeper references use the same
