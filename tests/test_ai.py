@@ -16,20 +16,25 @@ from app.main import app
 def _sample_groups() -> list[dict]:
     return [
         {
-            "query": "אביי",
+            "query": "שבת",
             "results": [
                 {
-                    "citation": "ברכות ג:",
+                    "citation": "קיצור שלחן ערוך ה:י",
                     "before": "אמר רב יוסף אמר",
-                    "match": "אביי",
+                    "match": "שבת",
                     "after": "אמר מאי טעמא",
                 },
             ],
         },
         {
-            "query": "רבא",
+            "query": "ברכה",
             "results": [
-                {"citation": "ברכות ג:", "before": "ואיתימא", "match": "רבא", "after": "אמר קרא"},
+                {
+                    "citation": "קיצור שלחן ערוך ה:י",
+                    "before": "ואיתימא",
+                    "match": "ברכה",
+                    "after": "אמר קרא",
+                },
             ],
         },
     ]
@@ -45,12 +50,17 @@ class TestBuildPrompt:
 
         assert f"write your own analysis in {language}" in prompt.system
 
+    def test_is_framed_for_the_books_it_serves_not_for_the_talmud(self):
+        system = ai.build_prompt(_sample_groups(), "en").system
+        assert "halakhic, mussar and Jewish-thought" in system
+        assert "Talmud" not in system
+
     def test_starts_with_the_groups_as_the_only_user_turn(self):
         prompt = ai.build_prompt(_sample_groups())
 
         assert [m["role"] for m in prompt.messages] == ["user"]
-        assert "Query: אביי" in prompt.messages[0]["content"]
-        assert "(ברכות ג:) ואיתימא **רבא** אמר קרא" in prompt.messages[0]["content"]
+        assert "Query: שבת" in prompt.messages[0]["content"]
+        assert "(קיצור שלחן ערוך ה:י) ואיתימא **ברכה** אמר קרא" in prompt.messages[0]["content"]
 
     def test_caps_groups_and_results(self):
         many_groups = [
@@ -88,7 +98,7 @@ class TestBuildPrompt:
 
     def test_appends_history_in_order_and_sends_any_unknown_role_as_user(self):
         history = [
-            {"role": "assistant", "content": "אביי ורבא נחלקו כאן."},
+            {"role": "assistant", "content": "שבת וברכה נחלקו כאן."},
             {"role": "user", "content": "מה עוד קשור לזה?"},
             {"role": "system", "content": "not a real role"},
         ]
@@ -96,7 +106,7 @@ class TestBuildPrompt:
         prompt = ai.build_prompt(_sample_groups(), "he", history)
 
         assert prompt.messages[1:] == [
-            {"role": "assistant", "content": "אביי ורבא נחלקו כאן."},
+            {"role": "assistant", "content": "שבת וברכה נחלקו כאן."},
             {"role": "user", "content": "מה עוד קשור לזה?"},
             {"role": "user", "content": "not a real role"},
         ]
