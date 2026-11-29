@@ -109,6 +109,36 @@ class TestTokenize:
         assert normalized == "שלומ"
 
 
+class TestTokenizeAbbreviations:
+    """Gershayim and geresh are part of an abbreviation, not a break between words:
+    הרמב״ם is one word, and searching it with or without the marks finds the same text."""
+
+    @pytest.mark.parametrize(
+        ("text", "raw", "normalized"),
+        [
+            ("הרמב\u05f4ם", "הרמב\u05f4ם", "הרמבמ"),  # Hebrew gershayim
+            ('רמ"א', 'רמ"א', "רמא"),  # ASCII quote between letters
+            ("וכו\u05f3 אמר", "וכו\u05f3", "וכו"),  # trailing geresh
+            ("ה' אלהינו", "ה'", "ה"),  # trailing ASCII apostrophe
+            ("ג\u05f3ירף", "ג\u05f3ירף", "גירפ"),  # geresh inside a word
+        ],
+    )
+    def test_the_mark_stays_in_the_raw_word_and_leaves_the_normalized_one(
+        self, text, raw, normalized
+    ):
+        assert tokenize(text)[0] == (raw, normalized)
+
+    def test_a_quoted_word_does_not_take_its_quote_marks(self):
+        assert tokenize('אמר "שלום" רבא') == [("אמר", "אמר"), ("שלום", "שלומ"), ("רבא", "רבא")]
+
+    def test_a_vocalized_abbreviation_is_one_token(self):
+        assert [n for _, n in tokenize("הַגָּהּ\u05f4הּ")] == ["הגהה"]
+
+    @pytest.mark.parametrize("text", ["רמב\u05f4ם", 'רמב"ם', "רמבם"])
+    def test_a_query_matches_however_the_abbreviation_is_typed(self, text):
+        assert words(text) == ["רמבמ"]
+
+
 class TestHeNumber:
     def test_single_letters_have_no_gershayim(self):
         assert he_number(2) == "ב"

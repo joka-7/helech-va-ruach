@@ -24,10 +24,18 @@ NON_LETTERS = re.compile(f"[^{HEBREW_LETTERS}]+")
 _MARK_CHARS = r"֑-ֽֿ-ׇׅ"
 MARKS = re.compile(f"[{_MARK_CHARS}]")
 
+# Geresh and gershayim (Hebrew or ASCII), which mark an abbreviation such as הרמב״ם
+# or ה׳. Inside a word they are part of it; a geresh after a word's last letter
+# belongs to it too. A closing double quote does not: it is far more often the end
+# of a quotation than part of a word, so it is left out.
+_ABBREVIATION_MARKS = "\u05f3\u05f4'\"\u2019"
+ABBREVIATION_MARKS = re.compile(f"[{_ABBREVIATION_MARKS}]")
+
 # A word "as printed": a run of Hebrew letters and the niqqud marks attached
 # to them. Matching letters alone would fragment a vocalized word into one
 # piece per letter, splitting at every vowel point in between.
-WORD_RUN = re.compile(f"[{HEBREW_LETTERS}{_MARK_CHARS}]+")
+_RUN = f"[{HEBREW_LETTERS}{_MARK_CHARS}]+"
+WORD_RUN = re.compile(f"{_RUN}(?:[{_ABBREVIATION_MARKS}]{_RUN})*[\u05f3'\u2019]?")
 
 # אותיות מנצפ"ך סופיות — final forms mapped onto their regular counterparts,
 # so a query for "אביי" matches text however its neighbours' finals fall.
@@ -95,12 +103,14 @@ def has_hebrew(text: str) -> bool:
 
 
 def words(text: str) -> list[str]:
-    """Split text into normalized words.
+    """Split text into normalized words, the way :func:`tokenize` splits the corpus.
 
     Maqaf (־) and all other non-letter characters split the words around
     them, matching how the text is actually read: אשר־אמר is two words.
+    An abbreviation's geresh or gershayim stays inside the word and is dropped
+    from its normalized form, so רמב״ם, רמב"ם and רמבם are the same query.
     """
-    return [normalize_finals(w) for w in NON_LETTERS.split(text) if w]
+    return [normalized for _, normalized in tokenize(text)]
 
 
 def tokenize(text: str) -> list[tuple[str, str]]:
@@ -120,7 +130,7 @@ def tokenize(text: str) -> list[tuple[str, str]]:
     tokens = []
     for match in WORD_RUN.finditer(text):
         raw = match.group()
-        normalized = normalize_finals(MARKS.sub("", raw))
+        normalized = normalize_finals(ABBREVIATION_MARKS.sub("", MARKS.sub("", raw)))
         if normalized:
             tokens.append((raw, normalized))
     return tokens
