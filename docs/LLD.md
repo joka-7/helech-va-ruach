@@ -59,9 +59,10 @@ fields.
 | `chapter` | 2 | `<unit> ה:י` | `<Title>.5.10` |
 | `chapter-segment` | 3 | `<unit> ה:י` | `<Title>.5.10.1` |
 
-Spaces in a title become underscores in the URL. The URL convention follows
-Sefaria's and has **not been opened against the live site**; spot-check after
-deploying.
+Spaces in a title become underscores in the URL. On 2026-11-29 the first link
+of each of the 113 units resolved on Sefaria's API (`/api/texts/<ref>`) with
+Hebrew text; later references in a unit follow the same scheme and were not
+checked one by one.
 
 ## `app/books.py` — which books exist, and which are loaded
 
@@ -97,6 +98,14 @@ runs a list of queries and shapes each match as KWIC with the full paragraph,
 citation and link. Exact matches sort before prefix matches; `before`/`after`
 are clamped to 1–50, `limit` to at most 200, `offset` to at least 0.
 
+## `app/process_memory.py` — the process's memory
+
+`parse_status(text)` reads `VmRSS` and `VmHWM` (kB) from the text of
+`/proc/<pid>/status` and returns `{"residentMb", "peakMb"}`, or `None` if either is
+missing or malformed. `current_memory(path)` reads `/proc/self/status` and returns
+`None` where it does not exist. `/api/health` reports it, so the figure can be read
+from a script without the Render dashboard.
+
 ## `app/ai.py` — the AI prompt
 
 `build_prompt(groups, locale, history)` returns the system prompt and the
@@ -112,7 +121,7 @@ Wiring: the library is built at import (a bad `ENABLED_BOOKS` stops startup);
 
 | Route | Purpose |
 | --- | --- |
-| `GET /api/health` | status, default book's size, enabled and loaded books, commit |
+| `GET /api/health` | status, default book's size, enabled and loaded books, commit, `memory` (`residentMb`, `peakMb`, or null off Linux) |
 | `GET /api/books` | each book: names, group, scheme, unit count, source, license, loaded |
 | `GET /api/units?book=` | a book's units with `workHe`, `workEn` and word counts |
 | `GET /api/search` | `q`, `book`, `unit`, `before`, `after`, `limit`, `offset` |

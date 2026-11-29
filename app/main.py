@@ -27,6 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from . import ai
 from .books import DEFAULT_BOOK, GROUPS, BookLibrary, UnknownBookError
 from .corpus import Corpus
+from .process_memory import current_memory
 from .search import (
     DEFAULT_CONTEXT,
     DEFAULT_LIMIT,
@@ -182,6 +183,7 @@ def health() -> dict[str, Any]:
         "books": [book.id for book in library.books()],
         "loadedBooks": [book.id for book in library.books() if library.is_loaded(book.id)],
         "commit": os.environ.get("RENDER_GIT_COMMIT", "dev")[:7],
+        "memory": current_memory(),
     }
 
 

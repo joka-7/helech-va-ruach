@@ -17,13 +17,14 @@ helech-va-ruach/
 │   ├── copilot-instructions.md
 │   └── dependabot.yml
 ├── app/
-│   ├── ai.py        # AI-assisted analysis: the prompt for finding connections across search results.
-│   ├── books.py     # The books the app can search, which are enabled, and which are loaded.
-│   ├── citation.py  # Where a passage sits in its book, and how that location is cited.
-│   ├── corpus.py    # Loading and indexing the Talmud corpus.
-│   ├── hebrew.py    # Hebrew/Aramaic text normalization primitives.
-│   ├── main.py      # FastAPI application.
-│   └── search.py    # Talmud search: exact word, attached-prefix, exact phrase, and KWIC context.
+│   ├── ai.py              # AI-assisted analysis: the prompt for finding connections across search results.
+│   ├── books.py           # The books the app can search, which are enabled, and which are loaded.
+│   ├── citation.py        # Where a passage sits in its book, and how that location is cited.
+│   ├── corpus.py          # Loading and indexing the Talmud corpus.
+│   ├── hebrew.py          # Hebrew/Aramaic text normalization primitives.
+│   ├── main.py            # FastAPI application.
+│   ├── process_memory.py  # How much memory the server process is using, read from Linux's /proc.
+│   └── search.py          # Talmud search: exact word, attached-prefix, exact phrase, and KWIC context.
 ├── data/
 │   ├── arukh-hashulchan.json.gz
 │   ├── kitzur-shulchan-arukh.json.gz
@@ -72,15 +73,16 @@ helech-va-ruach/
 │   ├── styles.css
 │   └── sw.js
 ├── tests/
-│   ├── conftest.py            # Test configuration: every book is enabled, so the API tests can reach them.
-│   ├── test_ai.py             # Tests for app/ai.py and POST /api/analyze/prompt -- the optional AI feature.
-│   ├── test_books.py          # Tests for app/books.py: the book registry, configuration, and lazy loading.
-│   ├── test_build_dataset.py  # Tests for scripts/build_dataset.py: the pure helpers, not the network fetches.
-│   ├── test_citation.py       # Tests for app/citation.py: ref packing and the folio citation scheme.
-│   ├── test_corpus.py         # Tests for app/corpus.py: the compact word index.
-│   ├── test_hebrew.py         # Tests for the Hebrew/Aramaic normalization primitives.
-│   ├── test_manifest.py       # Tests for static/manifest.json: what the installed app is allowed to do.
-│   └── test_search.py         # Tests for the corpus, matching logic, and API -- against the real committed corpus rather than a fixture, the same way פסוק לשם's tests do.
+│   ├── conftest.py             # Test configuration: every book is enabled, so the API tests can reach them.
+│   ├── test_ai.py              # Tests for app/ai.py and POST /api/analyze/prompt -- the optional AI feature.
+│   ├── test_books.py           # Tests for app/books.py: the book registry, configuration, and lazy loading.
+│   ├── test_build_dataset.py   # Tests for scripts/build_dataset.py: the pure helpers, not the network fetches.
+│   ├── test_citation.py        # Tests for app/citation.py: ref packing and the folio citation scheme.
+│   ├── test_corpus.py          # Tests for app/corpus.py: the compact word index.
+│   ├── test_hebrew.py          # Tests for the Hebrew/Aramaic normalization primitives.
+│   ├── test_manifest.py        # Tests for static/manifest.json: what the installed app is allowed to do.
+│   ├── test_process_memory.py  # Tests for app/process_memory.py.
+│   └── test_search.py          # Tests for the corpus, matching logic, and API -- against the real committed corpus rather than a fixture, the same way פסוק לשם's tests do.
 ├── .gitignore
 ├── .gitmodules
 ├── AGENTS.md
