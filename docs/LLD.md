@@ -1,369 +1,146 @@
-# Low-level design — Shas Radar
+# Low-level design — הלך ורוח (Helech va-Ruach)
 
-Per-module contracts, the exact response shapes, and the non-obvious logic.
-System-level context is in [`HLD.md`](HLD.md).
+Module contracts, the dataset schema, the error contract and the test plan.
+Context is in [`HLD.md`](HLD.md).
+
+## Dataset schema (`data/<book>.json.gz`)
+
+Written by `scripts/build_dataset.py: write_dataset`; header fields first.
+
+```jsonc
+{
+  "book": "mesillat-yesharim",
+  "citationScheme": "chapter",          // how the book's largest unit is cited
+  "source": "https://github.com/Sefaria/Sefaria-Export",
+  "textSource": "Sefaria's Hebrew edition",
+  "license": "Public Domain",
+  "versionTitle": "…",
+  "unitCount": 2,
+  "wordCount": 31879,
+  "units": [
+    {
+      "he": "מסילת ישרים, הקדמה", "en": "Mesillat Yesharim, Introduction",
+      "sefariaTitle": "Mesillat Yesharim, Introduction",
+      "work": "Mesillat Yesharim", "workHe": "מסילת ישרים",
+      "citationScheme": "section",        // per unit; falls back to the book's
+      "sections": [ { "ref": [43], "segments": ["…"] } ]
+    }
+  ]
+}
+```
+
+A unit may also carry `license` when it differs from the book's.
 
 ## `app/hebrew.py` — normalization primitives
 
-Pure functions over `str`. No knowledge of the corpus, tractates, or HTTP.
-
-| Function | Contract |
-| --- | --- |
-| `normalize_finals(text)` | Fold ך ם ן ף ץ onto כ מ נ פ צ |
-| `has_hebrew(text)` | Whether any Hebrew consonant is present |
-| `strip_marks(text)` | Niqqud and cantillation marks (`MARKS`) removed; letters, maqaf, spacing and ordinary punctuation stay |
-| `printed_text(text)` | `strip_marks`, plus comma, period, semicolon, `?`, `!` and dashes removed and spacing tidied; colon, geresh, gershayim, maqaf, brackets, parentheses and a hyphen between two letters (a range such as ו-ט) stay |
-| `words(text)` | Text split into normalized words on any non-letter run |
-| `tokenize(text)` | `(raw, normalized)` pairs in reading order, off runs of letters plus attached niqqud |
-| `he_number(value)` | Integer → Hebrew numeral (`15 → ט״ו`, not יה) |
-| `daf_citation(daf, amud)` | The printed page suffix: `ב.` for 2a, `ל:` for 30b |
-
-**Why tokenizing works off letter-runs, not whitespace.** A vocalized
-word's niqqud sits *between* its letters, so a bare-letters regex would
-fragment `מֵאֵימָתַי` into five pieces. `WORD_RUN` matches letters and their
-attached niqqud together, keeping the word one token; `MARKS.sub` then
-strips niqqud only from the `normalized` half of the pair, so `raw` still
-reads exactly as printed.
-
-**Why maqaf (`־`) is a separator, not a stripped mark.** It joins two words
-in the source text (`אֲשֶׁר־אָמַר`). Stripping it like an ordinary mark would
-fuse the two words into one for matching purposes; treating it as
-non-letter (and therefore a boundary in `NON_LETTERS`/`WORD_RUN`) keeps
-`אשר` and `אמר` as two tokens.
+- `tokenize(text) -> list[(raw, normalized)]`: runs of Hebrew letters and
+  their niqqud, in reading order. `raw` keeps niqqud and any abbreviation
+  mark; `normalized` drops niqqud and geresh/gershayim and folds final
+  letters. A maqaf or any other non-letter splits words.
+- `words(text)`: the normalized words of a query, by the same rule.
+- Geresh (`׳`, `'`, `’`) and gershayim (`״`, `"`) between letters stay inside
+  the word, and a trailing geresh belongs to it; a trailing double quote does
+  not (`WORD_RUN`).
+- `he_number(n)`: Hebrew numerals, avoiding the divine name (15, 16).
+- `normalize_finals`, `strip_marks`, `has_hebrew`.
 
 ## `app/citation.py` — locations and how they are cited
 
-A location is a `Ref`: a tuple of small integers in the source text's own
-numbering (Bavli: `(daf, amud)`, with amud `0` for "a" and `1` for "b"). A
-`CitationScheme` turns a `Ref` into the printed citation, the English
-citation, the Sefaria link, and any extra result fields.
+A `Ref` is a tuple of 1 to 4 integers, packed 16 bits each into one `int`
+(`pack_ref`, `unpack_ref`). A scheme (`CitationScheme` protocol) turns a ref
+into the Hebrew citation, the English citation, the Sefaria URL and result
+fields.
 
-| Name | Contract |
-| --- | --- |
-| `pack_ref(ref, arity)` | One `int`, up to four 16-bit parts; raises `ValueError` if the part count or a value does not fit |
-| `unpack_ref(packed, arity)` | Inverse of `pack_ref` |
-| `CitationScheme` | Protocol: `arity`, `hebrew(tractate_he, ref)`, `english(tractate_en, ref)`, `sefaria_url(sefaria_title, ref)`, `fields(ref)` |
-| `DafScheme(arity=2)` | The folio scheme; `fields()` returns `daf` and `amud`. With arity 4 (`"daf-comment"`, Rashi) the ref also carries `line` and `comment`: they are in the Sefaria link and the fields, not in the printed citation |
-| `ChapterScheme(arity)` | `chapter:section` (arity 2) or with a segment (arity 3). The printed citation shows only chapter and section, in Hebrew numerals (`ט״ו`); the Sefaria link carries every part; `fields()` returns `chapter`, `section` and, for arity 3, `segment` |
-| `CITATION_SCHEMES` | Name → scheme; the dataset's `citationScheme` key selects one: `"daf"`, `"daf-comment"`, `"chapter"`, `"chapter-segment"` |
+| Scheme | Arity | Hebrew citation | Sefaria URL |
+| --- | --- | --- | --- |
+| `section` | 1 | `<unit> מ״ג` | `<Title>.43` |
+| `chapter` | 2 | `<unit> ה:י` | `<Title>.5.10` |
+| `chapter-segment` | 3 | `<unit> ה:י` | `<Title>.5.10.1` |
+
+Spaces in a title become underscores in the URL. The URL convention follows
+Sefaria's and has **not been opened against the live site**; spot-check after
+deploying.
 
 ## `app/books.py` — which books exist, and which are loaded
 
-| Name | Contract |
-| --- | --- |
-| `Book` | Frozen record: `id`, `he`, `en`, `data_file` (under `data/`); a commentary also sets `commentary_on` (the base book's id) and `title_prefix` (`"Rashi on "`, put before a base tractate's name to get the commentary's) |
-| `KNOWN_BOOKS` | Every book the code knows; today just `bavli` |
-| `read_header(path)` | A dataset's descriptive fields, read without parsing its tractates; relies on the dataset writing them before `tractates` |
-| `BookLibrary(enabled, default)` | Raises `BookConfigError` for an empty or repeated set, a default that is not enabled, or a missing data file |
-| `BookLibrary.from_environ(environ)` | Reads `ENABLED_BOOKS` (comma-separated ids; unset means `bavli`) |
-| `books()` / `book(id)` / `header(id)` / `is_loaded(id)` | Listing and lookup; `book` raises `UnknownBookError` |
-| `commentary_for(id)` | The enabled book that comments on `id`'s pages (Rashi, for `bavli`), or `None` |
-| `corpus(id)` | The book's `Corpus`, loaded on first use under a per-book lock so two simultaneous first requests load it once |
+`KNOWN_BOOKS` lists `Book(id, he, en, data_file, group)`; `GROUPS` maps a group
+id to its Hebrew and English names. `BookLibrary.from_environ` reads
+`ENABLED_BOOKS` and validates it at startup (`BookConfigError`: empty set,
+duplicate, default not enabled, data file missing). `corpus(book_id)` loads on
+first use with one lock per book so two simultaneous first requests read the
+file once. `header(book_id)` describes a book without loading it.
 
-`BookError` is the base of `UnknownBookError` (a request named no enabled
-book) and `BookConfigError` (the configuration is invalid; raised at startup).
-
-## `app/commentary.py` — a commentary on one page
-
-`commentary_on_page(library, book_id, tractate_he, daf, amud)` finds the
-enabled commentary on `book_id` (`NoCommentaryError` if none), maps the base
-tractate to the commentary's (`title_prefix + base.en`; `UnknownTractateError` if
-the base has no such tractate), and returns a `PageCommentary` with that page's
-`Comment`s (`ref`, `text`, `sefaria_url`) in reading order. A page or tractate
-the commentary does not cover gives no comments, not an error. `as_dict()` is
-the JSON shape of `GET /api/commentary`.
-
-`stored_commentary_on_page(library, stores, commentary_id, book_id, tractate_he, daf,
-amud)` is the same for a display-only commentary: a `StoredPageCommentary` with one
-`Comment` per comment (`ref` is `(daf, amud, paragraph)`, `sefaria_url` is `None`),
-and `aligned`, which is true when the commentary has as many paragraph slots on the
-page as the Gemara has paragraphs (or has nothing there, or records no count, as Tosafot). `commentary_for_page(...,
-commentary_id)` dispatches: an enabled display-only id, else Rashi (named or not);
-`UnknownCommentaryError` for anything else.
-
-## `app/commentary_store.py` — display-only commentaries
-
-For a commentary that is only read beside a page, never searched (Steinsaltz, Tosafot). A
-`StoredCommentary` is a frozen record (`id`, `he`, `en`, `data_file`,
-`commentary_on`, `title_prefix`); `KNOWN_COMMENTARIES` lists them.
-`CommentaryStore(info)` opens the zip, reads `header.json` once, and `tractate(base_en)`
-returns the `StoredTractate` for `title_prefix + base_en` (or `None`), reading that
-member on first use and keeping the last `cache_size` (4) under a lock.
-
-A `StoredTractate` has `pages`, `(daf, amud)` to `[(paragraph, text)]`, where the
-paragraph number is the Gemara paragraph the text explains and a paragraph with no
-text is simply absent; and `slots`, `(daf, amud)` to how many paragraph slots the
-commentary has there, empty ones included (empty for Tosafot, which records none).
-`parse_tractate(member, default_license)` shapes one member; a section's ref may
-carry a comment number after the paragraph (Tosafot has several comments on a line).
-
-`CommentaryStores.from_environ(environ)` reads `ENABLED_COMMENTARIES`: unset means
-none, an unknown id or a missing data file raises `BookConfigError` at startup.
-`ids()`, `store(id)` (`UnknownCommentaryError`, rooted at `BookError`, if not
-enabled) and `for_book(book_id)` look them up.
-
-## `app/mishnah_commentary.py` — display-only commentaries on the Mishnah
-
-Bartenura, Rambam and Tosafot Yom Tov, one zip each under `data/` (a member per tractate, read when a
-chapter of it is first asked for, the last four kept). Unlike `commentary_store.py` they are keyed by
-chapter and mishna, not by page: `chapters[c - 1][m - 1]` is the list of comments on mishna `m` of chapter
-`c`, so a comment sits under the mishna it explains with no alignment check.
-`MishnahCommentaryStores.from_environ(environ)` reads `ENABLED_MISHNAH_COMMENTARIES` (unset: all; empty: none;
-an unknown id stops startup). `mishnah_commentary_on_chapter(library, stores, id, tractate_he, chapter)`
-returns the mishnayot that have comments; a tractate or chapter the commentary does not cover gives none
-rather than an error. `scripts/build_mishnah_commentaries.py` builds the zips from Sefaria's export: per
-tractate the allowed-license version with the most commented mishnayot, its body taken from the empty key
-when the tractate has an introduction, cleaned with `clean_markup`; a tractate with no allowed version is
-left out and reported.
-
-## `app/reader.py` — one page of the Bavli
-
-`page_text(library, book_id, tractate_he, daf, amud)` returns a `DafPage`: the
-page's paragraphs in reading order (`Tractate.segments_under`), its Hebrew
-citation and Sefaria link, and the `previous` and `next` pages that have text
-(`None` at either end of the tractate). Neighbours come from
-`Tractate.page_refs()`, so a tractate that begins on side b (Tamid, 25b) or
-ends on side a has no phantom page. `as_dict()` is the JSON shape of
-`GET /api/daf`; `page_json(ref)` and `page_range(tractate)` serve
-`GET /api/tractates`.
-
-`ReaderError` is rooted at `BookError`: `TractateNotFoundError` (no such
-tractate), `NotPagedBookError` (the tractate's scheme is not a two-part
-daf/amud one, which excludes the chapter-numbered books) and
-`PageNotFoundError` (no text on that page). An unknown book raises
-`UnknownBookError`.
+Errors: `BookError` ← `UnknownBookError`, `BookConfigError`.
 
 ## `app/corpus.py` — model and indexes
 
-### `Segment`
+- `Segment(text, start, end)`: one paragraph and its token range.
+- `WordIndex`: three flat arrays (sorted distinct words, shared positions,
+  offsets). `get(word)` is a binary search; `suffix_matches(suffix)` scans the
+  distinct words for those ending with it.
+- `Unit`: one unit's token stream (interned strings), segments, packed refs and
+  index. `add_segment(ref, text)` rejects a ref out of order; `segments_under`,
+  `ref_at`, `citation`, `citation_en`, `sefaria_url`, `ref_fields`.
+- `Corpus(dataset)`: builds a `Unit` per entry, using the entry's scheme or the
+  book's. `unit_by_name`, `unit_by_en`.
+- `load_corpus(path)`: reads and indexes one file, uncached (the library owns
+  caching).
 
-A `__slots__` record: one paragraph's full `text` and its `[start, end)`
-token-position range in the tractate's stream. Its location lives in the
-tractate's parallel `segment_refs` column.
+## `app/search.py` — matching, proximity, KWIC
 
-### `Tractate`
+`Query.parse` turns text into normalized words. `find_exact_word`,
+`find_with_prefix`, `find_phrase`, `find_phrase_with_prefix` return `Match`
+objects; `find_proximity` returns pairs within N tokens in one unit. `search`
+runs a list of queries and shapes each match as KWIC with the full paragraph,
+citation and link. Exact matches sort before prefix matches; `before`/`after`
+are clamped to 1–50, `limit` to at most 200, `offset` to at least 0.
 
-```python
-Tractate(he, en, seder_he, seder_en, sefaria_title, scheme, license)
-```
+## `app/ai.py` — the AI prompt
 
-Built incrementally: `add_segment(ref, text)` tokenizes one segment
-and appends it to the tractate's flat, continuous token stream (see
-**HLD — Data storage** for why interning and `array.array` are used here),
-then `build_index()` builds `by_word` once all segments are in.
-
-| Field / method | Contract |
-| --- | --- |
-| `tokens` / `tokens_raw` | Normalized / as-printed token stream, interned |
-| `segment_refs` | `array.array("Q")`, one packed `Ref` per segment, parallel to `segments` |
-| `by_word` | A `WordIndex`: `get(word)` gives the ascending token positions of a normalized word (binary search over the sorted words, then a slice of one shared positions array); `suffix_matches(suffix)` yields the words that end with `suffix`, in order of first appearance, so results page in the same order as before |
-| `segment_at(position)` | The `Segment` (paragraph) containing that token, via `bisect` on `segment_starts` |
-| `ref_at(position)` | The `Ref` of the segment containing that token |
-| `segments_under(prefix)` | `(Ref, Segment)` for every segment whose location starts with `prefix`, in reading order (`bisect` over the packed `segment_refs`; `add_segment` rejects out-of-order locations, which this relies on) |
-| `ref_fields(position)` / `citation(position)` / `citation_en(position)` / `sefaria_url(position)` | The scheme's output for that token's `Ref` |
-| `__len__` | Token count |
-
-### `Corpus`
-
-```python
-Corpus(dataset: dict[str, Any])
-```
-
-Builds one `Tractate` per entry in the dataset (`sections`, each with a `ref`
-and its `segments`), using the scheme named by the dataset's
-`citationScheme`, in the order the file lists them (the traditional Vilna Shas order — see `scripts/build_dataset.py`).
-
-| Method | Contract |
-| --- | --- |
-| `tractate_by_name(name_he)` | The `Tractate` with that Hebrew name, or `None` |
-| `tractate_by_en(name_en)` | The `Tractate` with that English name, or `None` |
-| `__len__` | Total token count across every tractate |
-
-`load_corpus(path)` reads and indexes one dataset and is not cached;
-`BookLibrary.corpus` is what makes the gzip read and the indexing pass happen
-once per book per process. Passing an
-explicit `path` is how tests load a fixture instead of the real corpus.
-
-## `app/search.py` — matching, proximity, and KWIC shaping
-
-### `Query`
-
-`Query.parse(raw)` strips, rejects input with no Hebrew (`ValueError`), and
-stores `raw` plus `words_norm` (a tuple — one entry for a single word, more
-for a phrase). `is_phrase` is `len(words_norm) > 1`.
-
-### `Match`
-
-One place a query matched: `tractate`, `start` (token position), `length`
-(tokens spanned), `kind` (`"exact"` | `"withPrefix"`).
-
-### Finding matches
-
-| Function | Returns | Cost |
-| --- | --- | --- |
-| `find_exact_word(corpus, word)` | Every position for `word` | One `by_word` binary search per tractate |
-| `find_with_prefix(corpus, word)` | Positions where a word *ends with* `word` but isn't it | Linear scan of each tractate's distinct vocabulary |
-| `find_phrase(corpus, words)` | Consecutive-position matches for a multi-word query | `by_word` lookup of the first word, then a positional check |
-| `find_phrase_with_prefix(corpus, words)` | Same, but the phrase's first word also gets attached-prefix treatment | Vocabulary scan + positional check |
-| `find_proximity(corpus, a, b, within)` | `{tractate, posA, posB}` pairs within `within` tokens, either order | `by_word` hits on both, then a bounded double loop |
-
-**Why "prefix" search is really a suffix scan.** Hebrew/Aramaic clitics
-(ו/ה/ב/כ/ל/מ/ש, and combinations) attach to the *front* of a word, so a
-search for אביי also has to find דאביי. The rule that expresses that is "the
-candidate word ends with the query" — `find_with_prefix` is named for the
-grammar being matched, not the string operation used.
-
-**Why only the phrase's first word gets that treatment.** A clitic attaches
-to whichever word actually starts the sentence; the words after it in a
-phrase still have to match exactly. `find_phrase_with_prefix` applies the
-suffix check only to `words_norm[0]`, then requires every later word to
-match `rest` positionally, same as `find_phrase`.
-
-### Shaping results
-
-```python
-search_one(corpus, query, before, after, limit, tractate_filter=None, offset=0) -> dict[str, Any]
-search(corpus, queries, before=DEFAULT_CONTEXT, after=DEFAULT_CONTEXT,
-       limit=DEFAULT_LIMIT, tractate_filter=None, offset=0) -> dict[str, Any]
-```
-
-`search_one` runs one query's match functions, optionally filters by
-tractate, sorts exact matches before with-prefix matches (stable within each
-tier), and slices `[offset:offset+limit]` — what lets a group's own "show
-more" button fetch the next page of the *same* query without skipping or
-repeating a result. `search` clamps `before`/`after`/`limit`/`offset` into
-their allowed ranges and runs every comma-separated query independently
-(OR), one result group each.
-
-`serialize_match(corpus, match, before, after)` shapes one match into the
-KWIC payload: `before`/`match`/`after` text slices off `tokens_raw`,
-citation (Hebrew and English), the Sefaria URL, and `fullParagraph` (the
-whole segment, for the UI's on-demand expansion).
-
-Constants: `DEFAULT_LIMIT = 50`, `MAX_LIMIT = 200`, `DEFAULT_CONTEXT = 5`,
-`MIN_CONTEXT = 1`, `MAX_CONTEXT = 50`.
-
-## `app/ai.py` — optional AI connections
-
-Builds the analysis prompt. Pure: no model call, no key, no network. The
-browser gets it from `POST /api/analyze/prompt` and sends it to the vendor
-with the visitor's own key (`frontend/src/browserAi.ts`, on
-modeldispatcher-browser-agent); the server has no AI key of its own.
-
-```python
-build_prompt(groups: list[dict[str, Any]], locale: str = "he",
-             history: list[dict[str, str]] | None = None) -> AnalysisPrompt
-    # AnalysisPrompt(system: str, messages: list[{"role", "content"}])
-```
-
-| Behavior | Detail |
-| --- | --- |
-| Prompt | `_SYSTEM_PROMPT` (asking for the answer in the UI locale's language, Hebrew for an unknown locale) plus `_format_groups(groups)` as the first user turn, capped to `MAX_GROUPS` (5) groups and `MAX_RESULTS_PER_GROUP` (6) results each, each snippet side capped to `SNIPPET_WORD_CAP` (40) words |
-| `history` param | A "continue chatting" follow-up's prior turns (`[{"role": "assistant"\|"user", "content": ...}, ...]`), appended after the groups turn, capped at `MAX_HISTORY_TURNS` (20); any role but `assistant` is sent as `user`. The client resends the whole exchange on every follow-up since nothing is kept server-side |
+`build_prompt(groups, locale, history)` returns the system prompt and the
+messages. Caps: 5 groups, per-group and per-result limits, snippet words, and
+20 history turns, enforced here as well as in `main.py`. The system prompt is
+framed for halakhic, mussar and Jewish-thought texts.
 
 ## `app/main.py` — HTTP boundary
 
-### Wiring
+Wiring: the library is built at import (a bad `ENABLED_BOOKS` stops startup);
+`lifespan` loads the default book; CORS allowlist; a middleware sets
+`Cache-Control: no-cache` on static assets; `static/` is mounted at `/`.
 
-`library` (a `BookLibrary`, built at import from `ENABLED_BOOKS`) owns which
-corpora are loaded. `lifespan` loads and indexes the default book at boot;
-`corpus_for(book)` returns a book's corpus, so every later call in a handler
-is a dict lookup, not a reload, and answers `400 unknown_book` for a book that
-does not exist or is not enabled.
+| Route | Purpose |
+| --- | --- |
+| `GET /api/health` | status, default book's size, enabled and loaded books, commit |
+| `GET /api/books` | each book: names, group, scheme, unit count, source, license, loaded |
+| `GET /api/units?book=` | a book's units with `workHe`, `workEn` and word counts |
+| `GET /api/search` | `q`, `book`, `unit`, `before`, `after`, `limit`, `offset` |
+| `GET /api/proximity` | `a`, `b`, `within`, `book` |
+| `POST /api/analyze/prompt` | the AI prompt for the browser to send |
 
-The `no_cache_static_assets` middleware forces revalidation on `/` and
-`static/*.js`/`*.css`, so a deploy always takes effect on the next load
-rather than a stale bundle outliving it (its URL never changes).
-
-**CORS.** `ALLOWED_ORIGINS` is an explicit allowlist plus an
-`allow_origin_regex` for Vercel's per-branch preview hostnames.
-`allow_credentials` stays `False` — no cookies, no auth — which is what lets
-the allowlist stay a plain list rather than a stricter per-request check.
-
-### Routes
-
-| Route | Query / body | Response |
-| --- | --- | --- |
-| `GET /api/health` | — | `status`, `words`, `tractates`, `source`, `license`, `books`, `loadedBooks`, `commit` (the counts describe the default book) |
-| `GET /api/books` | — | `default`, `books[]` of `id`, `he`, `en`, `citationScheme`, `tractates`, `source`, `textSource`, `license`, `loaded`, `commentary` (the id of the enabled book that comments on it, or `null`), `commentaries[]` of `id`, `he`, `en` (every enabled commentary on its pages, Rashi first); read from each dataset's header, so listing never loads a book |
-| `GET /api/tractates` | `book` | That book's tractate list, grouped by seder; each has `pageRange` (`{first, last}` as `{daf, amud}`, or `null` for a book not numbered by daf) and `chapters` (how many, or `null` for a book not numbered by chapter) |
-| `GET /api/dafyomi` | `month` (`YYYY-MM`, required; 400 `month_out_of_range` before 2012-08) | `month`, `days[]` of `date`, `tractate` (`he`, `en`), `daf`, `inBavli` (false for Shekalim, Kinnim and Middot, which the cycle reads but the app has no Bavli page for) — see `app/dafyomi.py` |
-| `GET /api/mishnah` | `tractate` (Hebrew name, as the Mishnah spells it, e.g. `משנה ברכות`), `chapter`, `book` (default `mishnah`) | `book`, `tractate`, `chapter`, `chapterHe`, `citation`, `sefariaUrl`, `license`, `mishnayot[]` of `section`, `sectionHe`, `text`, `previous` and `next` (`{chapter}` or `null`) — see `chapter_text` in `app/reader.py`; 400 `not_chaptered` for a book numbered by daf |
-| `GET /api/mishnah-commentary` | `tractate` (Hebrew name), `chapter`, `commentary` (an id from `/api/books`'s Mishnah entry), all required | `commentary`, `tractate`, `chapter`, `license`, `mishnayot[]` of `section` and `comments[]` (only mishnayot it has comments on); 400 `unknown_commentary`, `unknown_tractate`, `not_chaptered` — see `app/mishnah_commentary.py` |
-| `GET /api/mishnayomi` | `month` (`YYYY-MM`, required; 400 `month_out_of_range` before 2017-01) | `month`, `days[]` of `date`, `mishnayot[]` of `tractate` (`he`, `en`, as the Mishnah book names it), `chapter`, `mishnah` — the day's two mishnayot as the cycle counts them; see `app/mishnayomi.py` |
-| `GET /api/daf` | `tractate` (Hebrew name), `daf`, `amud` (`a`/`b`), `book` | `book`, `tractate`, `daf`, `amud`, `citation`, `sefariaUrl`, `license`, `segments[]` (vocalized paragraphs), `plainSegments[]` (the same as the print has it: no niqqud, no modern punctuation, via `printed_text`, for the page layout), `printUrl` (HebrewBooks' PDF address for the page, or `null` for Tamid; see the note in `app/reader.py` on which numbers are confirmed), `previous` and `next` (`{daf, amud}` or `null`) |
-| `GET /api/commentary` | `tractate` (Hebrew name), `daf`, `amud` (`a`/`b`), `book`, `commentary` (optional: `rashi`, the default, or an enabled display-only id) | `book`, `tractate`, `citation`, `sefariaUrl`, `license` (the commentary tractate's own), `comments[]` of `ref`, `text`, `plain` (`text` as the print has it, via `printed_text`), `sefariaUrl`; a page with no Rashi gives `comments: []`. For a display-only commentary: no `plain`, `sefariaUrl` is `null`, `text` may carry `<b>`, `<small>` and `<big>`, and `aligned` says whether its paragraph numbers can be trusted |
-| `GET /api/search` | `q`, `before`, `after`, `limit`, `tractate`, `offset`, `book` | `before`, `after`, `groups[]`; each result carries `book` and `ref` |
-| `GET /api/proximity` | `a`, `b`, `within`, `limit`, `book` | `total`, `results[]` |
-| `POST /api/analyze/prompt` | `AnalyzeBody` (`groups`, `locale`, `history`; unknown fields → 422) | `{system, messages}` — no model call; the browser sends it with the visitor's own key |
-| `GET /` + `/static/*` | — | The frontend, same origin |
-
-### Error contract
-
-One shape everywhere, raised as `HTTPException` (search/validation errors)
-or built directly as a `JSONResponse` (AI errors, matching the same shape),
-and rendered by `http_exception_handler`:
-
-```json
-{"error": "<message, mostly Hebrew>", "code": "<stable machine code>"}
-```
-
-`code` values: `empty`, `too_many`, `invalid_query`, `unknown_book`, `no_commentary`,
-`unknown_tractate`, `not_paged`, `not_chaptered`, `page_not_found`, `unknown_commentary`, `month_out_of_range`. The frontend's `error.code.*` lookup keys off these. The
-AI analysis's own codes (`no_credential`, `own_key_failed`,
-`provider_error`) are raised in the browser, not by the server.
-
-`parse_queries(raw)` splits on `,`، or `;`, drops blanks, enforces
-`MAX_QUERIES` (5), and parses each part as a `SearchQuery`.
+Error contract: HTTP 400 with `{"error": <Hebrew message>, "code": <stable>}`
+for `empty`, `too_many`, `invalid_query`, `unknown_book`; 422 for a malformed
+analyze body. `http_exception_handler` is the single place that shapes it.
 
 ## `scripts/build_dataset.py` — corpus build
 
-Build-time only; never imported by the running service.
-
-| Function | Contract |
-| --- | --- |
-| `clean_segment(text)` | Strips Sefaria's display markup (`<big><strong>`, `<br>`, …) from one segment, then unescapes entities (`&lt;`) |
-| `tractate_url(seder, name)` | Builds the export URL for one tractate |
-| `fetch_tractate(entry)` | Downloads one tractate, derives `daf`/`amud` from Sefaria's flat `text` array index (`daf = index // 2 + 1`, `amud = "a" if even else "b"`), cleans and shapes its pages |
-| `build_bavli()` | Fetches all 37 tractates (`ThreadPoolExecutor(max_workers=8)`), restores canonical order |
-| `BookSpec` / `SPECS` | For each chaptered book: table-of-contents path, nesting depth, the exact Sefaria version, the licenses allowed, and the header strings; `keep_markup` keeps `<b>`/`<small>`/`<big>` (Steinsaltz), `archive` writes a zip read a tractate at a time |
-| `clean_markup(text)` | Like `clean_segment` but keeps `<b>`, `<small>` and `<big>` (lower-cased, no attributes); filters tags again after unescaping, because the source has one broken tag written as escaped text |
-| `write_archive(target, dataset)` | Writes a zip: `header.json` and one JSON member per tractate (named by its English title, which must be unique) |
-| `toc_leaves(contents, path, skip)` | The texts under a category path in Sefaria's table of contents, in order; `KeyError` if the path is missing |
-| `walk_sections(text, arity)` | Yields `(ref, segment)` with 1-based indices; `ValueError` if the text is not `arity` levels deep |
-| `fetch_chaptered_tractate(spec, leaf)` | Fetches the chosen version file (not `merged.json`), stops if its license is not allowed, shapes the sections |
-| `daf_ref(ref)` | A leading 1-based daf index to `daf, amud` (index 1 is 1a, 3 is 2a); used for Rashi |
-| `build_chaptered_book(spec)` | Builds Mishnah, Tosefta, Yerushalmi or Rashi; stops if tractate names repeat. A spec with `omit_disallowed` (Rashi) leaves out a tractate whose license is not allowed (`OmittedTractate`) and lists it under `omitted` in the dataset header; `tractate_licenses` (Rashi on Sanhedrin: CC-BY-SA) allows one named tractate another license and stores it as that tractate's `license` |
-| `main(argv)` | `--book bavli` (default) / `mishnah` / `tosefta` / `yerushalmi` / `rashi` / `steinsaltz` / `tosafot`; writes the book's file under `data/` via `write_dataset` (header fields first, which `read_header` relies on) |
+`find_leaf` locates a text in Sefaria's table of contents by title;
+`version_file` names a version's file the way the export writes it (without
+`:` and `?`); `schema_units` walks the schema tree into leaves; `build_unit`
+picks the scheme by nesting depth (1 → `section`, 2 → `chapter`, 3 →
+`chapter-segment`), cleans each segment with `clean_segment` (markup,
+footnotes and entities removed) and drops a unit with no text. `build_book`
+checks the license against `BookSpec.allowed_licenses` and stops if it is not
+allowed. Works with numbering deeper than three levels are rejected.
 
 ## Logging
 
-Deliberately minimal: one `print` at boot reporting token/tractate counts.
-No users to correlate, no request IDs, no aggregator to ship to. Structured
-logging would be the right call the moment anything stateful or
-multi-tenant arrives; today it would be ceremony.
+Not designed yet: the only output is one startup line in `app/main.py`. A
+structured logging plan is outstanding.
 
 ## Test plan
 
-Arrange–Act–Assert throughout, no mocking of the corpus itself.
-
-| File | Targets |
-| --- | --- |
-| `tests/test_hebrew.py` | Every normalization primitive, including niqqud stripping (`strip_marks` keeps maqaf, finals and punctuation), maqaf as a separator, and the ט״ו/ט״ז gematria exception |
-| `tests/test_search.py` | Index correctness, all four match kinds (exact, with-prefix, phrase, phrase-with-prefix), proximity, offset/limit pagination, and the HTTP surface via `TestClient` — status codes, the error contract, clamping |
-| `tests/test_citation.py` | Ref packing, and the folio and chapter schemes' Hebrew/English/URL output |
-| `tests/test_commentary.py` | A page's comments on the real Bavli and Rashi data, the pages and tractates that have none, and the errors; a display-only commentary's comments, whether a page lines up, and the dispatch between Rashi and the others |
-| `tests/test_commentary_store.py` | Shaping a tractate member, reading a tractate from the real archive and the cache, and enabling commentaries from the environment |
-| `tests/test_reader.py` | A page's text and its neighbours at the start, middle and end of a tractate (including one that begins on side b), the page range, every error, and the `/api/daf` and `/api/tractates` JSON on the real data, and a chapter of the Mishnah with its neighbours, every error, and the `/api/mishnah` JSON and chapter counts on the real data |
-| `tests/test_dafyomi.py` | The cycle length and tractate names against the Bavli the app holds, the daf on the cycle's published boundary dates, every month length, and the `/api/dafyomi` shape and errors |
-| `tests/test_mishnayomi.py` | The table's totals and names against the Mishnah book, the mishnayot on the cycle's published dates (start, end, restart, a chapter crossing, years before and after), months running on without a gap, and the `/api/mishnayomi` shape and errors |
-| `tests/test_mishnah_commentary.py` | Enabling commentaries from the environment, each archive's first mishna on the real data (opening on its words), a chapter past the end, the errors, and `/api/mishnah-commentary` and the Mishnah's entry in `/api/books` |
-| `tests/test_books.py` | The registry and `ENABLED_BOOKS` parsing, per-book lazy loading under a lock, and every shipped dataset (header matches corpus, unique tractate names, no markup or entities left in the text) |
-| `tests/test_build_dataset.py` | The build script's pure helpers: cleaning (with and without markup), the nested-text walk, table-of-contents lookup, and writing the zip |
-| `tests/test_ai.py` | `build_prompt` (language, group/result/word caps, history order and cap) and `POST /api/analyze/prompt` (success, invalid bodies including a visitor key, and that the old server-side AI endpoints are gone) — pure, no network |
-
-`tests/conftest.py` enables all five books, so the real datasets load once per session and are shared by `test_search.py` and `test_books.py`. The real ~1.86M-token Bavli corpus is among them. The
-trade is a startup cost for tests that exercise matching against genuine
-text — `אביי` and `רבא` each turning up thousands of times is itself part of
-what the tests assert — rather than a fixture that agrees with the
-implementation by construction.
+One test file per module under `tests/`, table-driven where a function has
+many cases. Search and API tests run against the real committed datasets;
+nothing else touches the network, the clock or random numbers. Mocks are used
+only for the loader in `test_books.py` (the I/O boundary). The front end is
+checked by hand in a browser.
