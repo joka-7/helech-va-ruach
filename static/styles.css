@@ -1,28 +1,28 @@
 /* Helech va-Ruach — mobile-first RTL stylesheet.
-   A distinct identity from פסוק לשם's green: deep indigo/navy with a gold
-   accent, evoking ink on an old page rather than the Tanakh app's look. */
+   A distinct identity from the Tanakh app's green and the Talmud app's navy:
+   terracotta on warm parchment. */
 
 :root {
   color-scheme: light dark;
 
-  --bg: #f3f1ea;
-  --surface: #fffdf8;
-  --surface-2: #ece8dc;
+  --bg: #f7efe6;
+  --surface: #fffaf3;
+  --surface-2: #eddfce;
   --text: #211f1a;
   --text-soft: #5c574a;
   --text-faint: #8a8372;
-  --line: #ddd6c4;
+  --line: #e0cfb8;
 
-  --accent: #2b3a55;
-  --accent-soft: #e3e6ee;
-  --accent-text: #1f2c42;
+  --accent: #9a4a1f;
+  --accent-soft: #f6e4d6;
+  --accent-text: #6f3512;
   --gold: #a3792f;
   --gold-soft: #f3e6cc;
 
   --exact-bg: #f3e6cc;
   --exact: #8a5a15;
-  --prefix-bg: #e3e6ee;
-  --prefix: #2b3a55;
+  --prefix-bg: #f6e4d6;
+  --prefix: #9a4a1f;
 
   --radius: 14px;
   --radius-sm: 9px;
@@ -36,25 +36,25 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --seg-on-text: #11151f;
-    --bg: #11151f;
-    --surface: #1a1f2c;
-    --surface-2: #232a3a;
+    --seg-on-text: #19130e;
+    --bg: #19130e;
+    --surface: #231a13;
+    --surface-2: #2e231a;
     --text: #ecebe5;
     --text-soft: #aba894;
     --text-faint: #7c7968;
-    --line: #303748;
+    --line: #43332a;
 
-    --accent: #7c93c4;
-    --accent-soft: #1e2536;
-    --accent-text: #a9bce0;
+    --accent: #e0996a;
+    --accent-soft: #33231a;
+    --accent-text: #efb48c;
     --gold: #d4ac66;
     --gold-soft: #3a2f1a;
 
     --exact-bg: #3a2f1a;
     --exact: #d4ac66;
-    --prefix-bg: #1e2536;
-    --prefix: #7c93c4;
+    --prefix-bg: #33231a;
+    --prefix: #e0996a;
 
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
   }
@@ -1034,7 +1034,7 @@ body {
 }
 .view-tab:hover { opacity: 1; }
 /* A fixed dark ink: --accent-text turns light in dark mode, which the white pill can't carry. */
-.view-tab.active { background: #fff; color: #1f2c42; opacity: 1; }
+.view-tab.active { background: #fff; color: #6f3512; opacity: 1; }
 .view-tab:focus-visible { outline: 2.5px solid #fff; outline-offset: 2px; }
 
 .reader:not([hidden]) { display: block; margin-top: 1.25rem; }
@@ -1396,3 +1396,8 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .settings-apps a:hover, .settings-apps a:focus-visible { border-color: var(--accent); }
 .settings-app-name { font-weight: 700; color: var(--accent-text); }
 .settings-app-desc { font-size: .85rem; color: var(--text-soft); }
+
+/* In the dark theme the accent is light, so the banner keeps a deep terracotta for its white text. */
+@media (prefers-color-scheme: dark) {
+  .header { background: linear-gradient(160deg, #7a3a16 0%, #4a230b 100%); }
+}
