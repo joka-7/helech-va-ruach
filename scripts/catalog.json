@@ -1966,10 +1966,29 @@
   ]
  },
  {
+  "id": "orot-hakodesh",
+  "he": "אורות הקודש",
+  "en": "Orot HaKodesh",
+  "group": "machshava",
+  "searchable": true,
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Orot HaKodesh"
+  ]
+ },
+ {
   "id": "orot-hateshuvah",
   "he": "אורות התשובה",
   "en": "Orot HaTeshuvah",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -1987,6 +2006,7 @@
   "he": "אורות התורה",
   "en": "Orot HaTorah",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -2045,6 +2065,7 @@
   "he": "מידות הראי\"ה",
   "en": "Middot HaRa'ayah",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -2062,6 +2083,7 @@
   "he": "מוסר אביך",
   "en": "Musar Avikha",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -2097,6 +2119,7 @@
   "he": "מאמר הדור",
   "en": "Ma'amar Hador",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",

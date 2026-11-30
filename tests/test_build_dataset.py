@@ -134,6 +134,55 @@ class TestSchemaUnits:
             list(build_dataset.schema_units(SCHEMA, ["x"], [], []))
 
 
+class TestSplitDeep:
+    # volume > gate > section > paragraph
+    DEEP: ClassVar[list[object]] = [[[["א", "ב"], ["ג"]]], [], [[["ד"]], [["ה"]]]]
+
+    def test_a_text_the_schemes_can_hold_is_left_whole(self):
+        unit = build_dataset.Unit("ספר", "B", [["x"]])
+        assert list(build_dataset.split_deep(unit, ["Volume"])) == [unit]
+
+    def test_a_deeper_text_becomes_one_unit_per_part_of_each_extra_level_skipping_empty_ones(self):
+        unit = build_dataset.Unit("ספר", "B", self.DEEP)
+        found = build_dataset.split_deep(unit, ["Volume", "Gate", "Section", "Paragraph"])
+        assert [(u.en, u.he, u.text) for u in found] == [
+            ("B, Volume 1, Gate 1", "ספר, כרך א, שער א", [["א", "ב"], ["ג"]]),
+            ("B, Volume 3, Gate 1", "ספר, כרך ג, שער א", [["ד"]]),
+            ("B, Volume 3, Gate 2", "ספר, כרך ג, שער ב", [["ה"]]),
+        ]
+
+    def test_a_level_it_has_no_hebrew_name_for_is_an_error(self):
+        unit = build_dataset.Unit("ספר", "B", self.DEEP)
+        with pytest.raises(ValueError, match="Chapter"):
+            list(build_dataset.split_deep(unit, ["Chapter", "Gate"]))
+
+    def test_a_deep_text_without_names_for_its_extra_levels_is_an_error(self):
+        unit = build_dataset.Unit("ספר", "B", self.DEEP)
+        with pytest.raises(ValueError, match="section names"):
+            list(build_dataset.split_deep(unit, []))
+
+    def test_a_schema_leaf_is_split_by_its_section_names(self):
+        node = {
+            "heTitle": "ספר",
+            "enTitle": "B",
+            "sectionNames": ["Volume", "Gate", "Section", "Paragraph"],
+        }
+        units = list(build_dataset.schema_units(node, self.DEEP, [], []))
+        assert [u.en for u in units] == [
+            "B, Volume 1, Gate 1",
+            "B, Volume 3, Gate 1",
+            "B, Volume 3, Gate 2",
+        ]
+
+
+class TestHebrewNumeral:
+    @pytest.mark.parametrize(
+        ("number", "letters"), [(1, "א"), (11, "יא"), (15, "טו"), (16, "טז"), (30, "ל")]
+    )
+    def test_writes_a_number_in_hebrew_letters(self, number, letters):
+        assert build_dataset.hebrew_numeral(number) == letters
+
+
 class TestBuildUnit:
     def test_shapes_a_unit_with_its_scheme_and_cleaned_segments(self):
         unit = build_dataset.Unit("כוזרי", "Kuzari", [["א<br>ב", ""], ["ג"]])
