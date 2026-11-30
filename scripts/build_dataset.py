@@ -255,6 +255,9 @@ class Unit:
     he: str
     en: str
     text: object
+    # The title Sefaria's links use, where it is not ``en``: a part of a deep text is reached by
+    # its numbers in the whole text (``Orot HaKodesh.3.2``).
+    sefaria: str | None = None
 
 
 _NUMERAL_LETTERS = (
@@ -323,6 +326,7 @@ def _split_levels(unit: Unit, level_names: Sequence[str], levels: int) -> Iterat
             f"{unit.he}, {LEVEL_NAMES_HE[name]} {hebrew_numeral(index)}",
             f"{unit.en}, {name} {index}",
             child,
+            sefaria=f"{unit.sefaria or unit.en}.{index}",
         )
         yield from _split_levels(part, level_names[1:], levels - 1)
 
@@ -384,7 +388,7 @@ def build_unit(
     return {
         "he": unit.he,
         "en": unit.en,
-        "sefariaTitle": unit.en,
+        "sefariaTitle": unit.sefaria or unit.en,
         "work": group_en,
         "workHe": group_he,
         "citationScheme": SCHEME_BY_DEPTH[depth],

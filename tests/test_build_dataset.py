@@ -151,6 +151,11 @@ class TestSplitDeep:
             ("B, Volume 3, Gate 2", "ספר, כרך ג, שער ב", [["ה"]]),
         ]
 
+    def test_each_part_is_linked_to_sefaria_by_its_numbers_in_the_whole_text(self):
+        unit = build_dataset.Unit("ספר", "B", self.DEEP)
+        found = build_dataset.split_deep(unit, ["Volume", "Gate", "Section", "Paragraph"])
+        assert [u.sefaria for u in found] == ["B.1.1", "B.3.1", "B.3.2"]
+
     def test_a_level_it_has_no_hebrew_name_for_is_an_error(self):
         unit = build_dataset.Unit("ספר", "B", self.DEEP)
         with pytest.raises(ValueError, match="Chapter"):
