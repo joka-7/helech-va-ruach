@@ -76,13 +76,6 @@ KNOWN_BOOKS: tuple[Book, ...] = (
     Book("mishneh-torah", "משנה תורה", "Mishneh Torah", "mishneh-torah.json.gz", "halakha"),
     Book("tur", "טור", "Tur", "tur.json.gz", "halakha"),
     Book(
-        "arukh-hashulchan",
-        "ערוך השולחן",
-        "Arukh HaShulchan",
-        "arukh-hashulchan.json.gz",
-        "halakha",
-    ),
-    Book(
         "mesillat-yesharim",
         "מסילת ישרים",
         "Mesillat Yesharim",
@@ -90,6 +83,26 @@ KNOWN_BOOKS: tuple[Book, ...] = (
         "mussar",
     ),
     Book("kuzari", "הכוזרי", "Kuzari", "kuzari.json.gz", "machshava"),
+    Book("mishnah-berurah", "משנה ברורה", "Mishnah Berurah", "mishnah-berurah.json.gz", "halakha"),
+    Book(
+        "duties-of-the-heart",
+        "חובות הלבבות",
+        "Duties of the Heart",
+        "duties-of-the-heart.json.gz",
+        "machshava",
+    ),
+    Book("nefesh-hachayim", "נפש החיים", "Nefesh HaChayim", "nefesh-hachayim.json.gz", "machshava"),
+    Book("orot", "אורות", "Orot", "orot.json.gz", "machshava"),
+    Book(
+        "shemirat-halashon",
+        "שמירת הלשון",
+        "Shemirat HaLashon",
+        "shemirat-halashon.json.gz",
+        "mussar",
+    ),
+    Book(
+        "orchot-tzadikim", "אורחות צדיקים", "Orchot Tzadikim", "orchot-tzadikim.json.gz", "mussar"
+    ),
 )
 
 

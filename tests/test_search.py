@@ -216,9 +216,14 @@ class TestApi:
             "shulchan-arukh",
             "mishneh-torah",
             "tur",
-            "arukh-hashulchan",
             "mesillat-yesharim",
             "kuzari",
+            "mishnah-berurah",
+            "duties-of-the-heart",
+            "nefesh-hachayim",
+            "orot",
+            "shemirat-halashon",
+            "orchot-tzadikim",
         ]
         assert "kitzur-shulchan-arukh" in body["loadedBooks"]
 
@@ -230,9 +235,14 @@ class TestApi:
             "shulchan-arukh",
             "mishneh-torah",
             "tur",
-            "arukh-hashulchan",
             "mesillat-yesharim",
             "kuzari",
+            "mishnah-berurah",
+            "duties-of-the-heart",
+            "nefesh-hachayim",
+            "orot",
+            "shemirat-halashon",
+            "orchot-tzadikim",
         ]
         kitzur = body["books"][0]
         assert kitzur["en"] == "Kitzur Shulchan Arukh"
@@ -246,9 +256,14 @@ class TestApi:
             "halakha",
             "halakha",
             "halakha",
-            "halakha",
             "mussar",
             "machshava",
+            "halakha",
+            "machshava",
+            "machshava",
+            "machshava",
+            "mussar",
+            "mussar",
         ]
 
     @pytest.mark.parametrize(
@@ -370,7 +385,7 @@ class TestOtherBooks:
             ("tur", []),
             ("shulchan-arukh", ["unknown"]),
             ("mishneh-torah", ["CC-BY-SA", "unknown"]),
-            ("arukh-hashulchan", ["CC-BY-SA"]),
+            ("mishnah-berurah", ["unknown"]),
         ],
     )
     def test_a_book_lists_the_licenses_some_of_its_parts_carry_instead(
@@ -383,15 +398,6 @@ class TestOtherBooks:
         units = client.get("/api/units", params={"book": "mishneh-torah"}).json()["units"]
         assert {u["workEn"] for u in units} >= {"Introduction", "Sefer Madda", "Sefer Shoftim"}
         assert len({u["en"] for u in units}) == 88
-
-    def test_arukh_hashulchan_has_all_four_parts_of_the_shulchan_arukh(self, client):
-        units = client.get("/api/units", params={"book": "arukh-hashulchan"}).json()["units"]
-        assert {
-            "ערוך השולחן, אורח חיים",
-            "ערוך השולחן, יורה דעה",
-            "ערוך השולחן, אבן העזר",
-            "ערוך השולחן, חושן משפט",
-        } <= {u["he"] for u in units}
 
     def test_the_tur_has_every_siman_of_orach_chayim(self, client):
         body = client.get(

@@ -23,7 +23,7 @@ each halacha, five commentaries on the Tur (Beit Yosef, Darkhei Moshe, Bach, Dri
 Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel
 Avraham, Biur Halacha, Beur HaGra, and for Yoreh De'ah, Even HaEzer and Choshen Mishpat the Shakh, Pitchei Teshuva, Beit Shmuel,
 Chelkat Mechokek, Kereti, Peleti, Torat HaShlamim, Me'irat Einayim, Urim, Tumim, both Netivot HaMishpat and Ketzot HaChoshen). Turei Zahav, Be'er HaGolah, Ba'er Hetev and Beur HaGra cover
-all four parts of the Shulchan Arukh; Kaf HaChayim covers Orach Chayim from siman 319 and Yoreh De'ah. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** seven of
+all four parts of the Shulchan Arukh; Kaf HaChayim covers Orach Chayim from siman 319 and Yoreh De'ah. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** twelve of
 the books (below).
 
 | Group | Searchable book (id) | Cited as | License | Words |
@@ -32,12 +32,17 @@ the books (below).
 | הלכה | Shulchan Arukh (`shulchan-arukh`), 4 parts and an introduction | `שולחן ערוך, אורח חיים ד:א` | Public Domain; the introduction is `unknown` | 724,818 |
 | הלכה | Mishneh Torah (`mishneh-torah`), 88 texts grouped by sefer | `משנה תורה, הלכות תשובה א:א` | Public Domain; 5 texts CC-BY-SA, 5 `unknown` | 784,417 |
 | הלכה | Tur (`tur`), 4 parts with introductions | `טור, אורח חיים ד:א` | Public Domain | 705,505 |
-| הלכה | Arukh HaShulchan (`arukh-hashulchan`), all 4 parts | `ערוך השולחן, אורח חיים ד:א` | Public Domain; Orach Chaim is CC-BY-SA | 3,179,974 |
+| הלכה | Mishnah Berurah (`mishnah-berurah`) | `משנה ברורה ד:א` (siman:seif katan) | Public Domain; simanim 1–186 are `unknown` | 708,333 |
 | מוסר | Mesillat Yesharim (`mesillat-yesharim`) | `מסילת ישרים, הקדמה מ״ג`, chapter:section for the body | Public Domain | 31,879 |
 | מחשבת ישראל | Kuzari (`kuzari`) | `הכוזרי א:ג` (maamar:section) | CC-BY-SA (credit required, share-alike) | 47,703 |
+| מוסר | Shemirat HaLashon (`shemirat-halashon`) | chapter:section | `unknown` | 83,355 |
+| מוסר | Orchot Tzadikim (`orchot-tzadikim`) | chapter:section | CC-BY-SA | 63,944 |
+| מחשבת ישראל | Duties of the Heart (`duties-of-the-heart`) | chapter:section | CC0 | 85,451 |
+| מחשבת ישראל | Nefesh HaChayim (`nefesh-hachayim`) | chapter:section | Public Domain | 62,942 |
+| מחשבת ישראל | Orot (`orot`) | chapter:section | CC-BY-SA | 59,956 |
 
 The texts come from [Sefaria's public export](https://github.com/Sefaria/Sefaria-Export).
-The other 92 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
+The other 87 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
 them. Licenses are Sefaria's own version records. A book whose parts come from
 versions under different licenses lists the others (`otherLicenses` in
 `/api/books`), and the footer credits them with the selected book. Parts
@@ -160,6 +165,7 @@ GET  /api/read/search?book=tur&q=...        -- a word or phrase inside one reada
 GET  /api/read/commentary?book=mishneh-torah&unit=...&page=1&commentary=kessef-mishneh
                                          -- a commentary's comments on that page, under the sections they are on
 GET  /api/daily/cycles                   -- the daily-study cycles and the dates each has readings for
+GET  /api/daily/month?cycle=rambam-1&month=2026-11 -- each day of a month with a reading and its first portion's label, for the calendar
 GET  /api/daily?cycle=rambam-1&date=2026-11-30   -- what a cycle reaches that day, as pages the reader can open
 GET  /api/search?q=שבת,ברכה&book=kitzur-shulchan-arukh&unit=...&before=5&after=5&limit=50&offset=0
 GET  /api/proximity?a=שבת&b=מלאכה&within=6&book=...
@@ -192,13 +198,13 @@ runs at <https://helech-va-ruach.onrender.com>.
 
 Checked against that deployment on 2026-11-30 (commit `8d9d99d`, reading and daily study
 included): `/api/library` lists 89 books and `/api/daily/cycles` answers. `/api/health` reports
-the process's memory; read after a search in each of the seven searchable books it was
+the process's memory; read after a search in each of the first seven searchable books it was
 **377 MB resident, 412 MB peak** against the 512 MB limit: 81 MB with only the default book,
 130, 165 and 194 MB as the Shulchan Arukh, Mishneh Torah and Tur load, and 377 MB once
-Arukh HaShulchan (3.5M words) is loaded. Reading pages of two large books afterwards changed
+Arukh HaShulchan (3.5M words) is loaded. Arukh HaShulchan was then taken out of search (it is still read, and in the daily study), and six books were added (Mishnah Berurah and five small ones). That set of twelve has not been measured on Render: locally it holds 232 MB resident, 253 MB peak (357 and 402 MB with the first seven), so expect about 250 and 265 MB there. Read `/api/health` after deploying. Reading pages of two large books afterwards changed
 nothing (a page is the only thing decompressed, at about 0.3 s a request). The first search in
 `arukh-hashulchan` took about 65 s while it loaded on 2026-11-29, 14–19 s for the
-mid-size books. The Vercel front end has not been checked.
+mid-size books (it is no longer searchable). The Vercel front end has not been checked.
 
 The first link of every one of the 113 units was checked against Sefaria's API
 on the same day and each resolved to Hebrew text. Deeper references use the same

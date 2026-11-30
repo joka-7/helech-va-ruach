@@ -441,6 +441,22 @@ class DailyStudy:
         days = self._readings[self.cycle(cycle_id).hebcal]
         return date.fromisoformat(max(days))
 
+    def month(self, cycle_id: str, year: int, month: int) -> list[tuple[date, list[Portion]]]:
+        """What the cycle reaches on each day of a month that has a reading.
+
+        Raises:
+            UnknownCycleError: If the cycle does not exist.
+            DailyDataError: If a reading cannot be mapped onto the books.
+        """
+        cycle = self.cycle(cycle_id)
+        days = self._readings[cycle.hebcal]
+        prefix = f"{year:04d}-{month:02d}-"
+        return sorted(
+            (date.fromisoformat(key), _MAPPERS[cycle.hebcal](self._books, reading))
+            for key, reading in days.items()
+            if key.startswith(prefix)
+        )
+
     def day(self, cycle_id: str, day: date) -> list[Portion]:
         """What the cycle reaches on ``day``.
 

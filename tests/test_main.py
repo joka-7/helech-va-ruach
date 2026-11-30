@@ -415,3 +415,25 @@ class TestReadSearch:
     def test_a_bad_request_is_a_400_with_a_code(self, params, code):
         response = client.get("/api/read/search", params=params)
         assert (response.status_code, response.json()["code"]) == (400, code)
+
+
+class TestDailyMonth:
+    def test_gives_each_day_of_a_month_with_the_first_portions_label(self):
+        body = client.get(
+            "/api/daily/month", params={"cycle": "rambam-1", "month": "2026-11"}
+        ).json()
+        assert [day["date"] for day in body["days"]][:2] == ["2026-11-01", "2026-11-02"]
+        assert len(body["days"]) == 30
+        assert body["days"][29]["labelHe"] and body["days"][29]["labelEn"]
+
+    @pytest.mark.parametrize(
+        ("params", "status", "code"),
+        [
+            ({"cycle": "nope", "month": "2026-11"}, 400, "unknown_cycle"),
+            ({"cycle": "rambam-1", "month": "2026-13"}, 422, "invalid_month"),
+            ({"cycle": "rambam-1", "month": "nov"}, 422, "invalid_month"),
+        ],
+    )
+    def test_a_bad_request_is_refused_with_a_code(self, params, status, code):
+        response = client.get("/api/daily/month", params=params)
+        assert (response.status_code, response.json()["code"]) == (status, code)
