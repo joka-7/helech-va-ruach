@@ -7,5 +7,6 @@ os.environ["ENABLED_BOOKS"] = (
     "kitzur-shulchan-arukh,shulchan-arukh,mishneh-torah,tur,"
     "mesillat-yesharim,kuzari,mishnah-berurah,duties-of-the-heart,nefesh-hachayim,orot,"
     "shemirat-halashon,orchot-tzadikim,"
-    "sefer-hachinukh,netivot-olam,horeb,gevurot-hashem,sefer-haikkarim,guide-for-the-perplexed,olat-reiyah,shemonah-kevatzim,midbar-shur,lenevukhei-hador,tanya,sefat-emet"
+    "sefer-hachinukh,netivot-olam,horeb,gevurot-hashem,sefer-haikkarim,guide-for-the-perplexed,olat-reiyah,shemonah-kevatzim,midbar-shur,lenevukhei-hador,tanya,sefat-emet,"
+    "orot-hakodesh,orot-hateshuvah,orot-hatorah,musar-avikha,middot-haraayah,maamar-hador"
 )

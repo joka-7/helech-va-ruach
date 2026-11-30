@@ -193,6 +193,7 @@ helech-va-ruach/
 │   │   ├── olat-reiyah.zip
 │   │   ├── orchot-chaim-l-harosh.zip
 │   │   ├── orchot-tzadikim.zip
+│   │   ├── orot-hakodesh.zip
 │   │   ├── orot-hateshuvah.zip
 │   │   ├── orot-hatorah.zip
 │   │   ├── orot.zip
@@ -285,14 +286,20 @@ helech-va-ruach/
 │   ├── kitzur-shulchan-arukh.json.gz
 │   ├── kuzari.json.gz
 │   ├── lenevukhei-hador.json.gz
+│   ├── maamar-hador.json.gz
 │   ├── mesillat-yesharim.json.gz
 │   ├── midbar-shur.json.gz
+│   ├── middot-haraayah.json.gz
 │   ├── mishnah-berurah.json.gz
 │   ├── mishneh-torah.json.gz
+│   ├── musar-avikha.json.gz
 │   ├── nefesh-hachayim.json.gz
 │   ├── netivot-olam.json.gz
 │   ├── olat-reiyah.json.gz
 │   ├── orchot-tzadikim.json.gz
+│   ├── orot-hakodesh.json.gz
+│   ├── orot-hateshuvah.json.gz
+│   ├── orot-hatorah.json.gz
 │   ├── orot.json.gz
 │   ├── sefat-emet.json.gz
 │   ├── sefer-hachinukh.json.gz

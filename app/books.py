@@ -136,6 +136,20 @@ KNOWN_BOOKS: tuple[Book, ...] = (
     ),
     Book("tanya", "תניא", "Tanya", "tanya.json.gz", "chasidut"),
     Book("sefat-emet", "שפת אמת", "Sefat Emet", "sefat-emet.json.gz", "chasidut"),
+    Book("orot-hakodesh", "אורות הקודש", "Orot HaKodesh", "orot-hakodesh.json.gz", "machshava"),
+    Book(
+        "orot-hateshuvah", "אורות התשובה", "Orot HaTeshuvah", "orot-hateshuvah.json.gz", "machshava"
+    ),
+    Book("orot-hatorah", "אורות התורה", "Orot HaTorah", "orot-hatorah.json.gz", "machshava"),
+    Book("musar-avikha", "מוסר אביך", "Musar Avikha", "musar-avikha.json.gz", "machshava"),
+    Book(
+        "middot-haraayah",
+        'מידות הראי"ה',
+        "Middot HaRa'ayah",
+        "middot-haraayah.json.gz",
+        "machshava",
+    ),
+    Book("maamar-hador", "מאמר הדור", "Ma'amar Hador", "maamar-hador.json.gz", "machshava"),
 )
 
 

@@ -21,14 +21,14 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   that can be filtered by name.
 - Every book can be **read** a chapter at a time (193 books and 53 commentaries), with the chapter on
   either side one step away and the reading continuing into the next unit. Only
-  twenty-four books are also searchable.
+  thirty books are also searchable.
 - Eight commentaries on the Mishneh Torah can be shown **under each halacha** of the page being
   read (Maggid Mishneh, Kessef Mishneh, Hasagot HaRa'avad, Lechem Mishneh, Migdal Oz, Mishneh
   LaMelech, Ohr Sameach, Kiryat Sefer), five commentaries on the Tur under each **siman**, and forty-one under each **seif of the Shulchan
   Arukh**, by part (Mishnah Berurah, Kaf HaChayim, Magen Avraham, Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei
   Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel Avraham, Biur Halacha, Beur HaGra). Each is a book
   of its own too.
-- A reader can **search inside the book it has open** (any of the readable books, not only the twenty-four searchable ones): the server scans that book's pages from its archive, so no extra memory is held, and a result opens its page at the section.
+- A reader can **search inside the book it has open** (any of the readable books, not only the thirty searchable ones): the server scans that book's pages from its archive, so no extra memory is held, and a result opens its page at the section.
 - A **daily-study** view maps eight worldwide cycles (Daily Rambam, Kitzur
   Shulchan Arukh, Arukh HaShulchan, Shemirat HaLashon, Chafetz Chaim, Sefer
   HaMitzvot, Dirshu's Mishnah Berurah) onto those books for 2025–2031; a page the
@@ -54,13 +54,13 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   then taken out of search and six books added; that set of twelve read **263 MB (282 MB peak)** on
   Render (commit `1a6ee71`) after a search in each, of the 512 MB plan. Twelve more were then made
   searchable; all twenty-four read **362 MB (363 MB peak)** on Render
-  (commit `7476677`) after a search in each (356 MB locally). Re-read `/api/health` after deploying. Reading adds nothing measurable: two reads of
+  (commit `7476677`) after a search in each (356 MB locally). Six more books of Rav Kook were then made
+  searchable (352 MB locally for all thirty); not yet read on Render. Reading adds nothing measurable: two reads of
   large books after loading left it at 377 MB.
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.
 
-**Not built yet:** the Peri Megadim, Machatzit HaShekel and Nekudot HaKesef (they comment on the Magen Avraham, Turei Zahav and Shakh, not on the seifim), Orot HaKodesh (its text is four levels deep), search across all the books at once, and the Az
-Kavanu link-back.
+**Not built yet:** the Peri Megadim, Machatzit HaShekel and Nekudot HaKesef (they comment on the Magen Avraham, Turei Zahav and Shakh, not on the seifim), and search across all the books at once. Orot HaKodesh has no text of its second volume in Sefaria.
 
 ## Static view
 
