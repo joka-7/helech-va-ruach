@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from .hebrew import he_number
+from .read_search import ReadHit
 from .read_store import BookInfo, Page, UnitInfo
 
 SEFARIA = "https://www.sefaria.org/"
@@ -89,6 +90,29 @@ def align_commentary(
             label = f"{he_number(ref[1])}:{he_number(ref[2])}"
             unaligned.append({"label": label, "text": text})
     return by_section, unaligned
+
+
+def hit_json(book: BookInfo, hit: ReadHit) -> dict[str, Any]:
+    """The API's answer for one match of a search in a book.
+
+    Args:
+        book: The book that was searched.
+        hit: The match.
+    """
+    unit = book.units[hit.unit_index]
+    label = section_label(unit, hit.ref)
+    place = f"{he_number(hit.ref[0])}, {label}" if unit.page_kind == "chapter" else label
+    return {
+        "unit": {"he": unit.he, "en": unit.en},
+        "page": hit.page,
+        "ref": list(hit.ref),
+        "label": label,
+        "citation": f"{unit.he} {place}",
+        "kind": hit.kind,
+        "before": hit.before,
+        "match": hit.match,
+        "after": hit.after,
+    }
 
 
 def page_json(

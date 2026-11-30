@@ -156,6 +156,7 @@ GET  /api/units?book=kuzari              -- a searchable book's units, for the f
 GET  /api/library                        -- every readable book, its group, license, and whether it is searchable
 GET  /api/read/units?book=tur            -- a readable book's units and the pages each has
 GET  /api/read?book=tur&unit=...&page=4  -- one chapter, with its citation, Sefaria link and the pages either side
+GET  /api/read/search?book=tur&q=...        -- a word or phrase inside one readable book, in reading order (limit, offset, unit)
 GET  /api/read/commentary?book=mishneh-torah&unit=...&page=1&commentary=kessef-mishneh
                                          -- a commentary's comments on that page, under the sections they are on
 GET  /api/daily/cycles                   -- the daily-study cycles and the dates each has readings for

@@ -1,8 +1,11 @@
 """Tests for the reading routes in app/main.py, against the committed archives."""
 
+from typing import ClassVar
+
 import pytest
 from fastapi.testclient import TestClient
 
+from app.hebrew import words
 from app.main import app
 
 client = TestClient(app)
@@ -371,3 +374,44 @@ class TestMishnahBerurahUnderTheShulchanArukh:
             params={**SA_OC, "unit": "שולחן ערוך, יורה דעה"},
         ).json()
         assert "mishnah-berurah" not in {c["id"] for c in body["commentaries"]}
+
+
+class TestReadSearch:
+    PARAMS: ClassVar[dict[str, str]] = {"book": "mesillat-yesharim", "q": "זהירות"}
+
+    def test_finds_a_word_in_a_book_with_where_it_is(self):
+        body = client.get("/api/read/search", params=self.PARAMS).json()
+        first = body["results"][0]
+        assert words(first["match"])[-1].endswith("זהירות")
+        assert first["unit"]["he"] == "מסילת ישרים, הקדמה"
+        assert first["citation"] == "מסילת ישרים, הקדמה מ״ב"
+        assert first["page"] == 1
+
+    def test_pages_through_the_hits(self):
+        first = client.get(
+            "/api/read/search", params={**self.PARAMS, "q": "אדם", "limit": 2}
+        ).json()
+        second = client.get(
+            "/api/read/search", params={**self.PARAMS, "q": "אדם", "limit": 2, "offset": 2}
+        ).json()
+        assert len(first["results"]) == 2 and first["more"] is True
+        assert first["results"][0] != second["results"][0]
+
+    def test_a_unit_can_be_searched_alone(self):
+        units = client.get("/api/read/units", params={"book": "mesillat-yesharim"}).json()["units"]
+        body = client.get(
+            "/api/read/search", params={**self.PARAMS, "unit": units[-1]["he"]}
+        ).json()
+        assert {hit["unit"]["he"] for hit in body["results"]} <= {units[-1]["he"]}
+
+    @pytest.mark.parametrize(
+        ("params", "code"),
+        [
+            ({"book": "mesillat-yesharim", "q": "abc"}, "invalid_query"),
+            ({"book": "nope", "q": "אדם"}, "unknown_book"),
+            ({"book": "mesillat-yesharim", "q": "אדם", "unit": "nope"}, "unknown_unit"),
+        ],
+    )
+    def test_a_bad_request_is_a_400_with_a_code(self, params, code):
+        response = client.get("/api/read/search", params=params)
+        assert (response.status_code, response.json()["code"]) == (400, code)

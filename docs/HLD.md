@@ -28,6 +28,7 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   Arukh**, by part (Mishnah Berurah, Kaf HaChayim, Magen Avraham, Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei
   Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel Avraham, Biur Halacha, Beur HaGra). Each is a book
   of its own too.
+- A reader can **search inside the book it has open** (any of the readable books, not only the seven searchable ones): the server scans that book's pages from its archive, so no extra memory is held, and a result opens its page at the section.
 - A **daily-study** view maps eight worldwide cycles (Daily Rambam, Kitzur
   Shulchan Arukh, Arukh HaShulchan, Shemirat HaLashon, Chafetz Chaim, Sefer
   HaMitzvot, Dirshu's Mishnah Berurah) onto those books for 2025–2031; a page the
@@ -51,7 +52,7 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.
 
-**Not built yet:** the remaining commentaries on the Shulchan Arukh (Rabbi Akiva Eiger, Peri Megadim, Chatam Sofer and others), Orot HaKodesh (its text is four levels deep), search over more books, and the Az
+**Not built yet:** the remaining commentaries on the Shulchan Arukh (Rabbi Akiva Eiger, Peri Megadim, Chatam Sofer and others), Orot HaKodesh (its text is four levels deep), search across all the books at once, and the Az
 Kavanu link-back.
 
 ## Static view

@@ -122,6 +122,13 @@
         <div class="reader-row">
           <select class="select" id="reader-book" data-i18n-aria-label="reader.book" aria-label="ספר"></select>
         </div>
+        <form class="reader-row reader-search" id="reader-search-form" role="search" autocomplete="off">
+          <input class="input" id="reader-search-input" type="search" dir="rtl" required
+            data-i18n-aria-label="reader.searchLabel" aria-label="חיפוש בספר"
+            data-i18n-placeholder="reader.searchPlaceholder" placeholder="חפשו בספר זה">
+          <button type="submit" class="copy" data-i18n="reader.searchButton">חיפוש</button>
+        </form>
+        <div class="reader-search-results" id="reader-search-results" aria-live="polite"></div>
         <div class="reader-row">
           <select class="select reader-unit" id="reader-unit" data-i18n-aria-label="reader.unit" aria-label="חלק" hidden></select>
           <select class="select reader-pick" id="reader-pick" data-i18n-aria-label="reader.page" aria-label="פרק"></select>

@@ -251,3 +251,20 @@ class TestReadStore:
         store = ReadStore(tmp_path)
         with pytest.raises(PageNotFoundError):
             store.page("b", store.unit_index("b", "ספר"), 2)
+
+
+class TestScan:
+    def test_walks_every_page_of_the_book_in_reading_order(self, tmp_path):
+        _write(tmp_path, "b", 0)
+        found = [(unit, page) for unit, page, _ in ReadStore(tmp_path).scan("b")]
+        assert found == [(0, 1), (1, 1), (1, 3)]
+
+    def test_can_be_limited_to_one_unit(self, tmp_path):
+        _write(tmp_path, "b", 0)
+        found = [(unit, page) for unit, page, _ in ReadStore(tmp_path).scan("b", unit_index=1)]
+        assert found == [(1, 1), (1, 3)]
+
+    def test_a_book_the_store_lacks_is_unknown(self, tmp_path):
+        _write(tmp_path, "b", 0)
+        with pytest.raises(UnknownReadBookError):
+            list(ReadStore(tmp_path).scan("zzz"))
