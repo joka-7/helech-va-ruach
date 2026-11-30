@@ -2565,5 +2565,304 @@
    "Ketzot HaChoshen on Shulchan Arukh, Choshen Mishpat"
   ],
   "marker": "Ketzot HaChoshen"
+ },
+ {
+  "id": "rabbi-akiva-eiger-sa",
+  "he": "הגהות רבי עקיבא איגר",
+  "en": "Rabbi Akiva Eiger on the Shulchan Arukh",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Rabbi Akiva Eiger on Shulchan Arukh, Orach Chayim",
+   "Rabbi Akiva Eiger on Shulchan Arukh, Yoreh De'ah",
+   "Rabbi Akiva Eiger on Shulchan Arukh, Even HaEzer",
+   "Rabbi Akiva Eiger on Shulchan Arukh, Choshen Mishpat"
+  ]
+ },
+ {
+  "id": "chatam-sofer-sa",
+  "he": "חתם סופר (על שולחן ערוך)",
+  "en": "Chatam Sofer on the Shulchan Arukh",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Chatam Sofer on Shulchan Arukh, Orach Chayim",
+   "Chatam Sofer on Shulchan Arukh, Choshen Mishpat"
+  ]
+ },
+ {
+  "id": "chokhmat-shlomo-sa",
+  "he": "חכמת שלמה",
+  "en": "Chokhmat Shlomo on the Shulchan Arukh",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Chokhmat Shlomo on Shulchan Arukh, Orach Chayim",
+   "Chokhmat Shlomo on Shulchan Arukh, Even HaEzer",
+   "Chokhmat Shlomo on Shulchan Arukh, Choshen Mishpat"
+  ]
+ },
+ {
+  "id": "eliyah-rabbah",
+  "he": "אליה רבה",
+  "en": "Eliyah Rabbah",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Eliyah Rabbah on Shulchan Arukh, Orach Chayim"
+  ]
+ },
+ {
+  "id": "dagul-merevava",
+  "he": "דגול מרבבה",
+  "en": "Dagul MeRevava",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Dagul MeRevava on Shulchan Arukh, Orach Chayim"
+  ]
+ },
+ {
+  "id": "levushei-serad",
+  "he": "לבושי שרד",
+  "en": "Levushei Serad",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Levushei Serad on Shulchan Arukh, Orach Chayim"
+  ]
+ },
+ {
+  "id": "netiv-chayim",
+  "he": "נתיב חיים",
+  "en": "Netiv Chayim",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Netiv Chayim on Shulchan Arukh, Orach Chayim"
+  ]
+ },
+ {
+  "id": "yad-ephraim",
+  "he": "יד אפרים",
+  "en": "Yad Ephraim",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Yad Ephraim on Shulchan Arukh, Orach Chayim",
+   "Yad Ephraim on Shulchan Arukh, Yoreh De'ah"
+  ]
+ },
+ {
+  "id": "yad-avraham",
+  "he": "יד אברהם",
+  "en": "Yad Avraham",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Yad Avraham on Shulchan Arukh, Yoreh Deah"
+  ],
+  "commentsOn": {
+   "Yad Avraham on Shulchan Arukh, Yoreh Deah": "Shulchan Arukh, Yoreh De'ah"
+  }
+ },
+ {
+  "id": "tiferet-yisrael-yd",
+  "he": "תפארת ישראל (על יורה דעה)",
+  "en": "Tiferet Yisrael on Yoreh De'ah",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tiferet Yisrael on Shulchan Arukh, Yoreh De'ah"
+  ]
+ },
+ {
+  "id": "mateh-yehonatan",
+  "he": "מטה יהונתן",
+  "en": "Mateh Yehonatan",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Mateh Yehonatan on Shulchan Arukh, Yoreh De'ah"
+  ]
+ },
+ {
+  "id": "beit-meir",
+  "he": "בית מאיר",
+  "en": "Beit Meir",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Beit Meir on Shulchan Arukh, Even HaEzer"
+  ]
+ },
+ {
+  "id": "ezer-mikodesh",
+  "he": "עזר מקודש",
+  "en": "Ezer MiKodesh",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ezer MiKodesh on Shulchan Arukh, Even HaEzer"
+  ]
+ },
+ {
+  "id": "haggahot-imrei-barukh",
+  "he": "הגהות אמרי ברוך",
+  "en": "Haggahot Imrei Barukh",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Haggahot Imrei Barukh on Shulchan Arukh, Choshen Mishpat"
+  ]
+ },
+ {
+  "id": "kessef-hakodashim",
+  "he": "כסף הקדשים",
+  "en": "Kessef HaKodashim",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kessef HaKodashim on Shulchan Arukh, Choshen Mishpat"
+  ]
+ },
+ {
+  "id": "chiddushei-hilkhot-niddah",
+  "he": "חידושי הלכות נדה",
+  "en": "Chiddushei Hilkhot Niddah",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Chiddushei Hilkhot Niddah on Shulchan Arukh, Yoreh De'ah"
+  ],
+  "marker": "Chiddushei Hilkhot Niddah"
  }
 ]

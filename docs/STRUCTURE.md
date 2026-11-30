@@ -42,16 +42,21 @@ helech-va-ruach/
 │   │   ├── bechinat-olam.zip
 │   │   ├── beer-hagolah.zip
 │   │   ├── beit-elohim.zip
+│   │   ├── beit-meir.zip
 │   │   ├── beit-shmuel.zip
 │   │   ├── beit-yosef.zip
 │   │   ├── beur-hagra.zip
 │   │   ├── biur-halacha.zip
 │   │   ├── chafetz-chaim.zip
+│   │   ├── chatam-sofer-sa.zip
 │   │   ├── chayei-adam.zip
 │   │   ├── chelkat-mechokek.zip
 │   │   ├── cheshbon-hanefesh.zip
+│   │   ├── chiddushei-hilkhot-niddah.zip
 │   │   ├── chok-yaakov.zip
 │   │   ├── chokhmat-adam.zip
+│   │   ├── chokhmat-shlomo-sa.zip
+│   │   ├── dagul-merevava.zip
 │   │   ├── darkhei-moshe.zip
 │   │   ├── davar-beitto.zip
 │   │   ├── derashat-shabbat-hagadol.zip
@@ -63,11 +68,14 @@ helech-va-ruach/
 │   │   ├── drisha.zip
 │   │   ├── duties-of-the-heart.zip
 │   │   ├── eight-chapters.zip
+│   │   ├── eliyah-rabbah.zip
 │   │   ├── eshel-avraham.zip
 │   │   ├── essay-on-fundamentals.zip
+│   │   ├── ezer-mikodesh.zip
 │   │   ├── gevurot-hashem.zip
 │   │   ├── guide-for-the-perplexed.zip
 │   │   ├── haemunot-vehadeot.zip
+│   │   ├── haggahot-imrei-barukh.zip
 │   │   ├── hasagot-haraavad.zip
 │   │   ├── horeb.zip
 │   │   ├── iggeret-hagra.zip
@@ -77,6 +85,7 @@ helech-va-ruach/
 │   │   ├── kaf-hachayim.zip
 │   │   ├── kav-hayashar.zip
 │   │   ├── kereti.zip
+│   │   ├── kessef-hakodashim.zip
 │   │   ├── kessef-mishneh.zip
 │   │   ├── ketzot-hachoshen.zip
 │   │   ├── kiryat-sefer.zip
@@ -89,6 +98,7 @@ helech-va-ruach/
 │   │   ├── lenevukhei-hador.zip
 │   │   ├── letter-from-ramban-to-his-son.zip
 │   │   ├── letter-to-the-ten-lost-tribes-of-israel.zip
+│   │   ├── levushei-serad.zip
 │   │   ├── ma-alot-hamiddot.zip
 │   │   ├── ma-amar-al-yishmael.zip
 │   │   ├── ma-amar-torat-habayit.zip
@@ -96,6 +106,7 @@ helech-va-ruach/
 │   │   ├── maamar-hador.zip
 │   │   ├── magen-avraham.zip
 │   │   ├── maggid-mishneh.zip
+│   │   ├── mateh-yehonatan.zip
 │   │   ├── matteh-dan.zip
 │   │   ├── meirat-einayim.zip
 │   │   ├── menorat-hamaor.zip
@@ -112,6 +123,7 @@ helech-va-ruach/
 │   │   ├── musar-avikha.zip
 │   │   ├── nefesh-hachayim.zip
 │   │   ├── ner-mitzvah.zip
+│   │   ├── netiv-chayim.zip
 │   │   ├── netivot-beurim.zip
 │   │   ├── netivot-hidushim.zip
 │   │   ├── netivot-olam.zip
@@ -131,6 +143,7 @@ helech-va-ruach/
 │   │   ├── peleti.zip
 │   │   ├── pitchei-teshuva.zip
 │   │   ├── prisha.zip
+│   │   ├── rabbi-akiva-eiger-sa.zip
 │   │   ├── sefer-hachaim.zip
 │   │   ├── sefer-hachinukh.zip
 │   │   ├── sefer-hahiggayon.zip
@@ -152,6 +165,7 @@ helech-va-ruach/
 │   │   ├── the-improvement-of-the-moral-qualities.zip
 │   │   ├── the-third-beit-hamikdash.zip
 │   │   ├── the-wars-of-the-lord.zip
+│   │   ├── tiferet-yisrael-yd.zip
 │   │   ├── tiferet-yisrael.zip
 │   │   ├── tomer-devorah.zip
 │   │   ├── torat-haolah.zip
@@ -163,6 +177,8 @@ helech-va-ruach/
 │   │   ├── urim.zip
 │   │   ├── ya-arot-devash-i.zip
 │   │   ├── ya-arot-devash-ii.zip
+│   │   ├── yad-avraham.zip
+│   │   ├── yad-ephraim.zip
 │   │   ├── yesod-hateshuvah.zip
 │   │   ├── yesod-hayirah.zip
 │   │   ├── yesod-mora-vesod-hatorah.zip
