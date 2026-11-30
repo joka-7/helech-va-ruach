@@ -37,11 +37,13 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   on first use and then stays in memory, so `ENABLED_BOOKS` is the memory
   switch. The service runs on Render (<https://helech-va-ruach.onrender.com>);
   `/api/health` reports its memory. Read there on 2026-11-29 after one search in
-  each book: 71 MB with only the default book, 120, 155 and 185 MB as the
+  each of the seven books: 71 MB with only the default book, 120, 155 and 185 MB as the
   Shulchan Arukh, Mishneh Torah and Tur load, and 349 MB (385 MB peak) once
-  Arukh HaShulchan, about 3.2M words, is loaded. That is about 49 bytes per word
-  on Render (44 locally, under Python 3.13) and leaves roughly 130 MB of the
-  512 MB plan at peak.
+  Arukh HaShulchan, then about 3.2M words, is loaded: about 49 bytes per word on Render.
+  Since then that book grew to 3.5M words and the reading archives and daily cycles are
+  loaded at start, so a local run gives 360 MB (397 MB peak), against 318 (379) before;
+  that suggests roughly 390 and 405 MB on Render, an estimate to replace with a reading.
+  Reading adds almost nothing: a page is the only thing decompressed.
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.
 

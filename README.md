@@ -74,6 +74,13 @@ python scripts/build_dataset.py --book all               # every book in the cat
 python scripts/build_dataset.py --archive-from-dataset --book kuzari   # from data/kuzari.json.gz, no network
 ```
 
+Where Sefaria has one text in several versions that each cover part of it, the catalog lists
+them in priority order and a page the first lacks is taken from the next. Each page keeps the
+license of the version it came from (`pageLicenses` in the archive, `otherLicenses` in
+`/api/books`): Arukh HaShulchan's Yoreh De'ah is 305 of 403 simanim, half of them from a
+CC-BY-SA version, and the Mishnah Berurah's simanim 1–186 are from a version recorded as
+`unknown`.
+
 A text with named parts is split into one **unit** per leaf of its schema tree:
 Mesillat Yesharim becomes "מסילת ישרים, הקדמה" and "מסילת ישרים", each with its own
 Sefaria title and citation scheme (`section`, `chapter` or `chapter-segment`, by how
@@ -96,13 +103,11 @@ page. A test maps every day of every cycle and fails on one it cannot map.
 Known gaps, which show in the app rather than hiding:
 
 - A reading whose page is not in the edition held here is listed as unavailable with a link
-  to Sefaria. This is 313 of the 660 Yoreh De'ah days of Arukh HaShulchan (the Vilna text
-  here lacks many simanim), and 2 days of Daily Rambam.
-- Dirshu's cycle ends on 2027-08-31 in the library; its Mishnah Berurah here has simanim
-  187–697 only, so earlier readings fall outside it.
+  to Sefaria: 1 day of Arukh HaShulchan and 2 of Daily Rambam over 2025–2031.
+- Dirshu's cycle ends on 2027-08-31 in the library.
 - The Kitzur's extra weeks in March 2027 and March 2030 give only paragraph numbers, with
-  no siman, so they are shown as notes. Fourteen Kitzur days (over 2025–2031) have a typo in the library's end of
-  the reading (`1234:3` for `124:3`), and show the start.
+  no siman, so they are shown as notes. Fourteen Kitzur days (over 2025–2031) have a typo in
+  the library's end of the reading (`1234:3` for `124:3`), and show the start.
 - A part of Sefer HaMitzvot's cycle that is not a mitzvah (the text of a prayer) is a note.
 
 ## Matching
@@ -158,14 +163,16 @@ build step, and CI fails if the committed bundle differs from a fresh build.
 `vercel.json` a Vercel front end that proxies `/api/*` to it. The Render service
 runs at <https://helech-va-ruach.onrender.com>.
 
-Checked against that deployment on 2026-11-29: `/api/health` and `/api/books`
-list all seven books, and a search in each book loaded it without the service
-restarting (the first search in `arukh-hashulchan` took about 65 s while it
-loaded, 14–19 s for the mid-size books). `/api/health` reports the process's
-memory; read on Render after a search in every book it was **349 MB resident,
-385 MB peak** (71 MB with only the default book), against the 512 MB limit. A
-local run under Python 3.13 gave 318 and 379 MB. The Vercel front end has not
-been checked.
+Checked against that deployment on 2026-11-29 (before reading and daily study were added):
+`/api/health` and `/api/books` list all seven books, and a search in each book loaded it
+without the service restarting (the first search in `arukh-hashulchan` took about 65 s while
+it loaded, 14–19 s for the mid-size books). `/api/health` reports the process's memory; read
+on Render after a search in every book it was **349 MB resident, 385 MB peak** (71 MB with
+only the default book), against the 512 MB limit. Since then Arukh HaShulchan grew from 3.18M
+to 3.53M words and the reading archives and daily cycles are loaded at start; a local run now
+gives 360 MB resident and 397 MB peak (it gave 318 and 379 before), which suggests about 390
+and 405 MB on Render. That is an estimate: read the real figure from `/api/health`.
+The Vercel front end has not been checked.
 
 The first link of every one of the 113 units was checked against Sefaria's API
 on the same day and each resolved to Hebrew text. Deeper references use the same

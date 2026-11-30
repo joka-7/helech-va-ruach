@@ -391,8 +391,41 @@ def main_license(units: Sequence[dict[str, Any]]) -> str:
 
 
 def other_licenses(units: Sequence[dict[str, Any]]) -> list[str]:
-    """The licenses units carry of their own (a unit under the book's license carries none)."""
-    return sorted({unit["license"] for unit in units if "license" in unit})
+    """The licenses units, or single pages of them, carry of their own.
+
+    A unit or page under the book's license carries none.
+    """
+    found = {unit["license"] for unit in units if "license" in unit}
+    for unit in units:
+        found.update(unit.get("pageLicenses", {}).values())
+    return sorted(found)
+
+
+def fill_missing_pages(base: dict[str, Any], extra: dict[str, Any], version: str) -> None:
+    """Add to ``base`` the pages that ``extra`` (the same unit, another version) has and it lacks.
+
+    Sefaria often has one text in several versions that each cover part of it. The pages
+    added keep the license of the version they came from in ``base["pageLicenses"]``
+    (unless it is the unit's own), and the version is listed in ``base["alsoFrom"]``. A
+    page ``base`` already has is left as it is. Only units cited by chapter are filled; a
+    unit cited by one running number has no pages to tell apart.
+
+    Args:
+        base: A dataset unit, changed in place.
+        extra: The same unit as another version made it.
+        version: That version's title.
+    """
+    if base["citationScheme"] == "section" or extra["citationScheme"] != base["citationScheme"]:
+        return
+    have = {section["ref"][0] for section in base["sections"]}
+    added = [section for section in extra["sections"] if section["ref"][0] not in have]
+    if not added:
+        return
+    base["sections"] = sorted(base["sections"] + added, key=lambda section: section["ref"])
+    base.setdefault("alsoFrom", []).append(version)
+    if extra["license"] != base["license"]:
+        licenses = base.setdefault("pageLicenses", {})
+        licenses.update({str(section["ref"][0]): extra["license"] for section in added})
 
 
 def count_words(units: Sequence[dict[str, Any]]) -> int:
@@ -439,8 +472,7 @@ def build_text(
 
     # A text with no parts has no schema: it is one unit titled as the work.
     group_he, group_en = group or (merged["heTitle"], merged["title"])
-    units: list[dict[str, Any]] = []
-    seen: set[str] = set()
+    units: dict[str, dict[str, Any]] = {}
     for version, license_name in chosen:
         data = fetched[version]
         schema = (
@@ -450,13 +482,15 @@ def build_text(
         )
         for unit in schema_units(schema, data["text"], [], []):
             entry = build_unit(unit, group_he, group_en)
-            if entry is None or entry["he"] in seen:
+            if entry is None:
                 continue
-            seen.add(entry["he"])
             entry["version"] = version
             entry["license"] = license_name
-            units.append(entry)
-    return units
+            if entry["he"] in units:  # another version of a unit already built: its other pages
+                fill_missing_pages(units[entry["he"]], entry, version)
+            else:
+                units[entry["he"]] = entry
+    return list(units.values())
 
 
 def build_book(spec: BookSpec) -> dict[str, Any]:
@@ -573,6 +607,7 @@ def write_read_archive(path: Path, dataset: Mapping[str, Any], spec: BookSpec, o
                 "citationScheme": unit["citationScheme"],
                 "version": unit.get("version"),
                 **({"license": unit["license"]} if "license" in unit else {}),
+                **({"pageLicenses": unit["pageLicenses"]} if "pageLicenses" in unit else {}),
                 "pageKind": "block" if unit["citationScheme"] == "section" else "chapter",
                 "pages": sorted(pages),
             }
