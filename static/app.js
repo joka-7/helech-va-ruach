@@ -1192,6 +1192,10 @@
       populateDailyCycles();
       if (dailyPosition) dailyCycleSelect.value = dailyPosition.cycle;
     }
+    if (dailyPosition) {
+      syncLearnedButton();
+      refreshCalendar();
+    }
     if (readerBooks) populateReaderBooks();
     if (readerPosition) {
       readerBookSelect.value = readerPosition.book;
@@ -1641,10 +1645,27 @@
     return ((readerUnits[book] || {}).units || []).filter(function (unit) { return unit.he === he; })[0] || null;
   }
 
+  // The reader has three fields of study; the commentaries sit with הלכה, whose books they explain.
+  var readerGroupButtons = Array.prototype.slice.call(document.querySelectorAll(".reader-group"));
+  var readerGroup = "halakha";
+
+  function readerGroupOf(book) {
+    return book.group.id === "commentary" ? "halakha" : book.group.id;
+  }
+
+  function markReaderGroup() {
+    readerGroupButtons.forEach(function (button) {
+      var active = button.getAttribute("data-group") === readerGroup;
+      button.setAttribute("aria-selected", active ? "true" : "false");
+      button.classList.toggle("is-active", active);
+    });
+  }
+
   function populateReaderBooks() {
     readerBookSelect.textContent = "";
+    markReaderGroup();
     var groups = {};
-    readerBooks.forEach(function (book) {
+    readerBooks.filter(function (book) { return readerGroupOf(book) === readerGroup; }).forEach(function (book) {
       if (!groups[book.group.id]) {
         groups[book.group.id] = document.createElement("optgroup");
         groups[book.group.id].label = localizedName(book.group.he, book.group.en);
@@ -1689,6 +1710,11 @@
   }
 
   function syncReaderPickers(position) {
+    var info = readerBookInfo(position.book);
+    if (info && readerGroupOf(info) !== readerGroup) {
+      readerGroup = readerGroupOf(info);
+      populateReaderBooks();
+    }
     readerBookSelect.value = position.book;
     populateReaderUnits(position.book);
     readerUnitSelect.value = position.unit;
@@ -1901,6 +1927,16 @@
     if (query && readerPosition) runReaderSearch(query, 0, null);
   });
 
+  readerGroupButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      readerGroup = button.getAttribute("data-group");
+      populateReaderBooks();
+      var first = readerBooks.filter(function (book) { return readerGroupOf(book) === readerGroup; })[0];
+      readerSearchResults.textContent = "";
+      if (first) openReaderPage({ book: first.id, unit: "", page: 1 });
+    });
+  });
+
   readerBookSelect.addEventListener("change", function () {
     readerSearchResults.textContent = "";
     openReaderPage({ book: readerBookSelect.value, unit: "", page: 1 });
@@ -2040,6 +2076,11 @@
     dailyDateInput.value = position.date;
     saveDailyCycle(position.cycle);
     dailyList.setAttribute("aria-busy", "true");
+    syncCalendarKind();
+    syncLearnedButton();
+    var shown = parseIsoDate(position.date);
+    if (shown && (shown < calSpan().first || shown > calSpan().last)) calAnchor = shown;
+    refreshCalendar();
     var disarm = armWaking();
     var params = new URLSearchParams({ cycle: position.cycle, date: position.date });
     return apiFetch("/api/daily?" + params.toString())
@@ -2080,6 +2121,247 @@
       })
       .catch(function (err) { renderDaily({ cycle: "", date: isoDate(new Date()) }, null, err.message); });
   }
+
+  // --- Daily: the month (Gregorian or Hebrew), what has been learned, and Az Kavanu ---------------
+
+  var CAL_KIND_KEY = "helech-va-ruach:calendar";
+  var LEARNED_KEY = "helech-va-ruach:learned";
+  var KAVANU_CONTEXT_KEY = "kavanu-return";
+  var calGrid = document.getElementById("cal-grid");
+  var calTitle = document.getElementById("cal-title");
+  var calKindButtons = Array.prototype.slice.call(document.querySelectorAll("#daily-kind button"));
+  var dailyLearnedBtn = document.getElementById("daily-learned");
+  var dailyKavanuBtn = document.getElementById("daily-kavanu");
+  var calKind = "gregorian";
+  var calAnchor = new Date(); // any day of the month on screen
+  var calLabels = {}; // "cycle|date" -> {he, en}, for the months fetched
+  var calFetched = {}; // "cycle|YYYY-MM" -> true
+  var calRequest = 0; // a newer month asked for makes an older answer stale
+
+  try {
+    if (localStorage.getItem(CAL_KIND_KEY) === "hebrew") calKind = "hebrew";
+  } catch (err) {
+    /* the Gregorian month */
+  }
+
+  function readLearned() {
+    try {
+      var stored = JSON.parse(localStorage.getItem(LEARNED_KEY));
+      return stored && typeof stored === "object" ? stored : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function isLearned(cycle, date) {
+    return Boolean(readLearned()[cycle + "|" + date]);
+  }
+
+  function setLearned(cycle, date, learned) {
+    var all = readLearned();
+    if (learned) all[cycle + "|" + date] = new Date().toISOString();
+    else delete all[cycle + "|" + date];
+    try {
+      localStorage.setItem(LEARNED_KEY, JSON.stringify(all));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function hebrewDayNumber(date) {
+    return Number(new Intl.DateTimeFormat("en-u-ca-hebrew-nu-latn", { day: "numeric" }).format(date));
+  }
+
+  function addDays(date, days) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+  }
+
+  // The first and last day of the month on screen: a Gregorian month, or a Hebrew one.
+  function calSpan() {
+    if (calKind === "gregorian") {
+      return {
+        first: new Date(calAnchor.getFullYear(), calAnchor.getMonth(), 1),
+        last: new Date(calAnchor.getFullYear(), calAnchor.getMonth() + 1, 0),
+      };
+    }
+    var first = new Date(calAnchor.getFullYear(), calAnchor.getMonth(), calAnchor.getDate());
+    while (hebrewDayNumber(first) !== 1) first = addDays(first, -1);
+    var last = first;
+    while (hebrewDayNumber(addDays(last, 1)) !== 1) last = addDays(last, 1);
+    return { first: first, last: last };
+  }
+
+  function calTitleText(span) {
+    var tag = locale === "he" ? "he" : locale;
+    var greg = new Intl.DateTimeFormat(tag, { month: "long", year: "numeric" });
+    var heb = new Intl.DateTimeFormat(tag + "-u-ca-hebrew", { month: "long", year: "numeric" });
+    var range = function (format) {
+      var a = format.format(span.first);
+      var b = format.format(span.last);
+      return a === b ? a : a + " – " + b;
+    };
+    return calKind === "gregorian" ? range(greg) + " · " + range(heb) : range(heb) + " · " + range(greg);
+  }
+
+  function calMonthKeys(span) {
+    var keys = [];
+    for (var day = span.first; day <= span.last; day = addDays(day, 1)) {
+      var key = isoDate(day).slice(0, 7);
+      if (keys.indexOf(key) === -1) keys.push(key);
+    }
+    return keys;
+  }
+
+  function fetchCalendarMonths(cycle, keys) {
+    return Promise.all(keys.map(function (key) {
+      if (calFetched[cycle + "|" + key]) return null;
+      return apiFetch("/api/daily/month?" + new URLSearchParams({ cycle: cycle, month: key }).toString())
+        .then(function (r) {
+          if (!r.ok) throw new Error("month " + r.status);
+          return r.json();
+        })
+        .then(function (data) {
+          data.days.forEach(function (day) { calLabels[cycle + "|" + day.date] = { he: day.labelHe, en: day.labelEn }; });
+          calFetched[cycle + "|" + key] = true;
+        });
+    }));
+  }
+
+  function renderCalendarGrid(cycle, span) {
+    calGrid.textContent = "";
+    calGrid.dir = locale === "he" ? "rtl" : "ltr";
+    calTitle.textContent = calTitleText(span);
+    var weekday = new Intl.DateTimeFormat(locale, { weekday: "short" });
+    for (var w = 0; w < 7; w++) calGrid.appendChild(el("span", "cal-weekday", weekday.format(new Date(2023, 0, 1 + w))));
+    for (var blank = 0; blank < span.first.getDay(); blank++) calGrid.appendChild(el("span", "cal-blank"));
+    var today = isoDate(new Date());
+    var numeral = new Intl.DateTimeFormat(locale === "he" ? "he-u-ca-hebrew" : "en-u-ca-hebrew-nu-latn", { day: "numeric" });
+    for (var day = span.first; day <= span.last; day = addDays(day, 1)) {
+      var iso = isoDate(day);
+      var label = calLabels[cycle + "|" + iso];
+      var cell = el("button", "cal-day");
+      cell.type = "button";
+      cell.disabled = !label;
+      if (iso === today) cell.className += " is-today";
+      if (dailyPosition && iso === dailyPosition.date) cell.className += " is-selected";
+      var number = calKind === "hebrew" ? numeral.format(day) : String(day.getDate());
+      cell.appendChild(el("span", "cal-num", number));
+      if (label) {
+        // The cell is small: "Mishneh Torah, Laws of Oaths 1" is shown as "Laws of Oaths 1".
+        var full = locale === "he" ? label.he : label.en;
+        cell.appendChild(hebrewSpan("span", "cal-label", full.split(", ").slice(1).join(", ") || full));
+        cell.title = full;
+        if (isLearned(cycle, iso)) {
+          var mark = el("span", "cal-done", "✓");
+          mark.setAttribute("aria-label", t(locale, "daily.learnedYes"));
+          cell.appendChild(mark);
+        }
+      } else {
+        cell.title = t(locale, "daily.noReading");
+      }
+      cell.addEventListener("click", function (target) {
+        return function () { openDailyDay({ cycle: dailyCycleSelect.value, date: target }); };
+      }(iso));
+      calGrid.appendChild(cell);
+    }
+  }
+
+  // Draws the month around calAnchor for the cycle on screen, fetching what it lacks.
+  function refreshCalendar() {
+    if (!dailyPosition) return Promise.resolve();
+    var cycle = dailyPosition.cycle;
+    var span = calSpan();
+    var request = ++calRequest;
+    calGrid.setAttribute("aria-busy", "true");
+    return fetchCalendarMonths(cycle, calMonthKeys(span))
+      .then(function () {
+        if (request === calRequest) renderCalendarGrid(cycle, span);
+      })
+      .catch(function () {
+        if (request === calRequest) renderCalendarGrid(cycle, span);
+      })
+      .then(function () { if (request === calRequest) calGrid.setAttribute("aria-busy", "false"); });
+  }
+
+  function syncCalendarKind() {
+    calKindButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.getAttribute("data-kind") === calKind));
+    });
+  }
+
+  calKindButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      calKind = button.getAttribute("data-kind");
+      try {
+        localStorage.setItem(CAL_KIND_KEY, calKind);
+      } catch (err) {
+        /* kept until the page is reloaded */
+      }
+      syncCalendarKind();
+      refreshCalendar();
+    });
+  });
+  document.getElementById("cal-prev").addEventListener("click", function () {
+    calAnchor = addDays(calSpan().first, -1);
+    refreshCalendar();
+  });
+  document.getElementById("cal-next").addEventListener("click", function () {
+    calAnchor = addDays(calSpan().last, 1);
+    refreshCalendar();
+  });
+
+  function syncLearnedButton() {
+    var learned = dailyPosition ? isLearned(dailyPosition.cycle, dailyPosition.date) : false;
+    dailyLearnedBtn.setAttribute("aria-pressed", String(learned));
+    dailyLearnedBtn.textContent = t(locale, learned ? "daily.learnedYes" : "daily.markLearned");
+  }
+
+  dailyLearnedBtn.addEventListener("click", function () {
+    if (!dailyPosition) return;
+    setLearned(dailyPosition.cycle, dailyPosition.date, !isLearned(dailyPosition.cycle, dailyPosition.date));
+    syncLearnedButton();
+    refreshCalendar();
+  });
+
+  // Az Kavanu opens a page with ?kavanu=<track>&day=<date>. That is kept for this tab only, and
+  // while it is there the daily view offers a button that marks the day learned and returns to it.
+  (function keepKavanuContext() {
+    var query = new URLSearchParams(location.search);
+    if (!query.has("kavanu")) return;
+    var track = query.get("kavanu");
+    var day = query.get("day");
+    if (/^[\w:.-]{1,100}$/.test(track) && /^\d{4}-\d{2}-\d{2}$/.test(day || "")) {
+      try {
+        sessionStorage.setItem(KAVANU_CONTEXT_KEY, JSON.stringify({ track: track, day: day }));
+      } catch (err) {
+        /* no return button, nothing else is lost */
+      }
+    }
+    history.replaceState(null, "", location.pathname + location.hash);
+  })();
+
+  function readKavanuContext() {
+    try {
+      var stored = JSON.parse(sessionStorage.getItem(KAVANU_CONTEXT_KEY));
+      return stored && typeof stored.track === "string" && typeof stored.day === "string" ? stored : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  dailyKavanuBtn.hidden = !readKavanuContext();
+  dailyKavanuBtn.addEventListener("click", function () {
+    var context = readKavanuContext();
+    if (!context) return;
+    if (dailyPosition) setLearned(dailyPosition.cycle, dailyPosition.date, true);
+    try {
+      sessionStorage.removeItem(KAVANU_CONTEXT_KEY);
+    } catch (err) {
+      /* the button stays until the tab is closed */
+    }
+    location.href = window.KAVANU_BASE + "/#done=" + encodeURIComponent(context.track) + "&day=" + context.day;
+  });
 
   dailyCycleSelect.addEventListener("change", function () {
     openDailyDay({ cycle: dailyCycleSelect.value, date: dailyPosition.date });

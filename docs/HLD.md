@@ -32,7 +32,10 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
 - A **daily-study** view maps eight worldwide cycles (Daily Rambam, Kitzur
   Shulchan Arukh, Arukh HaShulchan, Shemirat HaLashon, Chafetz Chaim, Sefer
   HaMitzvot, Dirshu's Mishnah Berurah) onto those books for 2025–2031; a page the
-  edition lacks is listed with a link to Sefaria.
+  edition lacks is listed with a link to Sefaria. The view shows the month as a grid, Gregorian or
+  Hebrew, and a day can be marked learned (kept on the device only, `localStorage`). When Az Kavanu opens
+  the page with `?kavanu=<track>&day=<date>` the view offers a button that marks the day learned and
+  returns to Az Kavanu (`#done=<track>&day=<date>`, as in Shas Radar); Az Kavanu does not link here yet.
 - Optional: ask a language model what connects the results the visitor
   ticked, using the visitor's own key, from the browser.
 

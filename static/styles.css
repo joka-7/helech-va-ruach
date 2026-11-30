@@ -1378,3 +1378,30 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .reader-search-words mark { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 .1em; }
 .reader-search-more { margin-top: .6rem; }
 .reader-hit { background: var(--accent-soft); border-radius: var(--radius-sm); }
+
+.reader-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-bottom: .8rem; }
+.reader-group {
+  min-height: 44px; padding: .4rem .5rem; font: 600 .95rem var(--font); color: var(--text-soft);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer;
+}
+.reader-group.is-active { color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent); }
+
+.daily-cal { margin-bottom: .8rem; display: grid; gap: .6rem; }
+.daily-cal .daily-days { justify-content: space-between; }
+.cal-title { margin: 0; flex: 1 1 auto; text-align: center; font-size: 1rem; color: var(--accent-text); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; }
+.cal-weekday { text-align: center; font-size: .75rem; color: var(--text-faint); }
+.cal-day {
+  position: relative; display: grid; align-content: start; gap: .1rem; min-height: 3.6rem; padding: .25rem .2rem;
+  font: inherit; color: var(--text); text-align: center; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; overflow: hidden;
+}
+.cal-day:disabled { opacity: .45; cursor: default; }
+.cal-day.is-today { border-color: var(--accent); }
+.cal-day.is-selected { background: var(--accent-soft); border-color: var(--accent); }
+.cal-num { font-weight: 700; font-size: .95rem; }
+.cal-label { font-size: .62rem; line-height: 1.25; color: var(--text-soft); overflow-wrap: anywhere; }
+.cal-done { position: absolute; top: .1rem; inset-inline-end: .2rem; font-size: .7rem; color: var(--accent-text); }
+.daily-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.daily-actions .copy { margin: 0; }
+.daily-actions .copy[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }

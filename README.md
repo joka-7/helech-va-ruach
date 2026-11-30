@@ -166,6 +166,7 @@ GET  /api/read/search?book=tur&q=...        -- a word or phrase inside one reada
 GET  /api/read/commentary?book=mishneh-torah&unit=...&page=1&commentary=kessef-mishneh
                                          -- a commentary's comments on that page, under the sections they are on
 GET  /api/daily/cycles                   -- the daily-study cycles and the dates each has readings for
+GET  /api/daily/month?cycle=rambam-1&month=2026-11 -- each day of a month with a reading and its first portion's label, for the calendar
 GET  /api/daily?cycle=rambam-1&date=2026-11-30   -- what a cycle reaches that day, as pages the reader can open
 GET  /api/search?q=שבת,ברכה&book=kitzur-shulchan-arukh&unit=...&before=5&after=5&limit=50&offset=0
 GET  /api/proximity?a=שבת&b=מלאכה&within=6&book=...
