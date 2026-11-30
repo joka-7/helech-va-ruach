@@ -19,6 +19,9 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   deep link. A proximity search finds two words within N tokens.
 - Books are grouped (הלכה, מוסר, מחשבת ישראל) and may be split into units
   that can be filtered by name.
+- Every book can be **read** a chapter at a time (89 books), with the chapter on
+  either side one step away and the reading continuing into the next unit. Only
+  seven books are also searchable.
 - Optional: ask a language model what connects the results the visitor
   ticked, using the visitor's own key, from the browser.
 
@@ -38,8 +41,8 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.
 
-**Not built yet:** a section reader, commentaries beside a section, a
-study-cycle calendar, more mussar and thought books, and the Az Kavanu link-back.
+**Not built yet:** commentaries beside a section, the study-cycle calendar, search
+over more books, and the Az Kavanu link-back.
 
 ## Static view
 

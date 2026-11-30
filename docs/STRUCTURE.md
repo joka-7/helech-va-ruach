@@ -29,13 +29,95 @@ helech-va-ruach/
 │   └── search.py          # Talmud search: exact word, attached-prefix, exact phrase, and KWIC context.
 ├── data/
 │   ├── read/
+│   │   ├── ahavat-david.zip
+│   │   ├── ahavat-yisrael.zip
+│   │   ├── akeidat-yitzchak.zip
 │   │   ├── arukh-hashulchan.zip
+│   │   ├── be-er-hagolah.zip
+│   │   ├── bechinat-olam.zip
+│   │   ├── beit-elohim.zip
+│   │   ├── chafetz-chaim.zip
+│   │   ├── chayei-adam.zip
+│   │   ├── cheshbon-hanefesh.zip
+│   │   ├── chokhmat-adam.zip
+│   │   ├── davar-beitto.zip
+│   │   ├── derashat-shabbat-hagadol.zip
+│   │   ├── derashot-haran.zip
+│   │   ├── derekh-hashem.zip
+│   │   ├── derush-al-hatorah.zip
+│   │   ├── derush-chiddushei-halevanah.zip
+│   │   ├── drashot-maharal.zip
+│   │   ├── duties-of-the-heart.zip
+│   │   ├── eight-chapters.zip
+│   │   ├── essay-on-fundamentals.zip
+│   │   ├── gevurot-hashem.zip
+│   │   ├── guide-for-the-perplexed.zip
+│   │   ├── haemunot-vehadeot.zip
+│   │   ├── horeb.zip
+│   │   ├── iggeret-hagra.zip
+│   │   ├── iggeret-haramban.zip
+│   │   ├── imrei-binah.zip
+│   │   ├── kad-hakemach.zip
+│   │   ├── kav-hayashar.zip
 │   │   ├── kitzur-shulchan-arukh.zip
+│   │   ├── kol-hator.zip
+│   │   ├── kuntres-chovat-hashemirah.zip
+│   │   ├── kuntres-sefat-tamim.zip
 │   │   ├── kuzari.zip
+│   │   ├── letter-from-ramban-to-his-son.zip
+│   │   ├── letter-to-the-ten-lost-tribes-of-israel.zip
+│   │   ├── ma-alot-hamiddot.zip
+│   │   ├── ma-amar-al-yishmael.zip
+│   │   ├── ma-amar-torat-habayit.zip
+│   │   ├── ma-amar-tzipita-leyeshuah.zip
+│   │   ├── matteh-dan.zip
+│   │   ├── menorat-hamaor.zip
 │   │   ├── mesillat-yesharim.zip
+│   │   ├── midrash-haittamari.zip
+│   │   ├── minchat-kenaot.zip
+│   │   ├── mishnah-berurah.zip
 │   │   ├── mishneh-torah.zip
+│   │   ├── mivchar-hapeninim.zip
+│   │   ├── nefesh-hachayim.zip
+│   │   ├── ner-mitzvah.zip
+│   │   ├── netivot-olam.zip
+│   │   ├── netzach-yisrael.zip
+│   │   ├── nineteen-letters.zip
+│   │   ├── ohr-hashem.zip
+│   │   ├── ohr-yisrael.zip
+│   │   ├── orchot-chaim-l-harosh.zip
+│   │   ├── orchot-tzadikim.zip
+│   │   ├── parashat-derakhim.zip
+│   │   ├── pele-yoetz.zip
+│   │   ├── sefer-hachaim.zip
+│   │   ├── sefer-hachinukh.zip
+│   │   ├── sefer-hahiggayon.zip
+│   │   ├── sefer-haikkarim.zip
+│   │   ├── sefer-hamelitzah.zip
+│   │   ├── sefer-hamitzvot.zip
+│   │   ├── sefer-hayashar.zip
+│   │   ├── sefer-hayirah.zip
+│   │   ├── sha-ar-hagemul-of-the-ramban.zip
+│   │   ├── sha-arei-teshuvah.zip
+│   │   ├── shekel-hakodesh.zip
+│   │   ├── shemirat-halashon.zip
+│   │   ├── shenei-luchot-haberit.zip
+│   │   ├── shevet-musar.zip
 │   │   ├── shulchan-arukh.zip
-│   │   └── tur.zip
+│   │   ├── the-improvement-of-the-moral-qualities.zip
+│   │   ├── the-third-beit-hamikdash.zip
+│   │   ├── the-wars-of-the-lord.zip
+│   │   ├── tiferet-yisrael.zip
+│   │   ├── tomer-devorah.zip
+│   │   ├── torat-haolah.zip
+│   │   ├── treatise-on-logic.zip
+│   │   ├── tur.zip
+│   │   ├── ya-arot-devash-i.zip
+│   │   ├── ya-arot-devash-ii.zip
+│   │   ├── yesod-hateshuvah.zip
+│   │   ├── yesod-hayirah.zip
+│   │   ├── yesod-mora-vesod-hatorah.zip
+│   │   └── yesod-veshoresh-haavodah.zip
 │   ├── arukh-hashulchan.json.gz
 │   ├── kitzur-shulchan-arukh.json.gz
 │   ├── kuzari.json.gz
@@ -59,6 +141,117 @@ helech-va-ruach/
 │   ├── package.json
 │   ├── tsconfig.json
 │   └── vite.config.ts
+├── node_modules/
+│   ├── @hebcal/
+│   │   ├── core/
+│   │   │   ├── po/
+│   │   │   │   ├── ashkenazi.po
+│   │   │   │   ├── he-x-NoNikud.po
+│   │   │   │   └── he.po
+│   │   │   ├── LICENSE
+│   │   │   ├── README.md     # @hebcal/core
+│   │   │   └── package.json
+│   │   ├── hdate/
+│   │   │   ├── po/
+│   │   │   │   ├── ashkenazi.po
+│   │   │   │   └── he.po
+│   │   │   ├── LICENSE
+│   │   │   ├── README.md     # @hebcal/hdate
+│   │   │   └── package.json
+│   │   ├── learning/
+│   │   │   ├── po/
+│   │   │   │   ├── ashkenazi.po
+│   │   │   │   └── he.po
+│   │   │   ├── LICENSE
+│   │   │   ├── README.md     # @hebcal/learning
+│   │   │   └── package.json
+│   │   └── noaa/
+│   │       ├── LICENSE
+│   │       ├── README.md     # @hebcal/noaa
+│   │       └── package.json
+│   ├── quick-lru/
+│   │   ├── index.d.ts
+│   │   ├── index.js
+│   │   ├── license
+│   │   ├── package.json
+│   │   └── readme.md
+│   ├── temporal-polyfill/
+│   │   ├── chunks/
+│   │   │   ├── apiHelpers.js
+│   │   │   ├── classApi-basic.js
+│   │   │   ├── classApi-full.js
+│   │   │   ├── classApi.js
+│   │   │   ├── exoticCalendars-utils.js
+│   │   │   ├── exoticCalendars.js
+│   │   │   ├── funcApi-native.d.ts
+│   │   │   ├── funcApi-native.js
+│   │   │   ├── funcApi-shim.js
+│   │   │   ├── funcApi.d.ts
+│   │   │   ├── funcApi.js
+│   │   │   ├── internal.d.ts
+│   │   │   ├── internal.js
+│   │   │   └── root.js
+│   │   ├── fns/
+│   │   │   ├── Calendar.d.ts
+│   │   │   ├── Calendar.js
+│   │   │   ├── Duration.d.ts
+│   │   │   ├── Duration.js
+│   │   │   ├── Instant.d.ts
+│   │   │   ├── Instant.js
+│   │   │   ├── Now.d.ts
+│   │   │   ├── Now.js
+│   │   │   ├── PlainDate.d.ts
+│   │   │   ├── PlainDate.js
+│   │   │   ├── PlainDateTime.d.ts
+│   │   │   ├── PlainDateTime.js
+│   │   │   ├── PlainMonthDay.d.ts
+│   │   │   ├── PlainMonthDay.js
+│   │   │   ├── PlainTime.d.ts
+│   │   │   ├── PlainTime.js
+│   │   │   ├── PlainYearMonth.d.ts
+│   │   │   ├── PlainYearMonth.js
+│   │   │   ├── ZonedDateTime.d.ts
+│   │   │   ├── ZonedDateTime.js
+│   │   │   ├── index.d.ts
+│   │   │   └── index.js
+│   │   ├── full/
+│   │   │   ├── global.d.ts
+│   │   │   ├── global.esm.js
+│   │   │   ├── global.js
+│   │   │   ├── implementation.d.ts
+│   │   │   ├── implementation.js
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.js
+│   │   │   ├── shim.d.ts
+│   │   │   └── shim.js
+│   │   ├── types/
+│   │   │   ├── global.d.ts
+│   │   │   └── global.js
+│   │   ├── LICENSE
+│   │   ├── README.md            # temporal-polyfill
+│   │   ├── global.d.ts
+│   │   ├── global.esm.js
+│   │   ├── global.js
+│   │   ├── implementation.d.ts
+│   │   ├── implementation.js
+│   │   ├── index.d.ts
+│   │   ├── index.js
+│   │   ├── package.json
+│   │   ├── shim.d.ts
+│   │   └── shim.js
+│   ├── temporal-spec/
+│   │   ├── LICENSE
+│   │   ├── README.md     # temporal-spec
+│   │   ├── global.d.ts
+│   │   ├── global.js
+│   │   ├── index.d.ts
+│   │   ├── index.js
+│   │   └── package.json
+│   ├── temporal-utils/
+│   │   ├── LICENSE
+│   │   ├── README.md     # temporal-utils
+│   │   └── package.json
+│   └── .package-lock.json
 ├── scripts/
 │   ├── build_dataset.py  # Build the local datasets used by the app.
 │   ├── catalog.json

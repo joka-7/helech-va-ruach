@@ -1182,6 +1182,11 @@
 
     if (lastBooks) populateBookSelect();
     if (lastUnits) populateUnitSelect(lastUnits);
+    if (readerBooks) populateReaderBooks();
+    if (readerPosition) {
+      readerBookSelect.value = readerPosition.book;
+      if (readerData) renderReaderPage(readerData);
+    }
 
     // Tells the mounted <ModelPicker> island to relabel itself -- it has no
     // other way to learn about a locale switch (see frontend/src/main.tsx).
@@ -1410,6 +1415,310 @@
       });
   }
 
+  // --- Reading -------------------------------------------------------------
+  //
+  // One chapter of a book at a time (GET /api/read), with the pages on either side one
+  // step away. Every book can be read, whether or not it can be searched. The place is in
+  // the address (#/read/<book>/<unit>/<page>) and the last one read is kept on the device.
+
+  var READ_STORAGE_KEY = "helech-va-ruach:read";
+  var readerEl = document.getElementById("reader");
+  var readerBookSelect = document.getElementById("reader-book");
+  var readerUnitSelect = document.getElementById("reader-unit");
+  var readerPick = document.getElementById("reader-pick");
+  var readerCitation = document.getElementById("reader-citation");
+  var readerText = document.getElementById("reader-text");
+  var readerPrev = [document.getElementById("reader-prev"), document.getElementById("reader-prev-bottom")];
+  var readerNext = [document.getElementById("reader-next"), document.getElementById("reader-next-bottom")];
+  var readerBooks = null; // GET /api/library
+  var readerUnits = {}; // book id -> GET /api/read/units, once asked for
+  var readerPosition = null; // {book, unit, page} on screen
+  var readerData = null; // the last page shown, kept so a language switch can relabel it
+  var readerNavigation = { prev: null, next: null };
+
+  var HEBREW_ONES = ["", "א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"];
+  var HEBREW_TENS = ["", "י", "כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ"];
+  var HEBREW_HUNDREDS = ["", "ק", "ר", "ש", "ת"];
+
+  // Hebrew numerals, as the server writes them: 15 and 16 are ט״ו and ט״ז, not the divine name.
+  function hebrewNumeral(value) {
+    if (value >= 1000) return String(value);
+    var letters = [];
+    var rest = value;
+    while (rest >= 400) {
+      letters.push("ת");
+      rest -= 400;
+    }
+    if (rest >= 100) {
+      letters.push(HEBREW_HUNDREDS[Math.floor(rest / 100)]);
+      rest %= 100;
+    }
+    if (rest === 15) letters.push("ט", "ו");
+    else if (rest === 16) letters.push("ט", "ז");
+    else {
+      if (rest >= 10) letters.push(HEBREW_TENS[Math.floor(rest / 10)]);
+      if (rest % 10) letters.push(HEBREW_ONES[rest % 10]);
+    }
+    return letters.length > 1
+      ? letters.slice(0, -1).join("") + "״" + letters[letters.length - 1]
+      : letters[0] + "׳";
+  }
+
+  function readerHash(position) {
+    return "#/read/" + [position.book, position.unit, position.page].map(encodeURIComponent).join("/");
+  }
+
+  function readerPositionFromHash() {
+    var match = /^#\/read\/([^/]+)\/([^/]+)\/(\d+)$/.exec(location.hash);
+    if (!match) return null;
+    try {
+      return { book: decodeURIComponent(match[1]), unit: decodeURIComponent(match[2]), page: Number(match[3]) };
+    } catch (err) {
+      return null; // a link with a broken escape
+    }
+  }
+
+  function loadReaderPosition() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(READ_STORAGE_KEY));
+      if (saved && typeof saved.book === "string" && typeof saved.unit === "string" && Number.isInteger(saved.page)) {
+        return saved;
+      }
+    } catch (err) {
+      /* nothing kept, or storage is blocked */
+    }
+    return null;
+  }
+
+  function saveReaderPosition(position) {
+    try {
+      localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(position));
+    } catch (err) {
+      /* the place is not remembered; reading still works */
+    }
+  }
+
+  function readerBookInfo(id) {
+    return (readerBooks || []).filter(function (book) { return book.id === id; })[0] || null;
+  }
+
+  function readerUnitInfo(book, he) {
+    return ((readerUnits[book] || {}).units || []).filter(function (unit) { return unit.he === he; })[0] || null;
+  }
+
+  function populateReaderBooks() {
+    readerBookSelect.textContent = "";
+    var groups = {};
+    readerBooks.forEach(function (book) {
+      if (!groups[book.group.id]) {
+        groups[book.group.id] = document.createElement("optgroup");
+        groups[book.group.id].label = localizedName(book.group.he, book.group.en);
+        readerBookSelect.appendChild(groups[book.group.id]);
+      }
+      var option = document.createElement("option");
+      option.value = book.id;
+      option.textContent = localizedName(book.he, book.en);
+      groups[book.group.id].appendChild(option);
+    });
+  }
+
+  // The unit picker appears only for a book with more than one unit.
+  function populateReaderUnits(book) {
+    var units = readerUnits[book].units;
+    readerUnitSelect.textContent = "";
+    var byWork = {};
+    units.forEach(function (unit) {
+      var key = unit.workHe;
+      if (!byWork[key]) {
+        byWork[key] = document.createElement("optgroup");
+        byWork[key].label = localizedName(unit.workHe, unit.workEn);
+        readerUnitSelect.appendChild(byWork[key]);
+      }
+      var option = document.createElement("option");
+      option.value = unit.he;
+      option.textContent = unit.he;
+      byWork[key].appendChild(option);
+    });
+    readerUnitSelect.hidden = units.length < 2;
+  }
+
+  function populateReaderPages(book, unitHe) {
+    var unit = readerUnitInfo(book, unitHe);
+    readerPick.textContent = "";
+    unit.pages.forEach(function (page) {
+      var option = document.createElement("option");
+      option.value = String(page);
+      option.textContent = hebrewNumeral(page);
+      readerPick.appendChild(option);
+    });
+  }
+
+  function syncReaderPickers(position) {
+    readerBookSelect.value = position.book;
+    populateReaderUnits(position.book);
+    readerUnitSelect.value = position.unit;
+    populateReaderPages(position.book, position.unit);
+    readerPick.value = String(position.page);
+  }
+
+  function setReaderNav(button, target) {
+    button.disabled = !target;
+  }
+
+  function renderReaderPage(data) {
+    readerData = data;
+    readerNavigation = { prev: data.prev, next: data.next };
+    readerCitation.textContent = locale === "he" ? data.citation : data.citationEn;
+    readerCitation.lang = locale === "he" ? "he" : "en";
+    readerCitation.dir = locale === "he" ? "rtl" : "ltr";
+    readerText.textContent = "";
+    data.sections.forEach(function (section) {
+      var paragraph = el("p", "reader-segment");
+      paragraph.appendChild(el("span", "reader-label", section.label));
+      paragraph.appendChild(document.createTextNode(" "));
+      paragraph.appendChild(el("span", "reader-words", section.text));
+      readerText.appendChild(paragraph);
+    });
+    var credit = el("p", "attribution", t(locale, "reader.credit", { source: data.textSource, license: data.license }));
+    readerText.appendChild(credit);
+    if (/^https:\/\//.test(data.sefariaUrl)) {
+      var link = el("a", "copy", t(locale, "openInSefaria"));
+      link.href = data.sefariaUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      readerText.appendChild(link);
+    }
+    readerPrev.forEach(function (button) { setReaderNav(button, data.prev); });
+    readerNext.forEach(function (button) { setReaderNav(button, data.next); });
+    readerText.setAttribute("aria-busy", "false");
+  }
+
+  function showReaderError(message) {
+    readerNavigation = { prev: null, next: null };
+    readerPrev.concat(readerNext).forEach(function (button) { button.disabled = true; });
+    readerText.textContent = "";
+    readerText.appendChild(notice(t(locale, "error.title"), message, "error"));
+    readerText.setAttribute("aria-busy", "false");
+  }
+
+  function fetchUnits(book) {
+    if (readerUnits[book]) return Promise.resolve(readerUnits[book]);
+    return apiFetch("/api/read/units?book=" + encodeURIComponent(book))
+      .then(function (r) {
+        if (!r.ok) throw new Error("units " + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        readerUnits[book] = data;
+        return data;
+      });
+  }
+
+  // Shows a page. Where the place named is not a real one, the book's first page opens.
+  function openReaderPage(position, pushHash) {
+    readerText.setAttribute("aria-busy", "true");
+    var disarm = armWaking();
+    return fetchUnits(position.book)
+      .then(function () {
+        var unit = readerUnitInfo(position.book, position.unit) || readerUnits[position.book].units[0];
+        var page = unit.pages.indexOf(position.page) === -1 ? unit.pages[0] : position.page;
+        return { book: position.book, unit: unit.he, page: page };
+      })
+      .then(function (place) {
+        syncReaderPickers(place);
+        var params = new URLSearchParams({ book: place.book, unit: place.unit, page: String(place.page) });
+        return apiFetch("/api/read?" + params.toString())
+          .then(function (r) {
+            return r.json().then(function (body) {
+              if (!r.ok) throw new Error(body.error || t(locale, "error.generic"));
+              return body;
+            });
+          })
+          .then(function (data) {
+            readerPosition = place;
+            saveReaderPosition(place);
+            renderReaderPage(data);
+            if (pushHash !== false && location.hash !== readerHash(place)) history.pushState(null, "", readerHash(place));
+            readerEl.scrollIntoView({ block: "start" });
+          });
+      })
+      .catch(function (err) { showReaderError(err.message); })
+      .then(disarm);
+  }
+
+  function ensureReaderLibrary() {
+    if (readerBooks) return Promise.resolve();
+    var disarm = armWaking();
+    return apiFetch("/api/library")
+      .then(function (r) {
+        if (!r.ok) throw new Error("library " + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        readerBooks = data.books;
+        populateReaderBooks();
+      })
+      .then(disarm, function (err) {
+        disarm();
+        throw err;
+      });
+  }
+
+  // Opens the reader at a place: the one asked for, else the last read, else the first book.
+  function openReader(position, pushHash) {
+    showView("read", false);
+    return ensureReaderLibrary()
+      .then(function () {
+        var place = position || readerPosition || loadReaderPosition();
+        if (!place || !readerBookInfo(place.book)) place = { book: readerBooks[0].id, unit: "", page: 1 };
+        return openReaderPage(place, pushHash);
+      })
+      .catch(function (err) { showReaderError(err.message); });
+  }
+
+  function stepReader(direction) {
+    var target = readerNavigation[direction];
+    if (target && readerPosition) openReaderPage({ book: readerPosition.book, unit: target.unit, page: target.page });
+  }
+
+  readerBookSelect.addEventListener("change", function () {
+    openReaderPage({ book: readerBookSelect.value, unit: "", page: 1 });
+  });
+  readerUnitSelect.addEventListener("change", function () {
+    openReaderPage({ book: readerPosition.book, unit: readerUnitSelect.value, page: 1 });
+  });
+  readerPick.addEventListener("change", function () {
+    openReaderPage({ book: readerPosition.book, unit: readerPosition.unit, page: Number(readerPick.value) });
+  });
+  readerPrev.forEach(function (button) { button.addEventListener("click", function () { stepReader("prev"); }); });
+  readerNext.forEach(function (button) { button.addEventListener("click", function () { stepReader("next"); }); });
+
+  // --- Views -------------------------------------------------------------------
+
+  var viewTabs = document.getElementById("view-tabs");
+  var searchSections = [document.getElementById("search-form"), document.getElementById("search-head"), results];
+
+  function showView(name, pushHash) {
+    var reading = name === "read";
+    readerEl.hidden = !reading;
+    searchSections.forEach(function (section) { section.hidden = reading; });
+    document.getElementById("waking").hidden = true;
+    viewTabs.querySelectorAll(".view-tab").forEach(function (tab) {
+      var on = tab.dataset.view === name;
+      tab.classList.toggle("active", on);
+      tab.setAttribute("aria-pressed", String(on));
+    });
+    renderFooterAttribution();
+    if (pushHash !== false && !reading && /^#\/read\//.test(location.hash)) history.pushState(null, "", location.pathname);
+  }
+
+  viewTabs.addEventListener("click", function (event) {
+    var tab = event.target.closest(".view-tab");
+    if (!tab) return;
+    if (tab.dataset.view === "read") openReader(null, true);
+    else showView("search");
+  });
+
   // --- Wiring ------------------------------------------------------------
 
   clearBtn.addEventListener("click", clearSearch);
@@ -1448,6 +1757,12 @@
   }
 
   window.addEventListener("popstate", function () {
+    var position = readerPositionFromHash();
+    if (position) {
+      openReader(position, false);
+      return;
+    }
+    showView("search", false);
     var query = fromHash();
     if (query) runSearch(query, false);
   });
@@ -1506,7 +1821,8 @@
   function renderFooterAttribution() {
     var node = document.getElementById("footer-attribution");
     var book = bookById(selectedBook);
-    if (!book) {
+    // While reading, each page carries its own credit; the search book's would mislead.
+    if (!book || (readerEl && !readerEl.hidden)) {
       node.innerHTML = t(locale, "footer.attributionHtml");
       return;
     }
@@ -1602,6 +1918,8 @@
     .catch(function () {})
     .then(disarmHealthWaking);
 
+  var initialPosition = readerPositionFromHash();
   var initial = fromHash();
-  if (initial) runSearch(initial, false);
+  if (initialPosition) openReader(initialPosition, false);
+  else if (initial) runSearch(initial, false);
 })();

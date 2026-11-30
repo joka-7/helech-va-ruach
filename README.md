@@ -16,11 +16,11 @@ bundled locally so the running app never touches the network for search.
 
 ## Status
 
-Search over seven books: five of הלכה, and one each of מוסר and מחשבת ישראל.
-The section reader, the commentaries beside a section, the study-cycle
-calendar and more mussar and thought books are planned and **not built yet**.
+**Reading:** 89 books (11 of הלכה, 38 of מוסר, 40 of מחשבת ישראל), read a chapter at a
+time. **Search:** seven of them (below). The commentaries beside a section and the
+study-cycle calendar are planned and **not built yet**.
 
-| Group | Book (id) | Cited as | License | Words |
+| Group | Searchable book (id) | Cited as | License | Words |
 | --- | --- | --- | --- | --- |
 | הלכה | Kitzur Shulchan Arukh (`kitzur-shulchan-arukh`) | `קיצור שלחן ערוך ה:י` (siman:seif) | Public Domain | 164,986 |
 | הלכה | Shulchan Arukh (`shulchan-arukh`), 4 parts and an introduction | `שולחן ערוך, אורח חיים ד:א` | Public Domain; the introduction is `unknown` | 724,818 |
@@ -31,7 +31,8 @@ calendar and more mussar and thought books are planned and **not built yet**.
 | מחשבת ישראל | Kuzari (`kuzari`) | `הכוזרי א:ג` (maamar:section) | CC-BY-SA (credit required, share-alike) | 47,703 |
 
 The texts come from [Sefaria's public export](https://github.com/Sefaria/Sefaria-Export).
-Licenses are Sefaria's own version records. A book whose parts come from
+The other 82 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
+them. Licenses are Sefaria's own version records. A book whose parts come from
 versions under different licenses lists the others (`otherLicenses` in
 `/api/books`), and the footer credits them with the selected book. Parts
 recorded as `unknown` are included on purpose, credited as such.
@@ -158,6 +159,7 @@ helech-va-ruach/
 ├── data/
 ├── docs/
 ├── frontend/
+├── node_modules/
 ├── scripts/
 ├── static/
 ├── tests/

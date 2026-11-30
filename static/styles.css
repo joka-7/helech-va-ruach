@@ -1335,3 +1335,8 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .cal-day-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .cal-day-actions .copy[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
 .dafyomi-day.selected { box-shadow: 0 0 0 2px var(--accent); }
+
+/* --- Reading ---------------------------------------------------------------- */
+.reader-pick { flex: 0 0 7rem; }
+.reader-unit { flex: 1 1 0; }
+.reader-label { color: var(--accent); font-weight: 700; font-size: .85em; margin-inline-end: .15em; }
