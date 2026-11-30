@@ -1542,5 +1542,173 @@
   "texts": [
    "Yesod Mora VeSod HaTorah"
   ]
+ },
+ {
+  "id": "maggid-mishneh",
+  "he": "מגיד משנה",
+  "en": "Maggid Mishneh",
+  "group": "commentary",
+  "commentaryOn": "mishneh-torah",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Mishneh Torah",
+   "Commentary",
+   "Maggid Mishneh"
+  ]
+ },
+ {
+  "id": "kessef-mishneh",
+  "he": "כסף משנה",
+  "en": "Kessef Mishneh",
+  "group": "commentary",
+  "commentaryOn": "mishneh-torah",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Mishneh Torah",
+   "Commentary",
+   "Kessef Mishneh"
+  ]
+ },
+ {
+  "id": "hasagot-haraavad",
+  "he": "השגות הראב\"ד",
+  "en": "Hasagot HaRa'avad",
+  "group": "commentary",
+  "commentaryOn": "mishneh-torah",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Mishneh Torah",
+   "Commentary",
+   "Hasagot HaRa'avad"
+  ]
+ },
+ {
+  "id": "lechem-mishneh",
+  "he": "לחם משנה",
+  "en": "Lechem Mishneh",
+  "group": "commentary",
+  "commentaryOn": "mishneh-torah",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Mishneh Torah",
+   "Commentary",
+   "Lechem Mishneh"
+  ]
+ },
+ {
+  "id": "migdal-oz",
+  "he": "מגדל עוז",
+  "en": "Migdal Oz",
+  "group": "commentary",
+  "commentaryOn": "mishneh-torah",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Mishneh Torah",
+   "Commentary",
+   "Migdal Oz"
+  ]
+ },
+ {
+  "id": "mishneh-lamelech",
+  "he": "משנה למלך",
+  "en": "Mishneh LaMelech",
+  "group": "commentary",
+  "commentaryOn": "mishneh-torah",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Mishneh Torah",
+   "Commentary",
+   "Mishneh LaMelech"
+  ]
+ },
+ {
+  "id": "ohr-sameach",
+  "he": "אור שמח",
+  "en": "Ohr Sameach",
+  "group": "commentary",
+  "commentaryOn": "mishneh-torah",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Mishneh Torah",
+   "Commentary",
+   "Ohr Sameach"
+  ]
+ },
+ {
+  "id": "kiryat-sefer",
+  "he": "קרית ספר",
+  "en": "Kiryat Sefer",
+  "group": "commentary",
+  "commentaryOn": "mishneh-torah",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Mishneh Torah",
+   "Commentary",
+   "Kiryat Sefer"
+  ]
  }
 ]

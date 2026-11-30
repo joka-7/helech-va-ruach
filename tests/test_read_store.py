@@ -141,6 +141,55 @@ class TestPageLicenses:
         assert dict(book.units[0].page_licenses) == {}
 
 
+class TestCommentaries:
+    def _commentary(self, directory):
+        dataset = _dataset()
+        dataset["units"] = [
+            {
+                **dataset["units"][1],
+                "he": "מפרש על ספר",
+                "en": "Glossator on B",
+                "commentsOn": "B",
+            },
+            {**dataset["units"][0], "he": "מפרש", "en": "Glossator", "commentsOn": None},
+        ]
+        entry = {
+            "id": "gloss",
+            "he": "מפרש",
+            "en": "Glossator",
+            "group": "commentary",
+            "licensePreference": ["Public Domain"],
+            "texts": ["G"],
+            "commentaryOn": "b",
+        }
+        build_dataset.write_read_archive(
+            directory / "gloss.zip", dataset, build_dataset.spec_from_entry(entry), 1
+        )
+
+    def test_a_unit_lists_the_commentaries_that_are_on_it(self, tmp_path):
+        _write(tmp_path, "b", 0)
+        self._commentary(tmp_path)
+        store = ReadStore(tmp_path)
+        assert [(book.id, index) for book, index in store.commentaries_for("b", "B")] == [
+            ("gloss", 0)
+        ]
+
+    def test_names_are_compared_without_regard_to_case(self, tmp_path):
+        _write(tmp_path, "b", 0)
+        self._commentary(tmp_path)
+        assert ReadStore(tmp_path).commentaries_for("b", "b")
+
+    @pytest.mark.parametrize(("book", "unit"), [("b", "Other"), ("gloss", "B"), ("nope", "B")])
+    def test_a_unit_nothing_comments_on_has_none(self, tmp_path, book, unit):
+        _write(tmp_path, "b", 0)
+        self._commentary(tmp_path)
+        assert ReadStore(tmp_path).commentaries_for(book, unit) == []
+
+    def test_a_commentary_remembers_which_book_it_is_on(self, tmp_path):
+        self._commentary(tmp_path)
+        assert read_book_info(tmp_path / "gloss.zip").commentary_on == "b"
+
+
 class TestReadStore:
     def test_lists_books_in_catalog_order_not_file_order(self, tmp_path):
         _write(tmp_path, "a", 2)

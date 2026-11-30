@@ -36,7 +36,7 @@ from .read_store import (
     UnitNotFoundError,
     UnknownReadBookError,
 )
-from .reader import page_json
+from .reader import align_commentary, page_json
 from .search import (
     DEFAULT_CONTEXT,
     DEFAULT_LIMIT,
@@ -323,7 +323,65 @@ def read_endpoint(
         raise HTTPException(
             status_code=400, detail=error("page_not_found", "אין טקסט בפרק המבוקש")
         ) from None
-    return page_json(read_store.book(book), index, page, content)
+    info = read_store.book(book)
+    commentaries = read_store.commentaries_for(book, info.units[index].en)
+    return page_json(info, index, page, content, commentaries)
+
+
+@app.get("/api/read/commentary")
+def read_commentary_endpoint(
+    book: str = Query(..., description="The book that is commented on; see /api/library"),
+    unit: str = Query(..., description="The unit, by Hebrew name"),
+    page: int = Query(..., ge=1, le=65535, description="The page of that unit"),
+    commentary: str = Query(..., description="A commentary's id, from /api/read"),
+) -> dict[str, Any]:
+    """A commentary's comments on one page, under the sections they are on."""
+    try:
+        index = read_store.unit_index(book, unit)
+        base = read_store.page(book, index, page)
+        info = read_store.book(book)
+    except UnknownReadBookError:
+        raise HTTPException(
+            status_code=400, detail=error("unknown_book", "הספר המבוקש אינו קיים")
+        ) from None
+    except UnitNotFoundError:
+        raise HTTPException(
+            status_code=400, detail=error("unknown_unit", "החלק המבוקש אינו קיים")
+        ) from None
+    except PageNotFoundError:
+        raise HTTPException(
+            status_code=400, detail=error("page_not_found", "אין טקסט בפרק המבוקש")
+        ) from None
+    chosen = [
+        (found, unit_index)
+        for found, unit_index in read_store.commentaries_for(book, info.units[index].en)
+        if found.id == commentary
+    ]
+    if not chosen:
+        raise HTTPException(
+            status_code=400, detail=error("unknown_commentary", "הפרשנות המבוקשת אינה קיימת")
+        )
+    found, unit_index = chosen[0]
+    try:
+        comments = read_store.page(found.id, unit_index, page)
+    except PageNotFoundError:
+        comments = None  # the commentary does not reach this chapter: nothing to show
+    by_section, unaligned = align_commentary(base, comments)
+    return {
+        "commentary": {
+            "id": found.id,
+            "he": found.he,
+            "en": found.en,
+            "unit": found.units[unit_index].he,
+            "license": found.units[unit_index].page_licenses.get(page)
+            or found.units[unit_index].license
+            or found.license,
+            "textSource": found.text_source,
+        },
+        "page": page,
+        "bySection": {str(number): items for number, items in by_section.items()},
+        "unaligned": unaligned,
+    }
 
 
 def portion_json(portion: Portion) -> dict[str, Any]:

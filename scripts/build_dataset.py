@@ -98,6 +98,8 @@ class BookSpec:
     # One group title (Hebrew, English) for every unit, instead of the text's own
     # title or the table-of-contents category that holds it.
     work: tuple[str, str] | None = None
+    # The id of the book this one comments on, for a commentary read beside it.
+    commentary_on: str | None = None
 
     @property
     def output(self) -> str:
@@ -116,7 +118,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
     """
     known = {
         "id", "he", "en", "group", "textSource", "licensePreference", "license",
-        "searchable", "texts", "category", "skipCategories", "versions", "work",
+        "searchable", "texts", "category", "skipCategories", "versions", "work", "commentaryOn",
     }  # fmt: skip
     unknown = set(entry) - known
     if unknown:
@@ -136,6 +138,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
             skip_categories=tuple(entry.get("skipCategories", ())),
             versions={title: tuple(v) for title, v in entry.get("versions", {}).items()},
             work=(entry["work"][0], entry["work"][1]) if "work" in entry else None,
+            commentary_on=entry.get("commentaryOn"),
         )
     except KeyError as exc:
         raise ValueError(f"{entry.get('id')}: catalog entry lacks {exc}") from exc
@@ -390,6 +393,23 @@ def main_license(units: Sequence[dict[str, Any]]) -> str:
     return max(words, key=lambda name: words[name])
 
 
+def source_of(units: Sequence[dict[str, Any]]) -> str:
+    """The versions a book was made from, each once, in the order they were first used."""
+    return ", ".join(dict.fromkeys(unit["version"].strip() for unit in units))
+
+
+def comments_on(title: str) -> str | None:
+    """The unit a commentary unit is on, from its title.
+
+    ``"Kessef Mishneh on Mishneh Torah, Sabbath"`` is on ``"Mishneh Torah, Sabbath"``.
+
+    Returns:
+        The part of the title after its first `` on ``, or ``None`` if there is none.
+    """
+    found = re.match(r".+? on (.+)$", title)
+    return found.group(1) if found else None
+
+
 def other_licenses(units: Sequence[dict[str, Any]]) -> list[str]:
     """The licenses units, or single pages of them, carry of their own.
 
@@ -516,6 +536,9 @@ def build_book(spec: BookSpec) -> dict[str, Any]:
     for unit in units:
         print(f"  {unit['en']:<48} {len(unit['sections']):>5} sections", file=sys.stderr)
 
+    if spec.commentary_on:
+        for unit in units:
+            unit["commentsOn"] = comments_on(unit["en"])
     license_name = spec.license or main_license(units)
     for unit in units:
         if unit["license"] == license_name:
@@ -526,7 +549,7 @@ def build_book(spec: BookSpec) -> dict[str, Any]:
         # that happens to come first must not decide it.
         "citationScheme": max(units, key=lambda unit: len(unit["sections"]))["citationScheme"],
         "source": SOURCE,
-        "textSource": spec.text_source or ", ".join(dict.fromkeys(u["version"] for u in units)),
+        "textSource": spec.text_source or source_of(units),
         "license": license_name,
         "otherLicenses": other_licenses(units),
         "unitCount": len(units),
@@ -603,6 +626,7 @@ def write_read_archive(path: Path, dataset: Mapping[str, Any], spec: BookSpec, o
                 "en": unit["en"],
                 "workHe": unit["workHe"],
                 "workEn": unit["work"],
+                "commentsOn": unit.get("commentsOn"),
                 "sefariaTitle": unit["sefariaTitle"],
                 "citationScheme": unit["citationScheme"],
                 "version": unit.get("version"),
@@ -625,6 +649,7 @@ def write_read_archive(path: Path, dataset: Mapping[str, Any], spec: BookSpec, o
         "he": spec.he,
         "en": spec.en,
         "group": spec.group,
+        "commentaryOn": spec.commentary_on,
         "order": order,
         "source": dataset["source"],
         "textSource": dataset["textSource"],

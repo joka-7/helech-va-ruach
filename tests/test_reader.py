@@ -3,7 +3,7 @@
 import pytest
 
 from app.read_store import BookInfo, Page, UnitInfo
-from app.reader import neighbour, page_json, page_range, section_label
+from app.reader import align_commentary, neighbour, page_json, page_range, section_label
 
 
 def _unit(he, pages, kind="chapter", license=None):
@@ -116,3 +116,36 @@ class TestPageJson:
         book = _book([_unit("a", [1], license=unit_license)])
         body = page_json(book, 0, 1, Page(sections=(((1, 1), "x"),)))
         assert body["license"] == expected
+
+
+class TestAlignCommentary:
+    BASE = Page(sections=(((1, 1), "א"), ((1, 2), "ב"), ((1, 4), "ד")))
+
+    def test_puts_each_comment_under_the_section_with_its_number(self):
+        comments = Page(
+            sections=(
+                ((1, 1, 1), "הערה א"),
+                ((1, 1, 2), "הערה ב"),
+                ((1, 4, 1), "הערה על ד"),
+            )
+        )
+        by_section, unaligned = align_commentary(self.BASE, comments)
+        assert by_section == {
+            1: [{"label": "א", "text": "הערה א"}, {"label": "ב", "text": "הערה ב"}],
+            4: [{"label": "א", "text": "הערה על ד"}],
+        }
+        assert unaligned == []
+
+    def test_a_comment_on_a_section_the_page_lacks_is_kept_apart_with_its_full_number(self):
+        comments = Page(sections=(((1, 3, 2), "על ג"), ((1, 1, 1), "על א")))
+        by_section, unaligned = align_commentary(self.BASE, comments)
+        assert list(by_section) == [1]
+        assert unaligned == [{"label": "ג:ב", "text": "על ג"}]
+
+    def test_a_commentary_not_numbered_by_section_is_all_unaligned(self):
+        by_section, unaligned = align_commentary(self.BASE, Page(sections=(((1, 1), "x"),)))
+        assert by_section == {}
+        assert [item["text"] for item in unaligned] == ["x"]
+
+    def test_a_missing_page_gives_nothing(self):
+        assert align_commentary(self.BASE, None) == ({}, [])

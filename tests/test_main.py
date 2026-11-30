@@ -120,3 +120,92 @@ class TestDaily:
     def test_a_malformed_date_is_rejected(self, day):
         response = client.get("/api/daily", params={"cycle": "rambam-1", "date": day})
         assert response.status_code == 422
+
+
+MT = {"book": "mishneh-torah", "unit": "משנה תורה, הלכות יסודי התורה", "page": 1}
+
+
+class TestCommentary:
+    def test_a_page_lists_the_commentaries_that_are_on_its_unit_in_catalog_order(self):
+        body = client.get("/api/read", params=MT).json()
+        # Maggid Mishneh covers 26 of the 88 books, and not this one.
+        assert [c["id"] for c in body["commentaries"]] == [
+            "kessef-mishneh",
+            "hasagot-haraavad",
+            "lechem-mishneh",
+            "migdal-oz",
+            "mishneh-lamelech",
+            "ohr-sameach",
+            "kiryat-sefer",
+        ]
+
+    def test_a_unit_with_maggid_mishneh_lists_it_first(self):
+        body = client.get(
+            "/api/read", params={"book": "mishneh-torah", "unit": "משנה תורה, הלכות שבת", "page": 1}
+        ).json()
+        assert body["commentaries"][0]["id"] == "maggid-mishneh"
+
+    def test_a_book_nothing_comments_on_lists_none(self):
+        body = client.get("/api/read", params={**KITZUR, "page": 5}).json()
+        assert body["commentaries"] == []
+
+    def test_gives_a_commentary_under_the_sections_of_the_page(self):
+        body = client.get(
+            "/api/read/commentary", params={**MT, "commentary": "kessef-mishneh"}
+        ).json()
+        assert body["commentary"]["id"] == "kessef-mishneh"
+        assert body["bySection"]  # keyed by the halacha the comment is on
+        key, comments = next(iter(body["bySection"].items()))
+        assert key.isdigit()
+        assert comments[0]["label"] == "א"
+        assert body["commentary"]["license"]
+
+    def test_the_sections_a_commentary_names_are_sections_of_the_page(self):
+        page = client.get("/api/read", params=MT).json()
+        halachot = {str(section["ref"][1]) for section in page["sections"]}
+        commentary = client.get(
+            "/api/read/commentary", params={**MT, "commentary": "kessef-mishneh"}
+        ).json()
+        assert set(commentary["bySection"]) <= halachot
+
+    @pytest.mark.parametrize(
+        ("params", "code"),
+        [
+            ({**MT, "commentary": "nope"}, "unknown_commentary"),
+            ({**MT, "commentary": "mishneh-torah"}, "unknown_commentary"),
+            ({**MT, "book": "nope", "commentary": "kessef-mishneh"}, "unknown_book"),
+            ({**MT, "unit": "אין", "commentary": "kessef-mishneh"}, "unknown_unit"),
+            ({**MT, "page": 999, "commentary": "kessef-mishneh"}, "page_not_found"),
+        ],
+    )
+    def test_what_it_cannot_answer_is_a_400_with_a_stable_code(self, params, code):
+        response = client.get("/api/read/commentary", params=params)
+        assert (response.status_code, response.json()["code"]) == (400, code)
+
+    def test_a_chapter_the_commentary_does_not_reach_is_empty_not_an_error(self):
+        from app.main import read_store
+
+        # Find a chapter of a unit that the commentary comments on but does not reach.
+        for found, unit_index in read_store.commentaries_for(
+            "mishneh-torah", "Mishneh Torah, Sabbath"
+        ):
+            commentary_pages = set(found.units[unit_index].pages)
+            base = next(
+                u
+                for u in read_store.book("mishneh-torah").units
+                if u.en == "Mishneh Torah, Sabbath"
+            )
+            missing = [page for page in base.pages if page not in commentary_pages]
+            if missing:
+                body = client.get(
+                    "/api/read/commentary",
+                    params={
+                        "book": "mishneh-torah",
+                        "unit": base.he,
+                        "page": missing[0],
+                        "commentary": found.id,
+                    },
+                ).json()
+                assert body["bySection"] == {} and body["unaligned"] == []
+                return
+        pytest.skip("every commentary reaches every chapter of Sabbath")

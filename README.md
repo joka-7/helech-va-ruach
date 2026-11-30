@@ -17,8 +17,11 @@ bundled locally so the running app never touches the network for search.
 ## Status
 
 **Reading:** 89 books (11 of הלכה, 38 of מוסר, 40 of מחשבת ישראל), read a chapter at a
-time. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** seven
-of the books (below). Commentaries beside a section are planned and **not built yet**.
+time, with eight commentaries on the Mishneh Torah (Maggid Mishneh, Kessef Mishneh, Hasagot
+HaRa'avad, Lechem Mishneh, Migdal Oz, Mishneh LaMelech, Ohr Sameach, Kiryat Sefer) shown under
+each halacha. **Daily study:** eight worldwide cycles mapped onto those books. **Search:**
+seven of the books (below). Commentaries on the Shulchan Arukh (the Mishnah Berurah) are
+planned and **not built yet**.
 
 | Group | Searchable book (id) | Cited as | License | Words |
 | --- | --- | --- | --- | --- |
@@ -81,6 +84,12 @@ license of the version it came from (`pageLicenses` in the archive, `otherLicens
 CC-BY-SA version, and the Mishnah Berurah's simanim 1–186 are from a version recorded as
 `unknown`.
 
+A **commentary** is a book like any other (group `commentary`) whose catalog entry says
+`commentaryOn`. Each of its units names the unit it comments on (`commentsOn`, from its title:
+"Kessef Mishneh on Mishneh Torah, Sabbath" is on "Mishneh Torah, Sabbath"). Its comments are
+numbered `(chapter, halacha, n)`, so each goes under the halacha with the same number; one that
+names a halacha the page lacks is shown at the top of the page, apart, with a note.
+
 A text with named parts is split into one **unit** per leaf of its schema tree:
 Mesillat Yesharim becomes "מסילת ישרים, הקדמה" and "מסילת ישרים", each with its own
 Sefaria title and citation scheme (`section`, `chapter` or `chapter-segment`, by how
@@ -132,6 +141,8 @@ GET  /api/units?book=kuzari              -- a searchable book's units, for the f
 GET  /api/library                        -- every readable book, its group, license, and whether it is searchable
 GET  /api/read/units?book=tur            -- a readable book's units and the pages each has
 GET  /api/read?book=tur&unit=...&page=4  -- one chapter, with its citation, Sefaria link and the pages either side
+GET  /api/read/commentary?book=mishneh-torah&unit=...&page=1&commentary=kessef-mishneh
+                                         -- a commentary's comments on that page, under the sections they are on
 GET  /api/daily/cycles                   -- the daily-study cycles and the dates each has readings for
 GET  /api/daily?cycle=rambam-1&date=2026-11-30   -- what a cycle reaches that day, as pages the reader can open
 GET  /api/search?q=שבת,ברכה&book=kitzur-shulchan-arukh&unit=...&before=5&after=5&limit=50&offset=0
@@ -141,7 +152,7 @@ POST /api/analyze/prompt                 -- the AI prompt, for the browser to se
 
 Errors come back as `{"error": "…", "code": "…"}` (`empty`, `too_many`,
 `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`,
-`no_reading`, `invalid_date`).
+`no_reading`, `invalid_date`, `unknown_commentary`).
 
 ## AI connections (optional)
 

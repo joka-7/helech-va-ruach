@@ -330,6 +330,48 @@ class TestFillMissingPages:
         assert len(base["sections"]) == 1
 
 
+class TestCommentsOn:
+    @pytest.mark.parametrize(
+        ("title", "expected"),
+        [
+            (
+                "Kessef Mishneh on Mishneh Torah, Foundations of the Torah",
+                "Mishneh Torah, Foundations of the Torah",
+            ),
+            ("Hasagot HaRa'avad on Mishneh Torah, Sabbath", "Mishneh Torah, Sabbath"),
+            (
+                "Notes on a Work on Mishneh Torah, X",
+                "a Work on Mishneh Torah, X",
+            ),  # the first " on "
+            ("Kessef Mishneh", None),
+            ("", None),
+        ],
+    )
+    def test_reads_the_unit_a_commentary_unit_is_on_from_its_title(self, title, expected):
+        assert build_dataset.comments_on(title) == expected
+
+    def test_a_catalog_entry_may_name_the_book_it_comments_on(self):
+        entry = {**TestSpecFromEntry.ENTRY, "commentaryOn": "mishneh-torah"}
+        assert build_dataset.spec_from_entry(entry).commentary_on == "mishneh-torah"
+        assert build_dataset.spec_from_entry(TestSpecFromEntry.ENTRY).commentary_on is None
+
+    def test_every_commentary_in_the_catalog_names_a_book_that_is_in_it(self):
+        specs = build_dataset.SPECS
+        for spec in specs.values():
+            assert spec.commentary_on is None or spec.commentary_on in specs
+            assert (spec.group == "commentary") == (spec.commentary_on is not None)
+
+
+class TestSourceOf:
+    def test_lists_each_version_once_in_the_order_first_used(self):
+        units = [{"version": "A"}, {"version": "B"}, {"version": "A"}]
+        assert build_dataset.source_of(units) == "A, B"
+
+    def test_ignores_stray_spaces_so_one_version_is_not_listed_twice(self):
+        units = [{"version": "Torat Emet 363"}, {"version": "Torat Emet 363 "}, {"version": " X"}]
+        assert build_dataset.source_of(units) == "Torat Emet 363, X"
+
+
 class TestOtherLicenses:
     def test_lists_the_licenses_that_differ_from_the_books_own(self):
         units = [{"license": "CC-BY-SA"}, {}, {"license": "unknown"}, {"license": "CC-BY-SA"}]
@@ -490,6 +532,7 @@ class TestWriteReadArchive:
             ("block", [1]),
             ("chapter", [1, 2]),
         ]
+        assert header["commentaryOn"] is None
         assert header["units"][0]["license"] == "unknown"
         assert "license" not in header["units"][1]
         assert page == {"sections": [[[2, 1], "ג"]]}
