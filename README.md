@@ -55,20 +55,31 @@ ruff check . && mypy app && pytest --cov=app --cov-fail-under=95
 
 ## How a book is packaged
 
-`scripts/build_dataset.py` is a **build-time** tool. For one book it fetches a
-Hebrew version from Sefaria's export, checks the version's license against the
-book's allowed list (and stops if it is not on it), strips Sefaria's markup and
-footnotes, and writes `data/<book>.json.gz`.
+`scripts/catalog.json` lists every book (id, names, group, which Sefaria texts it is
+made of, which licenses are allowed). `scripts/build_dataset.py` is a **build-time**
+tool: for a book it fetches Hebrew versions from Sefaria's export, checks each
+version's license against the book's allowed list (and stops if it is not on it),
+strips Sefaria's markup and footnotes, and writes two things:
+
+- `data/read/<book>.zip`, for **reading**: a header and one small member per page
+  (a chapter, or a block of fifty sections for an introduction). The server opens a
+  page without loading the book, so reading costs almost no memory.
+- `data/<book>.json.gz`, for **search**, only for books the catalog marks
+  `searchable`. These are read whole, indexed and held in memory (see "Memory").
 
 ```bash
-python scripts/build_dataset.py --book kuzari
+python scripts/build_dataset.py --book kuzari tur        # from Sefaria
+python scripts/build_dataset.py --book all               # every book in the catalog
+python scripts/build_dataset.py --archive-from-dataset --book kuzari   # from data/kuzari.json.gz, no network
 ```
 
 A text with named parts is split into one **unit** per leaf of its schema tree:
-Mesillat Yesharim becomes "מסילת ישרים, הקדמה" and "מסילת ישרים", each with its
-own Sefaria title and citation scheme (`section`, `chapter` or
-`chapter-segment`, by how deep the numbering is). The datasets are read and
-indexed on first use, then held in memory. See [`docs/LLD.md`](docs/LLD.md).
+Mesillat Yesharim becomes "מסילת ישרים, הקדמה" and "מסילת ישרים", each with its own
+Sefaria title and citation scheme (`section`, `chapter` or `chapter-segment`, by how
+deep the numbering is). A book is a list of texts or a whole category (Mishneh Torah is
+88 texts); a text with several versions gets the one with the best license, or the exact
+versions the catalog lists, in priority order, when no one version covers all of it (the
+Tur and Arukh HaShulchan). See [`docs/LLD.md`](docs/LLD.md).
 
 ## Matching
 
@@ -88,14 +99,17 @@ text. `GET /api/proximity` finds two words within N tokens of each other.
 ```http
 GET  /api/health                         -- status, loaded books, commit, and the process's memory (residentMb, peakMb) on Linux
 GET  /api/books                          -- enabled books, their group, license and source
-GET  /api/units?book=kuzari              -- a book's units, for the filter picker
+GET  /api/units?book=kuzari              -- a searchable book's units, for the filter picker
+GET  /api/library                        -- every readable book, its group, license, and whether it is searchable
+GET  /api/read/units?book=tur            -- a readable book's units and the pages each has
+GET  /api/read?book=tur&unit=...&page=4  -- one chapter, with its citation, Sefaria link and the pages either side
 GET  /api/search?q=שבת,ברכה&book=kitzur-shulchan-arukh&unit=...&before=5&after=5&limit=50&offset=0
 GET  /api/proximity?a=שבת&b=מלאכה&within=6&book=...
 POST /api/analyze/prompt                 -- the AI prompt, for the browser to send with the visitor's own key
 ```
 
 Errors come back as `{"error": "…", "code": "…"}` (`empty`, `too_many`,
-`invalid_query`, `unknown_book`).
+`invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`).
 
 ## AI connections (optional)
 

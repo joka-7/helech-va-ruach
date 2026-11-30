@@ -106,6 +106,35 @@ missing or malformed. `current_memory(path)` reads `/proc/self/status` and retur
 `None` where it does not exist. `/api/health` reports it, so the figure can be read
 from a script without the Render dashboard.
 
+## `app/read_store.py` — the reading archives
+
+One zip per book in `data/read/`, written by `scripts/build_dataset.py:
+write_read_archive`: `header.json` (format 1: id, names, group, catalog `order`, source,
+license, `otherLicenses`, word count, and per unit its names, `sefariaTitle`, scheme,
+`pageKind` and `pages`) and one member `<unit index>/<page>.json` =
+`{"sections": [[ref, text], ...]}`. A page is a chapter (first part of the ref) for a
+unit cited by chapter, and a block of 50 sections for a unit cited by one number
+(`split_pages`).
+
+`ReadStore(directory)` reads and checks every header at startup and raises
+`ReadArchiveError` for a missing directory, a file that is not a zip, a bad or
+other-format header, duplicate unit names, or a file named for another book.
+`books()` lists them in catalog order; `unit_index(book, unit_he)` and
+`page(book, unit_index, page)` read one page, decompressing only that member.
+
+Errors: `ReadError` ← `ReadArchiveError`, `UnknownReadBookError`, `UnitNotFoundError`,
+`PageNotFoundError`.
+
+## `app/reader.py` — shaping a page
+
+Pure functions over what the store returns. `page_json` builds the API answer: the
+book and unit, the citation (Hebrew and English; a block page cites its range), the
+Sefaria link (the chapter, or a block's first section), each section with its label as
+Hebrew numerals, the license that applies (the unit's own, else the book's), and `prev`
+and `next`. `neighbour` finds them, crossing into the next or previous unit that has
+pages, so reading continues through a book (Mishneh Torah across its hilchot); it is
+`None` at either end.
+
 ## `app/ai.py` — the AI prompt
 
 `build_prompt(groups, locale, history)` returns the system prompt and the
@@ -123,37 +152,44 @@ Wiring: the library is built at import (a bad `ENABLED_BOOKS` stops startup);
 | --- | --- |
 | `GET /api/health` | status, default book's size, enabled and loaded books, commit, `memory` (`residentMb`, `peakMb`, or null off Linux) |
 | `GET /api/books` | each book: names, group, scheme, unit count, source, license, loaded |
-| `GET /api/units?book=` | a book's units with `workHe`, `workEn` and word counts |
+| `GET /api/units?book=` | a searchable book's units with `workHe`, `workEn` and word counts |
+| `GET /api/library` | every readable book: names, group, unit count, license, `otherLicenses`, source, `searchable` |
+| `GET /api/read/units?book=` | a readable book's units with `pageKind` and `pages` |
+| `GET /api/read` | `book`, `unit` (Hebrew name), `page`: one page as `page_json` shapes it |
 | `GET /api/search` | `q`, `book`, `unit`, `before`, `after`, `limit`, `offset` |
 | `GET /api/proximity` | `a`, `b`, `within`, `book` |
 | `POST /api/analyze/prompt` | the AI prompt for the browser to send |
 
 Error contract: HTTP 400 with `{"error": <Hebrew message>, "code": <stable>}`
-for `empty`, `too_many`, `invalid_query`, `unknown_book`; 422 for a malformed
+for `empty`, `too_many`, `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`; 422 for a malformed
 analyze body. `http_exception_handler` is the single place that shapes it.
 
 ## `scripts/build_dataset.py` — corpus build
 
-A `BookSpec` names a book's `texts` (Sefaria titles) or a table-of-contents
-`category` (minus `skip_categories`), the book's `license`, and
-`license_preference` (allowed licenses, best first). `versions` can list exact
-version titles per text, best first, for a text no single version covers.
+`scripts/catalog.json` lists the books; `load_specs` turns each entry into a `BookSpec`
+(`id`, `he`, `en`, `group`, `licensePreference`, `searchable`, and either `texts`
+(Sefaria titles) or a table-of-contents `category` minus `skipCategories`; optionally
+`license`, `textSource`, `versions` and `work`). Unknown or missing keys and duplicate
+ids are errors. `versions` lists exact version titles per text, best first, for a text no
+single version covers.
 
-- `find_leaf` / `category_leaves` locate texts in Sefaria's table of contents;
-  the latter also returns the category that holds each text (the group, for
-  Mishneh Torah's sefarim).
-- `pick_version` chooses among a text's versions by license preference, or
-  validates an explicit one; no allowed license is an error.
-- `version_file` names a version's file the way the export writes it (without
-  `:` and `?`).
-- `schema_units` walks the schema tree into leaves; `build_unit` picks the scheme
-  by nesting depth (1 → `section`, 2 → `chapter`, 3 → `chapter-segment`), cleans
-  each segment with `clean_segment` (markup, footnotes and entities removed) and
-  drops a unit with no text. Numbering deeper than three levels is rejected.
-- `build_text` builds one text's units from its chosen version(s); a unit comes
-  from the first version that has it, and carries `license` if it differs from the
-  book's. `build_book` builds every text (8 threads), requires unique unit names,
-  and writes `otherLicenses`.
+- `find_leaf` / `category_leaves` locate texts in Sefaria's table of contents; the latter
+  also returns the category that holds each text (the group, for Mishneh Torah's sefarim).
+- `pick_version` chooses among a text's versions by license preference, or validates an
+  explicit one; no allowed license is an error.
+- `version_file` names a version's file the way the export writes it (without `:` and `?`).
+- `schema_units` walks the schema tree into leaves; `build_unit` picks the scheme by
+  nesting depth (1 → `section`, 2 → `chapter`, 3 → `chapter-segment`), cleans each segment
+  with `clean_segment` (markup, footnotes and entities removed) and drops a unit with no
+  text. Numbering deeper than three levels is rejected.
+- `build_text` builds one text's units from its chosen version(s); a unit comes from the
+  first version that has it. `build_book` builds every text (8 threads), requires unique
+  unit names, sets the book's license (the catalog's, else `main_license`: the one most
+  words are under), keeps `license` only on units under another, fills `textSource` from
+  the versions used when the catalog gives none, and writes `otherLicenses`.
+- `split_pages` and `write_read_archive` write `data/read/<id>.zip` (see `read_store`).
+  `main` builds the archive for every book and the search dataset for `searchable`
+  ones; `--archive-from-dataset` writes only the archive from the committed dataset.
 
 ## Logging
 

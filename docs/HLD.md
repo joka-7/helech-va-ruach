@@ -53,21 +53,26 @@ flowchart LR
         MAIN["main.py — HTTP boundary"]
         BOOKS["books.py — registry, lazy loading"]
         CORPUS["corpus.py — units, word index"]
+        READ["read_store.py, reader.py — one page at a time"]
         SEARCH["search.py — matching, KWIC"]
         HEB["hebrew.py — normalization"]
         CITE["citation.py — refs and citations"]
         PROMPT["ai.py — prompt builder"]
     end
     DATA[("data/*.json.gz")]
+    ARCH[("data/read/*.zip")]
     SEFARIA[("Sefaria export")]
     UI -->|same origin /api| MAIN
     MAIN --> BOOKS --> CORPUS
     MAIN --> SEARCH --> CORPUS
     MAIN --> PROMPT
+    MAIN --> READ
     CORPUS --> HEB
     CORPUS --> CITE
     BOOKS -->|read once, on first use| DATA
+    READ -->|one page per request| ARCH
     SEFARIA -.->|scripts/build_dataset.py, build time only| DATA
+    SEFARIA -.-> ARCH
     AI -.->|visitor's own key, from the browser| VENDOR[("AI vendor")]
 ```
 

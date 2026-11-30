@@ -24,8 +24,18 @@ helech-va-ruach/
 │   ├── hebrew.py          # Hebrew/Aramaic text normalization primitives.
 │   ├── main.py            # FastAPI application.
 │   ├── process_memory.py  # How much memory the server process is using, read from Linux's /proc.
+│   ├── read_store.py      # The reading archives: every book, one zip each, read a page at a time.
+│   ├── reader.py          # Shaping one page of a book for reading: its text, its citation and where to go next.
 │   └── search.py          # Talmud search: exact word, attached-prefix, exact phrase, and KWIC context.
 ├── data/
+│   ├── read/
+│   │   ├── arukh-hashulchan.zip
+│   │   ├── kitzur-shulchan-arukh.zip
+│   │   ├── kuzari.zip
+│   │   ├── mesillat-yesharim.zip
+│   │   ├── mishneh-torah.zip
+│   │   ├── shulchan-arukh.zip
+│   │   └── tur.zip
 │   ├── arukh-hashulchan.json.gz
 │   ├── kitzur-shulchan-arukh.json.gz
 │   ├── kuzari.json.gz
@@ -51,6 +61,7 @@ helech-va-ruach/
 │   └── vite.config.ts
 ├── scripts/
 │   ├── build_dataset.py  # Build the local datasets used by the app.
+│   ├── catalog.json
 │   └── gen_tree.py       # Generate or check the annotated repository tree used in the docs.
 ├── static/
 │   ├── icons/
@@ -80,8 +91,11 @@ helech-va-ruach/
 │   ├── test_citation.py        # Tests for app/citation.py: ref packing and the folio citation scheme.
 │   ├── test_corpus.py          # Tests for app/corpus.py: the compact word index.
 │   ├── test_hebrew.py          # Tests for the Hebrew/Aramaic normalization primitives.
+│   ├── test_main.py            # Tests for the reading routes in app/main.py, against the committed archives.
 │   ├── test_manifest.py        # Tests for static/manifest.json: what the installed app is allowed to do.
 │   ├── test_process_memory.py  # Tests for app/process_memory.py.
+│   ├── test_read_store.py      # Tests for app/read_store.py, against archives written by scripts/build_dataset.py.
+│   ├── test_reader.py          # Tests for app/reader.py: shaping a page for reading.
 │   └── test_search.py          # Tests for the corpus, matching logic, and API -- against the real committed corpus rather than a fixture, the same way פסוק לשם's tests do.
 ├── .gitignore
 ├── .gitmodules

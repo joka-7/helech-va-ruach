@@ -30,6 +30,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -68,16 +69,25 @@ class BookSpec:
     """Which Sefaria texts a book is made of, and what is allowed into it.
 
     A book is either the explicit ``texts`` (by Sefaria title) or every text under
-    ``category`` in the table of contents, minus ``skip_categories``.
+    ``category`` in the table of contents, minus ``skip_categories``. The books are
+    listed in ``scripts/catalog.json``; see :func:`load_specs`.
     """
 
     id: str
-    output: str  # file name under data/
-    text_source: str
-    license: str  # the book's own license; a unit under another carries its own
+    he: str
+    en: str
+    group: str  # one of app.books.GROUPS
     # Licenses a version may have, best first. A text with several versions gets the
     # one whose license comes earliest; a version with any other license is refused.
     license_preference: tuple[str, ...]
+    # The book's own license; a unit under another carries its own. When ``None`` it is
+    # the license most of the book's words are under.
+    license: str | None = None
+    # Credited as the text's source. When empty it is the title of the Sefaria version used.
+    text_source: str = ""
+    # Whether the book is also built for search (data/<id>.json.gz). Every book is built
+    # for reading (data/read/<id>.zip).
+    searchable: bool = False
     texts: tuple[str, ...] = ()
     category: tuple[str, ...] = ()
     skip_categories: tuple[str, ...] = ()
@@ -89,94 +99,64 @@ class BookSpec:
     # title or the table-of-contents category that holds it.
     work: tuple[str, str] | None = None
 
+    @property
+    def output(self) -> str:
+        """File name under data/ of the search dataset."""
+        return f"{self.id}.json.gz"
 
-PUBLIC_DOMAIN_FIRST = ("Public Domain", "CC0", "CC-BY", "CC-BY-SA", "CC-BY-NC", "unknown")
 
-SPECS: dict[str, BookSpec] = {
-    spec.id: spec
-    for spec in (
-        BookSpec(
-            id="kitzur-shulchan-arukh",
-            output="kitzur-shulchan-arukh.json.gz",
-            text_source="Torat Emet",
-            license="Public Domain",
-            license_preference=("Public Domain",),
-            texts=("Kitzur Shulchan Arukh",),
-        ),
-        BookSpec(
-            id="mesillat-yesharim",
-            output="mesillat-yesharim.json.gz",
-            text_source="Sefaria's Hebrew edition",
-            license="Public Domain",
-            license_preference=("Public Domain",),
-            texts=("Mesillat Yesharim",),
-        ),
-        BookSpec(
-            id="kuzari",
-            output="kuzari.json.gz",
-            text_source="Sefaria's Hebrew edition",
-            license="CC-BY-SA",
-            license_preference=("CC-BY-SA",),
-            texts=("Kuzari",),
-        ),
-        BookSpec(
-            id="mishneh-torah",
-            output="mishneh-torah.json.gz",
-            text_source="Torat Emet and Wikisource",
-            license="Public Domain",
-            license_preference=("Public Domain", "CC-BY-SA", "unknown"),
-            category=("Halakhah", "Mishneh Torah"),
-            skip_categories=("Commentary",),
-        ),
-        BookSpec(
-            id="tur",
-            output="tur.json.gz",
-            text_source="Vilna 1923 and Warsaw 1861",
-            license="Public Domain",
-            license_preference=("Public Domain",),
-            texts=("Tur",),
-            versions={
-                "Tur": (
-                    "Orach Chaim, Vilna, 1923",
-                    "Yoreh Deah, Vilna, 1923",
-                    "Even HaEzer, Vilna, 1923",
-                    "Choshen Mishpat, Vilna, 1923",
-                    "Warsaw 1861",
-                )
-            },
-        ),
-        BookSpec(
-            id="shulchan-arukh",
-            output="shulchan-arukh.json.gz",
-            text_source="Lemberg editions and Torat Emet",
-            license="Public Domain",
-            license_preference=("Public Domain", "unknown"),
-            texts=(
-                "Shulchan Arukh, Introduction",
-                "Shulchan Arukh, Orach Chayim",
-                "Shulchan Arukh, Yoreh De'ah",
-                "Shulchan Arukh, Even HaEzer",
-                "Shulchan Arukh, Choshen Mishpat",
-            ),
-            work=("שולחן ערוך", "Shulchan Arukh"),
-        ),
-        BookSpec(
-            id="arukh-hashulchan",
-            output="arukh-hashulchan.json.gz",
-            text_source="Vilna 1923-29 and Wikisource",
-            license="Public Domain",
-            license_preference=("Public Domain", "CC-BY-SA"),
-            texts=("Arukh HaShulchan",),
-            versions={
-                "Arukh HaShulchan": (
-                    "Aruch HaShulchan, Vilna 1923-29",
-                    "Aruch HaShulchan, Choshen Mishpat. Vilna 1923-29",
-                    "Arukh HaShulchan, Orach Chayim -- Wikisource",
-                )
-            },
-        ),
-    )
-}
+CATALOG_PATH = Path(__file__).resolve().parent / "catalog.json"
+
+
+def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
+    """Make a :class:`BookSpec` from one entry of ``catalog.json``.
+
+    Raises:
+        ValueError: If the entry has a key the spec does not know, or lacks a required one.
+    """
+    known = {
+        "id", "he", "en", "group", "textSource", "licensePreference", "license",
+        "searchable", "texts", "category", "skipCategories", "versions", "work",
+    }  # fmt: skip
+    unknown = set(entry) - known
+    if unknown:
+        raise ValueError(f"{entry.get('id')}: unknown catalog keys {sorted(unknown)}")
+    try:
+        return BookSpec(
+            id=entry["id"],
+            he=entry["he"],
+            en=entry["en"],
+            group=entry["group"],
+            license_preference=tuple(entry["licensePreference"]),
+            license=entry.get("license"),
+            text_source=entry.get("textSource", ""),
+            searchable=entry.get("searchable", False),
+            texts=tuple(entry.get("texts", ())),
+            category=tuple(entry.get("category", ())),
+            skip_categories=tuple(entry.get("skipCategories", ())),
+            versions={title: tuple(v) for title, v in entry.get("versions", {}).items()},
+            work=(entry["work"][0], entry["work"][1]) if "work" in entry else None,
+        )
+    except KeyError as exc:
+        raise ValueError(f"{entry.get('id')}: catalog entry lacks {exc}") from exc
+
+
+def load_specs(path: Path = CATALOG_PATH) -> dict[str, BookSpec]:
+    """Read ``catalog.json``: the books to build, in the order they are listed.
+
+    Raises:
+        ValueError: If an entry is malformed or two share an id.
+    """
+    specs: dict[str, BookSpec] = {}
+    for entry in json.loads(path.read_text(encoding="utf-8")):
+        spec = spec_from_entry(entry)
+        if spec.id in specs:
+            raise ValueError(f"{spec.id}: listed twice in the catalog")
+        specs[spec.id] = spec
+    return specs
+
+
+SPECS = load_specs()
 
 
 def fetch_json(url: str) -> Any:
@@ -380,6 +360,14 @@ def category_leaves(
     return collect(contents, None, None)
 
 
+def main_license(units: Sequence[dict[str, Any]]) -> str:
+    """The license most of the units' words are under."""
+    words: dict[str, int] = {}
+    for unit in units:
+        words[unit["license"]] = words.get(unit["license"], 0) + count_words([unit])
+    return max(words, key=lambda name: words[name])
+
+
 def other_licenses(units: Sequence[dict[str, Any]]) -> list[str]:
     """The licenses units carry of their own (a unit under the book's license carries none)."""
     return sorted({unit["license"] for unit in units if "license" in unit})
@@ -443,8 +431,7 @@ def build_text(
                 continue
             seen.add(entry["he"])
             entry["version"] = version
-            if license_name != spec.license:
-                entry["license"] = license_name
+            entry["license"] = license_name
             units.append(entry)
     return units
 
@@ -472,14 +459,18 @@ def build_book(spec: BookSpec) -> dict[str, Any]:
     for unit in units:
         print(f"  {unit['en']:<48} {len(unit['sections']):>5} sections", file=sys.stderr)
 
+    license_name = spec.license or main_license(units)
+    for unit in units:
+        if unit["license"] == license_name:
+            del unit["license"]
     return {
         "book": spec.id,
         # The book's default is how its largest unit is cited: a short introduction
         # that happens to come first must not decide it.
         "citationScheme": max(units, key=lambda unit: len(unit["sections"]))["citationScheme"],
         "source": SOURCE,
-        "textSource": spec.text_source,
-        "license": spec.license,
+        "textSource": spec.text_source or ", ".join(dict.fromkeys(u["version"] for u in units)),
+        "license": license_name,
         "otherLicenses": other_licenses(units),
         "unitCount": len(units),
         "wordCount": count_words(units),
@@ -505,12 +496,134 @@ def write_dataset(path: Path, dataset: dict[str, Any]) -> None:
     )
 
 
+# --- The reading archive: one zip per book, one member per page --------------------
+
+ARCHIVE_FORMAT = 1
+# A unit numbered by one running number (an introduction) is read this many sections
+# at a time; a unit numbered by chapter is read a chapter at a time.
+SECTIONS_PER_BLOCK = 50
+
+
+def split_pages(unit: Mapping[str, Any]) -> dict[int, list[list[Any]]]:
+    """Split a unit's sections into the pages it is read in.
+
+    Args:
+        unit: A dataset unit.
+
+    Returns:
+        ``{page number: [[ref, text], ...]}`` in reading order. A page is a chapter (the
+        first part of a ref) for a unit cited by chapter, and a block of
+        ``SECTIONS_PER_BLOCK`` sections for a unit cited by one running number.
+    """
+    pages: dict[int, list[list[Any]]] = {}
+    by_block = unit["citationScheme"] == "section"
+    for section in unit["sections"]:
+        ref = section["ref"]
+        page = (ref[0] - 1) // SECTIONS_PER_BLOCK + 1 if by_block else ref[0]
+        pages.setdefault(page, []).append([ref, " ".join(section["segments"])])
+    return pages
+
+
+def write_read_archive(path: Path, dataset: Mapping[str, Any], spec: BookSpec, order: int) -> None:
+    """Write a book as a zip of ``header.json`` and one JSON member per page.
+
+    The members are ``<unit index>/<page>.json``, each ``{"sections": [[ref, text], ...]}``,
+    so reading a page decompresses only that page. ``app/read_store.py`` reads this.
+
+    Args:
+        path: The zip to write.
+        dataset: A book as built by :func:`build_book`.
+        spec: The book's catalog entry, for its names and group.
+        order: The book's position in the catalog, kept in the header for listing.
+    """
+    members: list[tuple[str, str]] = []
+    header_units = []
+    for index, unit in enumerate(dataset["units"]):
+        pages = split_pages(unit)
+        header_units.append(
+            {
+                "he": unit["he"],
+                "en": unit["en"],
+                "workHe": unit["workHe"],
+                "workEn": unit["work"],
+                "sefariaTitle": unit["sefariaTitle"],
+                "citationScheme": unit["citationScheme"],
+                "version": unit.get("version"),
+                **({"license": unit["license"]} if "license" in unit else {}),
+                "pageKind": "block" if unit["citationScheme"] == "section" else "chapter",
+                "pages": sorted(pages),
+            }
+        )
+        members.extend(
+            (
+                f"{index}/{number}.json",
+                json.dumps({"sections": sections}, ensure_ascii=False, separators=(",", ":")),
+            )
+            for number, sections in pages.items()
+        )
+    header = {
+        "format": ARCHIVE_FORMAT,
+        "id": spec.id,
+        "he": spec.he,
+        "en": spec.en,
+        "group": spec.group,
+        "order": order,
+        "source": dataset["source"],
+        "textSource": dataset["textSource"],
+        "license": dataset["license"],
+        "otherLicenses": dataset["otherLicenses"],
+        "wordCount": dataset["wordCount"],
+        "units": header_units,
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        archive.writestr(
+            "header.json", json.dumps(header, ensure_ascii=False, separators=(",", ":"))
+        )
+        for name, body in members:
+            archive.writestr(name, body)
+    print(
+        f"Wrote {path}: {len(members)} pages, {path.stat().st_size / 1024 / 1024:.2f} MB zipped",
+        file=sys.stderr,
+    )
+
+
+def read_dataset(path: Path) -> dict[str, Any]:
+    """Load a search dataset written by :func:`write_dataset`."""
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        data: dict[str, Any] = json.load(handle)
+    return data
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Build a book's dataset under data/.")
-    parser.add_argument("--book", choices=sorted(SPECS), required=True)
+    parser = argparse.ArgumentParser(description="Build books' datasets under data/.")
+    parser.add_argument(
+        "--book",
+        nargs="+",
+        required=True,
+        metavar="ID",
+        help=f"book ids from the catalog, or 'all' ({len(SPECS)} books)",
+    )
+    parser.add_argument(
+        "--archive-from-dataset",
+        action="store_true",
+        help="write only the reading archive, from the committed search dataset (no network)",
+    )
     args = parser.parse_args(argv)
-    spec = SPECS[args.book]
-    write_dataset(DATA_DIR / spec.output, build_book(spec))
+    ids = list(SPECS) if args.book == ["all"] else args.book
+    unknown = [book for book in ids if book not in SPECS]
+    if unknown:
+        parser.error(f"not in the catalog: {unknown}")
+    order = {book_id: index for index, book_id in enumerate(SPECS)}
+    for book_id in ids:
+        spec = SPECS[book_id]
+        if args.archive_from_dataset:
+            dataset = read_dataset(DATA_DIR / spec.output)
+        else:
+            dataset = build_book(spec)
+            if spec.searchable:
+                write_dataset(DATA_DIR / spec.output, dataset)
+        write_read_archive(DATA_DIR / "read" / f"{spec.id}.zip", dataset, spec, order[book_id])
     return 0
 
 

@@ -1,0 +1,191 @@
+"""The reading archives: every book, one zip each, read a page at a time.
+
+Search keeps whole books indexed in memory (``app.books``). Reading needs none of
+that: it shows one chapter, so each book is a zip (built by ``scripts/build_dataset.py``)
+with a ``header.json`` and one small member per page, and a page is the only thing
+decompressed. Opening every header at startup is cheap and checks the archives, so a
+broken one stops the server then, not on a visitor's request.
+"""
+
+from __future__ import annotations
+
+import json
+import zipfile
+from dataclasses import dataclass
+from pathlib import Path
+
+ARCHIVE_FORMAT = 1
+
+Ref = tuple[int, ...]
+
+
+class ReadError(Exception):
+    """Base class for errors about the reading archives."""
+
+
+class ReadArchiveError(ReadError, ValueError):
+    """An archive is missing, malformed or of a format this code does not read."""
+
+
+class UnknownReadBookError(ReadError, LookupError):
+    """A request named a book that has no archive."""
+
+
+class UnitNotFoundError(ReadError, LookupError):
+    """A request named a unit the book does not have."""
+
+
+class PageNotFoundError(ReadError, LookupError):
+    """A request named a page the unit does not have."""
+
+
+@dataclass(frozen=True)
+class UnitInfo:
+    """One readable unit of a book, as its archive's header describes it."""
+
+    he: str
+    en: str
+    work_he: str
+    work_en: str
+    sefaria_title: str
+    citation_scheme: str
+    version: str | None
+    license: str | None  # set only when it differs from the book's
+    page_kind: str  # "chapter" or "block"
+    pages: tuple[int, ...]
+
+
+@dataclass(frozen=True)
+class BookInfo:
+    """One readable book, as its archive's header describes it."""
+
+    id: str
+    he: str
+    en: str
+    group: str
+    order: int
+    source: str
+    text_source: str
+    license: str
+    other_licenses: tuple[str, ...]
+    word_count: int
+    units: tuple[UnitInfo, ...]
+
+
+@dataclass(frozen=True)
+class Page:
+    """The text of one page: its sections in reading order, as ``(ref, text)``."""
+
+    sections: tuple[tuple[Ref, str], ...]
+
+
+def _unit(raw: dict[str, object]) -> UnitInfo:
+    return UnitInfo(
+        he=str(raw["he"]),
+        en=str(raw["en"]),
+        work_he=str(raw["workHe"]),
+        work_en=str(raw["workEn"]),
+        sefaria_title=str(raw["sefariaTitle"]),
+        citation_scheme=str(raw["citationScheme"]),
+        version=None if raw.get("version") is None else str(raw["version"]),
+        license=None if raw.get("license") is None else str(raw["license"]),
+        page_kind=str(raw["pageKind"]),
+        pages=tuple(int(n) for n in raw["pages"]),  # type: ignore[attr-defined]
+    )
+
+
+def read_book_info(path: Path) -> BookInfo:
+    """Read and check an archive's ``header.json``.
+
+    Raises:
+        ReadArchiveError: If the file is not a zip with a readable header of this format,
+            or its units are not uniquely named.
+    """
+    try:
+        with zipfile.ZipFile(path) as archive:
+            raw = json.loads(archive.read("header.json"))
+        if raw["format"] != ARCHIVE_FORMAT:
+            raise ReadArchiveError(f"{path.name}: archive format {raw['format']!r}")
+        book = BookInfo(
+            id=raw["id"],
+            he=raw["he"],
+            en=raw["en"],
+            group=raw["group"],
+            order=int(raw["order"]),
+            source=raw["source"],
+            text_source=raw["textSource"],
+            license=raw["license"],
+            other_licenses=tuple(raw["otherLicenses"]),
+            word_count=int(raw["wordCount"]),
+            units=tuple(_unit(unit) for unit in raw["units"]),
+        )
+    except (OSError, zipfile.BadZipFile, KeyError, TypeError, ValueError) as exc:
+        if isinstance(exc, ReadArchiveError):
+            raise
+        raise ReadArchiveError(f"{path.name}: {exc!r}") from exc
+    names = [unit.he for unit in book.units]
+    if len(set(names)) != len(names):
+        raise ReadArchiveError(f"{path.name}: unit names are not unique")
+    if path.stem != book.id:
+        raise ReadArchiveError(f"{path.name}: holds the book {book.id!r}")
+    return book
+
+
+class ReadStore:
+    """Every readable book, listed in catalog order, and a page-at-a-time reader."""
+
+    def __init__(self, directory: Path):
+        """
+        Args:
+            directory: Holds one ``<book id>.zip`` per book.
+
+        Raises:
+            ReadArchiveError: If the directory is missing or empty, or an archive is bad.
+        """
+        self._directory = directory
+        paths = sorted(directory.glob("*.zip")) if directory.is_dir() else []
+        if not paths:
+            raise ReadArchiveError(f"no reading archives in {directory}")
+        books = sorted((read_book_info(path) for path in paths), key=lambda book: book.order)
+        self._books = {book.id: book for book in books}
+
+    def books(self) -> list[BookInfo]:
+        """The books, in catalog order."""
+        return list(self._books.values())
+
+    def book(self, book_id: str) -> BookInfo:
+        """The book with this id.
+
+        Raises:
+            UnknownReadBookError: If there is no such book.
+        """
+        try:
+            return self._books[book_id]
+        except KeyError:
+            raise UnknownReadBookError(book_id) from None
+
+    def unit_index(self, book_id: str, unit_he: str) -> int:
+        """Where the unit with this Hebrew name sits in the book.
+
+        Raises:
+            UnknownReadBookError: If there is no such book.
+            UnitNotFoundError: If the book has no such unit.
+        """
+        for index, unit in enumerate(self.book(book_id).units):
+            if unit.he == unit_he:
+                return index
+        raise UnitNotFoundError(unit_he)
+
+    def page(self, book_id: str, unit_index: int, page: int) -> Page:
+        """Read one page of one unit.
+
+        Raises:
+            UnknownReadBookError: If there is no such book.
+            PageNotFoundError: If the unit has no such page.
+        """
+        unit = self.book(book_id).units[unit_index]
+        if page not in unit.pages:
+            raise PageNotFoundError(page)
+        with zipfile.ZipFile(self._directory / f"{book_id}.zip") as archive:
+            raw = json.loads(archive.read(f"{unit_index}/{page}.json"))
+        return Page(sections=tuple((tuple(ref), text) for ref, text in raw["sections"]))

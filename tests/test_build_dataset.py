@@ -1,7 +1,9 @@
 """Tests for scripts/build_dataset.py: the pure helpers, not the network fetches."""
 
 import importlib.util
+import json
 import sys
+import zipfile
 from pathlib import Path
 from typing import ClassVar
 
@@ -262,6 +264,158 @@ class TestOtherLicenses:
         assert build_dataset.other_licenses([{}, {}]) == []
 
 
+class TestSpecFromEntry:
+    ENTRY: ClassVar[dict[str, object]] = {
+        "id": "b",
+        "he": "ב",
+        "en": "B",
+        "group": "mussar",
+        "licensePreference": ["Public Domain"],
+        "texts": ["B"],
+    }
+
+    def test_fills_the_defaults_a_catalog_entry_leaves_out(self):
+        spec = build_dataset.spec_from_entry(self.ENTRY)
+        assert (spec.license, spec.text_source, spec.searchable, spec.output) == (
+            None,
+            "",
+            False,
+            "b.json.gz",
+        )
+
+    def test_reads_versions_as_tuples(self):
+        spec = build_dataset.spec_from_entry({**self.ENTRY, "versions": {"B": ["x", "y"]}})
+        assert spec.versions == {"B": ("x", "y")}
+
+    @pytest.mark.parametrize(
+        ("entry", "message"),
+        [
+            ({**ENTRY, "typo": 1}, "unknown catalog keys"),
+            ({k: v for k, v in ENTRY.items() if k != "he"}, "lacks"),
+        ],
+    )
+    def test_rejects_a_malformed_entry(self, entry, message):
+        with pytest.raises(ValueError, match=message):
+            build_dataset.spec_from_entry(entry)
+
+
+class TestLoadSpecs:
+    def test_keeps_the_catalogs_order(self, tmp_path):
+        path = tmp_path / "catalog.json"
+        entries = [
+            {**TestSpecFromEntry.ENTRY, "id": "z"},
+            {**TestSpecFromEntry.ENTRY, "id": "a"},
+        ]
+        path.write_text(json.dumps(entries))
+        assert list(build_dataset.load_specs(path)) == ["z", "a"]
+
+    def test_rejects_a_book_listed_twice(self, tmp_path):
+        path = tmp_path / "catalog.json"
+        path.write_text(json.dumps([TestSpecFromEntry.ENTRY, TestSpecFromEntry.ENTRY]))
+        with pytest.raises(ValueError, match="twice"):
+            build_dataset.load_specs(path)
+
+
+class TestMainLicense:
+    def test_is_the_license_most_of_the_words_are_under(self):
+        units = [
+            {"license": "CC-BY-SA", "sections": [{"segments": ["א ב ג"]}]},
+            {"license": "Public Domain", "sections": [{"segments": ["א ב ג ד ה"]}]},
+            {"license": "CC-BY-SA", "sections": [{"segments": ["א"]}]},
+        ]
+        assert build_dataset.main_license(units) == "Public Domain"
+
+
+class TestSplitPages:
+    def test_a_chaptered_unit_is_read_a_chapter_at_a_time(self):
+        unit = {
+            "citationScheme": "chapter",
+            "sections": [
+                {"ref": [1, 1], "segments": ["א"]},
+                {"ref": [1, 2], "segments": ["ב"]},
+                {"ref": [3, 1], "segments": ["ג"]},
+            ],
+        }
+        assert build_dataset.split_pages(unit) == {
+            1: [[[1, 1], "א"], [[1, 2], "ב"]],
+            3: [[[3, 1], "ג"]],
+        }
+
+    def test_a_unit_cited_by_one_number_is_read_in_blocks(self):
+        unit = {
+            "citationScheme": "section",
+            "sections": [{"ref": [n], "segments": [str(n)]} for n in (1, 50, 51, 120)],
+        }
+        pages = build_dataset.split_pages(unit)
+        assert {page: [ref[0] for ref, _ in rows] for page, rows in pages.items()} == {
+            1: [1, 50],
+            2: [51],
+            3: [120],
+        }
+
+    def test_joins_a_sections_segments(self):
+        unit = {"citationScheme": "chapter", "sections": [{"ref": [1, 1], "segments": ["א", "ב"]}]}
+        assert build_dataset.split_pages(unit) == {1: [[[1, 1], "א ב"]]}
+
+
+class TestWriteReadArchive:
+    DATASET: ClassVar[dict[str, object]] = {
+        "source": "https://example.org",
+        "textSource": "Ed",
+        "license": "Public Domain",
+        "otherLicenses": ["unknown"],
+        "wordCount": 3,
+        "units": [
+            {
+                "he": "ספר, הקדמה",
+                "en": "B, Intro",
+                "workHe": "ספר",
+                "work": "B",
+                "sefariaTitle": "B, Intro",
+                "citationScheme": "section",
+                "version": "v1",
+                "license": "unknown",
+                "sections": [{"ref": [1], "segments": ["א"]}],
+            },
+            {
+                "he": "ספר",
+                "en": "B",
+                "workHe": "ספר",
+                "work": "B",
+                "sefariaTitle": "B",
+                "citationScheme": "chapter",
+                "version": "v1",
+                "sections": [
+                    {"ref": [1, 1], "segments": ["ב"]},
+                    {"ref": [2, 1], "segments": ["ג"]},
+                ],
+            },
+        ],
+    }
+
+    def test_writes_a_header_and_one_member_per_page(self, tmp_path):
+        spec = build_dataset.spec_from_entry(TestSpecFromEntry.ENTRY)
+        path = tmp_path / "read" / "b.zip"
+        build_dataset.write_read_archive(path, self.DATASET, spec, 4)
+        with zipfile.ZipFile(path) as archive:
+            assert sorted(archive.namelist()) == ["0/1.json", "1/1.json", "1/2.json", "header.json"]
+            header = json.loads(archive.read("header.json"))
+            page = json.loads(archive.read("1/2.json"))
+        assert (header["id"], header["group"], header["order"], header["license"]) == (
+            "b",
+            "mussar",
+            4,
+            "Public Domain",
+        )
+        assert [(u["pageKind"], u["pages"]) for u in header["units"]] == [
+            ("block", [1]),
+            ("chapter", [1, 2]),
+        ]
+        assert header["units"][0]["license"] == "unknown"
+        assert "license" not in header["units"][1]
+        assert page == {"sections": [[[2, 1], "ג"]]}
+
+
 class TestCountWords:
     def test_counts_words_in_every_segment_of_every_unit(self):
         units = [
@@ -280,9 +434,20 @@ class TestSpecs:
         for spec in build_dataset.SPECS.values():
             assert bool(spec.texts) != bool(spec.category)
 
-    def test_the_books_own_license_is_one_it_allows(self):
+    def test_a_books_own_license_when_given_is_one_it_allows(self):
         for spec in build_dataset.SPECS.values():
-            assert spec.license in spec.license_preference
+            assert spec.license is None or spec.license in spec.license_preference
+
+    def test_every_book_is_in_a_group_the_app_knows(self):
+        from app.books import GROUPS
+
+        assert {spec.group for spec in build_dataset.SPECS.values()} <= set(GROUPS)
+
+    def test_the_searchable_books_are_the_ones_the_app_can_search(self):
+        from app.books import KNOWN_BOOKS
+
+        searchable = {spec.id for spec in build_dataset.SPECS.values() if spec.searchable}
+        assert searchable == {book.id for book in KNOWN_BOOKS}
 
     def test_every_book_has_a_unique_output_file(self):
         outputs = [spec.output for spec in build_dataset.SPECS.values()]

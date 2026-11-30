@@ -1,0 +1,156 @@
+"""Tests for app/read_store.py, against archives written by scripts/build_dataset.py."""
+
+import importlib.util
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from app.read_store import (
+    PageNotFoundError,
+    ReadArchiveError,
+    ReadStore,
+    UnitNotFoundError,
+    UnknownReadBookError,
+    read_book_info,
+)
+
+_SPEC = importlib.util.spec_from_file_location(
+    "build_dataset", Path(__file__).resolve().parent.parent / "scripts" / "build_dataset.py"
+)
+build_dataset = importlib.util.module_from_spec(_SPEC)
+sys.modules["build_dataset"] = build_dataset
+_SPEC.loader.exec_module(build_dataset)
+
+
+def _dataset() -> dict:
+    return {
+        "source": "https://example.org",
+        "textSource": "Ed",
+        "license": "Public Domain",
+        "otherLicenses": [],
+        "wordCount": 3,
+        "units": [
+            {
+                "he": "ספר, הקדמה",
+                "en": "B, Intro",
+                "workHe": "ספר",
+                "work": "B",
+                "sefariaTitle": "B, Intro",
+                "citationScheme": "section",
+                "version": "v1",
+                "sections": [{"ref": [1], "segments": ["א"]}],
+            },
+            {
+                "he": "ספר",
+                "en": "B",
+                "workHe": "ספר",
+                "work": "B",
+                "sefariaTitle": "B",
+                "citationScheme": "chapter",
+                "version": "v1",
+                "sections": [
+                    {"ref": [1, 1], "segments": ["ב"]},
+                    {"ref": [1, 2], "segments": ["ג"]},
+                    {"ref": [3, 1], "segments": ["ד"]},
+                ],
+            },
+        ],
+    }
+
+
+def _write(directory: Path, book_id: str, order: int, **overrides) -> Path:
+    entry = {
+        "id": book_id,
+        "he": "ספר",
+        "en": book_id,
+        "group": "mussar",
+        "licensePreference": ["Public Domain"],
+        "texts": ["B"],
+        **overrides,
+    }
+    path = directory / f"{book_id}.zip"
+    build_dataset.write_read_archive(path, _dataset(), build_dataset.spec_from_entry(entry), order)
+    return path
+
+
+class TestReadBookInfo:
+    def test_reads_the_header_the_builder_wrote(self, tmp_path):
+        book = read_book_info(_write(tmp_path, "b", 3))
+        assert (book.id, book.group, book.order, book.license) == (
+            "b",
+            "mussar",
+            3,
+            "Public Domain",
+        )
+        assert [(u.he, u.page_kind, u.pages) for u in book.units] == [
+            ("ספר, הקדמה", "block", (1,)),
+            ("ספר", "chapter", (1, 3)),
+        ]
+
+    def test_rejects_a_file_that_is_not_a_zip(self, tmp_path):
+        path = tmp_path / "b.zip"
+        path.write_text("not a zip")
+        with pytest.raises(ReadArchiveError):
+            read_book_info(path)
+
+    def test_rejects_a_zip_with_no_header(self, tmp_path):
+        path = tmp_path / "b.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("0/1.json", "{}")
+        with pytest.raises(ReadArchiveError):
+            read_book_info(path)
+
+    def test_rejects_a_format_it_does_not_read(self, tmp_path):
+        path = _write(tmp_path, "b", 0)
+        with zipfile.ZipFile(path) as source:
+            header = json.loads(source.read("header.json"))
+        header["format"] = 99
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("header.json", json.dumps(header))
+        with pytest.raises(ReadArchiveError, match="format"):
+            read_book_info(path)
+
+    def test_rejects_an_archive_named_for_another_book(self, tmp_path):
+        path = _write(tmp_path, "b", 0)
+        path.rename(tmp_path / "other.zip")
+        with pytest.raises(ReadArchiveError, match="holds the book"):
+            read_book_info(tmp_path / "other.zip")
+
+
+class TestReadStore:
+    def test_lists_books_in_catalog_order_not_file_order(self, tmp_path):
+        _write(tmp_path, "a", 2)
+        _write(tmp_path, "z", 1)
+        assert [book.id for book in ReadStore(tmp_path).books()] == ["z", "a"]
+
+    @pytest.mark.parametrize("directory", ["missing", "empty"])
+    def test_a_missing_or_empty_directory_stops_startup(self, tmp_path, directory):
+        (tmp_path / "empty").mkdir()
+        with pytest.raises(ReadArchiveError, match="no reading archives"):
+            ReadStore(tmp_path / directory)
+
+    def test_reads_one_page_as_refs_and_text(self, tmp_path):
+        _write(tmp_path, "b", 0)
+        store = ReadStore(tmp_path)
+        index = store.unit_index("b", "ספר")
+        assert store.page("b", index, 1).sections == (((1, 1), "ב"), ((1, 2), "ג"))
+        assert store.page("b", index, 3).sections == (((3, 1), "ד"),)
+
+    def test_a_book_the_store_lacks_is_unknown(self, tmp_path):
+        _write(tmp_path, "b", 0)
+        with pytest.raises(UnknownReadBookError):
+            ReadStore(tmp_path).book("nope")
+
+    def test_a_unit_the_book_lacks_is_not_found(self, tmp_path):
+        _write(tmp_path, "b", 0)
+        with pytest.raises(UnitNotFoundError):
+            ReadStore(tmp_path).unit_index("b", "אין")
+
+    def test_a_page_the_unit_lacks_is_not_found(self, tmp_path):
+        _write(tmp_path, "b", 0)
+        store = ReadStore(tmp_path)
+        with pytest.raises(PageNotFoundError):
+            store.page("b", store.unit_index("b", "ספר"), 2)
