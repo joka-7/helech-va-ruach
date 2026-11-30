@@ -32,8 +32,8 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
 - A **daily-study** view maps eight worldwide cycles (Daily Rambam, Kitzur
   Shulchan Arukh, Arukh HaShulchan, Shemirat HaLashon, Chafetz Chaim, Sefer
   HaMitzvot, Dirshu's Mishnah Berurah) onto those books for 2025–2031; a page the
-  edition lacks is listed with a link to Sefaria. The view shows the month as a grid, Gregorian or
-  Hebrew, and a day can be marked learned (kept on the device only, `localStorage`). When Az Kavanu opens
+  edition lacks is listed with a link to Sefaria. The view shows the month as a grid like Shas Radar's, led by the Gregorian or the Hebrew calendar with
+  the other beside each day, the Hebrew year in letters, and a day can be marked learned (kept on the device only, `localStorage`). When Az Kavanu opens
   the page with `?kavanu=<track>&day=<date>` the view offers a button that marks the day learned and
   returns to Az Kavanu (`#done=<track>&day=<date>`, as in Shas Radar); Az Kavanu does not link here yet.
 - Optional: ask a language model what connects the results the visitor
@@ -41,6 +41,7 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
 
 **Non-functional.**
 
+- The settings dialog lists the author's other apps (Shas Radar, Ot va-Ot, Helech va-Ruach, Az Kavanu) as links, this one left out (`OTHER_APPS` in `static/app.js`, names and descriptions in `static/i18n.js`).
 - *No runtime network for search.* Each book ships in the repository as one
   gzipped JSON; search has no upstream to be slow, rate-limited or down.
 - *Memory-bounded.* The deploy target is a 512 MB Render plan. A book is loaded
@@ -52,8 +53,8 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   once Arukh HaShulchan, 3.5M words, is loaded: about 49 bytes per word. Arukh HaShulchan was
   then taken out of search and six books added; that set of twelve read **263 MB (282 MB peak)** on
   Render (commit `1a6ee71`) after a search in each, of the 512 MB plan. Twelve more were then made
-  searchable; all twenty-four hold 356 MB locally against 232 MB for the twelve, so about 390 MB
-  is expected on Render (not read there yet). Re-read `/api/health` after deploying. Reading adds nothing measurable: two reads of
+  searchable; all twenty-four read **362 MB (363 MB peak)** on Render
+  (commit `7476677`) after a search in each (356 MB locally). Re-read `/api/health` after deploying. Reading adds nothing measurable: two reads of
   large books after loading left it at 377 MB.
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.

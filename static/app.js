@@ -1162,7 +1162,28 @@
 
   // --- Language switching ------------------------------------------------
 
+  // The author's other apps, listed in settings; this one is left out. Fixed addresses, never taken from a link.
+  var OTHER_APPS = [{"id": "shasRadar", "url": "https://shas-radar.vercel.app"}, {"id": "otVaOt", "url": "https://ot-va-ot.vercel.app"}, {"id": "helechVaRuach", "url": "https://helech-va-ruach.vercel.app"}, {"id": "azKavanu", "url": "https://kavanu-yahad.vercel.app"}];
+
+  function renderOtherApps() {
+    var list = document.getElementById("settings-apps");
+    list.textContent = "";
+    OTHER_APPS.forEach(function (app) {
+      if (app.id === "helechVaRuach") return;
+      var item = document.createElement("li");
+      var link = document.createElement("a");
+      link.href = app.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.appendChild(el("span", "settings-app-name", t(locale, "apps." + app.id + ".name")));
+      link.appendChild(el("span", "settings-app-desc", t(locale, "apps." + app.id + ".desc")));
+      item.appendChild(link);
+      list.appendChild(item);
+    });
+  }
+
   function applyStaticTranslations() {
+    renderOtherApps();
     document.documentElement.lang = locale;
     document.documentElement.dir = DIR[locale];
     document.title = t(locale, "doc.title");
@@ -1959,7 +1980,6 @@
   var DAILY_STORAGE_KEY = "helech-va-ruach:daily";
   var dailyEl = document.getElementById("daily");
   var dailyCycleSelect = document.getElementById("daily-cycle");
-  var dailyDateInput = document.getElementById("daily-date");
   var dailyHeading = document.getElementById("daily-heading");
   var dailyRange = document.getElementById("daily-range");
   var dailyList = document.getElementById("daily-list");
@@ -1977,21 +1997,28 @@
     return parts ? new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3])) : null;
   }
 
-  function shiftIsoDate(text, days) {
-    var date = parseIsoDate(text);
-    date.setDate(date.getDate() + days);
-    return isoDate(date);
+  // A date on the Hebrew calendar, from the browser's own calendar data: no server, works offline.
+  function hebrewDateParts(date) {
+    var parts = {};
+    new Intl.DateTimeFormat(locale + "-u-ca-hebrew", { day: "numeric", month: "long", year: "numeric" })
+      .formatToParts(date).forEach(function (part) { parts[part.type] = part.value; });
+    return { day: Number(parts.day), month: parts.month, year: Number(parts.relatedYear || parts.year) };
+  }
+
+  function hebrewDayLabel(day) {
+    return locale === "he" ? hebrewNumeral(day) : String(day);
+  }
+
+  // The year in Hebrew letters without its thousands: "תשפ״ז".
+  function hebrewYearLabel(year) {
+    return locale === "he" ? hebrewNumeral(year % 1000) : String(year);
   }
 
   function formatDailyHeading(text) {
     var date = parseIsoDate(text);
     var gregorian = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    var hebrew = new Intl.DateTimeFormat(locale === "he" ? "he-u-ca-hebrew" : locale + "-u-ca-hebrew", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-    return gregorian.format(date) + " · " + hebrew.format(date);
+    var hebrew = hebrewDateParts(date);
+    return gregorian.format(date) + " · " + hebrewDayLabel(hebrew.day) + " " + hebrew.month + " " + hebrewYearLabel(hebrew.year);
   }
 
   function dailyHash(position) {
@@ -2073,7 +2100,6 @@
   function openDailyDay(position, pushHash) {
     dailyPosition = position;
     dailyCycleSelect.value = position.cycle;
-    dailyDateInput.value = position.date;
     saveDailyCycle(position.cycle);
     dailyList.setAttribute("aria-busy", "true");
     syncCalendarKind();
@@ -2192,16 +2218,21 @@
     return { first: first, last: last };
   }
 
-  function calTitleText(span) {
-    var tag = locale === "he" ? "he" : locale;
-    var greg = new Intl.DateTimeFormat(tag, { month: "long", year: "numeric" });
-    var heb = new Intl.DateTimeFormat(tag + "-u-ca-hebrew", { month: "long", year: "numeric" });
-    var range = function (format) {
-      var a = format.format(span.first);
-      var b = format.format(span.last);
-      return a === b ? a : a + " – " + b;
+  // The month in the calendar that leads, and the months of the other beside it.
+  function renderCalTitle(span) {
+    var gregorianMonth = function (date, withYear) {
+      return new Intl.DateTimeFormat(locale, withYear ? { month: "long", year: "numeric" } : { month: "long" }).format(date);
     };
-    return calKind === "gregorian" ? range(greg) + " · " + range(heb) : range(heb) + " · " + range(greg);
+    var first = hebrewDateParts(span.first);
+    var last = hebrewDateParts(span.last);
+    var hebrewMonths = (first.month === last.month ? first.month : first.month + " – " + last.month) + " " + hebrewYearLabel(last.year);
+    var gregorianMonths = span.first.getMonth() === span.last.getMonth()
+      ? gregorianMonth(span.first, true)
+      : gregorianMonth(span.first, span.first.getFullYear() !== span.last.getFullYear()) + " – " + gregorianMonth(span.last, true);
+    var leadsHebrew = calKind === "hebrew";
+    calTitle.textContent = "";
+    calTitle.appendChild(el("span", "cal-title-main", leadsHebrew ? first.month + " " + hebrewYearLabel(first.year) : gregorianMonths));
+    calTitle.appendChild(el("span", "cal-title-hebrew", leadsHebrew ? gregorianMonths : hebrewMonths));
   }
 
   function calMonthKeys(span) {
@@ -2228,35 +2259,46 @@
     }));
   }
 
+  // The number of a day in the calendar that leads, with the other calendar's date beside it; the
+  // first of a month in either calendar names that month.
+  function calDayNumber(date) {
+    var hebrew = hebrewDateParts(date);
+    var hebrewText = hebrewDayLabel(hebrew.day) + (hebrew.day === 1 ? " " + hebrew.month : "");
+    var gregorianText = String(date.getDate()) +
+      (date.getDate() === 1 ? " " + new Intl.DateTimeFormat(locale, { month: "short" }).format(date) : "");
+    var hebrewLeads = calKind === "hebrew";
+    var number = el("span", "dafyomi-num", hebrewLeads ? hebrewText : String(date.getDate()));
+    number.appendChild(el("span", "dafyomi-hebrew", " · " + (hebrewLeads ? gregorianText : hebrewText)));
+    return number;
+  }
+
   function renderCalendarGrid(cycle, span) {
     calGrid.textContent = "";
     calGrid.dir = locale === "he" ? "rtl" : "ltr";
-    calTitle.textContent = calTitleText(span);
+    renderCalTitle(span);
     var weekday = new Intl.DateTimeFormat(locale, { weekday: "short" });
-    for (var w = 0; w < 7; w++) calGrid.appendChild(el("span", "cal-weekday", weekday.format(new Date(2023, 0, 1 + w))));
-    for (var blank = 0; blank < span.first.getDay(); blank++) calGrid.appendChild(el("span", "cal-blank"));
+    for (var w = 0; w < 7; w++) calGrid.appendChild(el("span", "dafyomi-weekday", weekday.format(new Date(2023, 0, 1 + w))));
+    for (var blank = 0; blank < span.first.getDay(); blank++) calGrid.appendChild(el("span"));
     var today = isoDate(new Date());
-    var numeral = new Intl.DateTimeFormat(locale === "he" ? "he-u-ca-hebrew" : "en-u-ca-hebrew-nu-latn", { day: "numeric" });
     for (var day = span.first; day <= span.last; day = addDays(day, 1)) {
       var iso = isoDate(day);
       var label = calLabels[cycle + "|" + iso];
-      var cell = el("button", "cal-day");
+      var cell = el("button", "dafyomi-day");
       cell.type = "button";
       cell.disabled = !label;
-      if (iso === today) cell.className += " is-today";
-      if (dailyPosition && iso === dailyPosition.date) cell.className += " is-selected";
-      var number = calKind === "hebrew" ? numeral.format(day) : String(day.getDate());
-      cell.appendChild(el("span", "cal-num", number));
+      if (iso === today) cell.classList.add("today");
+      if (dailyPosition && iso === dailyPosition.date) cell.classList.add("selected");
+      var learned = Boolean(label) && isLearned(cycle, iso);
+      if (learned) cell.classList.add("done");
+      var number = calDayNumber(day);
+      if (learned) number.appendChild(el("span", "dafyomi-done", " ✓"));
+      cell.appendChild(number);
       if (label) {
-        // The cell is small: "Mishneh Torah, Laws of Oaths 1" is shown as "Laws of Oaths 1".
+        // The cell is small: "Mishneh Torah, Laws of Oaths 1" is shown as "Oaths 1".
         var full = locale === "he" ? label.he : label.en;
-        cell.appendChild(hebrewSpan("span", "cal-label", full.split(", ").slice(1).join(", ") || full));
+        var short = (full.split(", ").slice(1).join(", ") || full).replace(/^(הלכות|Laws of) /, "");
+        cell.appendChild(hebrewSpan("span", "dafyomi-daf", short));
         cell.title = full;
-        if (isLearned(cycle, iso)) {
-          var mark = el("span", "cal-done", "✓");
-          mark.setAttribute("aria-label", t(locale, "daily.learnedYes"));
-          cell.appendChild(mark);
-        }
       } else {
         cell.title = t(locale, "daily.noReading");
       }
@@ -2366,16 +2408,8 @@
   dailyCycleSelect.addEventListener("change", function () {
     openDailyDay({ cycle: dailyCycleSelect.value, date: dailyPosition.date });
   });
-  dailyDateInput.addEventListener("change", function () {
-    if (parseIsoDate(dailyDateInput.value)) openDailyDay({ cycle: dailyPosition.cycle, date: dailyDateInput.value });
-  });
-  document.getElementById("daily-prev").addEventListener("click", function () {
-    openDailyDay({ cycle: dailyPosition.cycle, date: shiftIsoDate(dailyPosition.date, -1) });
-  });
-  document.getElementById("daily-next").addEventListener("click", function () {
-    openDailyDay({ cycle: dailyPosition.cycle, date: shiftIsoDate(dailyPosition.date, 1) });
-  });
   document.getElementById("daily-today").addEventListener("click", function () {
+    calAnchor = new Date();
     openDailyDay({ cycle: dailyPosition.cycle, date: isoDate(new Date()) });
   });
 
