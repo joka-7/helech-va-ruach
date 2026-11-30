@@ -61,6 +61,7 @@ GROUPS: dict[str, tuple[str, str]] = {
     "halakha": ("הלכה", "Halakhah"),
     "mussar": ("מוסר", "Mussar"),
     "machshava": ("מחשבת ישראל", "Jewish Thought"),
+    "commentary": ("פרשנויות", "Commentaries"),
 }
 
 KNOWN_BOOKS: tuple[Book, ...] = (

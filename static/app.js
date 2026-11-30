@@ -1440,6 +1440,11 @@
   var readerPosition = null; // {book, unit, page} on screen
   var readerData = null; // the last page shown, kept so a language switch can relabel it
   var readerNavigation = { prev: null, next: null };
+  var READ_COMMENTARIES_KEY = "helech-va-ruach:read-commentaries";
+  var readerCommentariesEl = document.getElementById("reader-commentaries");
+  var readerCommentariesPanel = document.getElementById("reader-commentaries-panel");
+  var readerNotes = {}; // the section number -> the box its commentaries go in
+  var readerUnaligned = null; // the box for comments that match no section
 
   var HEBREW_ONES = ["", "א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"];
   var HEBREW_TENS = ["", "י", "כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ"];
@@ -1501,6 +1506,122 @@
     } catch (err) {
       /* the place is not remembered; reading still works */
     }
+  }
+
+  function loadReaderCommentaries() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(READ_COMMENTARIES_KEY));
+      return Array.isArray(saved) ? saved.filter(function (id) { return typeof id === "string"; }) : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveReaderCommentaries(ids) {
+    try {
+      localStorage.setItem(READ_COMMENTARIES_KEY, JSON.stringify(ids));
+    } catch (err) {
+      /* the choice holds until the page is reloaded */
+    }
+  }
+
+  function chosenReaderCommentaries() {
+    var ids = loadReaderCommentaries();
+    return ((readerData && readerData.commentaries) || []).filter(function (c) { return ids.indexOf(c.id) !== -1; });
+  }
+
+  // The commentaries on this unit, as checkboxes. The choice is kept for every book and unit.
+  function syncReaderCommentaries() {
+    var available = (readerData && readerData.commentaries) || [];
+    readerCommentariesEl.hidden = !available.length;
+    readerCommentariesPanel.textContent = "";
+    var chosen = loadReaderCommentaries();
+    available.forEach(function (commentary) {
+      var label = el("label", "reader-commentary-option");
+      var box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = chosen.indexOf(commentary.id) !== -1;
+      box.addEventListener("change", function () {
+        var ids = loadReaderCommentaries().filter(function (id) { return id !== commentary.id; });
+        if (box.checked) ids.push(commentary.id);
+        saveReaderCommentaries(ids);
+        renderReaderCommentaries();
+      });
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(" " + localizedName(commentary.he, commentary.en)));
+      readerCommentariesPanel.appendChild(label);
+    });
+  }
+
+  // The panel floats over the page, so a tap anywhere else puts it away.
+  document.addEventListener("click", function (event) {
+    if (readerCommentariesEl.open && !readerCommentariesEl.contains(event.target)) {
+      readerCommentariesEl.open = false;
+    }
+  });
+
+  function commentParagraph(comment) {
+    var paragraph = el("p", "reader-comment");
+    if (comment.label) paragraph.appendChild(el("span", "reader-label", comment.label + " "));
+    paragraph.appendChild(el("span", "reader-words", comment.text));
+    return paragraph;
+  }
+
+  function commentBox(commentary, comments) {
+    var box = document.createElement("details");
+    box.className = "paragraph reader-note";
+    box.appendChild(el("summary", null, localizedName(commentary.he, commentary.en) + " (" + comments.length + ")"));
+    comments.forEach(function (comment) { box.appendChild(commentParagraph(comment)); });
+    return box;
+  }
+
+  // Shows one commentary under the sections it is on; comments that match no section go in a
+  // box at the top of the page with a note, rather than under a section they are not on.
+  function showReaderCommentary(commentary, body) {
+    Object.keys(body.bySection).forEach(function (section) {
+      if (readerNotes[section]) readerNotes[section].appendChild(commentBox(commentary, body.bySection[section]));
+    });
+    if (body.unaligned.length) {
+      var box = commentBox(commentary, body.unaligned);
+      readerUnaligned.appendChild(el("p", "attribution", t(locale, "reader.unaligned")));
+      readerUnaligned.appendChild(box);
+    }
+    var credit = t(locale, "reader.commentaryCredit", {
+      name: localizedName(commentary.he, commentary.en),
+      source: body.commentary.textSource,
+      license: body.commentary.license,
+    });
+    readerText.appendChild(el("p", "attribution reader-commentary-credit", credit));
+  }
+
+  // Loads each chosen commentary for the page on screen. A slow answer for a page the reader
+  // has since left is dropped.
+  function renderReaderCommentaries() {
+    Object.keys(readerNotes).forEach(function (key) { readerNotes[key].textContent = ""; });
+    readerUnaligned.textContent = "";
+    readerText.querySelectorAll(".reader-commentary-credit").forEach(function (node) { node.remove(); });
+    var data = readerData;
+    chosenReaderCommentaries().forEach(function (commentary) {
+      var params = new URLSearchParams({
+        book: readerPosition.book,
+        unit: readerPosition.unit,
+        page: String(readerPosition.page),
+        commentary: commentary.id,
+      });
+      apiFetch("/api/read/commentary?" + params.toString())
+        .then(function (r) {
+          return r.json().then(function (body) {
+            if (!r.ok) throw new Error(body.error || t(locale, "error.generic"));
+            return body;
+          });
+        })
+        .then(function (body) {
+          if (data === readerData) showReaderCommentary(commentary, body);
+        })
+        .catch(function () {
+          if (data === readerData) readerUnaligned.appendChild(el("p", "attribution", t(locale, "reader.commentaryError")));
+        });
+    });
   }
 
   function readerBookInfo(id) {
@@ -1577,12 +1698,21 @@
     readerCitation.lang = locale === "he" ? "he" : "en";
     readerCitation.dir = locale === "he" ? "rtl" : "ltr";
     readerText.textContent = "";
+    readerNotes = {};
+    readerUnaligned = el("div", "reader-unaligned");
+    readerText.appendChild(readerUnaligned);
     data.sections.forEach(function (section) {
       var paragraph = el("p", "reader-segment");
       paragraph.appendChild(el("span", "reader-label", section.label));
       paragraph.appendChild(document.createTextNode(" "));
       paragraph.appendChild(el("span", "reader-words", section.text));
       readerText.appendChild(paragraph);
+      // A section is the second number of its ref (chapter, section); comments name it too.
+      var key = section.ref.length > 1 ? String(section.ref[1]) : null;
+      if (key && !readerNotes[key]) {
+        readerNotes[key] = el("div", "reader-notes");
+        readerText.appendChild(readerNotes[key]);
+      }
     });
     var credit = el("p", "attribution", t(locale, "reader.credit", { source: data.textSource, license: data.license }));
     readerText.appendChild(credit);
@@ -1596,6 +1726,8 @@
     readerPrev.forEach(function (button) { setReaderNav(button, data.prev); });
     readerNext.forEach(function (button) { setReaderNav(button, data.next); });
     readerText.setAttribute("aria-busy", "false");
+    syncReaderCommentaries();
+    renderReaderCommentaries();
   }
 
   function showReaderError(message) {

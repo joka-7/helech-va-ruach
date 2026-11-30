@@ -20,9 +20,8 @@ services:
       # Which books are searchable (comma-separated ids, app/books.py). Unset
       # means just the default book. Each book is loaded the first time someone
       # selects it and then stays in memory, so this is the switch for the 512MB
-      # free plan. Read from /api/health on Render with all seven books loaded, before
-      # reading and daily study were added: 349MB resident, 385MB peak (the largest,
-      # arukh-hashulchan, is the last to load). Since then that book grew by 11%; re-read
-      # /api/health on Render before adding books; see docs/HLD.md.
+      # free plan. Read from /api/health on Render (2026-11-30) with all seven books
+      # loaded: 377MB resident, 412MB peak (the largest, arukh-hashulchan, is the last to
+      # load and adds about 180MB). Re-read /api/health before adding books; see docs/HLD.md.
       - key: ENABLED_BOOKS
         value: kitzur-shulchan-arukh,shulchan-arukh,mishneh-torah,tur,arukh-hashulchan,mesillat-yesharim,kuzari

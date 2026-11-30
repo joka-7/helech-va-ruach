@@ -119,6 +119,13 @@ license, `otherLicenses`, word count, and per unit its names, `sefariaTitle`, sc
 unit cited by chapter, and a block of 50 sections for a unit cited by one number
 (`split_pages`).
 
+A section row is `[ref, text]`, or `[ref, text, notes]` where the text marks comments of a
+commentary on it (`notes` is `{commentary book id: [comment numbers]}`); `Page.notes` maps a
+section's index in the page to them. A commentary's header also has `commentaryOn` (the id of the book it is on) and, per unit,
+`commentsOn` (the English name of the unit it is on, or null). `ReadStore.commentaries_for(book,
+unit_en)` lists the commentaries on a unit, from an index built at startup (names compared without
+case), in catalog order.
+
 `ReadStore(directory)` reads and checks every header at startup and raises
 `ReadArchiveError` for a missing directory, a file that is not a zip, a bad or
 other-format header, duplicate unit names, or a file named for another book.
@@ -134,7 +141,14 @@ Pure functions over what the store returns. `page_json` builds the API answer: t
 book and unit, the citation (Hebrew and English; a block page cites its range), the
 Sefaria link (the chapter, or a block's first section), each section with its label as
 Hebrew numerals, the license that applies (the page's own, else the unit's, else the book's), and `prev`
-and `next`. `neighbour` finds them, crossing into the next or previous unit that has
+and `next`, and `commentaries` (the ones on this unit). `align_commentary(base, comments)` puts each
+comment under a section of the base page, in one of two ways. Where `base.notes` has markers for
+the commentary (the Mishnah Berurah on the Shulchan Arukh), a marker names the comment numbers
+that hang on its section, and a comment is placed by its last ref number (the first marker wins; a
+comment no marker names is returned apart). Otherwise a comment `(chapter, section, n)` goes under the
+section with the same second number. Either way it is labelled with its number as a Hebrew
+numeral; a comment naming a section the page lacks, or numbered less deeply, is returned apart
+with a label saying where it is on; no page gives nothing. `neighbour` finds them, crossing into the next or previous unit that has
 pages, so reading continues through a book (Mishneh Torah across its hilchot); it is
 `None` at either end.
 
@@ -182,6 +196,7 @@ Wiring: the library is built at import (a bad `ENABLED_BOOKS` stops startup);
 | `GET /api/units?book=` | a searchable book's units with `workHe`, `workEn` and word counts |
 | `GET /api/library` | every readable book: names, group, unit count, license, `otherLicenses`, source, `searchable` |
 | `GET /api/read/units?book=` | a readable book's units with `pageKind` and `pages` |
+| `GET /api/read/commentary` | `book`, `unit`, `page`, `commentary`: `bySection` (halacha number → comments), `unaligned`, and the commentary's license and source; a chapter it does not reach gives both empty |
 | `GET /api/daily/cycles` | the eight cycles: id, names, books, first and last date with a reading |
 | `GET /api/daily` | `cycle`, `date` (YYYY-MM-DD): the day's portions as `labelHe`, `labelEn`, `book`, `unit`, `page`, `available`, `sefariaUrl` (null `book` for a note) |
 | `GET /api/read` | `book`, `unit` (Hebrew name), `page`: one page as `page_json` shapes it |
@@ -190,7 +205,7 @@ Wiring: the library is built at import (a bad `ENABLED_BOOKS` stops startup);
 | `POST /api/analyze/prompt` | the AI prompt for the browser to send |
 
 Error contract: HTTP 400 with `{"error": <Hebrew message>, "code": <stable>}`
-for `empty`, `too_many`, `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`, `no_reading`; 422 for a malformed body or `invalid_date`; for a malformed
+for `empty`, `too_many`, `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`, `no_reading`, `unknown_commentary`; 422 for a malformed body or `invalid_date`; for a malformed
 analyze body. `http_exception_handler` is the single place that shapes it.
 
 ## `scripts/build_dataset.py` — corpus build
@@ -218,6 +233,15 @@ single version covers.
   unit names, sets the book's license (the catalog's, else `main_license`: the one most
   words are under), keeps `license` only on units under another, fills `textSource` from
   the versions used when the catalog gives none, and writes `otherLicenses`.
+- `extract_notes(raw, markers)` reads the comment numbers out of a segment's
+  `<i data-commentator=... data-label=...>` markers (a few write the name without its opening
+  quote), by commentary book, for the commentators the catalog gives a `marker`; `hebrew_label`
+  turns the label (`"יב"`) into a number. `build_unit` keeps the result as the section's `notes`;
+  `write_dataset` leaves them out of the search dataset. A catalog entry's `commentsOn` says which
+  unit of a commentary is on which unit of the other book where the titles do not.
+- `source_of` lists the versions used, each once, ignoring stray spaces. `comments_on` reads the
+  unit a commentary unit is on from its title (the part after the first " on "); `build_book` sets
+  `commentsOn` on every unit of a book whose catalog entry has `commentaryOn`.
 - `split_pages` and `write_read_archive` write `data/read/<id>.zip` (see `read_store`).
   `main` builds the archive for every book and the search dataset for `searchable`
   ones; `--archive-from-dataset` writes only the archive from the committed dataset.

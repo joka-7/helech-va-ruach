@@ -17,8 +17,12 @@ bundled locally so the running app never touches the network for search.
 ## Status
 
 **Reading:** 89 books (11 of הלכה, 38 of מוסר, 40 of מחשבת ישראל), read a chapter at a
-time. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** seven
-of the books (below). Commentaries beside a section are planned and **not built yet**.
+time, with eight commentaries on the Mishneh Torah (Maggid Mishneh, Kessef Mishneh, Hasagot
+HaRa'avad, Lechem Mishneh, Migdal Oz, Mishneh LaMelech, Ohr Sameach, Kiryat Sefer) shown under
+each halacha, and the Mishnah Berurah shown under each seif of the Shulchan Arukh's Orach
+Chayim. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** seven of
+the books (below). The other commentaries on the Shulchan Arukh (Magen Avraham, Turei Zahav, ...)
+are **not built yet**.
 
 | Group | Searchable book (id) | Cited as | License | Words |
 | --- | --- | --- | --- | --- |
@@ -81,6 +85,20 @@ license of the version it came from (`pageLicenses` in the archive, `otherLicens
 CC-BY-SA version, and the Mishnah Berurah's simanim 1–186 are from a version recorded as
 `unknown`.
 
+A **commentary** is a book like any other (group `commentary`) whose catalog entry says
+`commentaryOn`. Each of its units names the unit it comments on (`commentsOn`, from its title:
+"Kessef Mishneh on Mishneh Torah, Sabbath" is on "Mishneh Torah, Sabbath"). Its comments are
+numbered `(chapter, halacha, n)`, so each goes under the halacha with the same number; one that
+names a halacha the page lacks is shown at the top of the page, apart, with a note.
+
+The Mishnah Berurah is numbered by its own *seif katan*, not by the Shulchan Arukh's seif, so
+that does not work for it. Sefaria's text of the Shulchan Arukh marks, at the word each note hangs
+on, which comment it is (`<i data-commentator="Mishnah Berurah" data-label="א">`). The builder
+keeps those markers (`notes` in the reading archive only, not in search) for a commentary whose
+catalog entry has `marker`, and the server puts each comment under the seif whose marker names
+it. Over all 697 simanim of Orach Chayim 17,316 markers match 17,381 comments; 78 comments (0.45%)
+no marker names, 67 of them in siman 36, and those are shown at the top of the page.
+
 A text with named parts is split into one **unit** per leaf of its schema tree:
 Mesillat Yesharim becomes "מסילת ישרים, הקדמה" and "מסילת ישרים", each with its own
 Sefaria title and citation scheme (`section`, `chapter` or `chapter-segment`, by how
@@ -132,6 +150,8 @@ GET  /api/units?book=kuzari              -- a searchable book's units, for the f
 GET  /api/library                        -- every readable book, its group, license, and whether it is searchable
 GET  /api/read/units?book=tur            -- a readable book's units and the pages each has
 GET  /api/read?book=tur&unit=...&page=4  -- one chapter, with its citation, Sefaria link and the pages either side
+GET  /api/read/commentary?book=mishneh-torah&unit=...&page=1&commentary=kessef-mishneh
+                                         -- a commentary's comments on that page, under the sections they are on
 GET  /api/daily/cycles                   -- the daily-study cycles and the dates each has readings for
 GET  /api/daily?cycle=rambam-1&date=2026-11-30   -- what a cycle reaches that day, as pages the reader can open
 GET  /api/search?q=שבת,ברכה&book=kitzur-shulchan-arukh&unit=...&before=5&after=5&limit=50&offset=0
@@ -141,7 +161,7 @@ POST /api/analyze/prompt                 -- the AI prompt, for the browser to se
 
 Errors come back as `{"error": "…", "code": "…"}` (`empty`, `too_many`,
 `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`,
-`no_reading`, `invalid_date`).
+`no_reading`, `invalid_date`, `unknown_commentary`).
 
 ## AI connections (optional)
 
@@ -163,16 +183,15 @@ build step, and CI fails if the committed bundle differs from a fresh build.
 `vercel.json` a Vercel front end that proxies `/api/*` to it. The Render service
 runs at <https://helech-va-ruach.onrender.com>.
 
-Checked against that deployment on 2026-11-29 (before reading and daily study were added):
-`/api/health` and `/api/books` list all seven books, and a search in each book loaded it
-without the service restarting (the first search in `arukh-hashulchan` took about 65 s while
-it loaded, 14–19 s for the mid-size books). `/api/health` reports the process's memory; read
-on Render after a search in every book it was **349 MB resident, 385 MB peak** (71 MB with
-only the default book), against the 512 MB limit. Since then Arukh HaShulchan grew from 3.18M
-to 3.53M words and the reading archives and daily cycles are loaded at start; a local run now
-gives 360 MB resident and 397 MB peak (it gave 318 and 379 before), which suggests about 390
-and 405 MB on Render. That is an estimate: read the real figure from `/api/health`.
-The Vercel front end has not been checked.
+Checked against that deployment on 2026-11-30 (commit `8d9d99d`, reading and daily study
+included): `/api/library` lists 89 books and `/api/daily/cycles` answers. `/api/health` reports
+the process's memory; read after a search in each of the seven searchable books it was
+**377 MB resident, 412 MB peak** against the 512 MB limit: 81 MB with only the default book,
+130, 165 and 194 MB as the Shulchan Arukh, Mishneh Torah and Tur load, and 377 MB once
+Arukh HaShulchan (3.5M words) is loaded. Reading pages of two large books afterwards changed
+nothing (a page is the only thing decompressed, at about 0.3 s a request). The first search in
+`arukh-hashulchan` took about 65 s while it loaded on 2026-11-29, 14–19 s for the
+mid-size books. The Vercel front end has not been checked.
 
 The first link of every one of the 113 units was checked against Sefaria's API
 on the same day and each resolved to Hebrew text. Deeper references use the same

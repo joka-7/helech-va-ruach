@@ -59,6 +59,8 @@ class UnitInfo:
     pages: tuple[int, ...]
     # Pages that came from a version under a license other than the unit's own.
     page_licenses: Mapping[int, str] = field(default_factory=dict)
+    # For a unit of a commentary: the English name of the unit it is on, in the book it is on.
+    comments_on: str | None = None
 
 
 @dataclass(frozen=True)
@@ -76,6 +78,7 @@ class BookInfo:
     other_licenses: tuple[str, ...]
     word_count: int
     units: tuple[UnitInfo, ...]
+    commentary_on: str | None = None  # the id of the book this one comments on
 
 
 @dataclass(frozen=True)
@@ -83,6 +86,9 @@ class Page:
     """The text of one page: its sections in reading order, as ``(ref, text)``."""
 
     sections: tuple[tuple[Ref, str], ...]
+    # Where the text marks which comments of a commentary hang on a section: section index (in
+    # ``sections``) -> commentary book id -> the numbers of its comments. Empty if it marks none.
+    notes: Mapping[int, Mapping[str, tuple[int, ...]]] = field(default_factory=dict)
 
 
 def _unit(raw: dict[str, object]) -> UnitInfo:
@@ -101,6 +107,7 @@ def _unit(raw: dict[str, object]) -> UnitInfo:
             int(page): str(license_name)
             for page, license_name in dict(raw.get("pageLicenses", {})).items()  # type: ignore[call-overload]
         },
+        comments_on=None if raw.get("commentsOn") is None else str(raw["commentsOn"]),
     )
 
 
@@ -128,6 +135,7 @@ def read_book_info(path: Path) -> BookInfo:
             other_licenses=tuple(raw["otherLicenses"]),
             word_count=int(raw["wordCount"]),
             units=tuple(_unit(unit) for unit in raw["units"]),
+            commentary_on=raw.get("commentaryOn"),
         )
     except (OSError, zipfile.BadZipFile, KeyError, TypeError, ValueError) as exc:
         if isinstance(exc, ReadArchiveError):
@@ -158,6 +166,13 @@ class ReadStore:
             raise ReadArchiveError(f"no reading archives in {directory}")
         books = sorted((read_book_info(path) for path in paths), key=lambda book: book.order)
         self._books = {book.id: book for book in books}
+        # (book, unit's English name in lower case) -> the commentaries on it, as (book id, unit)
+        self._commentaries: dict[tuple[str, str], list[tuple[str, int]]] = {}
+        for book in books:
+            for index, unit in enumerate(book.units):
+                if book.commentary_on and unit.comments_on:
+                    key = (book.commentary_on, unit.comments_on.casefold())
+                    self._commentaries.setdefault(key, []).append((book.id, index))
 
     def books(self) -> list[BookInfo]:
         """The books, in catalog order."""
@@ -173,6 +188,21 @@ class ReadStore:
             return self._books[book_id]
         except KeyError:
             raise UnknownReadBookError(book_id) from None
+
+    def commentaries_for(self, book_id: str, unit_en: str) -> list[tuple[BookInfo, int]]:
+        """The commentaries on a unit, each as its book and the index of its unit there.
+
+        Args:
+            book_id: The book the unit is in.
+            unit_en: The unit's English name, compared without regard to case.
+
+        Returns:
+            In catalog order; empty if nothing comments on it (or there is no such book or unit).
+        """
+        found = self._commentaries.get((book_id, unit_en.casefold()), [])
+        return sorted(
+            ((self._books[book], index) for book, index in found), key=lambda pair: pair[0].order
+        )
 
     def unit_index(self, book_id: str, unit_he: str) -> int:
         """Where the unit with this Hebrew name sits in the book.
@@ -198,4 +228,12 @@ class ReadStore:
             raise PageNotFoundError(page)
         with zipfile.ZipFile(self._directory / f"{book_id}.zip") as archive:
             raw = json.loads(archive.read(f"{unit_index}/{page}.json"))
-        return Page(sections=tuple((tuple(ref), text) for ref, text in raw["sections"]))
+        rows = raw["sections"]
+        return Page(
+            sections=tuple((tuple(row[0]), row[1]) for row in rows),
+            notes={
+                index: {book: tuple(numbers) for book, numbers in row[2].items()}
+                for index, row in enumerate(rows)
+                if len(row) > 2
+            },
+        )
