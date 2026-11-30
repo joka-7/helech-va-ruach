@@ -218,75 +218,50 @@ SA_OC = {"book": "shulchan-arukh", "unit": "שולחן ערוך, אורח חיי
 
 
 class TestMishnahBerurahUnderTheShulchanArukh:
-    def test_the_shulchan_arukh_lists_its_commentaries_in_catalog_order(self):
-        body = client.get("/api/read", params=SA_OC).json()
-        assert [c["id"] for c in body["commentaries"]] == [
-            "mishnah-berurah",
-            "magen-avraham",
-            "turei-zahav",
-            "beer-hagolah",
-            "baer-hetev",
-            "shaarei-teshuvah-sa",
-            "ateret-zekenim",
-            "chok-yaakov",
-            "eshel-avraham",
-            "biur-halacha",
-            "beur-hagra",
-            "kaf-hachayim",
-        ]
-
     @pytest.mark.parametrize(
         ("unit", "commentaries"),
         [
             (
+                "שולחן ערוך, אורח חיים",
+                "mishnah-berurah magen-avraham turei-zahav beer-hagolah baer-hetev"
+                " shaarei-teshuvah-sa ateret-zekenim chok-yaakov eshel-avraham biur-halacha"
+                " beur-hagra kaf-hachayim rabbi-akiva-eiger-sa chatam-sofer-sa"
+                " chokhmat-shlomo-sa eliyah-rabbah dagul-merevava levushei-serad netiv-chayim"
+                " yad-ephraim",
+            ),
+            (
                 "שולחן ערוך, יורה דעה",
-                [
-                    "turei-zahav",
-                    "beer-hagolah",
-                    "baer-hetev",
-                    "beur-hagra",
-                    "kaf-hachayim",
-                    "shakh",
-                    "pitchei-teshuva",
-                    "kereti",
-                    "peleti",
-                    "torat-hashlamim",
-                ],
+                "turei-zahav beer-hagolah baer-hetev beur-hagra kaf-hachayim shakh"
+                " pitchei-teshuva kereti peleti torat-hashlamim rabbi-akiva-eiger-sa"
+                " yad-ephraim yad-avraham tiferet-yisrael-yd mateh-yehonatan"
+                " chiddushei-hilkhot-niddah",
             ),
             (
                 "שולחן ערוך, אבן העזר",
-                [
-                    "turei-zahav",
-                    "beer-hagolah",
-                    "baer-hetev",
-                    "beur-hagra",
-                    "pitchei-teshuva",
-                    "beit-shmuel",
-                    "chelkat-mechokek",
-                ],
+                "turei-zahav beer-hagolah baer-hetev beur-hagra pitchei-teshuva beit-shmuel"
+                " chelkat-mechokek rabbi-akiva-eiger-sa chokhmat-shlomo-sa beit-meir"
+                " ezer-mikodesh",
             ),
             (
                 "שולחן ערוך, חושן משפט",
-                [
-                    "turei-zahav",
-                    "beer-hagolah",
-                    "baer-hetev",
-                    "beur-hagra",
-                    "shakh",
-                    "pitchei-teshuva",
-                    "meirat-einayim",
-                    "urim",
-                    "tumim",
-                    "netivot-hidushim",
-                    "netivot-beurim",
-                    "ketzot-hachoshen",
-                ],
+                "turei-zahav beer-hagolah baer-hetev beur-hagra shakh pitchei-teshuva"
+                " meirat-einayim urim tumim netivot-hidushim netivot-beurim ketzot-hachoshen"
+                " rabbi-akiva-eiger-sa chatam-sofer-sa chokhmat-shlomo-sa"
+                " haggahot-imrei-barukh kessef-hakodashim",
             ),
         ],
     )
-    def test_the_other_parts_have_the_commentaries_that_cover_them(self, unit, commentaries):
+    def test_each_part_lists_the_commentaries_that_cover_it_in_catalog_order(
+        self, unit, commentaries
+    ):
         body = client.get("/api/read", params={**SA_OC, "unit": unit}).json()
-        assert [c["id"] for c in body["commentaries"]] == commentaries
+        assert [c["id"] for c in body["commentaries"]] == commentaries.split()
+
+    def test_a_commentary_numbered_by_siman_only_is_shown_whole_at_the_top(self):
+        body = client.get(
+            "/api/read/commentary", params={**SA_OC, "commentary": "rabbi-akiva-eiger-sa"}
+        ).json()
+        assert body["bySection"] == {} and len(body["unaligned"]) > 0
 
     def test_the_tur_has_its_five_commentaries_whole_under_the_one_section_of_a_siman(self):
         params = {"book": "tur", "unit": "טור, אורח חיים", "page": 1}

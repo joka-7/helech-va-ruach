@@ -16,13 +16,13 @@ bundled locally so the running app never touches the network for search.
 
 ## Status
 
-**Reading:** 99 books (11 of הלכה, 38 of מוסר, 50 of מחשבת ישראל, among them ten of Rav Kook's), read a chapter at a
+**Reading:** 193 books (11 of הלכה, 38 of מוסר, 50 of מחשבת ישראל, among them ten of Rav Kook's, and 94 of חסידות: Breslov, Chabad, Izhbitz, Tzadok HaKohen, the Piaseczno Rebbe and the early works), and 53 commentaries, read a chapter at a
 time, with eight commentaries on the Mishneh Torah (Maggid Mishneh, Kessef Mishneh, Hasagot
 HaRa'avad, Lechem Mishneh, Migdal Oz, Mishneh LaMelech, Ohr Sameach, Kiryat Sefer) shown under
-each halacha, five commentaries on the Tur (Beit Yosef, Darkhei Moshe, Bach, Drisha, Prisha) shown under each siman, and twenty-five on the Shulchan Arukh shown under each seif, by part (Mishnah Berurah, Kaf HaChayim, Magen Avraham,
+each halacha, five commentaries on the Tur (Beit Yosef, Darkhei Moshe, Bach, Drisha, Prisha) shown under each siman, and forty-one on the Shulchan Arukh shown under each seif, by part (Mishnah Berurah, Kaf HaChayim, Magen Avraham,
 Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel
 Avraham, Biur Halacha, Beur HaGra, and for Yoreh De'ah, Even HaEzer and Choshen Mishpat the Shakh, Pitchei Teshuva, Beit Shmuel,
-Chelkat Mechokek, Kereti, Peleti, Torat HaShlamim, Me'irat Einayim, Urim, Tumim, both Netivot HaMishpat and Ketzot HaChoshen). Turei Zahav, Be'er HaGolah, Ba'er Hetev and Beur HaGra cover
+Chelkat Mechokek, Kereti, Peleti, Torat HaShlamim, Me'irat Einayim, Urim, Tumim, both Netivot HaMishpat and Ketzot HaChoshen; and sixteen more, among them Rabbi Akiva Eiger, Chatam Sofer, Eliyah Rabbah, Levushei Serad and Yad Ephraim). Those the text does not mark are numbered by siman only, so their comments are shown together at the top of the siman. Turei Zahav, Be'er HaGolah, Ba'er Hetev and Beur HaGra cover
 all four parts of the Shulchan Arukh; Kaf HaChayim covers Orach Chayim from siman 319 and Yoreh De'ah. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** twelve of
 the books (below).
 
@@ -42,7 +42,7 @@ the books (below).
 | מחשבת ישראל | Orot (`orot`) | chapter:section | CC-BY-SA | 59,956 |
 
 The texts come from [Sefaria's public export](https://github.com/Sefaria/Sefaria-Export).
-The other 87 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
+The other 181 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
 them. Licenses are Sefaria's own version records. A book whose parts come from
 versions under different licenses lists the others (`otherLicenses` in
 `/api/books`), and the footer credits them with the selected book. Parts
@@ -201,7 +201,7 @@ included): `/api/library` lists 89 books and `/api/daily/cycles` answers. `/api/
 the process's memory; read after a search in each of the first seven searchable books it was
 **377 MB resident, 412 MB peak** against the 512 MB limit: 81 MB with only the default book,
 130, 165 and 194 MB as the Shulchan Arukh, Mishneh Torah and Tur load, and 377 MB once
-Arukh HaShulchan (3.5M words) is loaded. Arukh HaShulchan was then taken out of search (it is still read, and in the daily study), and six books were added (Mishnah Berurah and five small ones). That set of twelve has not been measured on Render: locally it holds 232 MB resident, 253 MB peak (357 and 402 MB with the first seven), so expect about 250 and 265 MB there. Read `/api/health` after deploying. Reading pages of two large books afterwards changed
+Arukh HaShulchan (3.5M words) is loaded. Arukh HaShulchan was then taken out of search (it is still read, and in the daily study), and six books were added (Mishnah Berurah and five small ones). That set of twelve, read on Render on 2026-11-30 (commit `1a6ee71`) after a search in each, is **263 MB resident, 282 MB peak**. Reading pages of two large books afterwards changed
 nothing (a page is the only thing decompressed, at about 0.3 s a request). The first search in
 `arukh-hashulchan` took about 65 s while it loaded on 2026-11-29, 14–19 s for the
 mid-size books (it is no longer searchable). The Vercel front end has not been checked.

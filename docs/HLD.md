@@ -17,14 +17,14 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   phrase's first word only).
 - Every result carries a citation in the book's own numbering and a Sefaria
   deep link. A proximity search finds two words within N tokens.
-- Books are grouped (הלכה, מוסר, מחשבת ישראל) and may be split into units
+- Books are grouped (הלכה, מוסר, מחשבת ישראל, חסידות) and may be split into units
   that can be filtered by name.
-- Every book can be **read** a chapter at a time (89 books), with the chapter on
+- Every book can be **read** a chapter at a time (193 books and 53 commentaries), with the chapter on
   either side one step away and the reading continuing into the next unit. Only
   twelve books are also searchable.
 - Eight commentaries on the Mishneh Torah can be shown **under each halacha** of the page being
   read (Maggid Mishneh, Kessef Mishneh, Hasagot HaRa'avad, Lechem Mishneh, Migdal Oz, Mishneh
-  LaMelech, Ohr Sameach, Kiryat Sefer), five commentaries on the Tur under each **siman**, and twenty-five under each **seif of the Shulchan
+  LaMelech, Ohr Sameach, Kiryat Sefer), five commentaries on the Tur under each **siman**, and forty-one under each **seif of the Shulchan
   Arukh**, by part (Mishnah Berurah, Kaf HaChayim, Magen Avraham, Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei
   Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel Avraham, Biur Halacha, Beur HaGra). Each is a book
   of its own too.
@@ -50,14 +50,13 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   search in each of the seven searchable books: 81 MB with only the default book, 130, 165
   and 194 MB as the Shulchan Arukh, Mishneh Torah and Tur load, and **377 MB (412 MB peak)**
   once Arukh HaShulchan, 3.5M words, is loaded: about 49 bytes per word. Arukh HaShulchan was
-  then taken out of search and six books added; that set of twelve holds 232 MB (253 MB peak)
-  locally against 357 (402) for the first seven, so about 250 (265) MB is expected on Render of
-  the 512 MB plan. Re-read `/api/health` after deploying. Reading adds nothing measurable: two reads of
+  then taken out of search and six books added; that set of twelve read **263 MB (282 MB peak)** on
+  Render (commit `1a6ee71`) after a search in each, of the 512 MB plan. Re-read `/api/health` after deploying. Reading adds nothing measurable: two reads of
   large books after loading left it at 377 MB.
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.
 
-**Not built yet:** the remaining commentaries on the Shulchan Arukh (Rabbi Akiva Eiger, Peri Megadim, Chatam Sofer and others), Orot HaKodesh (its text is four levels deep), search across all the books at once, and the Az
+**Not built yet:** the Peri Megadim, Machatzit HaShekel and Nekudot HaKesef (they comment on the Magen Avraham, Turei Zahav and Shakh, not on the seifim), Orot HaKodesh (its text is four levels deep), search across all the books at once, and the Az
 Kavanu link-back.
 
 ## Static view

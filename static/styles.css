@@ -1379,9 +1379,9 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .reader-search-more { margin-top: .6rem; }
 .reader-hit { background: var(--accent-soft); border-radius: var(--radius-sm); }
 
-.reader-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-bottom: .8rem; }
+.reader-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; margin-bottom: .8rem; }
 .reader-group {
-  min-height: 44px; padding: .4rem .5rem; font: 600 .95rem var(--font); color: var(--text-soft);
+  min-height: 44px; padding: .3rem .2rem; font: 600 .85rem var(--font); color: var(--text-soft); line-height: 1.2;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer;
 }
 .reader-group.is-active { color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent); }
