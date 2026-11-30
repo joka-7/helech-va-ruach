@@ -279,16 +279,28 @@ helech-va-ruach/
 │   │   └── zera-kodesh.zip
 │   ├── daily-hebcal.json.gz
 │   ├── duties-of-the-heart.json.gz
+│   ├── gevurot-hashem.json.gz
+│   ├── guide-for-the-perplexed.json.gz
+│   ├── horeb.json.gz
 │   ├── kitzur-shulchan-arukh.json.gz
 │   ├── kuzari.json.gz
+│   ├── lenevukhei-hador.json.gz
 │   ├── mesillat-yesharim.json.gz
+│   ├── midbar-shur.json.gz
 │   ├── mishnah-berurah.json.gz
 │   ├── mishneh-torah.json.gz
 │   ├── nefesh-hachayim.json.gz
+│   ├── netivot-olam.json.gz
+│   ├── olat-reiyah.json.gz
 │   ├── orchot-tzadikim.json.gz
 │   ├── orot.json.gz
+│   ├── sefat-emet.json.gz
+│   ├── sefer-hachinukh.json.gz
+│   ├── sefer-haikkarim.json.gz
 │   ├── shemirat-halashon.json.gz
+│   ├── shemonah-kevatzim.json.gz
 │   ├── shulchan-arukh.json.gz
+│   ├── tanya.json.gz
 │   └── tur.json.gz
 ├── docs/
 │   ├── HLD.md
