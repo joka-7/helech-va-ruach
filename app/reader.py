@@ -1,0 +1,78 @@
+"""Shaping one page of a book for reading: its text, its citation and where to go next.
+
+``app.read_store`` fetches the page; this adds what a reader needs around it. Pure
+functions, so they are tested without an archive.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from .hebrew import he_number
+from .read_store import BookInfo, Page, UnitInfo
+
+SEFARIA = "https://www.sefaria.org/"
+
+
+def neighbour(book: BookInfo, unit_index: int, page: int, step: int) -> dict[str, Any] | None:
+    """The page before (``step`` -1) or after (+1), crossing into the next unit.
+
+    Returns:
+        ``{"unit": Hebrew name, "page": number}``, or ``None`` at either end of the book.
+    """
+    pages = book.units[unit_index].pages
+    position = pages.index(page) + step
+    if 0 <= position < len(pages):
+        return {"unit": book.units[unit_index].he, "page": pages[position]}
+    other = unit_index + step
+    while 0 <= other < len(book.units):
+        if book.units[other].pages:
+            target = book.units[other]
+            return {"unit": target.he, "page": target.pages[-1 if step < 0 else 0]}
+        other += step
+    return None
+
+
+def page_range(unit: UnitInfo, page: int, sections: Page) -> tuple[int, int]:
+    """The numbers a page starts and ends at: its chapter, or its block's first and last section."""
+    if unit.page_kind == "chapter":
+        return page, page
+    return sections.sections[0][0][0], sections.sections[-1][0][0]
+
+
+def section_label(unit: UnitInfo, ref: tuple[int, ...]) -> str:
+    """How a section is numbered inside its page: its own number, as Hebrew numerals."""
+    return he_number(ref[0] if unit.page_kind == "block" else ref[1])
+
+
+def page_json(book: BookInfo, unit_index: int, page: int, content: Page) -> dict[str, Any]:
+    """The API's answer for one page.
+
+    Args:
+        book: The book the page is in.
+        unit_index: Which unit of the book.
+        page: The page number.
+        content: The page's text, from the read store.
+    """
+    unit = book.units[unit_index]
+    first, last = page_range(unit, page, content)
+    span_he = he_number(first) if first == last else f"{he_number(first)}–{he_number(last)}"
+    span_en = str(first) if first == last else f"{first}–{last}"
+    slug = unit.sefaria_title.replace(" ", "_")
+    return {
+        "book": {"id": book.id, "he": book.he, "en": book.en, "group": book.group},
+        "unit": {"he": unit.he, "en": unit.en},
+        "page": page,
+        "citation": f"{unit.he} {span_he}",
+        "citationEn": f"{unit.en} {span_en}",
+        "sefariaUrl": f"{SEFARIA}{slug}.{first}",
+        "sections": [
+            {"ref": list(ref), "label": section_label(unit, ref), "text": text}
+            for ref, text in content.sections
+        ],
+        "prev": neighbour(book, unit_index, page, -1),
+        "next": neighbour(book, unit_index, page, 1),
+        "license": unit.license or book.license,
+        "textSource": book.text_source,
+        "source": book.source,
+    }

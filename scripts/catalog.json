@@ -1,0 +1,1545 @@
+[
+ {
+  "id": "kitzur-shulchan-arukh",
+  "he": "קיצור שולחן ערוך",
+  "en": "Kitzur Shulchan Arukh",
+  "group": "halakha",
+  "searchable": true,
+  "textSource": "Torat Emet",
+  "license": "Public Domain",
+  "licensePreference": [
+   "Public Domain"
+  ],
+  "texts": [
+   "Kitzur Shulchan Arukh"
+  ]
+ },
+ {
+  "id": "shulchan-arukh",
+  "he": "שולחן ערוך",
+  "en": "Shulchan Arukh",
+  "group": "halakha",
+  "searchable": true,
+  "textSource": "Lemberg editions and Torat Emet",
+  "license": "Public Domain",
+  "licensePreference": [
+   "Public Domain",
+   "unknown"
+  ],
+  "texts": [
+   "Shulchan Arukh, Introduction",
+   "Shulchan Arukh, Orach Chayim",
+   "Shulchan Arukh, Yoreh De'ah",
+   "Shulchan Arukh, Even HaEzer",
+   "Shulchan Arukh, Choshen Mishpat"
+  ],
+  "work": [
+   "שולחן ערוך",
+   "Shulchan Arukh"
+  ]
+ },
+ {
+  "id": "mishneh-torah",
+  "he": "משנה תורה",
+  "en": "Mishneh Torah",
+  "group": "halakha",
+  "searchable": true,
+  "textSource": "Torat Emet and Wikisource",
+  "license": "Public Domain",
+  "licensePreference": [
+   "Public Domain",
+   "CC-BY-SA",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Mishneh Torah"
+  ],
+  "skipCategories": [
+   "Commentary"
+  ]
+ },
+ {
+  "id": "tur",
+  "he": "טור",
+  "en": "Tur",
+  "group": "halakha",
+  "searchable": true,
+  "textSource": "Vilna 1923 and Warsaw 1861",
+  "license": "Public Domain",
+  "licensePreference": [
+   "Public Domain"
+  ],
+  "texts": [
+   "Tur"
+  ],
+  "versions": {
+   "Tur": [
+    "Orach Chaim, Vilna, 1923",
+    "Yoreh Deah, Vilna, 1923",
+    "Even HaEzer, Vilna, 1923",
+    "Choshen Mishpat, Vilna, 1923",
+    "Warsaw 1861"
+   ]
+  }
+ },
+ {
+  "id": "arukh-hashulchan",
+  "he": "ערוך השולחן",
+  "en": "Arukh HaShulchan",
+  "group": "halakha",
+  "searchable": true,
+  "textSource": "Vilna 1923-29 and Wikisource",
+  "license": "Public Domain",
+  "licensePreference": [
+   "Public Domain",
+   "CC-BY-SA"
+  ],
+  "texts": [
+   "Arukh HaShulchan"
+  ],
+  "versions": {
+   "Arukh HaShulchan": [
+    "Aruch HaShulchan, Vilna 1923-29",
+    "Aruch HaShulchan, Choshen Mishpat. Vilna 1923-29",
+    "Arukh HaShulchan, Orach Chayim -- Wikisource"
+   ]
+  }
+ },
+ {
+  "id": "mishnah-berurah",
+  "he": "משנה ברורה",
+  "en": "Mishnah Berurah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Mishnah Berurah"
+  ],
+  "versions": {
+   "Mishnah Berurah": [
+    "On Your Way",
+    "eu5 text",
+    "Wikitext"
+   ]
+  }
+ },
+ {
+  "id": "chayei-adam",
+  "he": "חיי אדם",
+  "en": "Chayei Adam",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Chayyei Adam"
+  ],
+  "versions": {
+   "Chayyei Adam": [
+    "Chayei Adam, Vilna, 1844"
+   ]
+  }
+ },
+ {
+  "id": "chokhmat-adam",
+  "he": "חכמת אדם",
+  "en": "Chokhmat Adam",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Chokhmat Adam"
+  ]
+ },
+ {
+  "id": "chafetz-chaim",
+  "he": "חפץ חיים",
+  "en": "Chafetz Chaim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Chafetz Chaim"
+  ]
+ },
+ {
+  "id": "sefer-hamitzvot",
+  "he": "ספר המצוות",
+  "en": "Sefer HaMitzvot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaMitzvot"
+  ]
+ },
+ {
+  "id": "sefer-hachinukh",
+  "he": "ספר החינוך",
+  "en": "Sefer HaChinukh",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaChinukh"
+  ]
+ },
+ {
+  "id": "mesillat-yesharim",
+  "he": "מסילת ישרים",
+  "en": "Mesillat Yesharim",
+  "group": "mussar",
+  "searchable": true,
+  "textSource": "Sefaria's Hebrew edition",
+  "license": "Public Domain",
+  "licensePreference": [
+   "Public Domain"
+  ],
+  "texts": [
+   "Mesillat Yesharim"
+  ]
+ },
+ {
+  "id": "ahavat-david",
+  "he": "אהבת דוד",
+  "en": "Ahavat David",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ahavat David"
+  ]
+ },
+ {
+  "id": "ahavat-yisrael",
+  "he": "אהבת ישראל",
+  "en": "Ahavat Yisrael",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ahavat Yisrael"
+  ]
+ },
+ {
+  "id": "bechinat-olam",
+  "he": "בחינת עולם",
+  "en": "Bechinat Olam",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Bechinat Olam"
+  ]
+ },
+ {
+  "id": "cheshbon-hanefesh",
+  "he": "חשבון הנפש",
+  "en": "Cheshbon HaNefesh",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Cheshbon HaNefesh"
+  ]
+ },
+ {
+  "id": "davar-beitto",
+  "he": "דבר בעתו",
+  "en": "Davar BeItto",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Davar BeItto"
+  ]
+ },
+ {
+  "id": "iggeret-hagra",
+  "he": "אגרת הגר\"א",
+  "en": "Iggeret HaGra",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Iggeret HaGra"
+  ]
+ },
+ {
+  "id": "iggeret-haramban",
+  "he": "אגרת הרמב\"ן",
+  "en": "Iggeret HaRamban",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Iggeret HaRamban"
+  ]
+ },
+ {
+  "id": "kad-hakemach",
+  "he": "כד הקמח",
+  "en": "Kad HaKemach",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kad HaKemach"
+  ]
+ },
+ {
+  "id": "kav-hayashar",
+  "he": "קב הישר",
+  "en": "Kav HaYashar",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kav HaYashar"
+  ]
+ },
+ {
+  "id": "kuntres-chovat-hashemirah",
+  "he": "קונטרס חובת השמירה",
+  "en": "Kuntres Chovat HaShemirah",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kuntres Chovat HaShemirah"
+  ]
+ },
+ {
+  "id": "kuntres-sefat-tamim",
+  "he": "קונטרס שפת תמים",
+  "en": "Kuntres Sefat Tamim",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kuntres Sefat Tamim"
+  ]
+ },
+ {
+  "id": "letter-from-ramban-to-his-son",
+  "he": "אגרת הרמב\"ן לבנו",
+  "en": "Letter from Ramban to his Son",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Letter from Ramban to his Son"
+  ]
+ },
+ {
+  "id": "ma-alot-hamiddot",
+  "he": "מעלות המדות",
+  "en": "Ma'alot HaMiddot",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ma'alot HaMiddot"
+  ]
+ },
+ {
+  "id": "ma-amar-torat-habayit",
+  "he": "מאמר תורת הבית",
+  "en": "Ma'amar Torat HaBayit",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ma'amar Torat HaBayit"
+  ]
+ },
+ {
+  "id": "ma-amar-tzipita-leyeshuah",
+  "he": "מאמר צפית לישועה",
+  "en": "Ma'amar Tzipita LeYeshuah",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ma'amar Tzipita LeYeshuah"
+  ]
+ },
+ {
+  "id": "menorat-hamaor",
+  "he": "מנורת המאור",
+  "en": "Menorat HaMaor",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Menorat HaMaor"
+  ]
+ },
+ {
+  "id": "mivchar-hapeninim",
+  "he": "מבחר הפנינים",
+  "en": "Mivchar HaPeninim",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Mivchar HaPeninim"
+  ]
+ },
+ {
+  "id": "ohr-yisrael",
+  "he": "אור ישראל",
+  "en": "Ohr Yisrael",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ohr Yisrael"
+  ]
+ },
+ {
+  "id": "orchot-chaim-l-harosh",
+  "he": "אורחות חיים להרא\"ש",
+  "en": "Orchot Chaim L'HaRosh",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Orchot Chaim L'HaRosh"
+  ]
+ },
+ {
+  "id": "orchot-tzadikim",
+  "he": "אורחות צדיקים",
+  "en": "Orchot Tzadikim",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Orchot Tzadikim"
+  ]
+ },
+ {
+  "id": "pele-yoetz",
+  "he": "פלא יועץ",
+  "en": "Pele Yoetz",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Pele Yoetz"
+  ]
+ },
+ {
+  "id": "sefer-hachaim",
+  "he": "ספר החיים",
+  "en": "Sefer HaChaim",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaChaim"
+  ]
+ },
+ {
+  "id": "sefer-hayashar",
+  "he": "ספר הישר",
+  "en": "Sefer HaYashar",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaYashar"
+  ]
+ },
+ {
+  "id": "sefer-hayirah",
+  "he": "ספר היראה",
+  "en": "Sefer HaYirah",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaYirah"
+  ]
+ },
+ {
+  "id": "sha-ar-hagemul-of-the-ramban",
+  "he": "שער הגמול - רמב''ן",
+  "en": "Sha'ar HaGemul of the Ramban",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sha'ar HaGemul of the Ramban"
+  ]
+ },
+ {
+  "id": "sha-arei-teshuvah",
+  "he": "שערי תשובה",
+  "en": "Sha'arei Teshuvah",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sha'arei Teshuvah"
+  ]
+ },
+ {
+  "id": "shekel-hakodesh",
+  "he": "שקל הקדש",
+  "en": "Shekel HaKodesh",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shekel HaKodesh"
+  ]
+ },
+ {
+  "id": "shemirat-halashon",
+  "he": "שמירת הלשון",
+  "en": "Shemirat HaLashon",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shemirat HaLashon"
+  ]
+ },
+ {
+  "id": "shenei-luchot-haberit",
+  "he": "שני לוחות הברית",
+  "en": "Shenei Luchot HaBerit",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shenei Luchot HaBerit"
+  ]
+ },
+ {
+  "id": "shevet-musar",
+  "he": "שבט מוסר",
+  "en": "Shevet Musar",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shevet Musar"
+  ]
+ },
+ {
+  "id": "the-improvement-of-the-moral-qualities",
+  "he": "תקון מדות הנפש",
+  "en": "The Improvement of the Moral Qualities",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "The Improvement of the Moral Qualities"
+  ]
+ },
+ {
+  "id": "tomer-devorah",
+  "he": "תומר דבורה",
+  "en": "Tomer Devorah",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tomer Devorah"
+  ]
+ },
+ {
+  "id": "ya-arot-devash-i",
+  "he": "יערות דבש חלק א",
+  "en": "Ya'arot Devash I",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ya'arot Devash I"
+  ]
+ },
+ {
+  "id": "ya-arot-devash-ii",
+  "he": "יערות דבש חלק ב",
+  "en": "Ya'arot Devash II",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ya'arot Devash II"
+  ]
+ },
+ {
+  "id": "yesod-hateshuvah",
+  "he": "יסוד התשובה",
+  "en": "Yesod HaTeshuvah",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Yesod HaTeshuvah"
+  ]
+ },
+ {
+  "id": "yesod-hayirah",
+  "he": "יסוד היראה",
+  "en": "Yesod HaYirah",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Yesod HaYirah"
+  ]
+ },
+ {
+  "id": "yesod-veshoresh-haavodah",
+  "he": "יסוד ושורש העבודה",
+  "en": "Yesod VeShoresh HaAvodah",
+  "group": "mussar",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Yesod VeShoresh HaAvodah"
+  ]
+ },
+ {
+  "id": "kuzari",
+  "he": "הכוזרי",
+  "en": "Kuzari",
+  "group": "machshava",
+  "searchable": true,
+  "textSource": "Sefaria's Hebrew edition",
+  "license": "CC-BY-SA",
+  "licensePreference": [
+   "CC-BY-SA"
+  ],
+  "texts": [
+   "Kuzari"
+  ]
+ },
+ {
+  "id": "akeidat-yitzchak",
+  "he": "עקידת יצחק",
+  "en": "Akeidat Yitzchak",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Akeidat Yitzchak"
+  ]
+ },
+ {
+  "id": "be-er-hagolah",
+  "he": "באר הגולה",
+  "en": "Be'er HaGolah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Be'er HaGolah"
+  ]
+ },
+ {
+  "id": "beit-elohim",
+  "he": "בית אלהים",
+  "en": "Beit Elohim",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Beit Elohim"
+  ]
+ },
+ {
+  "id": "derashat-shabbat-hagadol",
+  "he": "דרשת שבת הגדול",
+  "en": "Derashat Shabbat HaGadol",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Derashat Shabbat HaGadol"
+  ]
+ },
+ {
+  "id": "derashot-haran",
+  "he": "דרשות הר\"ן",
+  "en": "Derashot HaRan",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Derashot HaRan"
+  ]
+ },
+ {
+  "id": "derekh-hashem",
+  "he": "דרך ה'",
+  "en": "Derekh Hashem",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Derekh Hashem"
+  ]
+ },
+ {
+  "id": "derush-chiddushei-halevanah",
+  "he": "דרוש חדושי הלבנה",
+  "en": "Derush Chiddushei HaLevanah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Derush Chiddushei HaLevanah"
+  ]
+ },
+ {
+  "id": "derush-al-hatorah",
+  "he": "דרוש על התורה",
+  "en": "Derush al HaTorah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Derush al HaTorah"
+  ]
+ },
+ {
+  "id": "drashot-maharal",
+  "he": "דרשות מהר''ל",
+  "en": "Drashot Maharal",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Drashot Maharal"
+  ]
+ },
+ {
+  "id": "duties-of-the-heart",
+  "he": "חובות הלבבות",
+  "en": "Duties of the Heart",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Duties of the Heart"
+  ]
+ },
+ {
+  "id": "eight-chapters",
+  "he": "שמונה פרקים",
+  "en": "Eight Chapters",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Eight Chapters"
+  ]
+ },
+ {
+  "id": "essay-on-fundamentals",
+  "he": "מאמר העיקרים",
+  "en": "Essay on Fundamentals",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Essay on Fundamentals"
+  ]
+ },
+ {
+  "id": "gevurot-hashem",
+  "he": "גבורות השם",
+  "en": "Gevurot Hashem",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Gevurot Hashem"
+  ]
+ },
+ {
+  "id": "guide-for-the-perplexed",
+  "he": "מורה נבוכים",
+  "en": "Guide for the Perplexed",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Guide for the Perplexed"
+  ]
+ },
+ {
+  "id": "haemunot-vehadeot",
+  "he": "האמונות והדעות",
+  "en": "HaEmunot veHaDeot",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "HaEmunot veHaDeot"
+  ]
+ },
+ {
+  "id": "horeb",
+  "he": "חורב",
+  "en": "Horeb",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Horeb"
+  ]
+ },
+ {
+  "id": "imrei-binah",
+  "he": "אמרי בינה",
+  "en": "Imrei Binah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Imrei Binah"
+  ]
+ },
+ {
+  "id": "kol-hator",
+  "he": "קול התור",
+  "en": "Kol HaTor",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kol HaTor"
+  ]
+ },
+ {
+  "id": "letter-to-the-ten-lost-tribes-of-israel",
+  "he": "אגרת אל עשרת השבטים",
+  "en": "Letter to the Ten Lost Tribes of Israel",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Letter to the Ten Lost Tribes of Israel"
+  ]
+ },
+ {
+  "id": "ma-amar-al-yishmael",
+  "he": "מאמר על ישמעאל",
+  "en": "Ma'amar al Yishmael",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ma'amar al Yishmael"
+  ]
+ },
+ {
+  "id": "matteh-dan",
+  "he": "מטה דן",
+  "en": "Matteh Dan",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Matteh Dan"
+  ]
+ },
+ {
+  "id": "midrash-haittamari",
+  "he": "מדרש האתמרי",
+  "en": "Midrash HaIttamari",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Midrash HaIttamari"
+  ]
+ },
+ {
+  "id": "minchat-kenaot",
+  "he": "מנחת קנאות",
+  "en": "Minchat Kenaot",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Minchat Kenaot"
+  ]
+ },
+ {
+  "id": "nefesh-hachayim",
+  "he": "נפש החיים",
+  "en": "Nefesh HaChayim",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Nefesh HaChayim"
+  ]
+ },
+ {
+  "id": "ner-mitzvah",
+  "he": "נר מצוה",
+  "en": "Ner Mitzvah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ner Mitzvah"
+  ]
+ },
+ {
+  "id": "netivot-olam",
+  "he": "נתיבות עולם",
+  "en": "Netivot Olam",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Netivot Olam"
+  ]
+ },
+ {
+  "id": "netzach-yisrael",
+  "he": "נצח ישראל",
+  "en": "Netzach Yisrael",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Netzach Yisrael"
+  ]
+ },
+ {
+  "id": "nineteen-letters",
+  "he": "אגרות צפון",
+  "en": "Nineteen Letters",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Nineteen Letters"
+  ]
+ },
+ {
+  "id": "ohr-hashem",
+  "he": "אור ה'",
+  "en": "Ohr Hashem",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ohr Hashem"
+  ]
+ },
+ {
+  "id": "parashat-derakhim",
+  "he": "פרשת דרכים",
+  "en": "Parashat Derakhim",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Parashat Derakhim"
+  ]
+ },
+ {
+  "id": "sefer-hahiggayon",
+  "he": "ספר ההגיון",
+  "en": "Sefer HaHiggayon",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaHiggayon"
+  ]
+ },
+ {
+  "id": "sefer-haikkarim",
+  "he": "ספר העקרים",
+  "en": "Sefer HaIkkarim",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaIkkarim"
+  ]
+ },
+ {
+  "id": "sefer-hamelitzah",
+  "he": "ספר המליצה",
+  "en": "Sefer HaMelitzah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaMelitzah"
+  ]
+ },
+ {
+  "id": "the-third-beit-hamikdash",
+  "he": "צורת בית המקדש",
+  "en": "The Third Beit HaMikdash",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "The Third Beit HaMikdash"
+  ]
+ },
+ {
+  "id": "the-wars-of-the-lord",
+  "he": "מלחמות השם",
+  "en": "The Wars of the Lord",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "The Wars of the Lord"
+  ]
+ },
+ {
+  "id": "tiferet-yisrael",
+  "he": "תפארת ישראל",
+  "en": "Tiferet Yisrael",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tiferet Yisrael"
+  ]
+ },
+ {
+  "id": "torat-haolah",
+  "he": "תורת העולה",
+  "en": "Torat HaOlah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Torat HaOlah"
+  ]
+ },
+ {
+  "id": "treatise-on-logic",
+  "he": "מילות הגיון",
+  "en": "Treatise on Logic",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Treatise on Logic"
+  ]
+ },
+ {
+  "id": "yesod-mora-vesod-hatorah",
+  "he": "יסוד מורא וסוד תורה",
+  "en": "Yesod Mora VeSod HaTorah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Yesod Mora VeSod HaTorah"
+  ]
+ }
+]

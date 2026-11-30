@@ -16,11 +16,11 @@ bundled locally so the running app never touches the network for search.
 
 ## Status
 
-Search over seven books: five of הלכה, and one each of מוסר and מחשבת ישראל.
-The section reader, the commentaries beside a section, the study-cycle
-calendar and more mussar and thought books are planned and **not built yet**.
+**Reading:** 89 books (11 of הלכה, 38 of מוסר, 40 of מחשבת ישראל), read a chapter at a
+time. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** seven
+of the books (below). Commentaries beside a section are planned and **not built yet**.
 
-| Group | Book (id) | Cited as | License | Words |
+| Group | Searchable book (id) | Cited as | License | Words |
 | --- | --- | --- | --- | --- |
 | הלכה | Kitzur Shulchan Arukh (`kitzur-shulchan-arukh`) | `קיצור שלחן ערוך ה:י` (siman:seif) | Public Domain | 164,986 |
 | הלכה | Shulchan Arukh (`shulchan-arukh`), 4 parts and an introduction | `שולחן ערוך, אורח חיים ד:א` | Public Domain; the introduction is `unknown` | 724,818 |
@@ -31,7 +31,8 @@ calendar and more mussar and thought books are planned and **not built yet**.
 | מחשבת ישראל | Kuzari (`kuzari`) | `הכוזרי א:ג` (maamar:section) | CC-BY-SA (credit required, share-alike) | 47,703 |
 
 The texts come from [Sefaria's public export](https://github.com/Sefaria/Sefaria-Export).
-Licenses are Sefaria's own version records. A book whose parts come from
+The other 82 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
+them. Licenses are Sefaria's own version records. A book whose parts come from
 versions under different licenses lists the others (`otherLicenses` in
 `/api/books`), and the footer credits them with the selected book. Parts
 recorded as `unknown` are included on purpose, credited as such.
@@ -55,20 +56,54 @@ ruff check . && mypy app && pytest --cov=app --cov-fail-under=95
 
 ## How a book is packaged
 
-`scripts/build_dataset.py` is a **build-time** tool. For one book it fetches a
-Hebrew version from Sefaria's export, checks the version's license against the
-book's allowed list (and stops if it is not on it), strips Sefaria's markup and
-footnotes, and writes `data/<book>.json.gz`.
+`scripts/catalog.json` lists every book (id, names, group, which Sefaria texts it is
+made of, which licenses are allowed). `scripts/build_dataset.py` is a **build-time**
+tool: for a book it fetches Hebrew versions from Sefaria's export, checks each
+version's license against the book's allowed list (and stops if it is not on it),
+strips Sefaria's markup and footnotes, and writes two things:
+
+- `data/read/<book>.zip`, for **reading**: a header and one small member per page
+  (a chapter, or a block of fifty sections for an introduction). The server opens a
+  page without loading the book, so reading costs almost no memory.
+- `data/<book>.json.gz`, for **search**, only for books the catalog marks
+  `searchable`. These are read whole, indexed and held in memory (see "Memory").
 
 ```bash
-python scripts/build_dataset.py --book kuzari
+python scripts/build_dataset.py --book kuzari tur        # from Sefaria
+python scripts/build_dataset.py --book all               # every book in the catalog
+python scripts/build_dataset.py --archive-from-dataset --book kuzari   # from data/kuzari.json.gz, no network
 ```
 
 A text with named parts is split into one **unit** per leaf of its schema tree:
-Mesillat Yesharim becomes "מסילת ישרים, הקדמה" and "מסילת ישרים", each with its
-own Sefaria title and citation scheme (`section`, `chapter` or
-`chapter-segment`, by how deep the numbering is). The datasets are read and
-indexed on first use, then held in memory. See [`docs/LLD.md`](docs/LLD.md).
+Mesillat Yesharim becomes "מסילת ישרים, הקדמה" and "מסילת ישרים", each with its own
+Sefaria title and citation scheme (`section`, `chapter` or `chapter-segment`, by how
+deep the numbering is). A book is a list of texts or a whole category (Mishneh Torah is
+88 texts); a text with several versions gets the one with the best license, or the exact
+versions the catalog lists, in priority order, when no one version covers all of it (the
+Tur and Arukh HaShulchan). See [`docs/LLD.md`](docs/LLD.md).
+
+## Daily study
+
+The **Daily study** tab shows what a worldwide cycle reaches on a date and opens it in the
+reader. The cycles are those of [`@hebcal/learning`](https://github.com/hebcal/hebcal-learning)
+for books held here: Daily Rambam (one chapter, and three), Kitzur Shulchan Arukh,
+Arukh HaShulchan, Shemirat HaLashon, Chafetz Chaim, Sefer HaMitzvot, and Dirshu's Daf
+Halacha (Mishnah Berurah). `scripts/build_daily.mjs` exports them for 2025–2031 into
+`data/daily-hebcal.json.gz` (`npm install --no-save @hebcal/learning`, then
+`node scripts/build_daily.mjs`); `app/daily.py` maps each reading onto a book, unit and
+page. A test maps every day of every cycle and fails on one it cannot map.
+
+Known gaps, which show in the app rather than hiding:
+
+- A reading whose page is not in the edition held here is listed as unavailable with a link
+  to Sefaria. This is 313 of the 660 Yoreh De'ah days of Arukh HaShulchan (the Vilna text
+  here lacks many simanim), and 2 days of Daily Rambam.
+- Dirshu's cycle ends on 2027-08-31 in the library; its Mishnah Berurah here has simanim
+  187–697 only, so earlier readings fall outside it.
+- The Kitzur's extra weeks in March 2027 and March 2030 give only paragraph numbers, with
+  no siman, so they are shown as notes. Fourteen Kitzur days (over 2025–2031) have a typo in the library's end of
+  the reading (`1234:3` for `124:3`), and show the start.
+- A part of Sefer HaMitzvot's cycle that is not a mitzvah (the text of a prayer) is a note.
 
 ## Matching
 
@@ -88,14 +123,20 @@ text. `GET /api/proximity` finds two words within N tokens of each other.
 ```http
 GET  /api/health                         -- status, loaded books, commit, and the process's memory (residentMb, peakMb) on Linux
 GET  /api/books                          -- enabled books, their group, license and source
-GET  /api/units?book=kuzari              -- a book's units, for the filter picker
+GET  /api/units?book=kuzari              -- a searchable book's units, for the filter picker
+GET  /api/library                        -- every readable book, its group, license, and whether it is searchable
+GET  /api/read/units?book=tur            -- a readable book's units and the pages each has
+GET  /api/read?book=tur&unit=...&page=4  -- one chapter, with its citation, Sefaria link and the pages either side
+GET  /api/daily/cycles                   -- the daily-study cycles and the dates each has readings for
+GET  /api/daily?cycle=rambam-1&date=2026-11-30   -- what a cycle reaches that day, as pages the reader can open
 GET  /api/search?q=שבת,ברכה&book=kitzur-shulchan-arukh&unit=...&before=5&after=5&limit=50&offset=0
 GET  /api/proximity?a=שבת&b=מלאכה&within=6&book=...
 POST /api/analyze/prompt                 -- the AI prompt, for the browser to send with the visitor's own key
 ```
 
 Errors come back as `{"error": "…", "code": "…"}` (`empty`, `too_many`,
-`invalid_query`, `unknown_book`).
+`invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`,
+`no_reading`, `invalid_date`).
 
 ## AI connections (optional)
 
@@ -120,11 +161,11 @@ runs at <https://helech-va-ruach.onrender.com>.
 Checked against that deployment on 2026-11-29: `/api/health` and `/api/books`
 list all seven books, and a search in each book loaded it without the service
 restarting (the first search in `arukh-hashulchan` took about 65 s while it
-loaded, 14–19 s for the mid-size books). Resident memory on Render has **not**
-been read: locally, with all seven books loaded, it was 318 MB (379 MB peak
-while Arukh HaShulchan loads) under Python 3.13, and Render pins 3.12.7. Read
-Render's Metrics → Memory for the real figure. The Vercel front end has not been
-checked.
+loaded, 14–19 s for the mid-size books). `/api/health` reports the process's
+memory; read on Render after a search in every book it was **349 MB resident,
+385 MB peak** (71 MB with only the default book), against the 512 MB limit. A
+local run under Python 3.13 gave 318 and 379 MB. The Vercel front end has not
+been checked.
 
 The first link of every one of the 113 units was checked against Sefaria's API
 on the same day and each resolved to Hebrew text. Deeper references use the same
@@ -144,6 +185,7 @@ helech-va-ruach/
 ├── data/
 ├── docs/
 ├── frontend/
+├── node_modules/
 ├── scripts/
 ├── static/
 ├── tests/

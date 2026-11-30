@@ -19,6 +19,13 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   deep link. A proximity search finds two words within N tokens.
 - Books are grouped (הלכה, מוסר, מחשבת ישראל) and may be split into units
   that can be filtered by name.
+- Every book can be **read** a chapter at a time (89 books), with the chapter on
+  either side one step away and the reading continuing into the next unit. Only
+  seven books are also searchable.
+- A **daily-study** view maps eight worldwide cycles (Daily Rambam, Kitzur
+  Shulchan Arukh, Arukh HaShulchan, Shemirat HaLashon, Chafetz Chaim, Sefer
+  HaMitzvot, Dirshu's Mishnah Berurah) onto those books for 2025–2031; a page the
+  edition lacks is listed with a link to Sefaria.
 - Optional: ask a language model what connects the results the visitor
   ticked, using the visitor's own key, from the browser.
 
@@ -29,17 +36,17 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
 - *Memory-bounded.* The deploy target is a 512 MB Render plan. A book is loaded
   on first use and then stays in memory, so `ENABLED_BOOKS` is the memory
   switch. The service runs on Render (<https://helech-va-ruach.onrender.com>);
-  all seven books load there without a restart, but its resident memory has not
-  been read. Measured on a local server (Python 3.13, **not** Render's 3.12.7), after
-  one search in each book: 69 MB at boot with the default book, 183 MB with the
-  six smaller books, 318 MB with all seven (peak 379 MB while Arukh HaShulchan,
-  about 3.2M words, loads). That leaves about 130 MB of the 512 MB plan before
-  commentaries or more books; re-measure on Render before adding to it.
+  `/api/health` reports its memory. Read there on 2026-11-29 after one search in
+  each book: 71 MB with only the default book, 120, 155 and 185 MB as the
+  Shulchan Arukh, Mishneh Torah and Tur load, and 349 MB (385 MB peak) once
+  Arukh HaShulchan, about 3.2M words, is loaded. That is about 49 bytes per word
+  on Render (44 locally, under Python 3.13) and leaves roughly 130 MB of the
+  512 MB plan at peak.
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.
 
-**Not built yet:** a section reader, commentaries beside a section, a
-study-cycle calendar, more mussar and thought books, and the Az Kavanu link-back.
+**Not built yet:** commentaries beside a section, search over more books, and the Az
+Kavanu link-back.
 
 ## Static view
 
@@ -53,21 +60,30 @@ flowchart LR
         MAIN["main.py — HTTP boundary"]
         BOOKS["books.py — registry, lazy loading"]
         CORPUS["corpus.py — units, word index"]
+        READ["read_store.py, reader.py — one page at a time"]
+        DAILY["daily.py — daily-study cycles"]
         SEARCH["search.py — matching, KWIC"]
         HEB["hebrew.py — normalization"]
         CITE["citation.py — refs and citations"]
         PROMPT["ai.py — prompt builder"]
     end
     DATA[("data/*.json.gz")]
+    ARCH[("data/read/*.zip")]
+    CYCLES[("data/daily-hebcal.json.gz")]
     SEFARIA[("Sefaria export")]
     UI -->|same origin /api| MAIN
     MAIN --> BOOKS --> CORPUS
     MAIN --> SEARCH --> CORPUS
     MAIN --> PROMPT
+    MAIN --> READ
+    MAIN --> DAILY --> READ
     CORPUS --> HEB
     CORPUS --> CITE
     BOOKS -->|read once, on first use| DATA
+    READ -->|one page per request| ARCH
+    DAILY --> CYCLES
     SEFARIA -.->|scripts/build_dataset.py, build time only| DATA
+    SEFARIA -.-> ARCH
     AI -.->|visitor's own key, from the browser| VENDOR[("AI vendor")]
 ```
 

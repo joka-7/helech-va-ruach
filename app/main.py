@@ -15,6 +15,7 @@ from __future__ import annotations
 import os
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
@@ -27,7 +28,15 @@ from pydantic import BaseModel, ConfigDict, Field
 from . import ai
 from .books import DEFAULT_BOOK, GROUPS, BookLibrary, UnknownBookError
 from .corpus import Corpus
+from .daily import DailyStudy, NoReadingError, Portion, UnknownCycleError
 from .process_memory import current_memory
+from .read_store import (
+    PageNotFoundError,
+    ReadStore,
+    UnitNotFoundError,
+    UnknownReadBookError,
+)
+from .reader import page_json
 from .search import (
     DEFAULT_CONTEXT,
     DEFAULT_LIMIT,
@@ -40,6 +49,7 @@ from .search import (
 )
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 # A term separator, same convention as פסוק לשם: comma (Latin or Arabic) or
 # semicolon separates independent OR-searched terms.
@@ -50,6 +60,8 @@ MAX_QUERIES = 5
 # Built at import, so a bad ENABLED_BOOKS or a missing data file stops the
 # server at startup rather than failing a visitor's request.
 library = BookLibrary.from_environ(os.environ)
+read_store = ReadStore(DATA_DIR / "read")
+daily_study = DailyStudy(read_store)
 
 
 @asynccontextmanager
@@ -232,6 +244,144 @@ def units_endpoint(
             }
             for t in corpus.units
         ]
+    }
+
+
+def group_json(group: str) -> dict[str, str]:
+    he, en = GROUPS[group]
+    return {"id": group, "he": he, "en": en}
+
+
+@app.get("/api/library")
+def library_endpoint() -> dict[str, Any]:
+    """Every readable book, in catalog order, and whether it can also be searched."""
+    searchable = {book.id for book in library.books()}
+    return {
+        "books": [
+            {
+                "id": book.id,
+                "he": book.he,
+                "en": book.en,
+                "group": group_json(book.group),
+                "units": len(book.units),
+                "license": book.license,
+                "otherLicenses": list(book.other_licenses),
+                "textSource": book.text_source,
+                "source": book.source,
+                "searchable": book.id in searchable,
+            }
+            for book in read_store.books()
+        ]
+    }
+
+
+@app.get("/api/read/units")
+def read_units_endpoint(
+    book: str = Query(..., description="Book id; see /api/library"),
+) -> dict[str, Any]:
+    """A readable book's units and the pages each has, for the reader's pickers."""
+    try:
+        info = read_store.book(book)
+    except UnknownReadBookError:
+        raise HTTPException(
+            status_code=400, detail=error("unknown_book", "הספר המבוקש אינו קיים")
+        ) from None
+    return {
+        "units": [
+            {
+                "he": unit.he,
+                "en": unit.en,
+                "workHe": unit.work_he,
+                "workEn": unit.work_en,
+                "pageKind": unit.page_kind,
+                "pages": list(unit.pages),
+            }
+            for unit in info.units
+        ]
+    }
+
+
+@app.get("/api/read")
+def read_endpoint(
+    book: str = Query(..., description="Book id; see /api/library"),
+    unit: str = Query(..., description="The unit, by Hebrew name; see /api/read/units"),
+    page: int = Query(..., ge=1, le=65535, description="Chapter, or block of an introduction"),
+) -> dict[str, Any]:
+    """One page of a book, with its citation and the pages on either side."""
+    try:
+        index = read_store.unit_index(book, unit)
+        content = read_store.page(book, index, page)
+    except UnknownReadBookError:
+        raise HTTPException(
+            status_code=400, detail=error("unknown_book", "הספר המבוקש אינו קיים")
+        ) from None
+    except UnitNotFoundError:
+        raise HTTPException(
+            status_code=400, detail=error("unknown_unit", "החלק המבוקש אינו קיים")
+        ) from None
+    except PageNotFoundError:
+        raise HTTPException(
+            status_code=400, detail=error("page_not_found", "אין טקסט בפרק המבוקש")
+        ) from None
+    return page_json(read_store.book(book), index, page, content)
+
+
+def portion_json(portion: Portion) -> dict[str, Any]:
+    return {
+        "labelHe": portion.label_he,
+        "labelEn": portion.label_en,
+        "book": portion.book,
+        "unit": portion.unit,
+        "page": portion.page,
+        "available": portion.available,
+        "sefariaUrl": portion.sefaria_url,
+    }
+
+
+@app.get("/api/daily/cycles")
+def daily_cycles_endpoint() -> dict[str, Any]:
+    """The daily-study cycles, and the dates each has readings for."""
+    return {
+        "cycles": [
+            {
+                "id": cycle.id,
+                "he": cycle.he,
+                "en": cycle.en,
+                "books": list(cycle.books),
+                "firstDay": daily_study.first_day.isoformat(),
+                "lastDay": daily_study.last_reading_day(cycle.id).isoformat(),
+            }
+            for cycle in daily_study.cycles()
+        ]
+    }
+
+
+@app.get("/api/daily")
+def daily_endpoint(
+    cycle: str = Query(..., description="Cycle id; see /api/daily/cycles"),
+    day: str = Query(..., alias="date", description="The date, as YYYY-MM-DD"),
+) -> dict[str, Any]:
+    """What a cycle reaches on a date, as pages the reader can open."""
+    try:
+        when = date.fromisoformat(day)
+    except ValueError:
+        raise HTTPException(
+            status_code=422, detail=error("invalid_date", "התאריך חייב להיות בצורה YYYY-MM-DD")
+        ) from None
+    try:
+        portions = daily_study.day(cycle, when)
+    except UnknownCycleError:
+        raise HTTPException(
+            status_code=400, detail=error("unknown_cycle", "הלוח המבוקש אינו קיים")
+        ) from None
+    except NoReadingError:
+        raise HTTPException(
+            status_code=400, detail=error("no_reading", "אין קריאה בלוח הזה בתאריך זה")
+        ) from None
+    return {
+        "cycle": cycle,
+        "date": when.isoformat(),
+        "portions": [portion_json(portion) for portion in portions],
     }
 
 

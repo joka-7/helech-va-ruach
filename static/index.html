@@ -34,6 +34,11 @@
         </button>
       </div>
       <p class="subtitle" data-i18n="header.subtitle">חיפוש בהלכה, במוסר ובמחשבת ישראל — מילים, ביטויים ומשפטים, עם הקשר</p>
+      <div class="view-tabs" id="view-tabs" role="group" data-i18n-aria-label="view.ariaLabel" aria-label="תצוגה">
+        <button type="button" class="view-tab active" data-view="search" aria-pressed="true" data-i18n="view.search">חיפוש</button>
+        <button type="button" class="view-tab" data-view="read" aria-pressed="false" data-i18n="view.read">לימוד</button>
+        <button type="button" class="view-tab" data-view="daily" aria-pressed="false" data-i18n="view.daily">לימוד יומי</button>
+      </div>
     </div>
   </header>
 
@@ -112,11 +117,54 @@
 
     <section id="results" class="results" aria-live="polite" aria-busy="false"></section>
 
+    <section class="reader" id="reader" hidden>
+      <div class="reader-controls">
+        <div class="reader-row">
+          <select class="select" id="reader-book" data-i18n-aria-label="reader.book" aria-label="ספר"></select>
+        </div>
+        <div class="reader-row">
+          <select class="select reader-unit" id="reader-unit" data-i18n-aria-label="reader.unit" aria-label="חלק" hidden></select>
+          <select class="select reader-pick" id="reader-pick" data-i18n-aria-label="reader.page" aria-label="פרק"></select>
+        </div>
+      </div>
+      <div class="reader-nav">
+        <button type="button" class="copy reader-step" id="reader-prev" data-i18n="reader.previous">הקודם</button>
+        <button type="button" class="copy reader-step" id="reader-next" data-i18n="reader.next">הבא</button>
+      </div>
+      <div class="reader-card">
+        <header class="reader-head">
+          <h2 class="reader-citation" id="reader-citation" lang="he" dir="rtl" aria-live="polite"></h2>
+        </header>
+        <article class="reader-page" id="reader-text" aria-live="polite" aria-busy="false"></article>
+      </div>
+      <div class="reader-nav">
+        <button type="button" class="copy reader-step" id="reader-prev-bottom" data-i18n="reader.previous">הקודם</button>
+        <button type="button" class="copy reader-step" id="reader-next-bottom" data-i18n="reader.next">הבא</button>
+      </div>
+    </section>
+    <section class="daily" id="daily" hidden>
+      <div class="reader-controls">
+        <div class="reader-row">
+          <select class="select" id="daily-cycle" data-i18n-aria-label="daily.cycle" aria-label="לוח"></select>
+        </div>
+        <div class="reader-row daily-days">
+          <button type="button" class="ibtn" id="daily-prev" data-i18n-aria-label="daily.previous" aria-label="היום הקודם"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <input type="date" class="select daily-date" id="daily-date" data-i18n-aria-label="daily.date" aria-label="תאריך">
+          <button type="button" class="ibtn" id="daily-next" data-i18n-aria-label="daily.next" aria-label="היום הבא"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="copy" id="daily-today" data-i18n="daily.today">היום</button>
+        </div>
+      </div>
+      <div class="reader-card">
+        <h2 class="reader-citation" id="daily-heading" aria-live="polite"></h2>
+        <p class="daily-range" id="daily-range"></p>
+        <ul class="daily-list" id="daily-list" aria-live="polite" aria-busy="false"></ul>
+      </div>
+    </section>
   </main>
 
   <footer class="footer wrap">
     <p id="footer-attribution">
-      הטקסטים מתוך <a href="https://github.com/Sefaria/Sefaria-Export" rel="noopener noreferrer" target="_blank">Sefaria</a>; הרישיון של כל ספר מצוין כאן.
+      הטקסטים מתוך <a href="https://github.com/Sefaria/Sefaria-Export" rel="noopener noreferrer" target="_blank">Sefaria</a>; הרישיון של כל ספר מצוין לצידו.
     </p>
     <p class="footer-credit">
       <span data-i18n="footer.credit">נבנה על ידי joka-7</span>
