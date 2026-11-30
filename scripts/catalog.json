@@ -2864,5 +2864,1603 @@
    "Chiddushei Hilkhot Niddah on Shulchan Arukh, Yoreh De'ah"
   ],
   "marker": "Chiddushei Hilkhot Niddah"
+ },
+ {
+  "id": "ben-porat-yosef",
+  "he": "בן פורת יוסף",
+  "en": "Ben Porat Yosef",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ben Porat Yosef"
+  ]
+ },
+ {
+  "id": "kedushat-levi",
+  "he": "קדושת לוי",
+  "en": "Kedushat Levi",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kedushat Levi"
+  ]
+ },
+ {
+  "id": "ketonet-pasim",
+  "he": "כתונת פסים",
+  "en": "Ketonet Pasim",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ketonet Pasim"
+  ]
+ },
+ {
+  "id": "maggid-devarav-leyaakov",
+  "he": "מגיד דבריו ליעקב",
+  "en": "Maggid Devarav leYaakov",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Maggid Devarav leYaakov"
+  ]
+ },
+ {
+  "id": "meor-einayim",
+  "he": "מאור עינים",
+  "en": "Me'or Einayim",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Me'or Einayim"
+  ]
+ },
+ {
+  "id": "noam-elimelekh",
+  "he": "נועם אלימלך",
+  "en": "Noam Elimelekh",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Noam Elimelekh"
+  ]
+ },
+ {
+  "id": "peri-haaretz",
+  "he": "פרי הארץ",
+  "en": "Peri HaAretz",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peri HaAretz"
+  ]
+ },
+ {
+  "id": "toldot-yaakov-yosef",
+  "he": "תולדות יעקב יוסף",
+  "en": "Toldot Yaakov Yosef",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Toldot Yaakov Yosef"
+  ]
+ },
+ {
+  "id": "tzavaat-harivash",
+  "he": "צוואת הריב\"ש",
+  "en": "Tzava'at HaRivash",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tzava'at HaRivash"
+  ]
+ },
+ {
+  "id": "tzofnat-paneach",
+  "he": "צפנת פענח",
+  "en": "Tzofnat Paneach",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tzofnat Paneach"
+  ]
+ },
+ {
+  "id": "chayei-moharan",
+  "he": "חיי מוהר\"ן",
+  "en": "Chayei Moharan",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Chayei Moharan"
+  ]
+ },
+ {
+  "id": "likkutei-etzot",
+  "he": "ליקוטי עצות",
+  "en": "Likkutei Etzot",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Likkutei Etzot"
+  ]
+ },
+ {
+  "id": "likutei-moharan",
+  "he": "ליקוטי מוהר\"ן",
+  "en": "Likutei Moharan",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Likutei Moharan"
+  ]
+ },
+ {
+  "id": "likutei-tefilot",
+  "he": "ליקוטי תפילות",
+  "en": "Likutei Tefilot",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Likutei Tefilot"
+  ]
+ },
+ {
+  "id": "sefer-hamiddot",
+  "he": "ספר המדות",
+  "en": "Sefer HaMiddot",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaMiddot"
+  ]
+ },
+ {
+  "id": "shivchei-haran",
+  "he": "שבחי הר\"ן",
+  "en": "Shivchei HaRan",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shivchei HaRan"
+  ]
+ },
+ {
+  "id": "sichot-haran",
+  "he": "שיחות הר\"ן",
+  "en": "Sichot HaRan",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sichot HaRan"
+  ]
+ },
+ {
+  "id": "sippurei-maasiyot",
+  "he": "סיפורי מעשיות",
+  "en": "Sippurei Maasiyot",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sippurei Maasiyot"
+  ]
+ },
+ {
+  "id": "derekh-mitzvotekha",
+  "he": "דרך מצותיך",
+  "en": "Derekh Mitzvotekha",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Derekh Mitzvotekha"
+  ]
+ },
+ {
+  "id": "kuntres-hahitpaalut",
+  "he": "קונטרס ההתפעלות",
+  "en": "Kuntres HaHitpa'alut",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kuntres HaHitpa'alut"
+  ]
+ },
+ {
+  "id": "likkutei-torah",
+  "he": "לקוטי תורה",
+  "en": "Likkutei Torah",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Likkutei Torah"
+  ]
+ },
+ {
+  "id": "sources-and-references-on-likkutei-torah",
+  "he": "מראי מקומות הערות וציונים על לקוטי תורה",
+  "en": "Sources and References on Likkutei Torah",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sources and References on Likkutei Torah"
+  ]
+ },
+ {
+  "id": "sources-and-references-on-torah-ohr",
+  "he": "מראי מקומות הערות וציונים על תורה אור",
+  "en": "Sources and References on Torah Ohr",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sources and References on Torah Ohr"
+  ]
+ },
+ {
+  "id": "tanya",
+  "he": "תניא",
+  "en": "Tanya",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tanya"
+  ]
+ },
+ {
+  "id": "the-gate-of-unity",
+  "he": "נר מצוה ותורה אור; שער היחוד",
+  "en": "The Gate of Unity",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "The Gate of Unity"
+  ]
+ },
+ {
+  "id": "torah-ohr",
+  "he": "תורה אור",
+  "en": "Torah Ohr",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Torah Ohr"
+  ]
+ },
+ {
+  "id": "beit-yaakov-on-torah",
+  "he": "בית יעקב על התורה",
+  "en": "Beit Yaakov on Torah",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Beit Yaakov on Torah"
+  ]
+ },
+ {
+  "id": "mei-hashiloach",
+  "he": "מי השלוח",
+  "en": "Mei HaShiloach",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Mei HaShiloach"
+  ]
+ },
+ {
+  "id": "shaar-haemunah-veyesod-hachasidut",
+  "he": "שער האמונה ויסוד החסידות",
+  "en": "Sha'ar HaEmunah VeYesod HaChasidut",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sha'ar HaEmunah VeYesod HaChasidut"
+  ]
+ },
+ {
+  "id": "sod-yesharim",
+  "he": "סוד ישרים",
+  "en": "Sod Yesharim",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sod Yesharim"
+  ]
+ },
+ {
+  "id": "tiferet-yosef",
+  "he": "תפארת יוסף",
+  "en": "Tiferet Yosef",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tiferet Yosef"
+  ]
+ },
+ {
+  "id": "divrei-chalomot",
+  "he": "דברי חלומות",
+  "en": "Divrei Chalomot",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Divrei Chalomot"
+  ]
+ },
+ {
+  "id": "divrei-soferim",
+  "he": "דברי סופרים",
+  "en": "Divrei Soferim",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Divrei Soferim"
+  ]
+ },
+ {
+  "id": "dover-tzedek",
+  "he": "דובר צדק",
+  "en": "Dover Tzedek",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Dover Tzedek"
+  ]
+ },
+ {
+  "id": "et-haochel",
+  "he": "עת האוכל",
+  "en": "Et HaOchel",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Et HaOchel"
+  ]
+ },
+ {
+  "id": "kometz-haminchah",
+  "he": "קומץ המנחה",
+  "en": "Kometz HaMinchah",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kometz HaMinchah"
+  ]
+ },
+ {
+  "id": "likkutei-maamarim",
+  "he": "ספר ליקוטי מאמרים",
+  "en": "Likkutei Maamarim",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Likkutei Maamarim"
+  ]
+ },
+ {
+  "id": "machshavot-charutz",
+  "he": "מחשבות חרוץ",
+  "en": "Machshavot Charutz",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Machshavot Charutz"
+  ]
+ },
+ {
+  "id": "meshiv-hataanah",
+  "he": "משיב הטענה",
+  "en": "Meshiv HaTa'anah",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Meshiv HaTa'anah"
+  ]
+ },
+ {
+  "id": "meshiv-tzedek",
+  "he": "משיב צדק",
+  "en": "Meshiv Tzedek",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Meshiv Tzedek"
+  ]
+ },
+ {
+  "id": "ohr-zarua-latzadik",
+  "he": "אור זרוע לצדיק",
+  "en": "Ohr Zarua LaTzadik",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ohr Zarua LaTzadik"
+  ]
+ },
+ {
+  "id": "peri-tzadik",
+  "he": "פרי צדיק",
+  "en": "Peri Tzadik",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peri Tzadik"
+  ]
+ },
+ {
+  "id": "poked-akarim",
+  "he": "פוקד עקרים",
+  "en": "Poked Akarim",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Poked Akarim"
+  ]
+ },
+ {
+  "id": "resisei-layla",
+  "he": "רסיסי לילה",
+  "en": "Resisei Layla",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Resisei Layla"
+  ]
+ },
+ {
+  "id": "sichat-malakhei-hasharet",
+  "he": "שיחת מלאכי השרת",
+  "en": "Sichat Malakhei HaSharet",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sichat Malakhei HaSharet"
+  ]
+ },
+ {
+  "id": "sichat-shedim",
+  "he": "שיחת שדים",
+  "en": "Sichat Shedim",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sichat Shedim"
+  ]
+ },
+ {
+  "id": "takanat-hashavin",
+  "he": "תקנת השבין",
+  "en": "Takanat HaShavin",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Takanat HaShavin"
+  ]
+ },
+ {
+  "id": "tzidkat-hatzadik",
+  "he": "צדקת הצדיק",
+  "en": "Tzidkat HaTzadik",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tzidkat HaTzadik"
+  ]
+ },
+ {
+  "id": "yisrael-kedoshim",
+  "he": "ישראל קדושים",
+  "en": "Yisrael Kedoshim",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Yisrael Kedoshim"
+  ]
+ },
+ {
+  "id": "bnei-machshava-tova",
+  "he": "בני מחשבה טובה",
+  "en": "Bnei Machshava Tova",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Bnei Machshava Tova"
+  ]
+ },
+ {
+  "id": "derekh-hamelekh",
+  "he": "דרך המלך",
+  "en": "Derekh HaMelekh",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Derekh HaMelekh"
+  ]
+ },
+ {
+  "id": "esh-kodesh",
+  "he": "אש קודש",
+  "en": "Esh Kodesh",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Esh Kodesh"
+  ]
+ },
+ {
+  "id": "hakhsharat-haavrekhim",
+  "he": "הכשרת האברכים",
+  "en": "Hakhsharat HaAvrekhim",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Hakhsharat HaAvrekhim"
+  ]
+ },
+ {
+  "id": "mevo-hashearim",
+  "he": "מבוא השערים",
+  "en": "Mevo HaShearim",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Mevo HaShearim"
+  ]
+ },
+ {
+  "id": "tzav-vezeruz",
+  "he": "צו וזרוז",
+  "en": "Tzav VeZeruz",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tzav VeZeruz"
+  ]
+ },
+ {
+  "id": "agra-dekala",
+  "he": "אגרא דכלה",
+  "en": "Agra DeKala",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Agra DeKala"
+  ]
+ },
+ {
+  "id": "arvei-nachal",
+  "he": "ערבי נחל",
+  "en": "Arvei Nachal",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Arvei Nachal"
+  ]
+ },
+ {
+  "id": "avodat-yisrael",
+  "he": "עבודת ישראל",
+  "en": "Avodat Yisrael",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Avodat Yisrael"
+  ]
+ },
+ {
+  "id": "baal-shem-tov",
+  "he": "בעל שם טוב על התורה",
+  "en": "Ba'al Shem Tov",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ba'al Shem Tov"
+  ]
+ },
+ {
+  "id": "bat-ayin",
+  "he": "בת עין",
+  "en": "Bat Ayin",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Bat Ayin"
+  ]
+ },
+ {
+  "id": "beer-mayim-chaim",
+  "he": "באר מים חיים",
+  "en": "Be'er Mayim Chaim",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Be'er Mayim Chaim"
+  ]
+ },
+ {
+  "id": "bepardes-hachasidut-vehakabbalah",
+  "he": "בפרדס החסידות והקבלה",
+  "en": "BePardes HaChasidut VeHakabbalah",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "BePardes HaChasidut VeHakabbalah"
+  ]
+ },
+ {
+  "id": "beit-aharon",
+  "he": "בית אהרן",
+  "en": "Beit Aharon",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Beit Aharon"
+  ]
+ },
+ {
+  "id": "beit-yisrael-ruzhin",
+  "he": "בית ישראל (רוז'ין)",
+  "en": "Beit Yisrael (Ruzhin)",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Beit Yisrael (Ruzhin)"
+  ]
+ },
+ {
+  "id": "bnei-yissaschar",
+  "he": "בני יששכר",
+  "en": "Bnei Yissaschar",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Bnei Yissaschar"
+  ]
+ },
+ {
+  "id": "chanah-ariel",
+  "he": "חנה אריאל",
+  "en": "Chanah Ariel",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Chanah Ariel"
+  ]
+ },
+ {
+  "id": "chayyim-vachesed",
+  "he": "חיים וחסד",
+  "en": "Chayyim VaChesed",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Chayyim VaChesed"
+  ]
+ },
+ {
+  "id": "chiddushei-harim-on-torah",
+  "he": "חידושי הרי\"מ על התורה",
+  "en": "Chiddushei HaRim on Torah",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Chiddushei HaRim on Torah"
+  ]
+ },
+ {
+  "id": "darkhei-yesharim",
+  "he": "דרכי ישרים",
+  "en": "Darkhei Yesharim",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Darkhei Yesharim"
+  ]
+ },
+ {
+  "id": "degel-machaneh-ephraim",
+  "he": "דגל מחנה אפרים",
+  "en": "Degel Machaneh Ephraim",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Degel Machaneh Ephraim"
+  ]
+ },
+ {
+  "id": "divrei-emet",
+  "he": "דברי אמת",
+  "en": "Divrei Emet",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Divrei Emet"
+  ]
+ },
+ {
+  "id": "imrei-shefer",
+  "he": "אמרי שפר",
+  "en": "Imrei Shefer",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Imrei Shefer"
+  ]
+ },
+ {
+  "id": "irin-kadishin",
+  "he": "עירין קדישין",
+  "en": "Irin Kadishin",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Irin Kadishin"
+  ]
+ },
+ {
+  "id": "irin-kadishin-tinyana",
+  "he": "עירין קדישין תניינא",
+  "en": "Irin Kadishin Tinyana",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Irin Kadishin Tinyana"
+  ]
+ },
+ {
+  "id": "irin-kadishin-tlitaa",
+  "he": "עירין קדישין תליתאה",
+  "en": "Irin Kadishin Tlita'a",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Irin Kadishin Tlita'a"
+  ]
+ },
+ {
+  "id": "keter-shem-tov",
+  "he": "כתר שם טוב",
+  "en": "Keter Shem Tov",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Keter Shem Tov"
+  ]
+ },
+ {
+  "id": "maor-vashemesh",
+  "he": "מאור ושמש",
+  "en": "Maor VaShemesh",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Maor VaShemesh"
+  ]
+ },
+ {
+  "id": "mareh-yechezkel-on-torah",
+  "he": "מראה יחזקאל על התורה",
+  "en": "Mareh Yechezkel on Torah",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Mareh Yechezkel on Torah"
+  ]
+ },
+ {
+  "id": "mekor-mayim-chayim-on-baal-shem-tov",
+  "he": "מקור מים חיים על בעל שם טוב",
+  "en": "Mekor Mayim Chayim on Baal Shem Tov",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Mekor Mayim Chayim on Baal Shem Tov"
+  ]
+ },
+ {
+  "id": "midrash-pinchas",
+  "he": "מדרש פנחס",
+  "en": "Midrash Pinchas",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Midrash Pinchas"
+  ]
+ },
+ {
+  "id": "ohev-yisrael",
+  "he": "אוהב ישראל",
+  "en": "Ohev Yisrael",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ohev Yisrael"
+  ]
+ },
+ {
+  "id": "ohr-hameir",
+  "he": "אור המאיר",
+  "en": "Ohr HaMeir",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ohr HaMeir"
+  ]
+ },
+ {
+  "id": "ohr-lashamayim",
+  "he": "אור לשמים",
+  "en": "Ohr LaShamayim",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ohr LaShamayim"
+  ]
+ },
+ {
+  "id": "sefat-emet",
+  "he": "שפת אמת",
+  "en": "Sefat Emet",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefat Emet"
+  ]
+ },
+ {
+  "id": "shaarei-avodah",
+  "he": "שערי עבודה",
+  "en": "Sha'arei Avodah",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sha'arei Avodah"
+  ]
+ },
+ {
+  "id": "shaarei-hayichud-veemunah",
+  "he": "שערי היחוד ואמונה",
+  "en": "Sha'arei HaYichud VeEmunah",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sha'arei HaYichud VeEmunah"
+  ]
+ },
+ {
+  "id": "shem-mishmuel",
+  "he": "שם משמואל",
+  "en": "Shem MiShmuel",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shem MiShmuel"
+  ]
+ },
+ {
+  "id": "shivchei-habesht",
+  "he": "שבחי הבעש\"ט",
+  "en": "Shivchei HaBesht",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shivchei HaBesht"
+  ]
+ },
+ {
+  "id": "sidduro-shel-shabbat",
+  "he": "סדורו של שבת",
+  "en": "Sidduro Shel Shabbat",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sidduro Shel Shabbat"
+  ]
+ },
+ {
+  "id": "tiferet-shlomo",
+  "he": "תפארת שלמה",
+  "en": "Tiferet Shlomo",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tiferet Shlomo"
+  ]
+ },
+ {
+  "id": "yakar-mipaz",
+  "he": "יקר מפז",
+  "en": "Yakar MiPaz",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Yakar MiPaz"
+  ]
+ },
+ {
+  "id": "yismach-moshe",
+  "he": "ישמח משה",
+  "en": "Yismach Moshe",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Yismach Moshe"
+  ]
+ },
+ {
+  "id": "yosher-divrei-emet",
+  "he": "יושר דברי אמת",
+  "en": "Yosher Divrei Emet",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Yosher Divrei Emet"
+  ]
+ },
+ {
+  "id": "zera-kodesh",
+  "he": "זרע קודש",
+  "en": "Zera Kodesh",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Zera Kodesh"
+  ]
  }
 ]
