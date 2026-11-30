@@ -26,6 +26,6 @@ services:
       # that set read 263MB resident, 282MB peak on Render (2026-11-30, commit 1a6ee71) after a
       # search in each book. Twelve more were added after that: all 24 read 362MB resident,
       # 363MB peak on Render (2026-11-30, commit 7476677). Six more books of Rav Kook were added
-      # after that (30 in all, 352MB locally); see docs/HLD.md.
+      # after that (30 in all): 377MB resident, 377MB peak on Render (commit ec84551); see docs/HLD.md.
       - key: ENABLED_BOOKS
         value: kitzur-shulchan-arukh,shulchan-arukh,mishneh-torah,tur,mesillat-yesharim,kuzari,mishnah-berurah,duties-of-the-heart,nefesh-hachayim,orot,shemirat-halashon,orchot-tzadikim,sefer-hachinukh,netivot-olam,horeb,gevurot-hashem,sefer-haikkarim,guide-for-the-perplexed,olat-reiyah,shemonah-kevatzim,midbar-shur,lenevukhei-hador,tanya,sefat-emet,orot-hakodesh,orot-hateshuvah,orot-hatorah,musar-avikha,middot-haraayah,maamar-hador

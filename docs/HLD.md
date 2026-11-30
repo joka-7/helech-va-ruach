@@ -55,7 +55,8 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   Render (commit `1a6ee71`) after a search in each, of the 512 MB plan. Twelve more were then made
   searchable; all twenty-four read **362 MB (363 MB peak)** on Render
   (commit `7476677`) after a search in each (356 MB locally). Six more books of Rav Kook were then made
-  searchable (352 MB locally for all thirty); not yet read on Render. Reading adds nothing measurable: two reads of
+  searchable: all thirty read **377 MB (377 MB peak)** on Render (commit `ec84551`) after a search in
+  each (352 MB locally). Reading adds nothing measurable: two reads of
   large books after loading left it at 377 MB.
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.
