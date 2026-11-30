@@ -52,8 +52,8 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   once Arukh HaShulchan, 3.5M words, is loaded: about 49 bytes per word. Arukh HaShulchan was
   then taken out of search and six books added; that set of twelve read **263 MB (282 MB peak)** on
   Render (commit `1a6ee71`) after a search in each, of the 512 MB plan. Twelve more were then made
-  searchable; all twenty-four hold 356 MB locally against 232 MB for the twelve, so about 390 MB
-  is expected on Render (not read there yet). Re-read `/api/health` after deploying. Reading adds nothing measurable: two reads of
+  searchable; all twenty-four read **362 MB (363 MB peak)** on Render
+  (commit `7476677`) after a search in each (356 MB locally). Re-read `/api/health` after deploying. Reading adds nothing measurable: two reads of
   large books after loading left it at 377 MB.
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.
