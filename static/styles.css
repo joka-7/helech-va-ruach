@@ -1387,3 +1387,12 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .daily-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
 .daily-actions .copy { margin: 0; }
 .daily-actions .copy[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+
+.settings-apps { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.settings-apps a {
+  display: grid; gap: .1rem; padding: .55rem .7rem; color: inherit; text-decoration: none;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.settings-apps a:hover, .settings-apps a:focus-visible { border-color: var(--accent); }
+.settings-app-name { font-weight: 700; color: var(--accent-text); }
+.settings-app-desc { font-size: .85rem; color: var(--text-soft); }

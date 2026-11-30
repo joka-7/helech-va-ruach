@@ -41,6 +41,7 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
 
 **Non-functional.**
 
+- The settings dialog lists the author's other apps (Shas Radar, Ot va-Ot, Helech va-Ruach, Az Kavanu) as links, this one left out (`OTHER_APPS` in `static/app.js`, names and descriptions in `static/i18n.js`).
 - *No runtime network for search.* Each book ships in the repository as one
   gzipped JSON; search has no upstream to be slow, rate-limited or down.
 - *Memory-bounded.* The deploy target is a 512 MB Render plan. A book is loaded
