@@ -214,6 +214,25 @@ class TestDailyStudyDay:
             day += timedelta(1)
 
 
+class TestDailyStudyMonth:
+    def test_lists_each_day_of_the_month_that_has_a_reading(self, study):
+        days = study.month("rambam-1", 2026, 11)
+        assert [day for day, _ in days] == [date(2026, 11, n) for n in range(1, 31)]
+        assert days[29][1] == study.day("rambam-1", date(2026, 11, 30))
+
+    def test_leaves_out_days_the_cycle_has_no_reading_for(self, study):
+        last = study.last_reading_day("dirshu-daf-halacha")
+        days = study.month("dirshu-daf-halacha", last.year, last.month)
+        assert days[-1][0] == last
+
+    def test_a_month_outside_the_cycle_is_empty(self, study):
+        assert study.month("rambam-1", 1990, 1) == []
+
+    def test_an_unknown_cycle_is_refused(self, study):
+        with pytest.raises(UnknownCycleError):
+            study.month("nope", 2026, 11)
+
+
 class TestDailyStudyStartup:
     def _write(self, path, body):
         with gzip.open(path, "wt", encoding="utf-8") as handle:

@@ -449,6 +449,39 @@ def daily_cycles_endpoint() -> dict[str, Any]:
     }
 
 
+@app.get("/api/daily/month")
+def daily_month_endpoint(
+    cycle: str = Query(..., description="Cycle id; see /api/daily/cycles"),
+    month: str = Query(..., description="The month, as YYYY-MM"),
+) -> dict[str, Any]:
+    """A month of a cycle: each day that has a reading, with a short label for a calendar."""
+    try:
+        first = date.fromisoformat(f"{month}-01")
+    except ValueError:
+        raise HTTPException(
+            status_code=422, detail=error("invalid_month", "החודש חייב להיות בצורה YYYY-MM")
+        ) from None
+    try:
+        days = daily_study.month(cycle, first.year, first.month)
+    except UnknownCycleError:
+        raise HTTPException(
+            status_code=400, detail=error("unknown_cycle", "הלוח המבוקש אינו קיים")
+        ) from None
+    return {
+        "cycle": cycle,
+        "month": month,
+        "days": [
+            {
+                "date": day.isoformat(),
+                "labelHe": portions[0].label_he,
+                "labelEn": portions[0].label_en,
+            }
+            for day, portions in days
+            if portions
+        ],
+    }
+
+
 @app.get("/api/daily")
 def daily_endpoint(
     cycle: str = Query(..., description="Cycle id; see /api/daily/cycles"),
