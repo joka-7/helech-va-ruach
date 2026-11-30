@@ -214,6 +214,7 @@
   "he": "ספר החינוך",
   "en": "Sefer HaChinukh",
   "group": "halakha",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -1097,6 +1098,7 @@
   "he": "גבורות השם",
   "en": "Gevurot Hashem",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -1114,6 +1116,7 @@
   "he": "מורה נבוכים",
   "en": "Guide for the Perplexed",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -1148,6 +1151,7 @@
   "he": "חורב",
   "en": "Horeb",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -1319,6 +1323,7 @@
   "he": "נתיבות עולם",
   "en": "Netivot Olam",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -1421,6 +1426,7 @@
   "he": "ספר העקרים",
   "en": "Sefer HaIkkarim",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -1998,6 +2004,7 @@
   "he": "עולת ראיה",
   "en": "Olat Reiyah",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -2020,6 +2027,7 @@
   "he": "שמונה קבצים",
   "en": "Shemonah Kevatzim",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -2071,6 +2079,7 @@
   "he": "מדבר שור",
   "en": "Midbar Shur",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -2105,6 +2114,7 @@
   "he": "לנבוכי הדור",
   "en": "For the Perplexed of the Generation",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -3261,6 +3271,7 @@
   "he": "תניא",
   "en": "Tanya",
   "group": "chasidut",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -4281,6 +4292,7 @@
   "he": "שפת אמת",
   "en": "Sefat Emet",
   "group": "chasidut",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",

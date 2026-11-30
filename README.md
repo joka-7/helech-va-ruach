@@ -23,7 +23,7 @@ each halacha, five commentaries on the Tur (Beit Yosef, Darkhei Moshe, Bach, Dri
 Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel
 Avraham, Biur Halacha, Beur HaGra, and for Yoreh De'ah, Even HaEzer and Choshen Mishpat the Shakh, Pitchei Teshuva, Beit Shmuel,
 Chelkat Mechokek, Kereti, Peleti, Torat HaShlamim, Me'irat Einayim, Urim, Tumim, both Netivot HaMishpat and Ketzot HaChoshen; and sixteen more, among them Rabbi Akiva Eiger, Chatam Sofer, Eliyah Rabbah, Levushei Serad and Yad Ephraim). Those the text does not mark are numbered by siman only, so their comments are shown together at the top of the siman. Turei Zahav, Be'er HaGolah, Ba'er Hetev and Beur HaGra cover
-all four parts of the Shulchan Arukh; Kaf HaChayim covers Orach Chayim from siman 319 and Yoreh De'ah. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** twelve of
+all four parts of the Shulchan Arukh; Kaf HaChayim covers Orach Chayim from siman 319 and Yoreh De'ah. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** twenty-four of
 the books (below).
 
 | Group | Searchable book (id) | Cited as | License | Words |
@@ -40,9 +40,21 @@ the books (below).
 | מחשבת ישראל | Duties of the Heart (`duties-of-the-heart`) | chapter:section | CC0 | 85,451 |
 | מחשבת ישראל | Nefesh HaChayim (`nefesh-hachayim`) | chapter:section | Public Domain | 62,942 |
 | מחשבת ישראל | Orot (`orot`) | chapter:section | CC-BY-SA | 59,956 |
+| הלכה | Sefer HaChinukh (`sefer-hachinukh`) | mitzvah:section | CC0 | 244,434 |
+| מחשבת ישראל | Netivot Olam (`netivot-olam`) | chapter:section | Public Domain | 231,499 |
+| מחשבת ישראל | Horeb (`horeb`) | chapter:section | `unknown` | 228,952 |
+| מחשבת ישראל | Gevurot Hashem (`gevurot-hashem`) | chapter:section | Public Domain | 202,593 |
+| מחשבת ישראל | Sefer HaIkkarim (`sefer-haikkarim`) | chapter:section | CC-BY | 175,393 |
+| מחשבת ישראל | Guide for the Perplexed (`guide-for-the-perplexed`) | chapter:section | Public Domain | 143,763 |
+| מחשבת ישראל | Olat Reiyah (`olat-reiyah`) | chapter:section | `unknown` | 152,948 |
+| מחשבת ישראל | Shemonah Kevatzim (`shemonah-kevatzim`) | section | `unknown` | 314,537 |
+| מחשבת ישראל | Midbar Shur (`midbar-shur`) | section | Public Domain | 107,178 |
+| מחשבת ישראל | For the Perplexed of the Generation (`lenevukhei-hador`) | section | `unknown` | 52,474 |
+| חסידות | Tanya (`tanya`) | chapter:section | CC-BY-NC (non-commercial) | 75,057 |
+| חסידות | Sefat Emet (`sefat-emet`) | chapter:section | Public Domain | 782,061 |
 
 The texts come from [Sefaria's public export](https://github.com/Sefaria/Sefaria-Export).
-The other 181 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
+The other 169 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
 them. Licenses are Sefaria's own version records. A book whose parts come from
 versions under different licenses lists the others (`otherLicenses` in
 `/api/books`), and the footer credits them with the selected book. Parts
@@ -201,7 +213,7 @@ included): `/api/library` lists 89 books and `/api/daily/cycles` answers. `/api/
 the process's memory; read after a search in each of the first seven searchable books it was
 **377 MB resident, 412 MB peak** against the 512 MB limit: 81 MB with only the default book,
 130, 165 and 194 MB as the Shulchan Arukh, Mishneh Torah and Tur load, and 377 MB once
-Arukh HaShulchan (3.5M words) is loaded. Arukh HaShulchan was then taken out of search (it is still read, and in the daily study), and six books were added (Mishnah Berurah and five small ones). That set of twelve, read on Render on 2026-11-30 (commit `1a6ee71`) after a search in each, is **263 MB resident, 282 MB peak**. Reading pages of two large books afterwards changed
+Arukh HaShulchan (3.5M words) is loaded. Arukh HaShulchan was then taken out of search (it is still read, and in the daily study), and six books were added (Mishnah Berurah and five small ones). That set of twelve, read on Render on 2026-11-30 (commit `1a6ee71`) after a search in each, is **263 MB resident, 282 MB peak**. Twelve more were then made searchable (Sefer HaChinukh, Sefat Emet, Tanya and nine of thought): all twenty-four hold 356 MB locally against 232 MB for the twelve, so about 390 MB is expected on Render. Not read there yet. Reading pages of two large books afterwards changed
 nothing (a page is the only thing decompressed, at about 0.3 s a request). The first search in
 `arukh-hashulchan` took about 65 s while it loaded on 2026-11-29, 14–19 s for the
 mid-size books (it is no longer searchable). The Vercel front end has not been checked.

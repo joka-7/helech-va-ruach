@@ -6,5 +6,6 @@ import os
 os.environ["ENABLED_BOOKS"] = (
     "kitzur-shulchan-arukh,shulchan-arukh,mishneh-torah,tur,"
     "mesillat-yesharim,kuzari,mishnah-berurah,duties-of-the-heart,nefesh-hachayim,orot,"
-    "shemirat-halashon,orchot-tzadikim"
+    "shemirat-halashon,orchot-tzadikim,"
+    "sefer-hachinukh,netivot-olam,horeb,gevurot-hashem,sefer-haikkarim,guide-for-the-perplexed,olat-reiyah,shemonah-kevatzim,midbar-shur,lenevukhei-hador,tanya,sefat-emet"
 )

@@ -104,6 +104,38 @@ KNOWN_BOOKS: tuple[Book, ...] = (
     Book(
         "orchot-tzadikim", "אורחות צדיקים", "Orchot Tzadikim", "orchot-tzadikim.json.gz", "mussar"
     ),
+    Book("sefer-hachinukh", "ספר החינוך", "Sefer HaChinukh", "sefer-hachinukh.json.gz", "halakha"),
+    Book("netivot-olam", "נתיבות עולם", "Netivot Olam", "netivot-olam.json.gz", "machshava"),
+    Book("horeb", "חורב", "Horeb", "horeb.json.gz", "machshava"),
+    Book("gevurot-hashem", "גבורות השם", "Gevurot Hashem", "gevurot-hashem.json.gz", "machshava"),
+    Book(
+        "sefer-haikkarim", "ספר העקרים", "Sefer HaIkkarim", "sefer-haikkarim.json.gz", "machshava"
+    ),
+    Book(
+        "guide-for-the-perplexed",
+        "מורה נבוכים",
+        "Guide for the Perplexed",
+        "guide-for-the-perplexed.json.gz",
+        "machshava",
+    ),
+    Book("olat-reiyah", "עולת ראיה", "Olat Reiyah", "olat-reiyah.json.gz", "machshava"),
+    Book(
+        "shemonah-kevatzim",
+        "שמונה קבצים",
+        "Shemonah Kevatzim",
+        "shemonah-kevatzim.json.gz",
+        "machshava",
+    ),
+    Book("midbar-shur", "מדבר שור", "Midbar Shur", "midbar-shur.json.gz", "machshava"),
+    Book(
+        "lenevukhei-hador",
+        "לנבוכי הדור",
+        "For the Perplexed of the Generation",
+        "lenevukhei-hador.json.gz",
+        "machshava",
+    ),
+    Book("tanya", "תניא", "Tanya", "tanya.json.gz", "chasidut"),
+    Book("sefat-emet", "שפת אמת", "Sefat Emet", "sefat-emet.json.gz", "chasidut"),
 )
 
 
