@@ -19,10 +19,11 @@ bundled locally so the running app never touches the network for search.
 **Reading:** 99 books (11 of הלכה, 38 of מוסר, 50 of מחשבת ישראל, among them ten of Rav Kook's), read a chapter at a
 time, with eight commentaries on the Mishneh Torah (Maggid Mishneh, Kessef Mishneh, Hasagot
 HaRa'avad, Lechem Mishneh, Migdal Oz, Mishneh LaMelech, Ohr Sameach, Kiryat Sefer) shown under
-each halacha, and twelve commentaries on the Shulchan Arukh shown under each seif (Mishnah Berurah, Kaf HaChayim, Magen Avraham,
+each halacha, five commentaries on the Tur (Beit Yosef, Darkhei Moshe, Bach, Drisha, Prisha) shown under each siman, and twenty-five on the Shulchan Arukh shown under each seif, by part (Mishnah Berurah, Kaf HaChayim, Magen Avraham,
 Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel
-Avraham, Biur Halacha, Beur HaGra). Turei Zahav, Be'er HaGolah, Ba'er Hetev and Beur HaGra cover
-all four parts of the Shulchan Arukh; Kaf HaChayim covers Orach Chayim from siman 319 and Yoreh De'ah; the others only Orach Chayim. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** seven of
+Avraham, Biur Halacha, Beur HaGra, and for Yoreh De'ah, Even HaEzer and Choshen Mishpat the Shakh, Pitchei Teshuva, Beit Shmuel,
+Chelkat Mechokek, Kereti, Peleti, Torat HaShlamim, Me'irat Einayim, Urim, Tumim, both Netivot HaMishpat and Ketzot HaChoshen). Turei Zahav, Be'er HaGolah, Ba'er Hetev and Beur HaGra cover
+all four parts of the Shulchan Arukh; Kaf HaChayim covers Orach Chayim from siman 319 and Yoreh De'ah. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** seven of
 the books (below).
 
 | Group | Searchable book (id) | Cited as | License | Words |

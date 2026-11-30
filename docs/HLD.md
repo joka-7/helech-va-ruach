@@ -24,8 +24,8 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   seven books are also searchable.
 - Eight commentaries on the Mishneh Torah can be shown **under each halacha** of the page being
   read (Maggid Mishneh, Kessef Mishneh, Hasagot HaRa'avad, Lechem Mishneh, Migdal Oz, Mishneh
-  LaMelech, Ohr Sameach, Kiryat Sefer), and twelve commentaries under each **seif of the Shulchan
-  Arukh** (Mishnah Berurah, Kaf HaChayim, Magen Avraham, Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei
+  LaMelech, Ohr Sameach, Kiryat Sefer), five commentaries on the Tur under each **siman**, and twenty-five under each **seif of the Shulchan
+  Arukh**, by part (Mishnah Berurah, Kaf HaChayim, Magen Avraham, Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei
   Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel Avraham, Biur Halacha, Beur HaGra). Each is a book
   of its own too.
 - A **daily-study** view maps eight worldwide cycles (Daily Rambam, Kitzur
@@ -51,7 +51,7 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.
 
-**Not built yet:** the other commentaries on the Shulchan Arukh, Orot HaKodesh (its text is four levels deep), search over more books, and the Az
+**Not built yet:** the remaining commentaries on the Shulchan Arukh (Rabbi Akiva Eiger, Peri Megadim, Chatam Sofer and others), Orot HaKodesh (its text is four levels deep), search over more books, and the Az
 Kavanu link-back.
 
 ## Static view

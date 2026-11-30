@@ -233,18 +233,70 @@ class TestMishnahBerurahUnderTheShulchanArukh:
         ]
 
     @pytest.mark.parametrize(
-        ("unit", "extra"),
-        [("שולחן ערוך, יורה דעה", ["kaf-hachayim"]), ("שולחן ערוך, חושן משפט", [])],
+        ("unit", "commentaries"),
+        [
+            (
+                "שולחן ערוך, יורה דעה",
+                [
+                    "turei-zahav",
+                    "beer-hagolah",
+                    "baer-hetev",
+                    "beur-hagra",
+                    "kaf-hachayim",
+                    "shakh",
+                    "pitchei-teshuva",
+                    "kereti",
+                    "peleti",
+                    "torat-hashlamim",
+                ],
+            ),
+            (
+                "שולחן ערוך, אבן העזר",
+                [
+                    "turei-zahav",
+                    "beer-hagolah",
+                    "baer-hetev",
+                    "beur-hagra",
+                    "pitchei-teshuva",
+                    "beit-shmuel",
+                    "chelkat-mechokek",
+                ],
+            ),
+            (
+                "שולחן ערוך, חושן משפט",
+                [
+                    "turei-zahav",
+                    "beer-hagolah",
+                    "baer-hetev",
+                    "beur-hagra",
+                    "shakh",
+                    "pitchei-teshuva",
+                    "meirat-einayim",
+                    "urim",
+                    "tumim",
+                    "netivot-hidushim",
+                    "netivot-beurim",
+                    "ketzot-hachoshen",
+                ],
+            ),
+        ],
     )
-    def test_the_other_parts_have_the_commentaries_that_cover_them(self, unit, extra):
+    def test_the_other_parts_have_the_commentaries_that_cover_them(self, unit, commentaries):
         body = client.get("/api/read", params={**SA_OC, "unit": unit}).json()
-        assert [c["id"] for c in body["commentaries"]] == [
-            "turei-zahav",
-            "beer-hagolah",
-            "baer-hetev",
-            "beur-hagra",
-            *extra,
+        assert [c["id"] for c in body["commentaries"]] == commentaries
+
+    def test_the_tur_has_its_five_commentaries_whole_under_the_one_section_of_a_siman(self):
+        params = {"book": "tur", "unit": "טור, אורח חיים", "page": 1}
+        assert [c["id"] for c in client.get("/api/read", params=params).json()["commentaries"]] == [
+            "beit-yosef",
+            "darkhei-moshe",
+            "bach",
+            "drisha",
+            "prisha",
         ]
+        body = client.get("/api/read/commentary", params={**params, "commentary": "bach"}).json()
+        assert list(body["bySection"]) == ["1"] and body["unaligned"] == []
+        assert [c["label"] for c in body["bySection"]["1"]][:3] == ["א", "ב", "ג"]
 
     @pytest.mark.parametrize(
         ("commentary", "seifim"),
