@@ -1936,5 +1936,219 @@
    "Commentary",
    "Beur HaGra"
   ]
+ },
+ {
+  "id": "orot",
+  "he": "אורות",
+  "en": "Orot",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Orot"
+  ]
+ },
+ {
+  "id": "orot-hakodesh",
+  "he": "אורות הקודש",
+  "en": "Orot HaKodesh",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Orot HaKodesh"
+  ]
+ },
+ {
+  "id": "orot-hateshuvah",
+  "he": "אורות התשובה",
+  "en": "Orot HaTeshuvah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Orot HaTeshuvah"
+  ]
+ },
+ {
+  "id": "orot-hatorah",
+  "he": "אורות התורה",
+  "en": "Orot HaTorah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Orot HaTorah"
+  ]
+ },
+ {
+  "id": "olat-reiyah",
+  "he": "עולת ראיה",
+  "en": "Olat Reiyah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Olat Reiyah"
+  ],
+  "versions": {
+   "Olat Reiyah": [
+    "Rav Kook public files"
+   ]
+  }
+ },
+ {
+  "id": "shemonah-kevatzim",
+  "he": "שמונה קבצים",
+  "en": "Shemonah Kevatzim",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shemonah Kevatzim"
+  ]
+ },
+ {
+  "id": "middot-haraayah",
+  "he": "מידות הראי\"ה",
+  "en": "Middot HaRa'ayah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Middot HaRa'ayah"
+  ]
+ },
+ {
+  "id": "musar-avikha",
+  "he": "מוסר אביך",
+  "en": "Musar Avikha",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Musar Avikha"
+  ]
+ },
+ {
+  "id": "midbar-shur",
+  "he": "מדבר שור",
+  "en": "Midbar Shur",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Midbar Shur"
+  ]
+ },
+ {
+  "id": "maamar-hador",
+  "he": "מאמר הדור",
+  "en": "Ma'amar Hador",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ma'amar Hador"
+  ]
+ },
+ {
+  "id": "lenevukhei-hador",
+  "he": "לנבוכי הדור",
+  "en": "For the Perplexed of the Generation",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "For the Perplexed of the Generation"
+  ]
+ },
+ {
+  "id": "kaf-hachayim",
+  "he": "כף החיים",
+  "en": "Kaf HaChayim",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Shulchan Arukh",
+   "Commentary",
+   "Kaf HaChayim"
+  ],
+  "seifTags": true
  }
 ]

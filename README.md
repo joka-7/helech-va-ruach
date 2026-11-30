@@ -16,13 +16,13 @@ bundled locally so the running app never touches the network for search.
 
 ## Status
 
-**Reading:** 89 books (11 of הלכה, 38 of מוסר, 40 of מחשבת ישראל), read a chapter at a
+**Reading:** 100 books (11 of הלכה, 38 of מוסר, 51 of מחשבת ישראל, among them eleven of Rav Kook's), read a chapter at a
 time, with eight commentaries on the Mishneh Torah (Maggid Mishneh, Kessef Mishneh, Hasagot
 HaRa'avad, Lechem Mishneh, Migdal Oz, Mishneh LaMelech, Ohr Sameach, Kiryat Sefer) shown under
-each halacha, and eleven commentaries on the Shulchan Arukh shown under each seif (Mishnah Berurah, Magen Avraham,
+each halacha, and twelve commentaries on the Shulchan Arukh shown under each seif (Mishnah Berurah, Kaf HaChayim, Magen Avraham,
 Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel
 Avraham, Biur Halacha, Beur HaGra). Turei Zahav, Be'er HaGolah, Ba'er Hetev and Beur HaGra cover
-all four parts of the Shulchan Arukh; the others only Orach Chayim. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** seven of
+all four parts of the Shulchan Arukh; Kaf HaChayim covers Orach Chayim from siman 319 and Yoreh De'ah; the others only Orach Chayim. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** seven of
 the books (below).
 
 | Group | Searchable book (id) | Cited as | License | Words |
@@ -36,7 +36,7 @@ the books (below).
 | מחשבת ישראל | Kuzari (`kuzari`) | `הכוזרי א:ג` (maamar:section) | CC-BY-SA (credit required, share-alike) | 47,703 |
 
 The texts come from [Sefaria's public export](https://github.com/Sefaria/Sefaria-Export).
-The other 82 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
+The other 93 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
 them. Licenses are Sefaria's own version records. A book whose parts come from
 versions under different licenses lists the others (`otherLicenses` in
 `/api/books`), and the footer credits them with the selected book. Parts

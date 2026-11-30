@@ -229,17 +229,22 @@ class TestMishnahBerurahUnderTheShulchanArukh:
             "eshel-avraham",
             "biur-halacha",
             "beur-hagra",
+            "kaf-hachayim",
         ]
 
-    def test_the_other_parts_have_the_commentaries_that_cover_them(self):
-        for unit in ("שולחן ערוך, יורה דעה", "שולחן ערוך, חושן משפט"):
-            body = client.get("/api/read", params={**SA_OC, "unit": unit}).json()
-            assert [c["id"] for c in body["commentaries"]] == [
-                "turei-zahav",
-                "beer-hagolah",
-                "baer-hetev",
-                "beur-hagra",
-            ]
+    @pytest.mark.parametrize(
+        ("unit", "extra"),
+        [("שולחן ערוך, יורה דעה", ["kaf-hachayim"]), ("שולחן ערוך, חושן משפט", [])],
+    )
+    def test_the_other_parts_have_the_commentaries_that_cover_them(self, unit, extra):
+        body = client.get("/api/read", params={**SA_OC, "unit": unit}).json()
+        assert [c["id"] for c in body["commentaries"]] == [
+            "turei-zahav",
+            "beer-hagolah",
+            "baer-hetev",
+            "beur-hagra",
+            *extra,
+        ]
 
     @pytest.mark.parametrize(
         ("commentary", "seifim"),
@@ -254,6 +259,16 @@ class TestMishnahBerurahUnderTheShulchanArukh:
         body = client.get("/api/read/commentary", params={**SA_OC, "commentary": commentary}).json()
         assert list(body["bySection"]) == seifim
         assert body["unaligned"] == []
+
+    def test_the_kaf_hachayim_goes_under_the_seif_its_tag_names(self):
+        body = client.get(
+            "/api/read/commentary",
+            params={**SA_OC, "unit": "שולחן ערוך, יורה דעה", "commentary": "kaf-hachayim"},
+        ).json()
+        # Siman 1: comments 1-78 are on seif 1, and the 79th starts seif 2.
+        assert [c["label"] for c in body["bySection"]["1"]][:2] == ["א", "ב"]
+        assert body["bySection"]["2"][0]["label"] == "ע״ט"
+        assert not body["bySection"]["1"][0]["text"].startswith("[")
 
     def test_a_part_whose_text_has_no_markers_for_a_commentary_shows_it_all_apart(self):
         # The Shulchan Arukh's Choshen Mishpat has no Turei Zahav markers.
