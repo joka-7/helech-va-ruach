@@ -25,6 +25,7 @@ helech-va-ruach/
 │   ├── hebrew.py          # Hebrew/Aramaic text normalization primitives.
 │   ├── main.py            # FastAPI application.
 │   ├── process_memory.py  # How much memory the server process is using, read from Linux's /proc.
+│   ├── read_search.py     # Searching inside one readable book, by scanning its pages.
 │   ├── read_store.py      # The reading archives: every book, one zip each, read a page at a time.
 │   ├── reader.py          # Shaping one page of a book for reading: its text, its citation and where to go next.
 │   └── search.py          # Talmud search: exact word, attached-prefix, exact phrase, and KWIC context.
@@ -35,18 +36,23 @@ helech-va-ruach/
 │   │   ├── akeidat-yitzchak.zip
 │   │   ├── arukh-hashulchan.zip
 │   │   ├── ateret-zekenim.zip
+│   │   ├── bach.zip
 │   │   ├── baer-hetev.zip
 │   │   ├── be-er-hagolah.zip
 │   │   ├── bechinat-olam.zip
 │   │   ├── beer-hagolah.zip
 │   │   ├── beit-elohim.zip
+│   │   ├── beit-shmuel.zip
+│   │   ├── beit-yosef.zip
 │   │   ├── beur-hagra.zip
 │   │   ├── biur-halacha.zip
 │   │   ├── chafetz-chaim.zip
 │   │   ├── chayei-adam.zip
+│   │   ├── chelkat-mechokek.zip
 │   │   ├── cheshbon-hanefesh.zip
 │   │   ├── chok-yaakov.zip
 │   │   ├── chokhmat-adam.zip
+│   │   ├── darkhei-moshe.zip
 │   │   ├── davar-beitto.zip
 │   │   ├── derashat-shabbat-hagadol.zip
 │   │   ├── derashot-haran.zip
@@ -54,6 +60,7 @@ helech-va-ruach/
 │   │   ├── derush-al-hatorah.zip
 │   │   ├── derush-chiddushei-halevanah.zip
 │   │   ├── drashot-maharal.zip
+│   │   ├── drisha.zip
 │   │   ├── duties-of-the-heart.zip
 │   │   ├── eight-chapters.zip
 │   │   ├── eshel-avraham.zip
@@ -67,8 +74,11 @@ helech-va-ruach/
 │   │   ├── iggeret-haramban.zip
 │   │   ├── imrei-binah.zip
 │   │   ├── kad-hakemach.zip
+│   │   ├── kaf-hachayim.zip
 │   │   ├── kav-hayashar.zip
+│   │   ├── kereti.zip
 │   │   ├── kessef-mishneh.zip
+│   │   ├── ketzot-hachoshen.zip
 │   │   ├── kiryat-sefer.zip
 │   │   ├── kitzur-shulchan-arukh.zip
 │   │   ├── kol-hator.zip
@@ -76,17 +86,22 @@ helech-va-ruach/
 │   │   ├── kuntres-sefat-tamim.zip
 │   │   ├── kuzari.zip
 │   │   ├── lechem-mishneh.zip
+│   │   ├── lenevukhei-hador.zip
 │   │   ├── letter-from-ramban-to-his-son.zip
 │   │   ├── letter-to-the-ten-lost-tribes-of-israel.zip
 │   │   ├── ma-alot-hamiddot.zip
 │   │   ├── ma-amar-al-yishmael.zip
 │   │   ├── ma-amar-torat-habayit.zip
 │   │   ├── ma-amar-tzipita-leyeshuah.zip
+│   │   ├── maamar-hador.zip
 │   │   ├── magen-avraham.zip
 │   │   ├── maggid-mishneh.zip
 │   │   ├── matteh-dan.zip
+│   │   ├── meirat-einayim.zip
 │   │   ├── menorat-hamaor.zip
 │   │   ├── mesillat-yesharim.zip
+│   │   ├── midbar-shur.zip
+│   │   ├── middot-haraayah.zip
 │   │   ├── midrash-haittamari.zip
 │   │   ├── migdal-oz.zip
 │   │   ├── minchat-kenaot.zip
@@ -94,18 +109,28 @@ helech-va-ruach/
 │   │   ├── mishneh-lamelech.zip
 │   │   ├── mishneh-torah.zip
 │   │   ├── mivchar-hapeninim.zip
+│   │   ├── musar-avikha.zip
 │   │   ├── nefesh-hachayim.zip
 │   │   ├── ner-mitzvah.zip
+│   │   ├── netivot-beurim.zip
+│   │   ├── netivot-hidushim.zip
 │   │   ├── netivot-olam.zip
 │   │   ├── netzach-yisrael.zip
 │   │   ├── nineteen-letters.zip
 │   │   ├── ohr-hashem.zip
 │   │   ├── ohr-sameach.zip
 │   │   ├── ohr-yisrael.zip
+│   │   ├── olat-reiyah.zip
 │   │   ├── orchot-chaim-l-harosh.zip
 │   │   ├── orchot-tzadikim.zip
+│   │   ├── orot-hateshuvah.zip
+│   │   ├── orot-hatorah.zip
+│   │   ├── orot.zip
 │   │   ├── parashat-derakhim.zip
 │   │   ├── pele-yoetz.zip
+│   │   ├── peleti.zip
+│   │   ├── pitchei-teshuva.zip
+│   │   ├── prisha.zip
 │   │   ├── sefer-hachaim.zip
 │   │   ├── sefer-hachinukh.zip
 │   │   ├── sefer-hahiggayon.zip
@@ -117,8 +142,10 @@ helech-va-ruach/
 │   │   ├── sha-ar-hagemul-of-the-ramban.zip
 │   │   ├── sha-arei-teshuvah.zip
 │   │   ├── shaarei-teshuvah-sa.zip
+│   │   ├── shakh.zip
 │   │   ├── shekel-hakodesh.zip
 │   │   ├── shemirat-halashon.zip
+│   │   ├── shemonah-kevatzim.zip
 │   │   ├── shenei-luchot-haberit.zip
 │   │   ├── shevet-musar.zip
 │   │   ├── shulchan-arukh.zip
@@ -128,9 +155,12 @@ helech-va-ruach/
 │   │   ├── tiferet-yisrael.zip
 │   │   ├── tomer-devorah.zip
 │   │   ├── torat-haolah.zip
+│   │   ├── torat-hashlamim.zip
 │   │   ├── treatise-on-logic.zip
+│   │   ├── tumim.zip
 │   │   ├── tur.zip
 │   │   ├── turei-zahav.zip
+│   │   ├── urim.zip
 │   │   ├── ya-arot-devash-i.zip
 │   │   ├── ya-arot-devash-ii.zip
 │   │   ├── yesod-hateshuvah.zip
@@ -309,6 +339,7 @@ helech-va-ruach/
 │   ├── test_main.py            # Tests for the reading routes in app/main.py, against the committed archives.
 │   ├── test_manifest.py        # Tests for static/manifest.json: what the installed app is allowed to do.
 │   ├── test_process_memory.py  # Tests for app/process_memory.py.
+│   ├── test_read_search.py     # Tests for app/read_search.py, against archives written by scripts/build_dataset.py.
 │   ├── test_read_store.py      # Tests for app/read_store.py, against archives written by scripts/build_dataset.py.
 │   ├── test_reader.py          # Tests for app/reader.py: shaping a page for reading.
 │   └── test_search.py          # Tests for the corpus, matching logic, and API -- against the real committed corpus rather than a fixture, the same way פסוק לשם's tests do.

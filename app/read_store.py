@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import zipfile
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -149,6 +149,18 @@ def read_book_info(path: Path) -> BookInfo:
     return book
 
 
+def _read_page(archive: zipfile.ZipFile, unit_index: int, page: int) -> Page:
+    rows = json.loads(archive.read(f"{unit_index}/{page}.json"))["sections"]
+    return Page(
+        sections=tuple((tuple(row[0]), row[1]) for row in rows),
+        notes={
+            index: {book: tuple(numbers) for book, numbers in row[2].items()}
+            for index, row in enumerate(rows)
+            if len(row) > 2
+        },
+    )
+
+
 class ReadStore:
     """Every readable book, listed in catalog order, and a page-at-a-time reader."""
 
@@ -227,13 +239,24 @@ class ReadStore:
         if page not in unit.pages:
             raise PageNotFoundError(page)
         with zipfile.ZipFile(self._directory / f"{book_id}.zip") as archive:
-            raw = json.loads(archive.read(f"{unit_index}/{page}.json"))
-        rows = raw["sections"]
-        return Page(
-            sections=tuple((tuple(row[0]), row[1]) for row in rows),
-            notes={
-                index: {book: tuple(numbers) for book, numbers in row[2].items()}
-                for index, row in enumerate(rows)
-                if len(row) > 2
-            },
-        )
+            return _read_page(archive, unit_index, page)
+
+    def scan(self, book_id: str, unit_index: int | None = None) -> Iterator[tuple[int, int, Page]]:
+        """Every page of a book, or of one unit, in reading order.
+
+        Args:
+            book_id: The book to walk.
+            unit_index: Walk only this unit of it.
+
+        Yields:
+            ``(unit index, page number, page)``, one page decompressed at a time.
+
+        Raises:
+            UnknownReadBookError: If there is no such book.
+        """
+        units = self.book(book_id).units
+        wanted = range(len(units)) if unit_index is None else [unit_index]
+        with zipfile.ZipFile(self._directory / f"{book_id}.zip") as archive:
+            for index in wanted:
+                for page in units[index].pages:
+                    yield index, page, _read_page(archive, index, page)

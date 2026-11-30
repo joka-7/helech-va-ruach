@@ -1936,5 +1936,629 @@
    "Commentary",
    "Beur HaGra"
   ]
+ },
+ {
+  "id": "orot",
+  "he": "אורות",
+  "en": "Orot",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Orot"
+  ]
+ },
+ {
+  "id": "orot-hateshuvah",
+  "he": "אורות התשובה",
+  "en": "Orot HaTeshuvah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Orot HaTeshuvah"
+  ]
+ },
+ {
+  "id": "orot-hatorah",
+  "he": "אורות התורה",
+  "en": "Orot HaTorah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Orot HaTorah"
+  ]
+ },
+ {
+  "id": "olat-reiyah",
+  "he": "עולת ראיה",
+  "en": "Olat Reiyah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Olat Reiyah"
+  ],
+  "versions": {
+   "Olat Reiyah": [
+    "Rav Kook public files"
+   ]
+  }
+ },
+ {
+  "id": "shemonah-kevatzim",
+  "he": "שמונה קבצים",
+  "en": "Shemonah Kevatzim",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shemonah Kevatzim"
+  ]
+ },
+ {
+  "id": "middot-haraayah",
+  "he": "מידות הראי\"ה",
+  "en": "Middot HaRa'ayah",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Middot HaRa'ayah"
+  ]
+ },
+ {
+  "id": "musar-avikha",
+  "he": "מוסר אביך",
+  "en": "Musar Avikha",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Musar Avikha"
+  ]
+ },
+ {
+  "id": "midbar-shur",
+  "he": "מדבר שור",
+  "en": "Midbar Shur",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Midbar Shur"
+  ]
+ },
+ {
+  "id": "maamar-hador",
+  "he": "מאמר הדור",
+  "en": "Ma'amar Hador",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ma'amar Hador"
+  ]
+ },
+ {
+  "id": "lenevukhei-hador",
+  "he": "לנבוכי הדור",
+  "en": "For the Perplexed of the Generation",
+  "group": "machshava",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "For the Perplexed of the Generation"
+  ]
+ },
+ {
+  "id": "kaf-hachayim",
+  "he": "כף החיים",
+  "en": "Kaf HaChayim",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Shulchan Arukh",
+   "Commentary",
+   "Kaf HaChayim"
+  ],
+  "seifTags": true
+ },
+ {
+  "id": "beit-yosef",
+  "he": "בית יוסף",
+  "en": "Beit Yosef",
+  "group": "commentary",
+  "commentaryOn": "tur",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Beit Yosef"
+  ],
+  "versions": {
+   "Beit Yosef": [
+    "Tur Orach Chaim, Vilna, 1923",
+    "Tur Yoreh Deah, Vilna, 1923",
+    "Tur Even HaEzer, Vilna, 1923",
+    "Tur Choshen Mishpat: Vilna, 1923"
+   ]
+  },
+  "commentsOn": {
+   "Beit Yosef, Orach Chayim": "Tur, Orach Chayim",
+   "Beit Yosef, Yoreh De'ah": "Tur, Yoreh De'ah",
+   "Beit Yosef, Even HaEzer": "Tur, Even HaEzer",
+   "Beit Yosef, Choshen Mishpat": "Tur, Choshen Mishpat"
+  },
+  "wholeChapter": true
+ },
+ {
+  "id": "darkhei-moshe",
+  "he": "דרכי משה",
+  "en": "Darkhei Moshe",
+  "group": "commentary",
+  "commentaryOn": "tur",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Darkhei Moshe"
+  ],
+  "versions": {
+   "Darkhei Moshe": [
+    "Tur Orach Chaim, Vilna, 1923",
+    "Tur Yoreh Deah, Vilna, 1923",
+    "Tur Even HaEzer, Vilna, 1923",
+    "Tur Choshen Mishpat: Vilna, 1923"
+   ]
+  },
+  "commentsOn": {
+   "Darkhei Moshe, Orach Chayim": "Tur, Orach Chayim",
+   "Darkhei Moshe, Yoreh De'ah": "Tur, Yoreh De'ah",
+   "Darkhei Moshe, Even HaEzer": "Tur, Even HaEzer",
+   "Darkhei Moshe, Choshen Mishpat": "Tur, Choshen Mishpat"
+  },
+  "wholeChapter": true
+ },
+ {
+  "id": "bach",
+  "he": "ב\"ח",
+  "en": "Bach",
+  "group": "commentary",
+  "commentaryOn": "tur",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Bach"
+  ],
+  "versions": {
+   "Bach": [
+    "Tur Orach Chaim, Vilna, 1923",
+    "Tur Yoreh Deah, Vilna, 1923",
+    "Tur Even HaEzer, Vilna, 1923",
+    "Tur Choshen Mishpat: Vilna, 1923"
+   ]
+  },
+  "commentsOn": {
+   "Bach, Orach Chayim": "Tur, Orach Chayim",
+   "Bach, Yoreh De'ah": "Tur, Yoreh De'ah",
+   "Bach, Even HaEzer": "Tur, Even HaEzer",
+   "Bach, Choshen Mishpat": "Tur, Choshen Mishpat"
+  },
+  "wholeChapter": true
+ },
+ {
+  "id": "drisha",
+  "he": "דרישה",
+  "en": "Drisha",
+  "group": "commentary",
+  "commentaryOn": "tur",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Drisha"
+  ],
+  "versions": {
+   "Drisha": [
+    "Tur Orach Chaim, Vilna, 1923",
+    "Tur Yoreh Deah, Vilna, 1923",
+    "Tur Even HaEzer, Vilna, 1923",
+    "Tur Choshen Mishpat: Vilna, 1923"
+   ]
+  },
+  "commentsOn": {
+   "Drisha, Orach Chayim": "Tur, Orach Chayim",
+   "Drisha, Yoreh De'ah": "Tur, Yoreh De'ah",
+   "Drisha, Even HaEzer": "Tur, Even HaEzer",
+   "Drisha, Choshen Mishpat": "Tur, Choshen Mishpat"
+  },
+  "wholeChapter": true
+ },
+ {
+  "id": "prisha",
+  "he": "פרישה",
+  "en": "Prisha",
+  "group": "commentary",
+  "commentaryOn": "tur",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Prisha"
+  ],
+  "versions": {
+   "Prisha": [
+    "Tur Orach Chaim, Vilna, 1923",
+    "Tur Yoreh Deah, Vilna, 1923",
+    "Tur Even HaEzer, Vilna, 1923",
+    "Tur Choshen Mishpat: Vilna, 1923"
+   ]
+  },
+  "commentsOn": {
+   "Prisha, Orach Chayim": "Tur, Orach Chayim",
+   "Prisha, Yoreh De'ah": "Tur, Yoreh De'ah",
+   "Prisha, Even HaEzer": "Tur, Even HaEzer",
+   "Prisha, Choshen Mishpat": "Tur, Choshen Mishpat"
+  },
+  "wholeChapter": true
+ },
+ {
+  "id": "shakh",
+  "he": "שפתי כהן (הש״ך)",
+  "en": "Siftei Kohen",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Siftei Kohen on Shulchan Arukh, Yoreh De'ah",
+   "Siftei Kohen on Shulchan Arukh, Choshen Mishpat"
+  ],
+  "marker": "Siftei Kohen"
+ },
+ {
+  "id": "pitchei-teshuva",
+  "he": "פתחי תשובה",
+  "en": "Pitchei Teshuva",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Pitchei Teshuva on Shulchan Arukh, Yoreh De'ah",
+   "Pitchei Teshuva on Shulchan Arukh, Even HaEzer",
+   "Pitchei Teshuva on Shulchan Arukh, Choshen Mishpat"
+  ],
+  "marker": "Pithei Teshuva"
+ },
+ {
+  "id": "meirat-einayim",
+  "he": "מאירת עיניים",
+  "en": "Me'irat Einayim",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Me'irat Einayim on Shulchan Arukh, Choshen Mishpat"
+  ],
+  "marker": "Me'irat Einayim"
+ },
+ {
+  "id": "urim",
+  "he": "אורים",
+  "en": "Urim",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Urim VeTumim, Urim"
+  ],
+  "marker": "Urim VeTumim, Urim",
+  "commentsOn": {
+   "Urim VeTumim, Urim": "Shulchan Arukh, Choshen Mishpat"
+  }
+ },
+ {
+  "id": "tumim",
+  "he": "תומים",
+  "en": "Tumim",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Urim VeTumim, Tumim"
+  ],
+  "marker": "Urim VeTumim, Tumim",
+  "commentsOn": {
+   "Urim VeTumim, Tumim": "Shulchan Arukh, Choshen Mishpat"
+  }
+ },
+ {
+  "id": "netivot-hidushim",
+  "he": "נתיבות המשפט (חידושים)",
+  "en": "Netivot HaMishpat, Hidushim",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Netivot HaMishpat, Hidushim on Shulchan Arukh, Choshen Mishpat"
+  ],
+  "marker": "Netivot HaMishpat, Hidushim"
+ },
+ {
+  "id": "netivot-beurim",
+  "he": "נתיבות המשפט (ביאורים)",
+  "en": "Netivot HaMishpat, Beurim",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Netivot HaMishpat, Beurim on Shulchan Arukh, Choshen Mishpat"
+  ],
+  "marker": "Netivot HaMishpat, Beurim"
+ },
+ {
+  "id": "beit-shmuel",
+  "he": "בית שמואל",
+  "en": "Beit Shmuel",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Beit Shmuel"
+  ],
+  "marker": "Beit Shmuel",
+  "commentsOn": {
+   "Beit Shmuel": "Shulchan Arukh, Even HaEzer"
+  }
+ },
+ {
+  "id": "chelkat-mechokek",
+  "he": "חלקת מחוקק",
+  "en": "Chelkat Mechokek",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Chelkat Mechokek"
+  ],
+  "marker": "Chelkat Mechokek",
+  "commentsOn": {
+   "Chelkat Mechokek": "Shulchan Arukh, Even HaEzer"
+  }
+ },
+ {
+  "id": "kereti",
+  "he": "כרתי",
+  "en": "Kereti",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kereti on Shulchan Arukh, Yoreh De'ah"
+  ],
+  "marker": "Kereti"
+ },
+ {
+  "id": "peleti",
+  "he": "פלתי",
+  "en": "Peleti",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peleti on Shulchan Arukh, Yoreh De'ah"
+  ],
+  "marker": "Peleti"
+ },
+ {
+  "id": "torat-hashlamim",
+  "he": "תורת השלמים",
+  "en": "Torat HaShlamim",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Torat HaShlamim on Shulchan Arukh, Yoreh De'ah"
+  ],
+  "marker": "Torat HaShlamim"
+ },
+ {
+  "id": "ketzot-hachoshen",
+  "he": "קצות החושן",
+  "en": "Ketzot HaChoshen",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ketzot HaChoshen on Shulchan Arukh, Choshen Mishpat"
+  ],
+  "marker": "Ketzot HaChoshen"
  }
 ]

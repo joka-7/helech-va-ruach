@@ -30,13 +30,16 @@ from .books import DEFAULT_BOOK, GROUPS, BookLibrary, UnknownBookError
 from .corpus import Corpus
 from .daily import DailyStudy, NoReadingError, Portion, UnknownCycleError
 from .process_memory import current_memory
+from .read_search import DEFAULT_LIMIT as READ_DEFAULT_LIMIT
+from .read_search import MAX_LIMIT as READ_MAX_LIMIT
+from .read_search import search_book
 from .read_store import (
     PageNotFoundError,
     ReadStore,
     UnitNotFoundError,
     UnknownReadBookError,
 )
-from .reader import align_commentary, page_json
+from .reader import align_commentary, hit_json, page_json
 from .search import (
     DEFAULT_CONTEXT,
     DEFAULT_LIMIT,
@@ -326,6 +329,38 @@ def read_endpoint(
     info = read_store.book(book)
     commentaries = read_store.commentaries_for(book, info.units[index].en)
     return page_json(info, index, page, content, commentaries)
+
+
+@app.get("/api/read/search")
+def read_search_endpoint(
+    book: str = Query(..., description="Book id; see /api/library"),
+    q: str = Query(..., description="A word, or a phrase"),
+    unit: str | None = Query(None, description="Search only this unit (Hebrew name)"),
+    limit: int = Query(READ_DEFAULT_LIMIT, ge=1, le=READ_MAX_LIMIT),
+    offset: int = Query(0, ge=0, description="Matches to skip, for 'show more'"),
+) -> dict[str, Any]:
+    """Search inside one readable book, by scanning its pages."""
+    try:
+        query = SearchQuery.parse(q)
+    except ValueError:
+        raise HTTPException(
+            status_code=400, detail=error("invalid_query", "יש להזין טקסט באותיות עבריות")
+        ) from None
+    try:
+        info = read_store.book(book)
+        unit_index = read_store.unit_index(book, unit) if unit else None
+    except UnknownReadBookError:
+        raise HTTPException(
+            status_code=400, detail=error("unknown_book", "הספר המבוקש אינו קיים")
+        ) from None
+    except UnitNotFoundError:
+        raise HTTPException(
+            status_code=400, detail=error("unknown_unit", "החלק המבוקש אינו קיים")
+        ) from None
+    hits, more = search_book(
+        read_store, book, query, unit_index=unit_index, limit=limit, offset=offset
+    )
+    return {"query": query.raw, "results": [hit_json(info, hit) for hit in hits], "more": more}
 
 
 @app.get("/api/read/commentary")

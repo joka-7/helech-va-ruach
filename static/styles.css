@@ -1360,3 +1360,21 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .reader-unaligned { margin: 0 0 .8rem; padding: .5rem .7rem; border: 1px dashed var(--line); border-radius: var(--radius-sm); }
 /* With many commentaries the panel must not run off a short screen. */
 .reader-commentaries-panel { max-height: 70vh; overflow-y: auto; }
+
+.reader-search { display: flex; gap: .5rem; align-items: stretch; }
+.reader-search .input { flex: 1 1 auto; min-width: 0; }
+.reader-search .copy { margin: 0; }
+.reader-search-results:empty { display: none; }
+.reader-search-results { margin: 0 0 .8rem; }
+.reader-search-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.reader-search-open {
+  display: grid; gap: .15rem; width: 100%; padding: .55rem .7rem; text-align: start;
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer;
+}
+.reader-search-open:hover, .reader-search-open:focus-visible { border-color: var(--accent); }
+.reader-search-open strong { font-size: .85rem; color: var(--accent-text); }
+.reader-search-words { font-family: var(--font-verse); font-size: 1.05rem; line-height: 1.7; }
+.reader-search-words mark { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 .1em; }
+.reader-search-more { margin-top: .6rem; }
+.reader-hit { background: var(--accent-soft); border-radius: var(--radius-sm); }

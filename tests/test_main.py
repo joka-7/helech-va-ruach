@@ -1,8 +1,11 @@
 """Tests for the reading routes in app/main.py, against the committed archives."""
 
+from typing import ClassVar
+
 import pytest
 from fastapi.testclient import TestClient
 
+from app.hebrew import words
 from app.main import app
 
 client = TestClient(app)
@@ -229,17 +232,74 @@ class TestMishnahBerurahUnderTheShulchanArukh:
             "eshel-avraham",
             "biur-halacha",
             "beur-hagra",
+            "kaf-hachayim",
         ]
 
-    def test_the_other_parts_have_the_commentaries_that_cover_them(self):
-        for unit in ("שולחן ערוך, יורה דעה", "שולחן ערוך, חושן משפט"):
-            body = client.get("/api/read", params={**SA_OC, "unit": unit}).json()
-            assert [c["id"] for c in body["commentaries"]] == [
-                "turei-zahav",
-                "beer-hagolah",
-                "baer-hetev",
-                "beur-hagra",
-            ]
+    @pytest.mark.parametrize(
+        ("unit", "commentaries"),
+        [
+            (
+                "שולחן ערוך, יורה דעה",
+                [
+                    "turei-zahav",
+                    "beer-hagolah",
+                    "baer-hetev",
+                    "beur-hagra",
+                    "kaf-hachayim",
+                    "shakh",
+                    "pitchei-teshuva",
+                    "kereti",
+                    "peleti",
+                    "torat-hashlamim",
+                ],
+            ),
+            (
+                "שולחן ערוך, אבן העזר",
+                [
+                    "turei-zahav",
+                    "beer-hagolah",
+                    "baer-hetev",
+                    "beur-hagra",
+                    "pitchei-teshuva",
+                    "beit-shmuel",
+                    "chelkat-mechokek",
+                ],
+            ),
+            (
+                "שולחן ערוך, חושן משפט",
+                [
+                    "turei-zahav",
+                    "beer-hagolah",
+                    "baer-hetev",
+                    "beur-hagra",
+                    "shakh",
+                    "pitchei-teshuva",
+                    "meirat-einayim",
+                    "urim",
+                    "tumim",
+                    "netivot-hidushim",
+                    "netivot-beurim",
+                    "ketzot-hachoshen",
+                ],
+            ),
+        ],
+    )
+    def test_the_other_parts_have_the_commentaries_that_cover_them(self, unit, commentaries):
+        body = client.get("/api/read", params={**SA_OC, "unit": unit}).json()
+        assert [c["id"] for c in body["commentaries"]] == commentaries
+
+    def test_the_tur_has_its_five_commentaries_whole_under_the_one_section_of_a_siman(self):
+        params = {"book": "tur", "unit": "טור, אורח חיים", "page": 1}
+        assert [c["id"] for c in client.get("/api/read", params=params).json()["commentaries"]] == [
+            "beit-yosef",
+            "darkhei-moshe",
+            "bach",
+            "drisha",
+            "prisha",
+        ]
+        body = client.get("/api/read/commentary", params={**params, "commentary": "bach"}).json()
+        assert list(body["bySection"]) == ["1"] and body["unaligned"] == []
+        assert [c["label"] for c in body["bySection"]["1"]][:3] == ["א", "ב", "ג"]
 
     @pytest.mark.parametrize(
         ("commentary", "seifim"),
@@ -254,6 +314,16 @@ class TestMishnahBerurahUnderTheShulchanArukh:
         body = client.get("/api/read/commentary", params={**SA_OC, "commentary": commentary}).json()
         assert list(body["bySection"]) == seifim
         assert body["unaligned"] == []
+
+    def test_the_kaf_hachayim_goes_under_the_seif_its_tag_names(self):
+        body = client.get(
+            "/api/read/commentary",
+            params={**SA_OC, "unit": "שולחן ערוך, יורה דעה", "commentary": "kaf-hachayim"},
+        ).json()
+        # Siman 1: comments 1-78 are on seif 1, and the 79th starts seif 2.
+        assert [c["label"] for c in body["bySection"]["1"]][:2] == ["א", "ב"]
+        assert body["bySection"]["2"][0]["label"] == "ע״ט"
+        assert not body["bySection"]["1"][0]["text"].startswith("[")
 
     def test_a_part_whose_text_has_no_markers_for_a_commentary_shows_it_all_apart(self):
         # The Shulchan Arukh's Choshen Mishpat has no Turei Zahav markers.
@@ -304,3 +374,44 @@ class TestMishnahBerurahUnderTheShulchanArukh:
             params={**SA_OC, "unit": "שולחן ערוך, יורה דעה"},
         ).json()
         assert "mishnah-berurah" not in {c["id"] for c in body["commentaries"]}
+
+
+class TestReadSearch:
+    PARAMS: ClassVar[dict[str, str]] = {"book": "mesillat-yesharim", "q": "זהירות"}
+
+    def test_finds_a_word_in_a_book_with_where_it_is(self):
+        body = client.get("/api/read/search", params=self.PARAMS).json()
+        first = body["results"][0]
+        assert words(first["match"])[-1].endswith("זהירות")
+        assert first["unit"]["he"] == "מסילת ישרים, הקדמה"
+        assert first["citation"] == "מסילת ישרים, הקדמה מ״ב"
+        assert first["page"] == 1
+
+    def test_pages_through_the_hits(self):
+        first = client.get(
+            "/api/read/search", params={**self.PARAMS, "q": "אדם", "limit": 2}
+        ).json()
+        second = client.get(
+            "/api/read/search", params={**self.PARAMS, "q": "אדם", "limit": 2, "offset": 2}
+        ).json()
+        assert len(first["results"]) == 2 and first["more"] is True
+        assert first["results"][0] != second["results"][0]
+
+    def test_a_unit_can_be_searched_alone(self):
+        units = client.get("/api/read/units", params={"book": "mesillat-yesharim"}).json()["units"]
+        body = client.get(
+            "/api/read/search", params={**self.PARAMS, "unit": units[-1]["he"]}
+        ).json()
+        assert {hit["unit"]["he"] for hit in body["results"]} <= {units[-1]["he"]}
+
+    @pytest.mark.parametrize(
+        ("params", "code"),
+        [
+            ({"book": "mesillat-yesharim", "q": "abc"}, "invalid_query"),
+            ({"book": "nope", "q": "אדם"}, "unknown_book"),
+            ({"book": "mesillat-yesharim", "q": "אדם", "unit": "nope"}, "unknown_unit"),
+        ],
+    )
+    def test_a_bad_request_is_a_400_with_a_code(self, params, code):
+        response = client.get("/api/read/search", params=params)
+        assert (response.status_code, response.json()["code"]) == (400, code)

@@ -1177,6 +1177,11 @@
       ariaNodes[j].setAttribute("aria-label", t(locale, ariaNodes[j].getAttribute("data-i18n-aria-label")));
     }
 
+    var placeholderNodes = document.querySelectorAll("[data-i18n-placeholder]");
+    for (var k = 0; k < placeholderNodes.length; k++) {
+      placeholderNodes[k].setAttribute("placeholder", t(locale, placeholderNodes[k].getAttribute("data-i18n-placeholder")));
+    }
+
     input.placeholder = t(locale, "search.placeholder", { example: I18N.PLACEHOLDER_EXAMPLE });
 
     renderFooterAttribution();
@@ -1435,6 +1440,10 @@
   var readerText = document.getElementById("reader-text");
   var readerPrev = [document.getElementById("reader-prev"), document.getElementById("reader-prev-bottom")];
   var readerNext = [document.getElementById("reader-next"), document.getElementById("reader-next-bottom")];
+  var readerSearchForm = document.getElementById("reader-search-form");
+  var readerSearchInput = document.getElementById("reader-search-input");
+  var readerSearchResults = document.getElementById("reader-search-results");
+  var readerHighlight = null; // the ref of the section a search result named, until it is shown
   var readerBooks = null; // GET /api/library
   var readerUnits = {}; // book id -> GET /api/read/units, once asked for
   var readerPosition = null; // {book, unit, page} on screen
@@ -1703,6 +1712,10 @@
     readerText.appendChild(readerUnaligned);
     data.sections.forEach(function (section) {
       var paragraph = el("p", "reader-segment");
+      if (readerHighlight && readerHighlight.join(",") === section.ref.join(",")) {
+        paragraph.className += " reader-hit";
+        paragraph.id = "reader-hit";
+      }
       paragraph.appendChild(el("span", "reader-label", section.label));
       paragraph.appendChild(document.createTextNode(" "));
       paragraph.appendChild(el("span", "reader-words", section.text));
@@ -1752,7 +1765,8 @@
   }
 
   // Shows a page. Where the place named is not a real one, the book's first page opens.
-  function openReaderPage(position, pushHash) {
+  function openReaderPage(position, pushHash, highlight) {
+    readerHighlight = highlight || null;
     readerText.setAttribute("aria-busy", "true");
     var disarm = armWaking();
     return fetchUnits(position.book)
@@ -1775,8 +1789,10 @@
             readerPosition = place;
             saveReaderPosition(place);
             renderReaderPage(data);
+            readerHighlight = null;
             if (pushHash !== false && location.hash !== readerHash(place)) history.pushState(null, "", readerHash(place));
-            readerEl.scrollIntoView({ block: "start" });
+            var hit = document.getElementById("reader-hit");
+            (hit || readerEl).scrollIntoView({ block: hit ? "center" : "start" });
           });
       })
       .catch(function (err) { showReaderError(err.message); })
@@ -1818,7 +1834,75 @@
     if (target && readerPosition) openReaderPage({ book: readerPosition.book, unit: target.unit, page: target.page });
   }
 
+  // Search inside the book on screen (GET /api/read/search); a result opens its page, at its section.
+  var READ_SEARCH_STEP = 30;
+
+  function renderReaderHit(book, hit) {
+    var item = el("li", "reader-search-hit");
+    var button = el("button", "reader-search-open");
+    button.type = "button";
+    button.appendChild(el("strong", null, hit.citation));
+    var words = el("span", "reader-search-words");
+    words.lang = "he";
+    words.dir = "rtl";
+    words.appendChild(document.createTextNode(hit.before + " "));
+    words.appendChild(el("mark", null, hit.match));
+    words.appendChild(document.createTextNode(" " + hit.after));
+    button.appendChild(words);
+    button.addEventListener("click", function () {
+      openReaderPage({ book: book, unit: hit.unit.he, page: hit.page }, true, hit.ref);
+    });
+    item.appendChild(button);
+    return item;
+  }
+
+  function runReaderSearch(query, offset, list) {
+    var book = readerPosition.book;
+    var params = new URLSearchParams({ book: book, q: query, limit: String(READ_SEARCH_STEP), offset: String(offset) });
+    readerSearchResults.setAttribute("aria-busy", "true");
+    return apiFetch("/api/read/search?" + params.toString())
+      .then(function (r) {
+        return r.json().then(function (body) {
+          if (!r.ok) throw new Error(body.error || t(locale, "reader.searchError"));
+          return body;
+        });
+      })
+      .then(function (body) {
+        if (!list && !body.results.length) {
+          readerSearchResults.textContent = "";
+          readerSearchResults.appendChild(el("p", "reader-search-none", t(locale, "reader.searchNone")));
+          return;
+        }
+        if (!list) {
+          readerSearchResults.textContent = "";
+          list = el("ol", "reader-search-list");
+          readerSearchResults.appendChild(list);
+        }
+        body.results.forEach(function (hit) { list.appendChild(renderReaderHit(book, hit)); });
+        var more = readerSearchResults.querySelector(".reader-search-more");
+        if (more) more.remove();
+        if (body.more) {
+          more = el("button", "copy reader-search-more", t(locale, "reader.searchMore"));
+          more.type = "button";
+          more.addEventListener("click", function () { runReaderSearch(query, offset + READ_SEARCH_STEP, list); });
+          readerSearchResults.appendChild(more);
+        }
+      })
+      .catch(function (err) {
+        readerSearchResults.textContent = "";
+        readerSearchResults.appendChild(notice(t(locale, "error.title"), err.message, "error"));
+      })
+      .then(function () { readerSearchResults.setAttribute("aria-busy", "false"); });
+  }
+
+  readerSearchForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var query = readerSearchInput.value.trim();
+    if (query && readerPosition) runReaderSearch(query, 0, null);
+  });
+
   readerBookSelect.addEventListener("change", function () {
+    readerSearchResults.textContent = "";
     openReaderPage({ book: readerBookSelect.value, unit: "", page: 1 });
   });
   readerUnitSelect.addEventListener("change", function () {

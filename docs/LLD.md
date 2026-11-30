@@ -147,7 +147,7 @@ the commentary (the Mishnah Berurah on the Shulchan Arukh), a marker names the c
 that hang on its section, and a comment is placed by its last ref number (the first marker wins; a
 comment no marker names is returned apart). Otherwise a comment `(chapter, section, n)` goes under the
 section with the same second number. Either way it is labelled with its number as a Hebrew
-numeral; a comment naming a section the page lacks, or numbered less deeply, is returned apart
+numeral. The Kaf HaChayim, whose comments run through a chapter, is renumbered `(chapter, seif, n)` at build time from the `[סעיף א']` tags at the start of its comments (`place_by_seif_tag`, catalog key `seifTags`). The Tur's commentaries have one section to a siman to go under, so they are renumbered `(chapter, 1, n)` (`place_whole_chapter`, catalog key `wholeChapter`). A comment naming a section the page lacks, or numbered less deeply, is returned apart
 with a label saying where it is on; no page gives nothing. `neighbour` finds them, crossing into the next or previous unit that has
 pages, so reading continues through a book (Mishneh Torah across its hilchot); it is
 `None` at either end.
@@ -195,6 +195,7 @@ Wiring: the library is built at import (a bad `ENABLED_BOOKS` stops startup);
 | `GET /api/books` | each book: names, group, scheme, unit count, source, license, loaded |
 | `GET /api/units?book=` | a searchable book's units with `workHe`, `workEn` and word counts |
 | `GET /api/library` | every readable book: names, group, unit count, license, `otherLicenses`, source, `searchable` |
+| `GET /api/read/search` | `book`, `q`, optional `unit` (Hebrew name), `limit` (≤ 100), `offset`: `results` (each with `unit`, `page`, `ref`, `label`, `citation`, `kind`, `before`, `match`, `after`) and `more`. `app/read_search.py` scans the book's pages (`ReadStore.scan`), the first word with an attached prefix as in `app/search.py`, and stops at the first match past the page asked for |
 | `GET /api/read/units?book=` | a readable book's units with `pageKind` and `pages` |
 | `GET /api/read/commentary` | `book`, `unit`, `page`, `commentary`: `bySection` (halacha number → comments), `unaligned`, and the commentary's license and source; a chapter it does not reach gives both empty |
 | `GET /api/daily/cycles` | the eight cycles: id, names, books, first and last date with a reading |

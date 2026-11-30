@@ -339,6 +339,48 @@ class TestHebrewLabel:
         assert build_dataset.hebrew_label(label) == number
 
 
+class TestPlaceBySeifTag:
+    @staticmethod
+    def unit(rows):
+        return {"en": "K", "sections": [{"ref": ref, "segments": [text]} for ref, text in rows]}
+
+    def test_puts_each_comment_under_the_seif_its_tag_names_and_keeps_its_own_number(self):
+        unit = self.unit(
+            [
+                ([1, 1, 1], "א) [סעיף א'] ראשון"),
+                ([1, 2, 1], "ב) שם שני"),
+                ([1, 3, 1], "ג) [סעיף ג'] שלישי"),
+                ([2, 1, 1], "א) [סעיף ב'] אחר"),
+            ]
+        )
+        build_dataset.place_by_seif_tag(unit)
+        assert [(s["ref"], s["segments"]) for s in unit["sections"]] == [
+            ([1, 1, 1], ["ראשון"]),
+            ([1, 1, 2], ["שם שני"]),
+            ([1, 3, 3], ["שלישי"]),
+            ([2, 2, 1], ["אחר"]),
+        ]
+
+    def test_refuses_a_comment_before_any_tag_in_its_chapter(self):
+        unit = self.unit([([1, 1, 1], "א) בלי תג"), ([1, 2, 1], "ב) [סעיף א'] אחר")])
+        with pytest.raises(ValueError, match="before any seif tag"):
+            build_dataset.place_by_seif_tag(unit)
+
+
+class TestPlaceWholeChapter:
+    def test_numbers_the_comments_of_each_chapter_under_its_one_section(self):
+        unit = {
+            "sections": [
+                {"ref": [1, 1, 1], "segments": ["a"]},
+                {"ref": [1, 2, 1], "segments": ["b"]},
+                {"ref": [1, 2, 2], "segments": ["c"]},
+                {"ref": [3, 1, 1], "segments": ["d"]},
+            ]
+        }
+        build_dataset.place_whole_chapter(unit)
+        assert [s["ref"] for s in unit["sections"]] == [[1, 1, 1], [1, 1, 2], [1, 1, 3], [3, 1, 1]]
+
+
 class TestExtractNotes:
     MARKERS: ClassVar[dict[str, str]] = {"Mishnah Berurah": "mishnah-berurah"}
 
@@ -498,6 +540,13 @@ class TestSpecFromEntry:
             False,
             "b.json.gz",
         )
+
+    def test_reads_the_seif_tag_flag(self):
+        assert build_dataset.spec_from_entry({**self.ENTRY, "seifTags": True}).seif_tags is True
+
+    def test_reads_the_whole_chapter_flag(self):
+        spec = build_dataset.spec_from_entry({**self.ENTRY, "wholeChapter": True})
+        assert spec.whole_chapter is True
 
     def test_reads_versions_as_tuples(self):
         spec = build_dataset.spec_from_entry({**self.ENTRY, "versions": {"B": ["x", "y"]}})
