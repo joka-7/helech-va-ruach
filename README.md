@@ -163,16 +163,15 @@ build step, and CI fails if the committed bundle differs from a fresh build.
 `vercel.json` a Vercel front end that proxies `/api/*` to it. The Render service
 runs at <https://helech-va-ruach.onrender.com>.
 
-Checked against that deployment on 2026-11-29 (before reading and daily study were added):
-`/api/health` and `/api/books` list all seven books, and a search in each book loaded it
-without the service restarting (the first search in `arukh-hashulchan` took about 65 s while
-it loaded, 14–19 s for the mid-size books). `/api/health` reports the process's memory; read
-on Render after a search in every book it was **349 MB resident, 385 MB peak** (71 MB with
-only the default book), against the 512 MB limit. Since then Arukh HaShulchan grew from 3.18M
-to 3.53M words and the reading archives and daily cycles are loaded at start; a local run now
-gives 360 MB resident and 397 MB peak (it gave 318 and 379 before), which suggests about 390
-and 405 MB on Render. That is an estimate: read the real figure from `/api/health`.
-The Vercel front end has not been checked.
+Checked against that deployment on 2026-11-30 (commit `8d9d99d`, reading and daily study
+included): `/api/library` lists 89 books and `/api/daily/cycles` answers. `/api/health` reports
+the process's memory; read after a search in each of the seven searchable books it was
+**377 MB resident, 412 MB peak** against the 512 MB limit: 81 MB with only the default book,
+130, 165 and 194 MB as the Shulchan Arukh, Mishneh Torah and Tur load, and 377 MB once
+Arukh HaShulchan (3.5M words) is loaded. Reading pages of two large books afterwards changed
+nothing (a page is the only thing decompressed, at about 0.3 s a request). The first search in
+`arukh-hashulchan` took about 65 s while it loaded on 2026-11-29, 14–19 s for the
+mid-size books. The Vercel front end has not been checked.
 
 The first link of every one of the 113 units was checked against Sefaria's API
 on the same day and each resolved to Hebrew text. Deeper references use the same
