@@ -219,6 +219,12 @@ class TestApi:
             "arukh-hashulchan",
             "mesillat-yesharim",
             "kuzari",
+            "mishnah-berurah",
+            "duties-of-the-heart",
+            "nefesh-hachayim",
+            "orot",
+            "shemirat-halashon",
+            "orchot-tzadikim",
         ]
         assert "kitzur-shulchan-arukh" in body["loadedBooks"]
 
@@ -233,6 +239,12 @@ class TestApi:
             "arukh-hashulchan",
             "mesillat-yesharim",
             "kuzari",
+            "mishnah-berurah",
+            "duties-of-the-heart",
+            "nefesh-hachayim",
+            "orot",
+            "shemirat-halashon",
+            "orchot-tzadikim",
         ]
         kitzur = body["books"][0]
         assert kitzur["en"] == "Kitzur Shulchan Arukh"
@@ -249,6 +261,12 @@ class TestApi:
             "halakha",
             "mussar",
             "machshava",
+            "halakha",
+            "machshava",
+            "machshava",
+            "machshava",
+            "mussar",
+            "mussar",
         ]
 
     @pytest.mark.parametrize(

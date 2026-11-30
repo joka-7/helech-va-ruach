@@ -169,10 +169,16 @@ helech-va-ruach/
 │   │   └── yesod-veshoresh-haavodah.zip
 │   ├── arukh-hashulchan.json.gz
 │   ├── daily-hebcal.json.gz
+│   ├── duties-of-the-heart.json.gz
 │   ├── kitzur-shulchan-arukh.json.gz
 │   ├── kuzari.json.gz
 │   ├── mesillat-yesharim.json.gz
+│   ├── mishnah-berurah.json.gz
 │   ├── mishneh-torah.json.gz
+│   ├── nefesh-hachayim.json.gz
+│   ├── orchot-tzadikim.json.gz
+│   ├── orot.json.gz
+│   ├── shemirat-halashon.json.gz
 │   ├── shulchan-arukh.json.gz
 │   └── tur.json.gz
 ├── docs/

@@ -112,6 +112,7 @@
   "he": "משנה ברורה",
   "en": "Mishnah Berurah",
   "group": "halakha",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -569,6 +570,7 @@
   "he": "אורחות צדיקים",
   "en": "Orchot Tzadikim",
   "group": "mussar",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -705,6 +707,7 @@
   "he": "שמירת הלשון",
   "en": "Shemirat HaLashon",
   "group": "mussar",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -1043,6 +1046,7 @@
   "he": "חובות הלבבות",
   "en": "Duties of the Heart",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -1281,6 +1285,7 @@
   "he": "נפש החיים",
   "en": "Nefesh HaChayim",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -1942,6 +1947,7 @@
   "he": "אורות",
   "en": "Orot",
   "group": "machshava",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
