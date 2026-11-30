@@ -234,9 +234,9 @@ single version covers.
   words are under), keeps `license` only on units under another, fills `textSource` from
   the versions used when the catalog gives none, and writes `otherLicenses`.
 - `extract_notes(raw, markers)` reads the comment numbers out of a segment's
-  `<i data-commentator=... data-label=...>` markers (a few write the name without its opening
-  quote), by commentary book, for the commentators the catalog gives a `marker`; `hebrew_label`
-  turns the label (`"יב"`) into a number. `build_unit` keeps the result as the section's `notes`;
+  `<i data-commentator=... data-label=... | data-order=...>` markers (a few write the name without its
+  opening quote; a label wins over a number where a marker has both), by commentary book, for the
+  commentators the catalog gives a `marker`; `hebrew_label` turns the label (`"יב"`) into a number. `build_unit` keeps the result as the section's `notes`;
   `write_dataset` leaves them out of the search dataset. A catalog entry's `commentsOn` says which
   unit of a commentary is on which unit of the other book where the titles do not.
 - `source_of` lists the versions used, each once, ignoring stray spaces. `comments_on` reads the

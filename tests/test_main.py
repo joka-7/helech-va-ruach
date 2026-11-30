@@ -215,9 +215,54 @@ SA_OC = {"book": "shulchan-arukh", "unit": "שולחן ערוך, אורח חיי
 
 
 class TestMishnahBerurahUnderTheShulchanArukh:
-    def test_the_shulchan_arukh_lists_the_mishnah_berurah_as_a_commentary(self):
+    def test_the_shulchan_arukh_lists_its_commentaries_in_catalog_order(self):
         body = client.get("/api/read", params=SA_OC).json()
-        assert [c["id"] for c in body["commentaries"]] == ["mishnah-berurah"]
+        assert [c["id"] for c in body["commentaries"]] == [
+            "mishnah-berurah",
+            "magen-avraham",
+            "turei-zahav",
+            "beer-hagolah",
+            "baer-hetev",
+            "shaarei-teshuvah-sa",
+            "ateret-zekenim",
+            "chok-yaakov",
+            "eshel-avraham",
+            "biur-halacha",
+            "beur-hagra",
+        ]
+
+    def test_the_other_parts_have_the_commentaries_that_cover_them(self):
+        for unit in ("שולחן ערוך, יורה דעה", "שולחן ערוך, חושן משפט"):
+            body = client.get("/api/read", params={**SA_OC, "unit": unit}).json()
+            assert [c["id"] for c in body["commentaries"]] == [
+                "turei-zahav",
+                "beer-hagolah",
+                "baer-hetev",
+                "beur-hagra",
+            ]
+
+    @pytest.mark.parametrize(
+        ("commentary", "seifim"),
+        [
+            ("magen-avraham", ["1", "2", "3", "4", "5", "6", "7", "9"]),  # by marker
+            ("turei-zahav", ["1", "4", "5", "6", "7", "8"]),  # by marker, a number only
+            ("biur-halacha", ["1", "5"]),  # by number: (siman, seif, n)
+            ("beur-hagra", ["1", "2", "3", "4", "5", "6", "7", "8", "9"]),  # by number
+        ],
+    )
+    def test_each_goes_under_the_seifim_it_is_on_in_siman_one(self, commentary, seifim):
+        body = client.get("/api/read/commentary", params={**SA_OC, "commentary": commentary}).json()
+        assert list(body["bySection"]) == seifim
+        assert body["unaligned"] == []
+
+    def test_a_part_whose_text_has_no_markers_for_a_commentary_shows_it_all_apart(self):
+        # The Shulchan Arukh's Choshen Mishpat has no Turei Zahav markers.
+        body = client.get(
+            "/api/read/commentary",
+            params={**SA_OC, "unit": "שולחן ערוך, חושן משפט", "commentary": "turei-zahav"},
+        ).json()
+        assert body["bySection"] == {}
+        assert len(body["unaligned"]) > 10
 
     def test_the_comments_go_under_the_seif_their_marker_is_in(self):
         body = client.get(
@@ -253,9 +298,9 @@ class TestMishnahBerurahUnderTheShulchanArukh:
         assert body["unaligned"]
         assert all(item["label"] and item["text"] for item in body["unaligned"])
 
-    def test_a_book_of_the_shulchan_arukh_that_the_mishnah_berurah_does_not_cover_lists_none(self):
+    def test_the_mishnah_berurah_is_on_orach_chayim_only(self):
         body = client.get(
             "/api/read",
-            params={"book": "shulchan-arukh", "unit": "שולחן ערוך, יורה דעה", "page": 1},
+            params={**SA_OC, "unit": "שולחן ערוך, יורה דעה"},
         ).json()
-        assert body["commentaries"] == []
+        assert "mishnah-berurah" not in {c["id"] for c in body["commentaries"]}

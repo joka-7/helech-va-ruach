@@ -1715,5 +1715,226 @@
    "Commentary",
    "Kiryat Sefer"
   ]
+ },
+ {
+  "id": "magen-avraham",
+  "he": "מגן אברהם",
+  "en": "Magen Avraham",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Shulchan Arukh",
+   "Commentary",
+   "Magen Avraham"
+  ],
+  "marker": "Magen Avraham",
+  "commentsOn": {
+   "Magen Avraham": "Shulchan Arukh, Orach Chayim"
+  }
+ },
+ {
+  "id": "turei-zahav",
+  "he": "טורי זהב",
+  "en": "Turei Zahav",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "marker": "Turei Zahav",
+  "texts": [
+   "Turei Zahav on Shulchan Arukh, Orach Chayim",
+   "Turei Zahav on Shulchan Arukh, Yoreh De'ah",
+   "Turei Zahav on Shulchan Arukh, Even HaEzer",
+   "Turei Zahav on Shulchan Arukh, Choshen Mishpat"
+  ]
+ },
+ {
+  "id": "beer-hagolah",
+  "he": "באר הגולה",
+  "en": "Be'er HaGolah",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Shulchan Arukh",
+   "Commentary",
+   "Be'er HaGolah"
+  ],
+  "marker": "Be'er HaGolah"
+ },
+ {
+  "id": "baer-hetev",
+  "he": "באר היטב",
+  "en": "Ba'er Hetev",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Shulchan Arukh",
+   "Commentary",
+   "Ba'er Hetev"
+  ],
+  "marker": "Ba'er Hetev"
+ },
+ {
+  "id": "shaarei-teshuvah-sa",
+  "he": "שערי תשובה (על שולחן ערוך)",
+  "en": "Sha'arei Teshuvah on the Shulchan Arukh",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Shulchan Arukh",
+   "Commentary",
+   "Sha'arei Teshuvah"
+  ],
+  "marker": "Sha'arei Teshuvah"
+ },
+ {
+  "id": "ateret-zekenim",
+  "he": "עטרת זקנים",
+  "en": "Ateret Zekenim",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Shulchan Arukh",
+   "Commentary",
+   "Ateret Zekenim"
+  ],
+  "marker": "Ateret Zekenim"
+ },
+ {
+  "id": "chok-yaakov",
+  "he": "חוק יעקב",
+  "en": "Chok Yaakov",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Shulchan Arukh",
+   "Commentary",
+   "Chok Yaakov"
+  ],
+  "marker": "Chok Yaakov"
+ },
+ {
+  "id": "eshel-avraham",
+  "he": "אשל אברהם",
+  "en": "Eshel Avraham",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Shulchan Arukh",
+   "Commentary",
+   "Eshel Avraham"
+  ],
+  "marker": "Eshel Avraham"
+ },
+ {
+  "id": "biur-halacha",
+  "he": "ביאור הלכה",
+  "en": "Biur Halacha",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Biur Halacha"
+  ],
+  "commentsOn": {
+   "Biur Halacha": "Shulchan Arukh, Orach Chayim"
+  }
+ },
+ {
+  "id": "beur-hagra",
+  "he": "ביאור הגר\"א",
+  "en": "Beur HaGra",
+  "group": "commentary",
+  "commentaryOn": "shulchan-arukh",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "category": [
+   "Halakhah",
+   "Shulchan Arukh",
+   "Commentary",
+   "Beur HaGra"
+  ]
  }
 ]

@@ -24,8 +24,10 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   seven books are also searchable.
 - Eight commentaries on the Mishneh Torah can be shown **under each halacha** of the page being
   read (Maggid Mishneh, Kessef Mishneh, Hasagot HaRa'avad, Lechem Mishneh, Migdal Oz, Mishneh
-  LaMelech, Ohr Sameach, Kiryat Sefer), and the Mishnah Berurah under each **seif of the Shulchan
-  Arukh's Orach Chayim**. Each is a book of its own too.
+  LaMelech, Ohr Sameach, Kiryat Sefer), and eleven commentaries under each **seif of the Shulchan
+  Arukh** (Mishnah Berurah, Magen Avraham, Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei
+  Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel Avraham, Biur Halacha, Beur HaGra). Each is a book
+  of its own too.
 - A **daily-study** view maps eight worldwide cycles (Daily Rambam, Kitzur
   Shulchan Arukh, Arukh HaShulchan, Shemirat HaLashon, Chafetz Chaim, Sefer
   HaMitzvot, Dirshu's Mishnah Berurah) onto those books for 2025–2031; a page the
@@ -49,7 +51,7 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.
 
-**Not built yet:** the other commentaries on the Shulchan Arukh, search over more books, and the Az
+**Not built yet:** Kaf HaChayim and the other commentaries on the Shulchan Arukh, search over more books, and the Az
 Kavanu link-back.
 
 ## Static view

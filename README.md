@@ -19,10 +19,11 @@ bundled locally so the running app never touches the network for search.
 **Reading:** 89 books (11 of הלכה, 38 of מוסר, 40 of מחשבת ישראל), read a chapter at a
 time, with eight commentaries on the Mishneh Torah (Maggid Mishneh, Kessef Mishneh, Hasagot
 HaRa'avad, Lechem Mishneh, Migdal Oz, Mishneh LaMelech, Ohr Sameach, Kiryat Sefer) shown under
-each halacha, and the Mishnah Berurah shown under each seif of the Shulchan Arukh's Orach
-Chayim. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** seven of
-the books (below). The other commentaries on the Shulchan Arukh (Magen Avraham, Turei Zahav, ...)
-are **not built yet**.
+each halacha, and eleven commentaries on the Shulchan Arukh shown under each seif (Mishnah Berurah, Magen Avraham,
+Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel
+Avraham, Biur Halacha, Beur HaGra). Turei Zahav, Be'er HaGolah, Ba'er Hetev and Beur HaGra cover
+all four parts of the Shulchan Arukh; the others only Orach Chayim. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** seven of
+the books (below).
 
 | Group | Searchable book (id) | Cited as | License | Words |
 | --- | --- | --- | --- | --- |
@@ -91,13 +92,17 @@ A **commentary** is a book like any other (group `commentary`) whose catalog ent
 numbered `(chapter, halacha, n)`, so each goes under the halacha with the same number; one that
 names a halacha the page lacks is shown at the top of the page, apart, with a note.
 
-The Mishnah Berurah is numbered by its own *seif katan*, not by the Shulchan Arukh's seif, so
-that does not work for it. Sefaria's text of the Shulchan Arukh marks, at the word each note hangs
+The commentaries on the Shulchan Arukh are numbered by their own comment numbers, not by its
+seif, so that does not work for most of them (Biur Halacha and Beur HaGra are numbered
+`(siman, seif, n)` and do go by number). Sefaria's text of the Shulchan Arukh marks, at the word each note hangs
 on, which comment it is (`<i data-commentator="Mishnah Berurah" data-label="א">`). The builder
 keeps those markers (`notes` in the reading archive only, not in search) for a commentary whose
 catalog entry has `marker`, and the server puts each comment under the seif whose marker names
-it. Over all 697 simanim of Orach Chayim 17,316 markers match 17,381 comments; 78 comments (0.45%)
-no marker names, 67 of them in siman 36, and those are shown at the top of the page.
+it. A marker has a Hebrew label (`data-label="א"`) or just a number (`data-order="3"`). For the
+Mishnah Berurah over all 697 simanim of Orach Chayim 17,316 markers match 17,381 comments; 78
+(0.45%) no marker names, 67 of them in siman 36. Where a commentary's markers are missing from a
+part (Turei Zahav on Choshen Mishpat has none) its comments are shown together at the top of the
+page, with a note.
 
 A text with named parts is split into one **unit** per leaf of its schema tree:
 Mesillat Yesharim becomes "מסילת ישרים, הקדמה" and "מסילת ישרים", each with its own
