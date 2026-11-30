@@ -292,21 +292,40 @@ def build_unit(unit: Unit, group_he: str, group_en: str) -> dict[str, Any] | Non
     }
 
 
+# A version must have at least this share of the words of the fullest allowed version to be
+# preferred for its license: Sefaria often has a fragment (one chapter, a lone edition's
+# preface) under a friendlier license than the whole text.
+MIN_SHARE_OF_FULLEST = 0.5
+
+
+def raw_word_count(text: object) -> int:
+    """Words in a Sefaria text of any nesting (lists, dicts, strings), markup included."""
+    if isinstance(text, str):
+        return len(text.split())
+    if isinstance(text, list):
+        return sum(raw_word_count(child) for child in text)
+    if isinstance(text, dict):
+        return sum(raw_word_count(child) for child in text.values())
+    return 0
+
+
 def pick_version(
-    candidates: Sequence[tuple[str, str | None]],
+    candidates: Sequence[tuple[str, str | None, int]],
     preference: Sequence[str],
     explicit: str | None,
 ) -> tuple[str, str]:
     """Choose which of a text's versions to build from.
 
     Args:
-        candidates: ``(version title, license)`` for every Hebrew version, in the
-            export's order.
+        candidates: ``(version title, license, word count)`` for every Hebrew version, in
+            the export's order.
         preference: Allowed licenses, best first.
         explicit: A version title that must be used, if the spec names one.
 
     Returns:
-        The chosen ``(version title, license)``.
+        The chosen ``(version title, license)``: of the allowed versions with at least
+        ``MIN_SHARE_OF_FULLEST`` of the fullest one's words, the one whose license comes
+        earliest in ``preference``.
 
     Raises:
         ValueError: If the explicit version is missing, or the chosen version (or every
@@ -317,13 +336,16 @@ def pick_version(
         if match is None:
             raise ValueError(f"version {explicit!r} not among {[c[0] for c in candidates]}")
         candidates = [match]
-    allowed = [(v, lic) for v, lic in candidates if lic is not None and lic in preference]
+    allowed = [(v, lic, words) for v, lic, words in candidates if lic and lic in preference]
     if not allowed:
         raise ValueError(
             f"no version has an allowed license {list(preference)}: "
             f"{[(c[0], c[1]) for c in candidates]}"
         )
-    return min(allowed, key=lambda c: preference.index(c[1]))
+    fullest = max(words for _, _, words in allowed)
+    complete = [c for c in allowed if c[2] >= MIN_SHARE_OF_FULLEST * fullest]
+    version, license_name, _ = min(complete, key=lambda c: preference.index(c[1]))
+    return version, license_name
 
 
 def category_leaves(
@@ -399,9 +421,10 @@ def build_text(
     versions = [entry[0] for entry in merged["versions"]]
     fetched: dict[str, dict[str, Any]] = {}
 
-    def candidate(version: str) -> tuple[str, str | None]:
+    def candidate(version: str) -> tuple[str, str | None, int]:
         fetched[version] = fetch_json(f"{base}/Hebrew/{version_file(version)}")
-        return version, fetched[version].get("license")
+        data = fetched[version]
+        return version, data.get("license"), raw_word_count(data.get("text"))
 
     wanted = spec.versions.get(title) or ()
     candidates = [candidate(v) for v in (wanted or versions)]

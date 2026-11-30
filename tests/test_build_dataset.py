@@ -187,10 +187,10 @@ class TestFindLeaf:
 
 
 class TestPickVersion:
-    CANDIDATES: ClassVar[list[tuple[str, str | None]]] = [
-        ("Wikisource", "CC-BY-SA"),
-        ("Torat Emet", "Public Domain"),
-        ("Odd", "unknown"),
+    CANDIDATES: ClassVar[list[tuple[str, str | None, int]]] = [
+        ("Wikisource", "CC-BY-SA", 1000),
+        ("Torat Emet", "Public Domain", 900),
+        ("Odd", "unknown", 1000),
     ]
     PREFERENCE = ("Public Domain", "CC-BY-SA", "unknown")
 
@@ -200,21 +200,45 @@ class TestPickVersion:
             "Public Domain",
         )
 
-    def test_an_explicit_version_wins_over_the_preference(self):
+    def test_a_version_with_far_less_text_does_not_win_on_its_license(self):
+        candidates = [("Fragment", "Public Domain", 700), ("Whole", "CC-BY", 85000)]
+        preference = ("Public Domain", "CC-BY")
+        assert build_dataset.pick_version(candidates, preference, None) == ("Whole", "CC-BY")
+
+    def test_a_version_with_just_over_half_the_text_still_counts(self):
+        candidates = [("Slightly less", "Public Domain", 510), ("Whole", "CC-BY", 1000)]
+        preference = ("Public Domain", "CC-BY")
+        assert build_dataset.pick_version(candidates, preference, None)[0] == "Slightly less"
+
+    def test_an_explicit_version_wins_over_the_preference_and_the_size(self):
         assert build_dataset.pick_version(self.CANDIDATES, self.PREFERENCE, "Wikisource") == (
             "Wikisource",
             "CC-BY-SA",
         )
+        candidates = [("Fragment", "Public Domain", 5), ("Whole", "CC-BY", 1000)]
+        assert build_dataset.pick_version(candidates, ("Public Domain", "CC-BY"), "Fragment") == (
+            "Fragment",
+            "Public Domain",
+        )
 
     def test_a_license_outside_the_preference_is_not_allowed(self):
         with pytest.raises(ValueError, match="license"):
-            build_dataset.pick_version([("Odd", "unknown")], ("Public Domain",), None)
+            build_dataset.pick_version([("Odd", "unknown", 10)], ("Public Domain",), None)
 
     def test_an_explicit_version_must_exist_and_be_allowed(self):
         with pytest.raises(ValueError, match="Missing"):
             build_dataset.pick_version(self.CANDIDATES, self.PREFERENCE, "Missing")
         with pytest.raises(ValueError, match="license"):
             build_dataset.pick_version(self.CANDIDATES, ("Public Domain",), "Wikisource")
+
+
+class TestRawWordCount:
+    @pytest.mark.parametrize(
+        ("text", "count"),
+        [("א ב ג", 3), (["א ב", ["ג"]], 3), ({"x": ["א"], "y": "ב ג"}, 3), ([], 0), ("", 0)],
+    )
+    def test_counts_the_words_in_any_nesting(self, text, count):
+        assert build_dataset.raw_word_count(text) == count
 
 
 class TestCategoryLeaves:
