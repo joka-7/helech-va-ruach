@@ -147,7 +147,7 @@ the commentary (the Mishnah Berurah on the Shulchan Arukh), a marker names the c
 that hang on its section, and a comment is placed by its last ref number (the first marker wins; a
 comment no marker names is returned apart). Otherwise a comment `(chapter, section, n)` goes under the
 section with the same second number. Either way it is labelled with its number as a Hebrew
-numeral; a comment naming a section the page lacks, or numbered less deeply, is returned apart
+numeral. The Kaf HaChayim, whose comments run through a chapter, is renumbered `(chapter, seif, n)` at build time from the `[סעיף א']` tags at the start of its comments (`place_by_seif_tag`, catalog key `seifTags`). A comment naming a section the page lacks, or numbered less deeply, is returned apart
 with a label saying where it is on; no page gives nothing. `neighbour` finds them, crossing into the next or previous unit that has
 pages, so reading continues through a book (Mishneh Torah across its hilchot); it is
 `None` at either end.

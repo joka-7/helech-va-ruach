@@ -107,6 +107,9 @@ class BookSpec:
     # Which unit of this commentary is on which unit of the other book, where the titles do not
     # say (the Mishnah Berurah is on the Shulchan Arukh's Orach Chayim).
     units_on: Mapping[str, str] = field(default_factory=dict)
+    # The comments are numbered through each chapter, and the seif each is on is only said in
+    # a ``[סעיף א']`` tag at the start of its first comment (the Kaf HaChayim).
+    seif_tags: bool = False
 
     @property
     def output(self) -> str:
@@ -126,7 +129,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
     known = {
         "id", "he", "en", "group", "textSource", "licensePreference", "license",
         "searchable", "texts", "category", "skipCategories", "versions", "work",
-        "commentaryOn", "marker", "commentsOn",
+        "commentaryOn", "marker", "commentsOn", "seifTags",
     }  # fmt: skip
     unknown = set(entry) - known
     if unknown:
@@ -149,6 +152,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
             commentary_on=entry.get("commentaryOn"),
             marker=entry.get("marker"),
             units_on=dict(entry.get("commentsOn", {})),
+            seif_tags=entry.get("seifTags", False),
         )
     except KeyError as exc:
         raise ValueError(f"{entry.get('id')}: catalog entry lacks {exc}") from exc
@@ -429,6 +433,34 @@ def hebrew_label(label: str) -> int:
     return sum(_LETTER_VALUES.get(letter, 0) for letter in label)
 
 
+_SEIF_TAG = re.compile(r"\[סעיף ([א-ת\"״]+)['׳]?\]\s*")
+_COMMENT_NUMBER = re.compile(r"^[א-ת\"״]+\)\s*")
+
+
+def place_by_seif_tag(unit: dict[str, Any]) -> None:
+    """Renumber a commentary's comments ``(chapter, seif, n)`` from its ``[סעיף א']`` tags.
+
+    The comments run ``(chapter, n, 1)``; a tag at the start of a comment says the seif that
+    it and the untagged comments after it are on. Each comment keeps its own number as ``n``,
+    and loses the number and tag that the placement now says.
+
+    Raises:
+        ValueError: If a comment has no tag before it in its chapter.
+    """
+    chapter = seif = 0
+    for section in unit["sections"]:
+        text = _COMMENT_NUMBER.sub("", section["segments"][0], count=1)
+        found = _SEIF_TAG.match(text)
+        if found:
+            seif = hebrew_label(found.group(1).replace('"', "").replace("״", ""))
+            text = text[found.end() :]
+        elif section["ref"][0] != chapter:
+            raise ValueError(f"{unit['en']}: comment {section['ref']} is before any seif tag")
+        chapter = section["ref"][0]
+        section["ref"] = [chapter, seif, section["ref"][1]]
+        section["segments"] = [text]
+
+
 def extract_notes(raw: str, markers: Mapping[str, str]) -> dict[str, list[int]]:
     """The numbers of the comments that a segment's markers point to, by commentary book.
 
@@ -608,6 +640,9 @@ def build_book(spec: BookSpec) -> dict[str, Any]:
     for unit in units:
         print(f"  {unit['en']:<48} {len(unit['sections']):>5} sections", file=sys.stderr)
 
+    if spec.seif_tags:
+        for unit in units:
+            place_by_seif_tag(unit)
     if spec.commentary_on:
         for unit in units:
             unit["commentsOn"] = spec.units_on.get(unit["en"]) or comments_on(unit["en"])
