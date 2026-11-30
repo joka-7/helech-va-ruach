@@ -34,7 +34,7 @@ import zipfile
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 EXPORT = "https://storage.googleapis.com/sefaria-export"
 SOURCE = "https://github.com/Sefaria/Sefaria-Export"
@@ -255,6 +255,80 @@ class Unit:
     he: str
     en: str
     text: object
+    # The title Sefaria's links use, where it is not ``en``: a part of a deep text is reached by
+    # its numbers in the whole text (``Orot HaKodesh.3.2``).
+    sefaria: str | None = None
+
+
+_NUMERAL_LETTERS = (
+    (400, "ת"), (300, "ש"), (200, "ר"), (100, "ק"), (90, "צ"), (80, "פ"), (70, "ע"), (60, "ס"),
+    (50, "נ"), (40, "מ"), (30, "ל"), (20, "כ"), (10, "י"), (9, "ט"), (8, "ח"), (7, "ז"), (6, "ו"),
+    (5, "ה"), (4, "ד"), (3, "ג"), (2, "ב"), (1, "א"),
+)  # fmt: skip
+
+# What a level that a deep text is split on is called in Hebrew, by its English name in Sefaria.
+LEVEL_NAMES_HE = {"Volume": "כרך", "Gate": "שער", "Part": "חלק", "Book": "ספר"}
+
+
+def hebrew_numeral(number: int) -> str:
+    """A number in Hebrew letters, without geresh or gershayim: ``11`` is ``"יא"``."""
+    if number in (15, 16):
+        return "טו" if number == 15 else "טז"
+    letters = []
+    for value, letter in _NUMERAL_LETTERS:
+        while number >= value:
+            letters.append(letter)
+            number -= value
+    return "".join(letters)
+
+
+def split_deep(unit: Unit, level_names: Sequence[str]) -> Iterator[Unit]:
+    """A unit whose text is deeper than the citation schemes hold, as several units.
+
+    The text is split on every level above its last two (the section and the paragraph), so a
+    page stays a readable size; each part is a unit titled with its level and number.
+
+    Args:
+        unit: The unit, with its text.
+        level_names: The English names of the text's levels, outermost first (Sefaria's
+            ``sectionNames``).
+
+    Yields:
+        ``unit`` itself if its text fits, else one unit for each non-empty part.
+
+    Raises:
+        ValueError: If the text is deeper than the names given, or a level has no Hebrew name.
+    """
+    depth = text_depth(unit.text)
+    if depth <= max(SCHEME_BY_DEPTH):
+        yield unit
+        return
+    if len(level_names) < depth - 2:
+        raise ValueError(
+            f"{unit.en}: text is {depth} levels deep but has no section names for them"
+        )
+    yield from _split_levels(unit, level_names, depth - 2)
+
+
+def _split_levels(unit: Unit, level_names: Sequence[str], levels: int) -> Iterator[Unit]:
+    """``unit`` split on its first ``levels`` levels, each part titled with its level and number."""
+    if levels == 0:
+        yield unit
+        return
+    name = level_names[0]
+    if name not in LEVEL_NAMES_HE:
+        raise ValueError(f"{unit.en}: no Hebrew name for the level {name!r}")
+    parts = cast(Sequence[object], unit.text)
+    for index, child in enumerate(parts, start=1):
+        if text_depth(child) == 0:
+            continue
+        part = Unit(
+            f"{unit.he}, {LEVEL_NAMES_HE[name]} {hebrew_numeral(index)}",
+            f"{unit.en}, {name} {index}",
+            child,
+            sefaria=f"{unit.sefaria or unit.en}.{index}",
+        )
+        yield from _split_levels(part, level_names[1:], levels - 1)
 
 
 def schema_units(
@@ -272,7 +346,9 @@ def schema_units(
     en = [*en, node["enTitle"]] if node.get("enTitle") else list(en)
     children = node.get("nodes")
     if not children:
-        yield Unit(", ".join(he), ", ".join(en), text)
+        yield from split_deep(
+            Unit(", ".join(he), ", ".join(en), text), node.get("sectionNames", [])
+        )
         return
     if not isinstance(text, dict):
         raise ValueError(f"{', '.join(en)}: schema has parts but the text is not keyed by part")
@@ -312,7 +388,7 @@ def build_unit(
     return {
         "he": unit.he,
         "en": unit.en,
-        "sefariaTitle": unit.en,
+        "sefariaTitle": unit.sefaria or unit.en,
         "work": group_en,
         "workHe": group_he,
         "citationScheme": SCHEME_BY_DEPTH[depth],
@@ -608,7 +684,11 @@ def build_text(
         schema = (
             data.get("schema")
             or merged.get("schema")
-            or {"heTitle": merged["heTitle"], "enTitle": merged["title"]}
+            or {
+                "heTitle": merged["heTitle"],
+                "enTitle": merged["title"],
+                "sectionNames": merged.get("sectionNames", []),
+            }
         )
         for unit in schema_units(schema, data["text"], [], []):
             entry = build_unit(unit, group_he, group_en, markers)
