@@ -17,8 +17,8 @@ bundled locally so the running app never touches the network for search.
 ## Status
 
 **Reading:** 89 books (11 of הלכה, 38 of מוסר, 40 of מחשבת ישראל), read a chapter at a
-time. **Search:** seven of them (below). The commentaries beside a section and the
-study-cycle calendar are planned and **not built yet**.
+time. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** seven
+of the books (below). Commentaries beside a section are planned and **not built yet**.
 
 | Group | Searchable book (id) | Cited as | License | Words |
 | --- | --- | --- | --- | --- |
@@ -82,6 +82,29 @@ deep the numbering is). A book is a list of texts or a whole category (Mishneh T
 versions the catalog lists, in priority order, when no one version covers all of it (the
 Tur and Arukh HaShulchan). See [`docs/LLD.md`](docs/LLD.md).
 
+## Daily study
+
+The **Daily study** tab shows what a worldwide cycle reaches on a date and opens it in the
+reader. The cycles are those of [`@hebcal/learning`](https://github.com/hebcal/hebcal-learning)
+for books held here: Daily Rambam (one chapter, and three), Kitzur Shulchan Arukh,
+Arukh HaShulchan, Shemirat HaLashon, Chafetz Chaim, Sefer HaMitzvot, and Dirshu's Daf
+Halacha (Mishnah Berurah). `scripts/build_daily.mjs` exports them for 2025–2031 into
+`data/daily-hebcal.json.gz` (`npm install --no-save @hebcal/learning`, then
+`node scripts/build_daily.mjs`); `app/daily.py` maps each reading onto a book, unit and
+page. A test maps every day of every cycle and fails on one it cannot map.
+
+Known gaps, which show in the app rather than hiding:
+
+- A reading whose page is not in the edition held here is listed as unavailable with a link
+  to Sefaria. This is 313 of the 660 Yoreh De'ah days of Arukh HaShulchan (the Vilna text
+  here lacks many simanim), and 2 days of Daily Rambam.
+- Dirshu's cycle ends on 2027-08-31 in the library; its Mishnah Berurah here has simanim
+  187–697 only, so earlier readings fall outside it.
+- The Kitzur's extra weeks in March 2027 and March 2030 give only paragraph numbers, with
+  no siman, so they are shown as notes. Fourteen Kitzur days (over 2025–2031) have a typo in the library's end of
+  the reading (`1234:3` for `124:3`), and show the start.
+- A part of Sefer HaMitzvot's cycle that is not a mitzvah (the text of a prayer) is a note.
+
 ## Matching
 
 - **Exact**: the query, normalized, equals the word.
@@ -104,13 +127,16 @@ GET  /api/units?book=kuzari              -- a searchable book's units, for the f
 GET  /api/library                        -- every readable book, its group, license, and whether it is searchable
 GET  /api/read/units?book=tur            -- a readable book's units and the pages each has
 GET  /api/read?book=tur&unit=...&page=4  -- one chapter, with its citation, Sefaria link and the pages either side
+GET  /api/daily/cycles                   -- the daily-study cycles and the dates each has readings for
+GET  /api/daily?cycle=rambam-1&date=2026-11-30   -- what a cycle reaches that day, as pages the reader can open
 GET  /api/search?q=שבת,ברכה&book=kitzur-shulchan-arukh&unit=...&before=5&after=5&limit=50&offset=0
 GET  /api/proximity?a=שבת&b=מלאכה&within=6&book=...
 POST /api/analyze/prompt                 -- the AI prompt, for the browser to send with the visitor's own key
 ```
 
 Errors come back as `{"error": "…", "code": "…"}` (`empty`, `too_many`,
-`invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`).
+`invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`,
+`no_reading`, `invalid_date`).
 
 ## AI connections (optional)
 

@@ -21,6 +21,7 @@ helech-va-ruach/
 │   ├── books.py           # The books the app can search, which are enabled, and which are loaded.
 │   ├── citation.py        # Where a passage sits in its book, and how that location is cited.
 │   ├── corpus.py          # Loading and indexing the Talmud corpus.
+│   ├── daily.py           # Daily study: what the worldwide cycles reach on a date, mapped onto this app's books.
 │   ├── hebrew.py          # Hebrew/Aramaic text normalization primitives.
 │   ├── main.py            # FastAPI application.
 │   ├── process_memory.py  # How much memory the server process is using, read from Linux's /proc.
@@ -119,6 +120,7 @@ helech-va-ruach/
 │   │   ├── yesod-mora-vesod-hatorah.zip
 │   │   └── yesod-veshoresh-haavodah.zip
 │   ├── arukh-hashulchan.json.gz
+│   ├── daily-hebcal.json.gz
 │   ├── kitzur-shulchan-arukh.json.gz
 │   ├── kuzari.json.gz
 │   ├── mesillat-yesharim.json.gz
@@ -253,6 +255,7 @@ helech-va-ruach/
 │   │   └── package.json
 │   └── .package-lock.json
 ├── scripts/
+│   ├── build_daily.mjs
 │   ├── build_dataset.py  # Build the local datasets used by the app.
 │   ├── catalog.json
 │   └── gen_tree.py       # Generate or check the annotated repository tree used in the docs.
@@ -283,6 +286,7 @@ helech-va-ruach/
 │   ├── test_build_dataset.py   # Tests for scripts/build_dataset.py: the pure helpers, not the network fetches.
 │   ├── test_citation.py        # Tests for app/citation.py: ref packing and the folio citation scheme.
 │   ├── test_corpus.py          # Tests for app/corpus.py: the compact word index.
+│   ├── test_daily.py           # Tests for app/daily.py, against the committed archives and the exported cycles.
 │   ├── test_hebrew.py          # Tests for the Hebrew/Aramaic normalization primitives.
 │   ├── test_main.py            # Tests for the reading routes in app/main.py, against the committed archives.
 │   ├── test_manifest.py        # Tests for static/manifest.json: what the installed app is allowed to do.

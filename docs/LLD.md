@@ -135,6 +135,30 @@ and `next`. `neighbour` finds them, crossing into the next or previous unit that
 pages, so reading continues through a book (Mishneh Torah across its hilchot); it is
 `None` at either end.
 
+## `app/daily.py` — daily study
+
+`scripts/build_daily.mjs` writes `data/daily-hebcal.json.gz`: for each of eight
+`@hebcal/learning` cycles, its answer for every date from `firstDay` to `lastDay`, as the
+library gives it. `DailyStudy(store, path)` loads it and raises `DailyDataError` for a
+missing or malformed file, a missing cycle, or a cycle's book not in the archives.
+`day(cycle, date)` maps one reading to `Portion`s with a per-cycle mapper:
+
+| Cycle | Reading from the library | Mapped to |
+| --- | --- | --- |
+| `rambam-1`, `rambam-3` | `{name, perek}` | `Mishneh Torah, <name>`, chapter `perek` (units compared without case); a `"1-21"` list opens the block holding item 1; `"1:1-4:8"` opens chapters 1 to 4 |
+| `kitzur-shulchan-arukh` | `{b, e}`, `"30:4"` to `"31:1"` (`E` = end of siman) | simanim `b` to `e`; a bare number or `Klalim` is a note; a typo'd end falls back to the start |
+| `arukh-hashulchan` | `{k, v}`, `"388.4-390.3"` | `Arukh HaShulchan, <k>`, simanim in range (only its two ends if the range is over 20) |
+| `shemirat-halashon` | `{bk, k, b, e}` | the unit for the gate (`_SHEMIRAT_UNITS`), chapters `b` to `e` |
+| `chafetz-chaim` | `{k, b, e}` | principle and paragraph of `9.5`; introductions, preface and illustrations by name |
+| `sefer-hamitzvot` | `"N236, P186, Principle 1-3"` | each mitzvah's page; a non-mitzvah item is a note |
+| `dirshu-daf-halacha` | `{b, e}` simanim | `Mishnah Berurah`, simanim `b` to `e` |
+
+A `Portion` is `available` only if the unit has that page; otherwise it still carries a
+Sefaria link. Numbers the library gives as text are read with `_whole`, which rejects
+anything else. Errors: `DailyError` ← `DailyDataError`, `UnknownCycleError`,
+`NoReadingError`. `SECTIONS_PER_BLOCK` in `read_store.py` must equal the builder's; a test
+checks it.
+
 ## `app/ai.py` — the AI prompt
 
 `build_prompt(groups, locale, history)` returns the system prompt and the
@@ -155,13 +179,15 @@ Wiring: the library is built at import (a bad `ENABLED_BOOKS` stops startup);
 | `GET /api/units?book=` | a searchable book's units with `workHe`, `workEn` and word counts |
 | `GET /api/library` | every readable book: names, group, unit count, license, `otherLicenses`, source, `searchable` |
 | `GET /api/read/units?book=` | a readable book's units with `pageKind` and `pages` |
+| `GET /api/daily/cycles` | the eight cycles: id, names, books, first and last date with a reading |
+| `GET /api/daily` | `cycle`, `date` (YYYY-MM-DD): the day's portions as `labelHe`, `labelEn`, `book`, `unit`, `page`, `available`, `sefariaUrl` (null `book` for a note) |
 | `GET /api/read` | `book`, `unit` (Hebrew name), `page`: one page as `page_json` shapes it |
 | `GET /api/search` | `q`, `book`, `unit`, `before`, `after`, `limit`, `offset` |
 | `GET /api/proximity` | `a`, `b`, `within`, `book` |
 | `POST /api/analyze/prompt` | the AI prompt for the browser to send |
 
 Error contract: HTTP 400 with `{"error": <Hebrew message>, "code": <stable>}`
-for `empty`, `too_many`, `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`; 422 for a malformed
+for `empty`, `too_many`, `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`, `no_reading`; 422 for a malformed body or `invalid_date`; for a malformed
 analyze body. `http_exception_handler` is the single place that shapes it.
 
 ## `scripts/build_dataset.py` — corpus build

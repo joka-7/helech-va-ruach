@@ -15,6 +15,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ARCHIVE_FORMAT = 1
+# A unit cited by one running number is read this many sections to a page; the builder
+# (scripts/build_dataset.py) cuts the pages and a test keeps the two equal.
+SECTIONS_PER_BLOCK = 50
 
 Ref = tuple[int, ...]
 

@@ -1340,3 +1340,15 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .reader-pick { flex: 0 0 7rem; }
 .reader-unit { flex: 1 1 0; }
 .reader-label { color: var(--accent); font-weight: 700; font-size: .85em; margin-inline-end: .15em; }
+
+/* --- Daily study ------------------------------------------------------------ */
+.daily:not([hidden]) { display: block; margin-top: 1.25rem; }
+.daily-days { gap: .4rem; }
+.daily-date { flex: 1 1 auto; min-width: 0; text-align: center; }
+.daily-range { margin: .2rem 0 .6rem; font-size: .85rem; color: var(--text-faint); }
+.daily-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.daily-item { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.daily-label { flex: 1 1 12rem; font-family: var(--font-verse); font-size: 1.1rem; }
+.daily-item.unavailable .daily-label { color: var(--text-soft); }
+.daily-note { flex: 1 1 100%; margin: 0; font-size: .85rem; color: var(--text-faint); }
+:root[dir="rtl"] .daily-days .chev { transform: scaleX(-1); }

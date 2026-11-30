@@ -15,6 +15,7 @@ from __future__ import annotations
 import os
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
@@ -27,6 +28,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from . import ai
 from .books import DEFAULT_BOOK, GROUPS, BookLibrary, UnknownBookError
 from .corpus import Corpus
+from .daily import DailyStudy, NoReadingError, Portion, UnknownCycleError
 from .process_memory import current_memory
 from .read_store import (
     PageNotFoundError,
@@ -59,6 +61,7 @@ MAX_QUERIES = 5
 # server at startup rather than failing a visitor's request.
 library = BookLibrary.from_environ(os.environ)
 read_store = ReadStore(DATA_DIR / "read")
+daily_study = DailyStudy(read_store)
 
 
 @asynccontextmanager
@@ -321,6 +324,65 @@ def read_endpoint(
             status_code=400, detail=error("page_not_found", "אין טקסט בפרק המבוקש")
         ) from None
     return page_json(read_store.book(book), index, page, content)
+
+
+def portion_json(portion: Portion) -> dict[str, Any]:
+    return {
+        "labelHe": portion.label_he,
+        "labelEn": portion.label_en,
+        "book": portion.book,
+        "unit": portion.unit,
+        "page": portion.page,
+        "available": portion.available,
+        "sefariaUrl": portion.sefaria_url,
+    }
+
+
+@app.get("/api/daily/cycles")
+def daily_cycles_endpoint() -> dict[str, Any]:
+    """The daily-study cycles, and the dates each has readings for."""
+    return {
+        "cycles": [
+            {
+                "id": cycle.id,
+                "he": cycle.he,
+                "en": cycle.en,
+                "books": list(cycle.books),
+                "firstDay": daily_study.first_day.isoformat(),
+                "lastDay": daily_study.last_reading_day(cycle.id).isoformat(),
+            }
+            for cycle in daily_study.cycles()
+        ]
+    }
+
+
+@app.get("/api/daily")
+def daily_endpoint(
+    cycle: str = Query(..., description="Cycle id; see /api/daily/cycles"),
+    day: str = Query(..., alias="date", description="The date, as YYYY-MM-DD"),
+) -> dict[str, Any]:
+    """What a cycle reaches on a date, as pages the reader can open."""
+    try:
+        when = date.fromisoformat(day)
+    except ValueError:
+        raise HTTPException(
+            status_code=422, detail=error("invalid_date", "התאריך חייב להיות בצורה YYYY-MM-DD")
+        ) from None
+    try:
+        portions = daily_study.day(cycle, when)
+    except UnknownCycleError:
+        raise HTTPException(
+            status_code=400, detail=error("unknown_cycle", "הלוח המבוקש אינו קיים")
+        ) from None
+    except NoReadingError:
+        raise HTTPException(
+            status_code=400, detail=error("no_reading", "אין קריאה בלוח הזה בתאריך זה")
+        ) from None
+    return {
+        "cycle": cycle,
+        "date": when.isoformat(),
+        "portions": [portion_json(portion) for portion in portions],
+    }
 
 
 @app.get("/api/search")

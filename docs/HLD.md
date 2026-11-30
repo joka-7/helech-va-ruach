@@ -22,6 +22,10 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
 - Every book can be **read** a chapter at a time (89 books), with the chapter on
   either side one step away and the reading continuing into the next unit. Only
   seven books are also searchable.
+- A **daily-study** view maps eight worldwide cycles (Daily Rambam, Kitzur
+  Shulchan Arukh, Arukh HaShulchan, Shemirat HaLashon, Chafetz Chaim, Sefer
+  HaMitzvot, Dirshu's Mishnah Berurah) onto those books for 2025–2031; a page the
+  edition lacks is listed with a link to Sefaria.
 - Optional: ask a language model what connects the results the visitor
   ticked, using the visitor's own key, from the browser.
 
@@ -41,8 +45,8 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.
 
-**Not built yet:** commentaries beside a section, the study-cycle calendar, search
-over more books, and the Az Kavanu link-back.
+**Not built yet:** commentaries beside a section, search over more books, and the Az
+Kavanu link-back.
 
 ## Static view
 
@@ -57,6 +61,7 @@ flowchart LR
         BOOKS["books.py — registry, lazy loading"]
         CORPUS["corpus.py — units, word index"]
         READ["read_store.py, reader.py — one page at a time"]
+        DAILY["daily.py — daily-study cycles"]
         SEARCH["search.py — matching, KWIC"]
         HEB["hebrew.py — normalization"]
         CITE["citation.py — refs and citations"]
@@ -64,16 +69,19 @@ flowchart LR
     end
     DATA[("data/*.json.gz")]
     ARCH[("data/read/*.zip")]
+    CYCLES[("data/daily-hebcal.json.gz")]
     SEFARIA[("Sefaria export")]
     UI -->|same origin /api| MAIN
     MAIN --> BOOKS --> CORPUS
     MAIN --> SEARCH --> CORPUS
     MAIN --> PROMPT
     MAIN --> READ
+    MAIN --> DAILY --> READ
     CORPUS --> HEB
     CORPUS --> CITE
     BOOKS -->|read once, on first use| DATA
     READ -->|one page per request| ARCH
+    DAILY --> CYCLES
     SEFARIA -.->|scripts/build_dataset.py, build time only| DATA
     SEFARIA -.-> ARCH
     AI -.->|visitor's own key, from the browser| VENDOR[("AI vendor")]

@@ -58,6 +58,7 @@
   // option labels are locale-dependent), and the footer's word/unit
   // totals.
   var locale = loadLocale();
+  var currentView = "search"; // "search", "read" or "daily"
   var lastSearchData = null;
   var searchAnswer = null; // the AI answer shown for the results on screen: {text, groups}
   var lastSnapshot = null;
@@ -1182,6 +1183,10 @@
 
     if (lastBooks) populateBookSelect();
     if (lastUnits) populateUnitSelect(lastUnits);
+    if (dailyCycles) {
+      populateDailyCycles();
+      if (dailyPosition) dailyCycleSelect.value = dailyPosition.cycle;
+    }
     if (readerBooks) populateReaderBooks();
     if (readerPosition) {
       readerBookSelect.value = readerPosition.book;
@@ -1693,15 +1698,199 @@
   readerPrev.forEach(function (button) { button.addEventListener("click", function () { stepReader("prev"); }); });
   readerNext.forEach(function (button) { button.addEventListener("click", function () { stepReader("next"); }); });
 
+  // --- Daily study ----------------------------------------------------------------
+  //
+  // What a worldwide cycle (Rambam Yomi, Kitzur Shulchan Arukh Yomi, ...) reaches on a date
+  // (GET /api/daily), as pages the reader opens. A page this edition lacks is listed with a
+  // link to Sefaria instead. The cycle and date are in the address (#/daily/<cycle>/<date>).
+
+  var DAILY_STORAGE_KEY = "helech-va-ruach:daily";
+  var dailyEl = document.getElementById("daily");
+  var dailyCycleSelect = document.getElementById("daily-cycle");
+  var dailyDateInput = document.getElementById("daily-date");
+  var dailyHeading = document.getElementById("daily-heading");
+  var dailyRange = document.getElementById("daily-range");
+  var dailyList = document.getElementById("daily-list");
+  var dailyCycles = null; // GET /api/daily/cycles
+  var dailyPosition = null; // {cycle, date} on screen
+
+  function isoDate(date) {
+    // The visitor's own calendar day, not the UTC one toISOString would give.
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
+  }
+
+  function parseIsoDate(text) {
+    var parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+    return parts ? new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3])) : null;
+  }
+
+  function shiftIsoDate(text, days) {
+    var date = parseIsoDate(text);
+    date.setDate(date.getDate() + days);
+    return isoDate(date);
+  }
+
+  function formatDailyHeading(text) {
+    var date = parseIsoDate(text);
+    var gregorian = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    var hebrew = new Intl.DateTimeFormat(locale === "he" ? "he-u-ca-hebrew" : locale + "-u-ca-hebrew", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    return gregorian.format(date) + " · " + hebrew.format(date);
+  }
+
+  function dailyHash(position) {
+    return "#/daily/" + encodeURIComponent(position.cycle) + "/" + position.date;
+  }
+
+  function dailyPositionFromHash() {
+    var match = /^#\/daily\/([^/]+)\/(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
+    if (!match) return null;
+    try {
+      return { cycle: decodeURIComponent(match[1]), date: match[2] };
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function loadDailyCycle() {
+    try {
+      return localStorage.getItem(DAILY_STORAGE_KEY) || "";
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function saveDailyCycle(cycle) {
+    try {
+      localStorage.setItem(DAILY_STORAGE_KEY, cycle);
+    } catch (err) {
+      /* the choice holds until the page is reloaded */
+    }
+  }
+
+  function populateDailyCycles() {
+    dailyCycleSelect.textContent = "";
+    dailyCycles.forEach(function (cycle) {
+      var option = document.createElement("option");
+      option.value = cycle.id;
+      option.textContent = localizedName(cycle.he, cycle.en);
+      dailyCycleSelect.appendChild(option);
+    });
+  }
+
+  function dailyItem(portion) {
+    var item = el("li", "daily-item" + (portion.book && !portion.available ? " unavailable" : ""));
+    item.appendChild(hebrewSpan("span", "daily-label", locale === "he" ? portion.labelHe : portion.labelEn));
+    if (portion.book && portion.available) {
+      var open = el("button", "copy", t(locale, "daily.open"));
+      open.type = "button";
+      open.addEventListener("click", function () {
+        openReader({ book: portion.book, unit: portion.unit, page: portion.page }, true);
+      });
+      item.appendChild(open);
+    } else if (portion.book && /^https:\/\//.test(portion.sefariaUrl || "")) {
+      item.appendChild(el("p", "daily-note", t(locale, "daily.unavailable")));
+      var link = el("a", "copy", t(locale, "daily.sefaria"));
+      link.href = portion.sefariaUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      item.appendChild(link);
+    }
+    return item;
+  }
+
+  function renderDaily(position, data, error) {
+    dailyHeading.textContent = formatDailyHeading(position.date);
+    dailyList.textContent = "";
+    var cycle = (dailyCycles || []).filter(function (c) { return c.id === position.cycle; })[0];
+    dailyRange.textContent = cycle
+      ? t(locale, "daily.range", { first: cycle.firstDay, last: cycle.lastDay })
+      : "";
+    if (error) {
+      dailyList.appendChild(el("li", "daily-item", error));
+    } else {
+      data.portions.forEach(function (portion) { dailyList.appendChild(dailyItem(portion)); });
+    }
+    dailyList.setAttribute("aria-busy", "false");
+  }
+
+  function openDailyDay(position, pushHash) {
+    dailyPosition = position;
+    dailyCycleSelect.value = position.cycle;
+    dailyDateInput.value = position.date;
+    saveDailyCycle(position.cycle);
+    dailyList.setAttribute("aria-busy", "true");
+    var disarm = armWaking();
+    var params = new URLSearchParams({ cycle: position.cycle, date: position.date });
+    return apiFetch("/api/daily?" + params.toString())
+      .then(function (r) {
+        return r.json().then(function (body) {
+          if (r.ok) return renderDaily(position, body, null);
+          renderDaily(position, null, body.code === "no_reading" ? t(locale, "daily.none") : body.error);
+        });
+      })
+      .catch(function (err) { renderDaily(position, null, err.message); })
+      .then(disarm)
+      .then(function () {
+        if (pushHash !== false && location.hash !== dailyHash(position)) history.pushState(null, "", dailyHash(position));
+      });
+  }
+
+  // Opens the daily view at a cycle and date: those asked for, else the last cycle used, today.
+  function openDaily(position, pushHash) {
+    showView("daily", false);
+    var ready = dailyCycles
+      ? Promise.resolve()
+      : apiFetch("/api/daily/cycles")
+          .then(function (r) {
+            if (!r.ok) throw new Error("cycles " + r.status);
+            return r.json();
+          })
+          .then(function (data) {
+            dailyCycles = data.cycles;
+            populateDailyCycles();
+          });
+    return ready
+      .then(function () {
+        var known = function (id) { return dailyCycles.some(function (c) { return c.id === id; }); };
+        var cycle = position && known(position.cycle) ? position.cycle : null;
+        cycle = cycle || (dailyPosition && dailyPosition.cycle) || (known(loadDailyCycle()) ? loadDailyCycle() : dailyCycles[0].id);
+        var day = (position && position.date) || (dailyPosition && dailyPosition.date) || isoDate(new Date());
+        return openDailyDay({ cycle: cycle, date: day }, pushHash);
+      })
+      .catch(function (err) { renderDaily({ cycle: "", date: isoDate(new Date()) }, null, err.message); });
+  }
+
+  dailyCycleSelect.addEventListener("change", function () {
+    openDailyDay({ cycle: dailyCycleSelect.value, date: dailyPosition.date });
+  });
+  dailyDateInput.addEventListener("change", function () {
+    if (parseIsoDate(dailyDateInput.value)) openDailyDay({ cycle: dailyPosition.cycle, date: dailyDateInput.value });
+  });
+  document.getElementById("daily-prev").addEventListener("click", function () {
+    openDailyDay({ cycle: dailyPosition.cycle, date: shiftIsoDate(dailyPosition.date, -1) });
+  });
+  document.getElementById("daily-next").addEventListener("click", function () {
+    openDailyDay({ cycle: dailyPosition.cycle, date: shiftIsoDate(dailyPosition.date, 1) });
+  });
+  document.getElementById("daily-today").addEventListener("click", function () {
+    openDailyDay({ cycle: dailyPosition.cycle, date: isoDate(new Date()) });
+  });
+
   // --- Views -------------------------------------------------------------------
 
   var viewTabs = document.getElementById("view-tabs");
   var searchSections = [document.getElementById("search-form"), document.getElementById("search-head"), results];
 
   function showView(name, pushHash) {
-    var reading = name === "read";
-    readerEl.hidden = !reading;
-    searchSections.forEach(function (section) { section.hidden = reading; });
+    currentView = name;
+    readerEl.hidden = name !== "read";
+    dailyEl.hidden = name !== "daily";
+    searchSections.forEach(function (section) { section.hidden = name !== "search"; });
     document.getElementById("waking").hidden = true;
     viewTabs.querySelectorAll(".view-tab").forEach(function (tab) {
       var on = tab.dataset.view === name;
@@ -1709,13 +1898,16 @@
       tab.setAttribute("aria-pressed", String(on));
     });
     renderFooterAttribution();
-    if (pushHash !== false && !reading && /^#\/read\//.test(location.hash)) history.pushState(null, "", location.pathname);
+    if (pushHash !== false && name === "search" && /^#\/(read|daily)\//.test(location.hash)) {
+      history.pushState(null, "", location.pathname);
+    }
   }
 
   viewTabs.addEventListener("click", function (event) {
     var tab = event.target.closest(".view-tab");
     if (!tab) return;
     if (tab.dataset.view === "read") openReader(null, true);
+    else if (tab.dataset.view === "daily") openDaily(null, true);
     else showView("search");
   });
 
@@ -1760,6 +1952,11 @@
     var position = readerPositionFromHash();
     if (position) {
       openReader(position, false);
+      return;
+    }
+    var day = dailyPositionFromHash();
+    if (day) {
+      openDaily(day, false);
       return;
     }
     showView("search", false);
@@ -1822,7 +2019,7 @@
     var node = document.getElementById("footer-attribution");
     var book = bookById(selectedBook);
     // While reading, each page carries its own credit; the search book's would mislead.
-    if (!book || (readerEl && !readerEl.hidden)) {
+    if (!book || currentView !== "search") {
       node.innerHTML = t(locale, "footer.attributionHtml");
       return;
     }
@@ -1919,7 +2116,9 @@
     .then(disarmHealthWaking);
 
   var initialPosition = readerPositionFromHash();
+  var initialDay = dailyPositionFromHash();
   var initial = fromHash();
   if (initialPosition) openReader(initialPosition, false);
+  else if (initialDay) openDaily(initialDay, false);
   else if (initial) runSearch(initial, false);
 })();

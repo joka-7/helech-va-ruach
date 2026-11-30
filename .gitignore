@@ -225,3 +225,6 @@ __marimo__/
 .agents/skills/
 .cursor/skills/
 .github/skills/
+
+# installed on demand for scripts/build_daily.mjs (npm install --no-save @hebcal/learning)
+node_modules/

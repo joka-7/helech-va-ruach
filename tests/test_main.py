@@ -67,3 +67,56 @@ class TestRead:
     @pytest.mark.parametrize("page", [0, -1, 70000, "x"])
     def test_a_malformed_page_is_rejected(self, page):
         assert client.get("/api/read", params={**KITZUR, "page": page}).status_code == 422
+
+
+class TestDailyCycles:
+    def test_lists_each_cycle_with_the_dates_it_has_readings_for(self):
+        cycles = {c["id"]: c for c in client.get("/api/daily/cycles").json()["cycles"]}
+        assert len(cycles) == 8
+        assert cycles["rambam-1"]["books"] == ["mishneh-torah"]
+        assert cycles["rambam-1"]["firstDay"] == "2025-01-01"
+        # Dirshu's cycle ends before the export does.
+        assert cycles["dirshu-daf-halacha"]["lastDay"] < cycles["rambam-1"]["lastDay"]
+
+
+class TestDaily:
+    def test_gives_a_days_reading_as_pages_the_reader_can_open(self):
+        body = client.get("/api/daily", params={"cycle": "rambam-1", "date": "2026-11-30"}).json()
+        assert body["date"] == "2026-11-30"
+        (portion,) = body["portions"]
+        assert portion == {
+            "labelHe": "משנה תורה, הלכות שחיטה ג",
+            "labelEn": "Mishneh Torah, Ritual Slaughter 3",
+            "book": "mishneh-torah",
+            "unit": "משנה תורה, הלכות שחיטה",
+            "page": 3,
+            "available": True,
+            "sefariaUrl": "https://www.sefaria.org/Mishneh_Torah,_Ritual_Slaughter.3",
+        }
+
+    def test_what_it_names_can_be_read(self):
+        portion = client.get(
+            "/api/daily", params={"cycle": "kitzur-shulchan-arukh", "date": "2026-11-30"}
+        ).json()["portions"][0]
+        page = client.get(
+            "/api/read",
+            params={"book": portion["book"], "unit": portion["unit"], "page": portion["page"]},
+        )
+        assert page.status_code == 200
+
+    @pytest.mark.parametrize(
+        ("params", "code"),
+        [
+            ({"cycle": "nope", "date": "2026-11-30"}, "unknown_cycle"),
+            ({"cycle": "rambam-1", "date": "1999-01-01"}, "no_reading"),
+            ({"cycle": "dirshu-daf-halacha", "date": "2030-01-01"}, "no_reading"),
+        ],
+    )
+    def test_what_it_cannot_answer_is_a_400_with_a_stable_code(self, params, code):
+        response = client.get("/api/daily", params=params)
+        assert (response.status_code, response.json()["code"]) == (400, code)
+
+    @pytest.mark.parametrize("day", ["tomorrow", "2026-13-01", "30-11-2026"])
+    def test_a_malformed_date_is_rejected(self, day):
+        response = client.get("/api/daily", params={"cycle": "rambam-1", "date": day})
+        assert response.status_code == 422
