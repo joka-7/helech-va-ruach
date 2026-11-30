@@ -167,7 +167,6 @@ helech-va-ruach/
 │   │   ├── yesod-hayirah.zip
 │   │   ├── yesod-mora-vesod-hatorah.zip
 │   │   └── yesod-veshoresh-haavodah.zip
-│   ├── arukh-hashulchan.json.gz
 │   ├── daily-hebcal.json.gz
 │   ├── duties-of-the-heart.json.gz
 │   ├── kitzur-shulchan-arukh.json.gz
