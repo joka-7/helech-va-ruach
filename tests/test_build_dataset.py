@@ -360,6 +360,25 @@ class TestExtractNotes:
         )
         assert build_dataset.extract_notes(raw, self.MARKERS) == {"mishnah-berurah": [3]}
 
+    def test_reads_a_marker_that_has_only_a_number(self):
+        markers = {"Turei Zahav": "turei-zahav"}
+        raw = '<i data-commentator="Turei Zahav" data-order="7"></i>x'
+        assert build_dataset.extract_notes(raw, markers) == {"turei-zahav": [7]}
+
+    def test_a_label_wins_over_a_number_where_a_marker_has_both(self):
+        markers = {"Be'er HaGolah": "bh"}
+        raw = '<i data-commentator="Be\'er HaGolah" data-label="ב" data-order="2"></i>'
+        assert build_dataset.extract_notes(raw, markers) == {"bh": [2]}
+
+    def test_several_commentaries_markers_in_one_segment_are_kept_apart(self):
+        markers = {"Turei Zahav": "tz", "Magen Avraham": "ma"}
+        raw = (
+            '<i data-commentator="Turei Zahav" data-order="1"></i>'
+            '<i data-commentator="Magen Avraham" data-order="3"></i>x'
+            '<i data-commentator="Turei Zahav" data-order="2"></i>'
+        )
+        assert build_dataset.extract_notes(raw, markers) == {"tz": [1, 2], "ma": [3]}
+
     @pytest.mark.parametrize("raw", ["", "plain text", '<i data-commentator="Turei Zahav"></i>x'])
     def test_nothing_to_report_without_a_marker_of_ours(self, raw):
         assert build_dataset.extract_notes(raw, self.MARKERS) == {}

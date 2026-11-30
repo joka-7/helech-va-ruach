@@ -416,9 +416,12 @@ _LETTER_VALUES: dict[str, int] = {
     **{"ק": 100, "ר": 200, "ש": 300, "ת": 400},
     **{"ך": 20, "ם": 40, "ן": 50, "ף": 80, "ץ": 90},  # the final forms count as their plain ones
 }
-# <i data-commentator="Mishnah Berurah" data-label="א"></i>, which a few texts write without the
-# opening quote of the name.
-MARKER = re.compile(r'<i data-commentator="?([^"=]+?)"? data-label="([^"]+)"[^>]*></i>')
+# <i data-commentator="Mishnah Berurah" data-label="א"></i>, or with a number instead of a label
+# (<i data-commentator="Turei Zahav" data-order="3"></i>). A few texts write the name without the
+# opening quote.
+MARKER = re.compile(r'<i data-commentator="?([^"=]+?)"? data-[^>]*></i>')
+LABEL = re.compile(r'data-label="([^"]+)"')
+ORDER = re.compile(r'data-order="(\d+)"')
 
 
 def hebrew_label(label: str) -> int:
@@ -443,8 +446,12 @@ def extract_notes(raw: str, markers: Mapping[str, str]) -> dict[str, list[int]]:
     notes: dict[str, list[int]] = {}
     for found in MARKER.finditer(raw):
         book = markers.get(found.group(1))
-        if book:
-            notes.setdefault(book, []).append(hebrew_label(found.group(2)))
+        if not book:
+            continue
+        label, order = LABEL.search(found.group(0)), ORDER.search(found.group(0))
+        number = hebrew_label(label.group(1)) if label else int(order.group(1)) if order else None
+        if number is not None:
+            notes.setdefault(book, []).append(number)
     return notes
 
 

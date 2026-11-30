@@ -34,12 +34,18 @@ helech-va-ruach/
 │   │   ├── ahavat-yisrael.zip
 │   │   ├── akeidat-yitzchak.zip
 │   │   ├── arukh-hashulchan.zip
+│   │   ├── ateret-zekenim.zip
+│   │   ├── baer-hetev.zip
 │   │   ├── be-er-hagolah.zip
 │   │   ├── bechinat-olam.zip
+│   │   ├── beer-hagolah.zip
 │   │   ├── beit-elohim.zip
+│   │   ├── beur-hagra.zip
+│   │   ├── biur-halacha.zip
 │   │   ├── chafetz-chaim.zip
 │   │   ├── chayei-adam.zip
 │   │   ├── cheshbon-hanefesh.zip
+│   │   ├── chok-yaakov.zip
 │   │   ├── chokhmat-adam.zip
 │   │   ├── davar-beitto.zip
 │   │   ├── derashat-shabbat-hagadol.zip
@@ -50,6 +56,7 @@ helech-va-ruach/
 │   │   ├── drashot-maharal.zip
 │   │   ├── duties-of-the-heart.zip
 │   │   ├── eight-chapters.zip
+│   │   ├── eshel-avraham.zip
 │   │   ├── essay-on-fundamentals.zip
 │   │   ├── gevurot-hashem.zip
 │   │   ├── guide-for-the-perplexed.zip
@@ -75,6 +82,7 @@ helech-va-ruach/
 │   │   ├── ma-amar-al-yishmael.zip
 │   │   ├── ma-amar-torat-habayit.zip
 │   │   ├── ma-amar-tzipita-leyeshuah.zip
+│   │   ├── magen-avraham.zip
 │   │   ├── maggid-mishneh.zip
 │   │   ├── matteh-dan.zip
 │   │   ├── menorat-hamaor.zip
@@ -108,6 +116,7 @@ helech-va-ruach/
 │   │   ├── sefer-hayirah.zip
 │   │   ├── sha-ar-hagemul-of-the-ramban.zip
 │   │   ├── sha-arei-teshuvah.zip
+│   │   ├── shaarei-teshuvah-sa.zip
 │   │   ├── shekel-hakodesh.zip
 │   │   ├── shemirat-halashon.zip
 │   │   ├── shenei-luchot-haberit.zip
@@ -121,6 +130,7 @@ helech-va-ruach/
 │   │   ├── torat-haolah.zip
 │   │   ├── treatise-on-logic.zip
 │   │   ├── tur.zip
+│   │   ├── turei-zahav.zip
 │   │   ├── ya-arot-devash-i.zip
 │   │   ├── ya-arot-devash-ii.zip
 │   │   ├── yesod-hateshuvah.zip

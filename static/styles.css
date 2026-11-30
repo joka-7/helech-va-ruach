@@ -1358,3 +1358,5 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .reader-comment { margin: .35rem 0; font-family: var(--font-verse); font-size: .98rem; line-height: 1.7; color: var(--text-soft); }
 .reader-unaligned:empty { display: none; }
 .reader-unaligned { margin: 0 0 .8rem; padding: .5rem .7rem; border: 1px dashed var(--line); border-radius: var(--radius-sm); }
+/* With many commentaries the panel must not run off a short screen. */
+.reader-commentaries-panel { max-height: 70vh; overflow-y: auto; }
