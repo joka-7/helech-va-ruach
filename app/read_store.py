@@ -86,6 +86,9 @@ class Page:
     """The text of one page: its sections in reading order, as ``(ref, text)``."""
 
     sections: tuple[tuple[Ref, str], ...]
+    # Where the text marks which comments of a commentary hang on a section: section index (in
+    # ``sections``) -> commentary book id -> the numbers of its comments. Empty if it marks none.
+    notes: Mapping[int, Mapping[str, tuple[int, ...]]] = field(default_factory=dict)
 
 
 def _unit(raw: dict[str, object]) -> UnitInfo:
@@ -225,4 +228,12 @@ class ReadStore:
             raise PageNotFoundError(page)
         with zipfile.ZipFile(self._directory / f"{book_id}.zip") as archive:
             raw = json.loads(archive.read(f"{unit_index}/{page}.json"))
-        return Page(sections=tuple((tuple(ref), text) for ref, text in raw["sections"]))
+        rows = raw["sections"]
+        return Page(
+            sections=tuple((tuple(row[0]), row[1]) for row in rows),
+            notes={
+                index: {book: tuple(numbers) for book, numbers in row[2].items()}
+                for index, row in enumerate(rows)
+                if len(row) > 2
+            },
+        )

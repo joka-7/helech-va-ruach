@@ -149,3 +149,37 @@ class TestAlignCommentary:
 
     def test_a_missing_page_gives_nothing(self):
         assert align_commentary(self.BASE, None) == ({}, [])
+
+
+class TestAlignCommentaryByMarkers:
+    """Where the text marks which comments hang on which section (the Mishnah Berurah)."""
+
+    BASE = Page(
+        sections=(((1, 1), "א"), ((1, 2), "ב"), ((1, 3), "ג")),
+        notes={0: {"mb": (1, 2)}, 2: {"mb": (3,)}},
+    )
+    COMMENTS = Page(
+        sections=(((1, 1), "הערה 1"), ((1, 2), "הערה 2"), ((1, 3), "הערה 3"), ((1, 4), "הערה 4"))
+    )
+
+    def test_puts_each_comment_under_the_section_whose_marker_names_it(self):
+        by_section, unaligned = align_commentary(self.BASE, self.COMMENTS, "mb")
+        assert by_section == {
+            1: [{"label": "א", "text": "הערה 1"}, {"label": "ב", "text": "הערה 2"}],
+            3: [{"label": "ג", "text": "הערה 3"}],
+        }
+        assert unaligned == [{"label": "ד", "text": "הערה 4"}]  # no marker names it
+
+    def test_a_commentary_the_page_has_no_markers_for_is_aligned_by_number_instead(self):
+        base = Page(sections=(((1, 1), "א"), ((1, 2), "ב")), notes={0: {"other": (1,)}})
+        comments = Page(sections=(((1, 2, 1), "על ב"),))
+        by_section, unaligned = align_commentary(base, comments, "mb")
+        assert by_section == {2: [{"label": "א", "text": "על ב"}]}
+        assert unaligned == []
+
+    def test_a_comment_marked_in_two_places_goes_under_the_first(self):
+        base = Page(
+            sections=(((1, 1), "א"), ((1, 2), "ב")), notes={0: {"mb": (1,)}, 1: {"mb": (1,)}}
+        )
+        by_section, _ = align_commentary(base, Page(sections=(((1, 1), "x"),)), "mb")
+        assert list(by_section) == [1]

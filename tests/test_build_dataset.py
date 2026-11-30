@@ -330,6 +330,70 @@ class TestFillMissingPages:
         assert len(base["sections"]) == 1
 
 
+class TestHebrewLabel:
+    @pytest.mark.parametrize(
+        ("label", "number"),
+        [("א", 1), ("י", 10), ("יא", 11), ("טו", 15), ("קכ", 120), ("תק", 500), ("ך", 20), ("", 0)],
+    )
+    def test_reads_a_hebrew_numeral_label(self, label, number):
+        assert build_dataset.hebrew_label(label) == number
+
+
+class TestExtractNotes:
+    MARKERS: ClassVar[dict[str, str]] = {"Mishnah Berurah": "mishnah-berurah"}
+
+    def test_reads_the_numbers_of_a_commentarys_markers_in_order(self):
+        raw = (
+            'יתגבר <i data-commentator="Mishnah Berurah" data-label="א"></i>כארי '
+            '<i data-commentator="Mishnah Berurah" data-label="ב"></i>לעמוד'
+        )
+        assert build_dataset.extract_notes(raw, self.MARKERS) == {"mishnah-berurah": [1, 2]}
+
+    def test_reads_a_marker_whose_opening_quote_is_missing(self):
+        raw = '<i data-commentator=Mishnah Berurah" data-label="יב"></i>x'
+        assert build_dataset.extract_notes(raw, self.MARKERS) == {"mishnah-berurah": [12]}
+
+    def test_ignores_commentators_that_are_not_books_here(self):
+        raw = (
+            '<i data-commentator="Turei Zahav" data-order="1"></i>x'
+            '<i data-commentator="Mishnah Berurah" data-label="ג"></i>'
+        )
+        assert build_dataset.extract_notes(raw, self.MARKERS) == {"mishnah-berurah": [3]}
+
+    @pytest.mark.parametrize("raw", ["", "plain text", '<i data-commentator="Turei Zahav"></i>x'])
+    def test_nothing_to_report_without_a_marker_of_ours(self, raw):
+        assert build_dataset.extract_notes(raw, self.MARKERS) == {}
+
+
+class TestBuildUnitNotes:
+    def test_a_section_keeps_the_notes_found_in_its_text(self):
+        marked = 'א <i data-commentator="Mishnah Berurah" data-label="ב"></i>ב'
+        unit = build_dataset.Unit("ה", "E", [[marked, "בלי"]])
+        entry = build_dataset.build_unit(unit, "ה", "E", {"Mishnah Berurah": "mb"})
+        assert entry["sections"][0]["notes"] == {"mb": [2]}
+        assert "notes" not in entry["sections"][1]
+        assert entry["sections"][0]["segments"] == ["א ב"]  # the marker is not in the text
+
+    def test_without_markers_to_look_for_no_notes_are_kept(self):
+        marked = '<i data-commentator="Mishnah Berurah" data-label="א"></i>x'
+        entry = build_dataset.build_unit(build_dataset.Unit("ה", "E", [[marked]]), "ה", "E")
+        assert "notes" not in entry["sections"][0]
+
+
+class TestWriteDataset:
+    def test_the_search_dataset_leaves_the_notes_out(self, tmp_path):
+        dataset = {
+            "unitCount": 1,
+            "wordCount": 1,
+            "units": [{"sections": [{"ref": [1, 1], "segments": ["א"], "notes": {"mb": [1]}}]}],
+        }
+        path = tmp_path / "x.json.gz"
+        build_dataset.write_dataset(path, dataset)
+        written = build_dataset.read_dataset(path)
+        assert written["units"][0]["sections"] == [{"ref": [1, 1], "segments": ["א"]}]
+        assert "notes" in dataset["units"][0]["sections"][0]  # the archive still gets them
+
+
 class TestCommentsOn:
     @pytest.mark.parametrize(
         ("title", "expected"),
@@ -350,6 +414,17 @@ class TestCommentsOn:
     def test_reads_the_unit_a_commentary_unit_is_on_from_its_title(self, title, expected):
         assert build_dataset.comments_on(title) == expected
 
+    def test_a_catalog_entry_may_say_how_its_comments_are_marked_in_the_text(self):
+        entry = {
+            **TestSpecFromEntry.ENTRY,
+            "commentaryOn": "sa",
+            "marker": "Mishnah Berurah",
+            "commentsOn": {"Mishnah Berurah": "Shulchan Arukh, Orach Chayim"},
+        }
+        spec = build_dataset.spec_from_entry(entry)
+        assert spec.marker == "Mishnah Berurah"
+        assert spec.units_on == {"Mishnah Berurah": "Shulchan Arukh, Orach Chayim"}
+
     def test_a_catalog_entry_may_name_the_book_it_comments_on(self):
         entry = {**TestSpecFromEntry.ENTRY, "commentaryOn": "mishneh-torah"}
         assert build_dataset.spec_from_entry(entry).commentary_on == "mishneh-torah"
@@ -359,7 +434,8 @@ class TestCommentsOn:
         specs = build_dataset.SPECS
         for spec in specs.values():
             assert spec.commentary_on is None or spec.commentary_on in specs
-            assert (spec.group == "commentary") == (spec.commentary_on is not None)
+            assert spec.group != "commentary" or spec.commentary_on is not None
+            assert spec.marker is None or spec.commentary_on is not None
 
 
 class TestSourceOf:

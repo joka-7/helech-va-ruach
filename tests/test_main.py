@@ -209,3 +209,53 @@ class TestCommentary:
                 assert body["bySection"] == {} and body["unaligned"] == []
                 return
         pytest.skip("every commentary reaches every chapter of Sabbath")
+
+
+SA_OC = {"book": "shulchan-arukh", "unit": "שולחן ערוך, אורח חיים", "page": 1}
+
+
+class TestMishnahBerurahUnderTheShulchanArukh:
+    def test_the_shulchan_arukh_lists_the_mishnah_berurah_as_a_commentary(self):
+        body = client.get("/api/read", params=SA_OC).json()
+        assert [c["id"] for c in body["commentaries"]] == ["mishnah-berurah"]
+
+    def test_the_comments_go_under_the_seif_their_marker_is_in(self):
+        body = client.get(
+            "/api/read/commentary", params={**SA_OC, "commentary": "mishnah-berurah"}
+        ).json()
+        # In siman 1, seif 1 carries comments 1-8 and seif 2 none.
+        assert [c["label"] for c in body["bySection"]["1"]][:3] == ["א", "ב", "ג"]
+        assert len(body["bySection"]["1"]) == 8
+        assert "2" not in body["bySection"]
+        assert body["commentary"]["license"] == "unknown"  # simanim 1-186 are from that version
+
+    def test_nearly_every_comment_finds_its_seif(self):
+        # Over all 697 simanim 78 of 17,381 comments do not (0.45%), 67 of them in siman 36, whose
+        # numbering the markers do not follow. This range has none of that kind.
+        total = unaligned = 0
+        for page in range(100, 300):
+            body = client.get(
+                "/api/read/commentary",
+                params={**SA_OC, "page": page, "commentary": "mishnah-berurah"},
+            ).json()
+            total += sum(len(items) for items in body["bySection"].values()) + len(
+                body["unaligned"]
+            )
+            unaligned += len(body["unaligned"])
+        assert total > 2000
+        assert unaligned / total < 0.01
+
+    def test_a_comment_no_marker_names_is_shown_apart_with_its_number(self):
+        body = client.get(
+            "/api/read/commentary",
+            params={**SA_OC, "page": 36, "commentary": "mishnah-berurah"},
+        ).json()
+        assert body["unaligned"]
+        assert all(item["label"] and item["text"] for item in body["unaligned"])
+
+    def test_a_book_of_the_shulchan_arukh_that_the_mishnah_berurah_does_not_cover_lists_none(self):
+        body = client.get(
+            "/api/read",
+            params={"book": "shulchan-arukh", "unit": "שולחן ערוך, יורה דעה", "page": 1},
+        ).json()
+        assert body["commentaries"] == []

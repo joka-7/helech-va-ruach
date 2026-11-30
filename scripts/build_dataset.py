@@ -100,6 +100,13 @@ class BookSpec:
     work: tuple[str, str] | None = None
     # The id of the book this one comments on, for a commentary read beside it.
     commentary_on: str | None = None
+    # How this commentary's comments are marked in the text it is on: the commentator's name as
+    # the markers spell it. Where the comments are numbered like the text's sections instead
+    # (``(chapter, section, n)``), there is none.
+    marker: str | None = None
+    # Which unit of this commentary is on which unit of the other book, where the titles do not
+    # say (the Mishnah Berurah is on the Shulchan Arukh's Orach Chayim).
+    units_on: Mapping[str, str] = field(default_factory=dict)
 
     @property
     def output(self) -> str:
@@ -118,7 +125,8 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
     """
     known = {
         "id", "he", "en", "group", "textSource", "licensePreference", "license",
-        "searchable", "texts", "category", "skipCategories", "versions", "work", "commentaryOn",
+        "searchable", "texts", "category", "skipCategories", "versions", "work",
+        "commentaryOn", "marker", "commentsOn",
     }  # fmt: skip
     unknown = set(entry) - known
     if unknown:
@@ -139,6 +147,8 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
             versions={title: tuple(v) for title, v in entry.get("versions", {}).items()},
             work=(entry["work"][0], entry["work"][1]) if "work" in entry else None,
             commentary_on=entry.get("commentaryOn"),
+            marker=entry.get("marker"),
+            units_on=dict(entry.get("commentsOn", {})),
         )
     except KeyError as exc:
         raise ValueError(f"{entry.get('id')}: catalog entry lacks {exc}") from exc
@@ -265,7 +275,9 @@ def schema_units(
         yield from schema_units(child, text[key], he, en)
 
 
-def build_unit(unit: Unit, group_he: str, group_en: str) -> dict[str, Any] | None:
+def build_unit(
+    unit: Unit, group_he: str, group_en: str, markers: Mapping[str, str] | None = None
+) -> dict[str, Any] | None:
     """Shape one unit as a dataset entry, or ``None`` if it has no text.
 
     Raises:
@@ -277,11 +289,16 @@ def build_unit(unit: Unit, group_he: str, group_en: str) -> dict[str, Any] | Non
         return None
     if depth not in SCHEME_BY_DEPTH:
         raise ValueError(f"{unit.en}: text is {depth} levels deep, schemes cover 1 to 3")
-    sections = [
-        {"ref": list(ref), "segments": [segment]}
-        for ref, raw in walk_sections(unit.text, depth)
-        if (segment := clean_segment(raw))
-    ]
+    sections = []
+    for ref, raw in walk_sections(unit.text, depth):
+        segment = clean_segment(raw)
+        if not segment:
+            continue
+        section: dict[str, Any] = {"ref": list(ref), "segments": [segment]}
+        notes = extract_notes(raw, markers) if markers else {}
+        if notes:
+            section["notes"] = notes
+        sections.append(section)
     if not sections:
         return None
     return {
@@ -393,6 +410,44 @@ def main_license(units: Sequence[dict[str, Any]]) -> str:
     return max(words, key=lambda name: words[name])
 
 
+_LETTER_VALUES: dict[str, int] = {
+    **dict(zip("אבגדהוזחט", range(1, 10), strict=True)),
+    **dict(zip("יכלמנסעפצ", range(10, 100, 10), strict=True)),
+    **{"ק": 100, "ר": 200, "ש": 300, "ת": 400},
+    **{"ך": 20, "ם": 40, "ן": 50, "ף": 80, "ץ": 90},  # the final forms count as their plain ones
+}
+# <i data-commentator="Mishnah Berurah" data-label="א"></i>, which a few texts write without the
+# opening quote of the name.
+MARKER = re.compile(r'<i data-commentator="?([^"=]+?)"? data-label="([^"]+)"[^>]*></i>')
+
+
+def hebrew_label(label: str) -> int:
+    """The number a Hebrew-numeral label stands for: ``"יב"`` is 12, other characters count 0."""
+    return sum(_LETTER_VALUES.get(letter, 0) for letter in label)
+
+
+def extract_notes(raw: str, markers: Mapping[str, str]) -> dict[str, list[int]]:
+    """The numbers of the comments that a segment's markers point to, by commentary book.
+
+    Sefaria marks, in the text, the word each note of a commentary hangs on, numbering the
+    notes the way the commentary does. Those markers are what places a comment under the
+    section it is on, where the commentary is not numbered like the text.
+
+    Args:
+        raw: A segment as Sefaria has it, markers included.
+        markers: Commentator name as the markers spell it -> id of the commentary book.
+
+    Returns:
+        ``{book id: [comment numbers, in the order of the markers]}``, only for books asked for.
+    """
+    notes: dict[str, list[int]] = {}
+    for found in MARKER.finditer(raw):
+        book = markers.get(found.group(1))
+        if book:
+            notes.setdefault(book, []).append(hebrew_label(found.group(2)))
+    return notes
+
+
 def source_of(units: Sequence[dict[str, Any]]) -> str:
     """The versions a book was made from, each once, in the order they were first used."""
     return ", ".join(dict.fromkeys(unit["version"].strip() for unit in units))
@@ -459,6 +514,7 @@ def build_text(
     spec: BookSpec,
     leaf: dict[str, Any],
     group: tuple[str, str] | None,
+    markers: Mapping[str, str],
 ) -> list[dict[str, Any]]:
     """Download one text, choose and check its version, and shape its units.
 
@@ -467,6 +523,7 @@ def build_text(
         leaf: The text's table-of-contents entry.
         group: ``(Hebrew, English)`` title for the units' ``work``; the text's own
             title when ``None``.
+        markers: The commentators whose markers to keep, as in :func:`extract_notes`.
     """
     title = leaf["title"]
     base = f"{EXPORT}/json/" + urllib.parse.quote("/".join([*leaf["categories"], title]))
@@ -501,7 +558,7 @@ def build_text(
             or {"heTitle": merged["heTitle"], "enTitle": merged["title"]}
         )
         for unit in schema_units(schema, data["text"], [], []):
-            entry = build_unit(unit, group_he, group_en)
+            entry = build_unit(unit, group_he, group_en, markers)
             if entry is None:
                 continue
             entry["version"] = version
@@ -525,8 +582,16 @@ def build_book(spec: BookSpec) -> dict[str, Any]:
     else:
         targets = [(find_leaf(toc, title), spec.work) for title in spec.texts]
 
+    # The commentaries on this book whose comments are marked in its text.
+    markers = {
+        other.marker: other.id
+        for other in SPECS.values()
+        if other.commentary_on == spec.id and other.marker
+    }
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-        per_text = list(pool.map(lambda target: build_text(spec, *target), targets))
+        per_text = list(
+            pool.map(lambda target: build_text(spec, target[0], target[1], markers), targets)
+        )
     units = [unit for text_units in per_text for unit in text_units]
     if not units:
         raise SystemExit(f"{spec.id}: no text found")
@@ -538,7 +603,7 @@ def build_book(spec: BookSpec) -> dict[str, Any]:
 
     if spec.commentary_on:
         for unit in units:
-            unit["commentsOn"] = comments_on(unit["en"])
+            unit["commentsOn"] = spec.units_on.get(unit["en"]) or comments_on(unit["en"])
     license_name = spec.license or main_license(units)
     for unit in units:
         if unit["license"] == license_name:
@@ -565,7 +630,21 @@ def write_dataset(path: Path, dataset: dict[str, Any]) -> None:
     reads them without parsing the whole file.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(dataset, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    # The notes only place comments in the reader; search has no use for them.
+    searchable = {
+        **dataset,
+        "units": [
+            {
+                **unit,
+                "sections": [
+                    {key: value for key, value in section.items() if key != "notes"}
+                    for section in unit["sections"]
+                ],
+            }
+            for unit in dataset["units"]
+        ],
+    }
+    payload = json.dumps(searchable, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     with gzip.open(path, "wb", compresslevel=9) as handle:
         handle.write(payload)
     size_mb = path.stat().st_size / 1024 / 1024
@@ -600,7 +679,10 @@ def split_pages(unit: Mapping[str, Any]) -> dict[int, list[list[Any]]]:
     for section in unit["sections"]:
         ref = section["ref"]
         page = (ref[0] - 1) // SECTIONS_PER_BLOCK + 1 if by_block else ref[0]
-        pages.setdefault(page, []).append([ref, " ".join(section["segments"])])
+        row = [ref, " ".join(section["segments"])]
+        if "notes" in section:
+            row.append(section["notes"])
+        pages.setdefault(page, []).append(row)
     return pages
 
 

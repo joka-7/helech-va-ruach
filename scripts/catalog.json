@@ -129,6 +129,11 @@
     "eu5 text",
     "Wikitext"
    ]
+  },
+  "commentaryOn": "shulchan-arukh",
+  "marker": "Mishnah Berurah",
+  "commentsOn": {
+   "Mishnah Berurah": "Shulchan Arukh, Orach Chayim"
   }
  },
  {

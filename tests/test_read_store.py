@@ -190,6 +190,33 @@ class TestCommentaries:
         assert read_book_info(tmp_path / "gloss.zip").commentary_on == "b"
 
 
+class TestNotes:
+    def test_a_sections_notes_survive_the_archive_and_are_read_with_the_page(self, tmp_path):
+        dataset = _dataset()
+        dataset["units"][1]["sections"][0]["notes"] = {"gloss": [1, 2]}
+        dataset["units"][1]["sections"][2]["notes"] = {"gloss": [3]}
+        spec = build_dataset.spec_from_entry(
+            {
+                "id": "b",
+                "he": "ספר",
+                "en": "b",
+                "group": "mussar",
+                "licensePreference": ["Public Domain"],
+                "texts": ["B"],
+            }
+        )
+        build_dataset.write_read_archive(tmp_path / "b.zip", dataset, spec, 0)
+        store = ReadStore(tmp_path)
+        index = store.unit_index("b", "ספר")
+        assert dict(store.page("b", index, 1).notes) == {0: {"gloss": (1, 2)}}
+        assert dict(store.page("b", index, 3).notes) == {0: {"gloss": (3,)}}
+
+    def test_a_page_with_no_notes_has_none(self, tmp_path):
+        _write(tmp_path, "b", 0)
+        store = ReadStore(tmp_path)
+        assert dict(store.page("b", store.unit_index("b", "ספר"), 1).notes) == {}
+
+
 class TestReadStore:
     def test_lists_books_in_catalog_order_not_file_order(self, tmp_path):
         _write(tmp_path, "a", 2)

@@ -366,7 +366,7 @@ def read_commentary_endpoint(
         comments = read_store.page(found.id, unit_index, page)
     except PageNotFoundError:
         comments = None  # the commentary does not reach this chapter: nothing to show
-    by_section, unaligned = align_commentary(base, comments)
+    by_section, unaligned = align_commentary(base, comments, found.id)
     return {
         "commentary": {
             "id": found.id,
