@@ -110,6 +110,9 @@ class BookSpec:
     # The comments are numbered through each chapter, and the seif each is on is only said in
     # a ``[סעיף א']`` tag at the start of its first comment (the Kaf HaChayim).
     seif_tags: bool = False
+    # The text it is on has one section to a chapter (the Tur's siman), so all of a chapter's
+    # comments go under it, in order.
+    whole_chapter: bool = False
 
     @property
     def output(self) -> str:
@@ -129,7 +132,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
     known = {
         "id", "he", "en", "group", "textSource", "licensePreference", "license",
         "searchable", "texts", "category", "skipCategories", "versions", "work",
-        "commentaryOn", "marker", "commentsOn", "seifTags",
+        "commentaryOn", "marker", "commentsOn", "seifTags", "wholeChapter",
     }  # fmt: skip
     unknown = set(entry) - known
     if unknown:
@@ -153,6 +156,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
             marker=entry.get("marker"),
             units_on=dict(entry.get("commentsOn", {})),
             seif_tags=entry.get("seifTags", False),
+            whole_chapter=entry.get("wholeChapter", False),
         )
     except KeyError as exc:
         raise ValueError(f"{entry.get('id')}: catalog entry lacks {exc}") from exc
@@ -461,6 +465,16 @@ def place_by_seif_tag(unit: dict[str, Any]) -> None:
         section["segments"] = [text]
 
 
+def place_whole_chapter(unit: dict[str, Any]) -> None:
+    """Renumber a commentary's comments ``(chapter, 1, n)``, ``n`` counting through the chapter."""
+    chapter = count = 0
+    for section in unit["sections"]:
+        if section["ref"][0] != chapter:
+            chapter, count = section["ref"][0], 0
+        count += 1
+        section["ref"] = [chapter, 1, count]
+
+
 def extract_notes(raw: str, markers: Mapping[str, str]) -> dict[str, list[int]]:
     """The numbers of the comments that a segment's markers point to, by commentary book.
 
@@ -643,6 +657,9 @@ def build_book(spec: BookSpec) -> dict[str, Any]:
     if spec.seif_tags:
         for unit in units:
             place_by_seif_tag(unit)
+    if spec.whole_chapter:
+        for unit in units:
+            place_whole_chapter(unit)
     if spec.commentary_on:
         for unit in units:
             unit["commentsOn"] = spec.units_on.get(unit["en"]) or comments_on(unit["en"])

@@ -367,6 +367,20 @@ class TestPlaceBySeifTag:
             build_dataset.place_by_seif_tag(unit)
 
 
+class TestPlaceWholeChapter:
+    def test_numbers_the_comments_of_each_chapter_under_its_one_section(self):
+        unit = {
+            "sections": [
+                {"ref": [1, 1, 1], "segments": ["a"]},
+                {"ref": [1, 2, 1], "segments": ["b"]},
+                {"ref": [1, 2, 2], "segments": ["c"]},
+                {"ref": [3, 1, 1], "segments": ["d"]},
+            ]
+        }
+        build_dataset.place_whole_chapter(unit)
+        assert [s["ref"] for s in unit["sections"]] == [[1, 1, 1], [1, 1, 2], [1, 1, 3], [3, 1, 1]]
+
+
 class TestExtractNotes:
     MARKERS: ClassVar[dict[str, str]] = {"Mishnah Berurah": "mishnah-berurah"}
 
@@ -529,6 +543,10 @@ class TestSpecFromEntry:
 
     def test_reads_the_seif_tag_flag(self):
         assert build_dataset.spec_from_entry({**self.ENTRY, "seifTags": True}).seif_tags is True
+
+    def test_reads_the_whole_chapter_flag(self):
+        spec = build_dataset.spec_from_entry({**self.ENTRY, "wholeChapter": True})
+        assert spec.whole_chapter is True
 
     def test_reads_versions_as_tuples(self):
         spec = build_dataset.spec_from_entry({**self.ENTRY, "versions": {"B": ["x", "y"]}})
