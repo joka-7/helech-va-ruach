@@ -72,7 +72,7 @@ def page_json(book: BookInfo, unit_index: int, page: int, content: Page) -> dict
         ],
         "prev": neighbour(book, unit_index, page, -1),
         "next": neighbour(book, unit_index, page, 1),
-        "license": unit.license or book.license,
+        "license": unit.page_licenses.get(page) or unit.license or book.license,
         "textSource": book.text_source,
         "source": book.source,
     }

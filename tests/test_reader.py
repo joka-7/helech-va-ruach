@@ -101,6 +101,13 @@ class TestPageJson:
         assert body["citationEn"] == "INTRO 1–3"
         assert body["sefariaUrl"] == "https://www.sefaria.org/Book,_Part.1"
 
+    def test_a_page_from_another_version_is_credited_with_its_own_license(self):
+        unit = _unit("a", [1, 2])
+        unit = UnitInfo(**{**unit.__dict__, "page_licenses": {2: "CC-BY-SA"}})
+        book = _book([unit])
+        assert page_json(book, 0, 1, Page(sections=(((1, 1), "x"),)))["license"] == "Public Domain"
+        assert page_json(book, 0, 2, Page(sections=(((2, 1), "y"),)))["license"] == "CC-BY-SA"
+
     @pytest.mark.parametrize(
         ("unit_license", "expected"),
         [(None, "Public Domain"), ("unknown", "unknown")],

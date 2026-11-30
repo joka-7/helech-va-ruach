@@ -11,7 +11,8 @@ from __future__ import annotations
 
 import json
 import zipfile
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from pathlib import Path
 
 ARCHIVE_FORMAT = 1
@@ -56,6 +57,8 @@ class UnitInfo:
     license: str | None  # set only when it differs from the book's
     page_kind: str  # "chapter" or "block"
     pages: tuple[int, ...]
+    # Pages that came from a version under a license other than the unit's own.
+    page_licenses: Mapping[int, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -94,6 +97,10 @@ def _unit(raw: dict[str, object]) -> UnitInfo:
         license=None if raw.get("license") is None else str(raw["license"]),
         page_kind=str(raw["pageKind"]),
         pages=tuple(int(n) for n in raw["pages"]),  # type: ignore[attr-defined]
+        page_licenses={
+            int(page): str(license_name)
+            for page, license_name in dict(raw.get("pageLicenses", {})).items()  # type: ignore[call-overload]
+        },
     )
 
 

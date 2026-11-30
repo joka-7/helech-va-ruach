@@ -279,6 +279,57 @@ class TestCategoryLeaves:
             build_dataset.category_leaves(self.CONTENTS, ("Nope",), ())
 
 
+class TestFillMissingPages:
+    def _unit(self, pages, license="Public Domain", scheme="chapter", prefix="base"):
+        return {
+            "citationScheme": scheme,
+            "license": license,
+            "version": prefix,
+            "sections": [{"ref": [page, 1], "segments": [f"{prefix} {page}"]} for page in pages],
+        }
+
+    def test_adds_only_the_pages_the_unit_lacks_in_reading_order(self):
+        base = self._unit([1, 4])
+        extra = self._unit([1, 2, 3], license="CC-BY-SA", prefix="extra")
+        build_dataset.fill_missing_pages(base, extra, "other")
+        assert [section["ref"][0] for section in base["sections"]] == [1, 2, 3, 4]
+        # A page the unit already has keeps its own text, not the other version's.
+        assert [section["segments"][0] for section in base["sections"]] == [
+            "base 1",
+            "extra 2",
+            "extra 3",
+            "base 4",
+        ]
+
+    def test_the_pages_it_adds_keep_their_own_license_and_version(self):
+        base = self._unit([1, 4])
+        build_dataset.fill_missing_pages(base, self._unit([2, 3], license="CC-BY-SA"), "other")
+        assert base["pageLicenses"] == {"2": "CC-BY-SA", "3": "CC-BY-SA"}
+        assert base["alsoFrom"] == ["other"]
+
+    def test_a_page_under_the_units_own_license_is_not_marked(self):
+        base = self._unit([1])
+        build_dataset.fill_missing_pages(base, self._unit([2]), "other")
+        assert "pageLicenses" not in base
+        assert base["alsoFrom"] == ["other"]
+
+    def test_nothing_is_added_when_the_unit_already_has_every_page(self):
+        base = self._unit([1, 2])
+        build_dataset.fill_missing_pages(base, self._unit([1, 2], license="CC-BY-SA"), "other")
+        assert "alsoFrom" not in base
+        assert len(base["sections"]) == 2
+
+    def test_a_unit_cited_differently_is_left_alone(self):
+        base = self._unit([1])
+        extra = {
+            "citationScheme": "section",
+            "license": "unknown",
+            "sections": [{"ref": [9], "segments": ["x"]}],
+        }
+        build_dataset.fill_missing_pages(base, extra, "other")
+        assert len(base["sections"]) == 1
+
+
 class TestOtherLicenses:
     def test_lists_the_licenses_that_differ_from_the_books_own(self):
         units = [{"license": "CC-BY-SA"}, {}, {"license": "unknown"}, {"license": "CC-BY-SA"}]
@@ -286,6 +337,10 @@ class TestOtherLicenses:
 
     def test_none_when_every_unit_has_the_books_license(self):
         assert build_dataset.other_licenses([{}, {}]) == []
+
+    def test_counts_the_licenses_of_single_pages_too(self):
+        units = [{"pageLicenses": {"2": "CC-BY-SA", "3": "unknown"}}, {"license": "unknown"}]
+        assert build_dataset.other_licenses(units) == ["CC-BY-SA", "unknown"]
 
 
 class TestSpecFromEntry:

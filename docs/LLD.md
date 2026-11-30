@@ -23,6 +23,8 @@ Written by `scripts/build_dataset.py: write_dataset`; header fields first.
       "sefariaTitle": "Mesillat Yesharim, Introduction",
       "work": "Mesillat Yesharim", "workHe": "מסילת ישרים",
       "version": "…",                     // the Sefaria version this unit came from
+      "alsoFrom": ["…"],                  // other versions that filled in its missing pages
+      "pageLicenses": {"12": "CC-BY-SA"}, // pages under a license other than the unit's
       "citationScheme": "section",        // per unit; falls back to the book's
       "sections": [ { "ref": [43], "segments": ["…"] } ]
     }
@@ -111,7 +113,8 @@ from a script without the Render dashboard.
 One zip per book in `data/read/`, written by `scripts/build_dataset.py:
 write_read_archive`: `header.json` (format 1: id, names, group, catalog `order`, source,
 license, `otherLicenses`, word count, and per unit its names, `sefariaTitle`, scheme,
-`pageKind` and `pages`) and one member `<unit index>/<page>.json` =
+`pageKind`, `pages` and, where some pages came from a version under another license,
+`pageLicenses`) and one member `<unit index>/<page>.json` =
 `{"sections": [[ref, text], ...]}`. A page is a chapter (first part of the ref) for a
 unit cited by chapter, and a block of 50 sections for a unit cited by one number
 (`split_pages`).
@@ -130,7 +133,7 @@ Errors: `ReadError` ← `ReadArchiveError`, `UnknownReadBookError`, `UnitNotFoun
 Pure functions over what the store returns. `page_json` builds the API answer: the
 book and unit, the citation (Hebrew and English; a block page cites its range), the
 Sefaria link (the chapter, or a block's first section), each section with its label as
-Hebrew numerals, the license that applies (the unit's own, else the book's), and `prev`
+Hebrew numerals, the license that applies (the page's own, else the unit's, else the book's), and `prev`
 and `next`. `neighbour` finds them, crossing into the next or previous unit that has
 pages, so reading continues through a book (Mishneh Torah across its hilchot); it is
 `None` at either end.
@@ -209,7 +212,9 @@ single version covers.
   with `clean_segment` (markup, footnotes and entities removed) and drops a unit with no
   text. Numbering deeper than three levels is rejected.
 - `build_text` builds one text's units from its chosen version(s); a unit comes from the
-  first version that has it. `build_book` builds every text (8 threads), requires unique
+  first version that has it; where another version has the same unit, `fill_missing_pages` adds
+  the pages the first lacks, each keeping its version's license in `pageLicenses`.
+  `build_book` builds every text (8 threads), requires unique
   unit names, sets the book's license (the catalog's, else `main_license`: the one most
   words are under), keeps `license` only on units under another, fills `textSource` from
   the versions used when the catalog gives none, and writes `otherLicenses`.

@@ -120,6 +120,27 @@ class TestReadBookInfo:
             read_book_info(tmp_path / "other.zip")
 
 
+class TestPageLicenses:
+    def test_a_pages_own_license_survives_the_archive(self, tmp_path):
+        dataset = _dataset()
+        dataset["units"][1]["pageLicenses"] = {"3": "CC-BY-SA"}
+        path = tmp_path / "b.zip"
+        spec = build_dataset.spec_from_entry(
+            {
+                "id": "b",
+                "he": "ספר",
+                "en": "b",
+                "group": "mussar",
+                "licensePreference": ["Public Domain"],
+                "texts": ["B"],
+            }
+        )
+        build_dataset.write_read_archive(path, dataset, spec, 0)
+        book = read_book_info(path)
+        assert dict(book.units[1].page_licenses) == {3: "CC-BY-SA"}
+        assert dict(book.units[0].page_licenses) == {}
+
+
 class TestReadStore:
     def test_lists_books_in_catalog_order_not_file_order(self, tmp_path):
         _write(tmp_path, "a", 2)
