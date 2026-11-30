@@ -16,7 +16,7 @@ bundled locally so the running app never touches the network for search.
 
 ## Status
 
-**Reading:** 100 books (11 of הלכה, 38 of מוסר, 51 of מחשבת ישראל, among them eleven of Rav Kook's), read a chapter at a
+**Reading:** 99 books (11 of הלכה, 38 of מוסר, 50 of מחשבת ישראל, among them ten of Rav Kook's), read a chapter at a
 time, with eight commentaries on the Mishneh Torah (Maggid Mishneh, Kessef Mishneh, Hasagot
 HaRa'avad, Lechem Mishneh, Migdal Oz, Mishneh LaMelech, Ohr Sameach, Kiryat Sefer) shown under
 each halacha, and twelve commentaries on the Shulchan Arukh shown under each seif (Mishnah Berurah, Kaf HaChayim, Magen Avraham,
@@ -36,7 +36,7 @@ the books (below).
 | מחשבת ישראל | Kuzari (`kuzari`) | `הכוזרי א:ג` (maamar:section) | CC-BY-SA (credit required, share-alike) | 47,703 |
 
 The texts come from [Sefaria's public export](https://github.com/Sefaria/Sefaria-Export).
-The other 93 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
+The other 92 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
 them. Licenses are Sefaria's own version records. A book whose parts come from
 versions under different licenses lists the others (`otherLicenses` in
 `/api/books`), and the footer credits them with the selected book. Parts

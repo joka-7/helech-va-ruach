@@ -1955,23 +1955,6 @@
   ]
  },
  {
-  "id": "orot-hakodesh",
-  "he": "אורות הקודש",
-  "en": "Orot HaKodesh",
-  "group": "machshava",
-  "licensePreference": [
-   "Public Domain",
-   "CC0",
-   "CC-BY",
-   "CC-BY-SA",
-   "CC-BY-NC",
-   "unknown"
-  ],
-  "texts": [
-   "Orot HaKodesh"
-  ]
- },
- {
   "id": "orot-hateshuvah",
   "he": "אורות התשובה",
   "en": "Orot HaTeshuvah",
