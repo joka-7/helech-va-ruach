@@ -166,7 +166,7 @@
         </label>
       </div>
       <details class="reader-saved" id="reader-saved">
-        <summary data-i18n="reader.savedList">השמורים שלי</summary>
+        <summary id="reader-saved-summary">השמורים שלי</summary>
         <ul class="reader-saved-list" id="reader-saved-list"></ul>
       </details>
       <div class="reader-nav">
@@ -267,6 +267,20 @@
           <button type="button" class="lang-btn" data-lang="en" lang="en">English</button>
           <button type="button" class="lang-btn" data-lang="fr" lang="fr">Français</button>
         </div>
+      </section>
+
+      <section class="settings-section">
+        <h3 class="settings-section-title" data-i18n="settings.savedHeading">דפים שמורים</h3>
+        <label class="saved-limit-field">
+          <span data-i18n="settings.savedLimit">כמה דפים לשמור</span>
+          <select class="select" id="saved-limit">
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </label>
+        <p class="ai-settings-note" data-i18n="settings.savedHelp">כשיש יותר, הדף השמור הישן ביותר נמחק. השמורים נשמרים במכשיר הזה בלבד.</p>
       </section>
 
       <section class="settings-section">

@@ -1682,20 +1682,31 @@
     });
   }
 
+  // The library's shelves, earliest first (the keys are app/books.py PERIODS); books written in a period
+  // are listed under it by name. A book with no period is put last.
+  var READER_PERIODS = ["sages", "geonim", "rishonim", "achronim", "modern", "contemporary", "other"];
+
   function populateReaderBooks() {
     readerBookSelect.textContent = "";
     markReaderGroup();
-    var groups = {};
+    var shelves = {};
     readerBooks.filter(function (book) { return readerGroupOf(book) === readerGroup; }).forEach(function (book) {
-      if (!groups[book.group.id]) {
-        groups[book.group.id] = document.createElement("optgroup");
-        groups[book.group.id].label = localizedName(book.group.he, book.group.en);
-        readerBookSelect.appendChild(groups[book.group.id]);
-      }
-      var option = document.createElement("option");
-      option.value = book.id;
-      option.textContent = localizedName(book.he, book.en);
-      groups[book.group.id].appendChild(option);
+      var period = READER_PERIODS.indexOf(book.period) === -1 ? "other" : book.period;
+      (shelves[period] = shelves[period] || []).push(book);
+    });
+    READER_PERIODS.forEach(function (period) {
+      if (!shelves[period]) return;
+      var shelf = document.createElement("optgroup");
+      shelf.label = t(locale, "period." + period);
+      shelves[period]
+        .sort(function (a, b) { return localizedName(a.he, a.en).localeCompare(localizedName(b.he, b.en), locale); })
+        .forEach(function (book) {
+          var option = document.createElement("option");
+          option.value = book.id;
+          option.textContent = localizedName(book.he, book.en);
+          shelf.appendChild(option);
+        });
+      readerBookSelect.appendChild(shelf);
     });
   }
 
@@ -1879,6 +1890,51 @@
     return clean;
   }
 
+  var SAVED_LIMIT_KEY = "helech-va-ruach:saved-limit";
+  var SAVED_LIMITS = [10, 20, 50, 100];
+  var DEFAULT_SAVED_LIMIT = 20;
+  var savedLimitSelect = document.getElementById("saved-limit");
+
+  function savedLimit() {
+    try {
+      var stored = Number(localStorage.getItem(SAVED_LIMIT_KEY));
+      return SAVED_LIMITS.indexOf(stored) === -1 ? DEFAULT_SAVED_LIMIT : stored;
+    } catch (err) {
+      return DEFAULT_SAVED_LIMIT;
+    }
+  }
+
+  // Keeps the newest pages up to the limit; the oldest are dropped.
+  function trimSaved(all) {
+    var keys = Object.keys(all).sort(function (a, b) { return all[a].at < all[b].at ? 1 : -1; });
+    keys.slice(savedLimit()).forEach(function (key) { delete all[key]; });
+    return all;
+  }
+
+  savedLimitSelect.value = String(savedLimit());
+  savedLimitSelect.addEventListener("change", function () {
+    try {
+      localStorage.setItem(SAVED_LIMIT_KEY, savedLimitSelect.value);
+    } catch (err) {
+      /* the limit holds until the page is reloaded */
+    }
+    writeSaved(trimSaved(readSaved()));
+    syncSaveUI();
+  });
+
+  // Asks the browser once to keep this site's data (saved pages, learned days) rather than clear it
+  // when the device is short of space.
+  function askToKeepStorage() {
+    try {
+      if (navigator.storage && navigator.storage.persist && !localStorage.getItem("helech-va-ruach:persist-asked")) {
+        localStorage.setItem("helech-va-ruach:persist-asked", "1");
+        navigator.storage.persist().catch(function () { /* the data is kept as usual */ });
+      }
+    } catch (err) {
+      /* nothing to ask */
+    }
+  }
+
   function writeSaved(all) {
     try {
       localStorage.setItem(SAVED_KEY, JSON.stringify(all));
@@ -1895,6 +1951,8 @@
   function renderSavedList() {
     var all = readSaved();
     var keys = Object.keys(all).sort(function (a, b) { return all[b].at < all[a].at ? -1 : 1; });
+    document.getElementById("reader-saved-summary").textContent =
+      t(locale, "reader.savedCount", { count: keys.length, limit: savedLimit() });
     readerSavedList.textContent = "";
     if (!keys.length) {
       readerSavedList.appendChild(el("li", "reader-saved-empty", t(locale, "reader.noSaved")));
@@ -1949,7 +2007,8 @@
         at: new Date().toISOString(),
       };
     }
-    writeSaved(all);
+    writeSaved(trimSaved(all));
+    askToKeepStorage();
     syncSaveUI();
   });
 
@@ -2599,6 +2658,7 @@
   dailyLearnedBtn.addEventListener("click", function () {
     if (!dailyPosition) return;
     setLearned(dailyPosition.cycle, dailyPosition.date, !isLearned(dailyPosition.cycle, dailyPosition.date));
+    askToKeepStorage();
     syncLearnedButton();
     refreshCalendar();
   });
