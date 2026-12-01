@@ -25,10 +25,11 @@ from app.read_store import ReadStore  # noqa: E402
 OUT = ROOT / "static" / "library.json"
 
 
-def library_data(store: ReadStore, periods: dict[str, str]) -> dict[str, Any]:
+def library_data(store: ReadStore, periods: dict[str, str], core: dict[str, int]) -> dict[str, Any]:
     """The books in catalog order, each as ``/api/library`` gives it plus its ``unitList``.
 
-    ``unitList`` is what ``/api/read/units`` answers for the book.
+    ``unitList`` is what ``/api/read/units`` answers for the book; ``core`` is the book's rank among
+    the central books of its field (``None`` for the rest), from the catalog.
     """
     books = []
     for book in store.books():
@@ -40,6 +41,7 @@ def library_data(store: ReadStore, periods: dict[str, str]) -> dict[str, Any]:
                 "en": book.en,
                 "group": {"id": book.group, "he": group_he, "en": group_en},
                 "period": periods.get(book.id),
+                "core": core.get(book.id),
                 "license": book.license,
                 "otherLicenses": list(book.other_licenses),
                 "textSource": book.text_source,
@@ -68,8 +70,10 @@ def render(data: dict[str, Any]) -> str:
 def main() -> None:
     """Write the file."""
     periods = json.loads((ROOT / "data" / "periods.json").read_text(encoding="utf-8"))
+    catalog = json.loads((ROOT / "scripts" / "catalog.json").read_text(encoding="utf-8"))
+    core = {entry["id"]: entry["core"] for entry in catalog if "core" in entry}
     store = ReadStore(ROOT / "data" / "read", periods=periods)
-    OUT.write_text(render(library_data(store, periods)), encoding="utf-8")
+    OUT.write_text(render(library_data(store, periods, core)), encoding="utf-8")
     print(f"Wrote {OUT}", file=sys.stderr)
 
 

@@ -13,7 +13,8 @@
   "texts": [
    "Kitzur Shulchan Arukh"
   ],
-  "period": "modern"
+  "period": "modern",
+  "core": 5
  },
  {
   "id": "shulchan-arukh",
@@ -38,7 +39,8 @@
    "שולחן ערוך",
    "Shulchan Arukh"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "core": 1
  },
  {
   "id": "mishneh-torah",
@@ -60,7 +62,8 @@
   "skipCategories": [
    "Commentary"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "core": 2
  },
  {
   "id": "tur",
@@ -85,7 +88,8 @@
     "Warsaw 1861"
    ]
   },
-  "period": "rishonim"
+  "period": "rishonim",
+  "core": 3
  },
  {
   "id": "arukh-hashulchan",
@@ -109,7 +113,8 @@
     "Arukh HaShulchan, Yoreh De'ah -- Wikisource"
    ]
   },
-  "period": "modern"
+  "period": "modern",
+  "core": 6
  },
  {
   "id": "mishnah-berurah",
@@ -140,7 +145,8 @@
   "commentsOn": {
    "Mishnah Berurah": "Shulchan Arukh, Orach Chayim"
   },
-  "period": "modern"
+  "period": "modern",
+  "core": 4
  },
  {
   "id": "chayei-adam",
@@ -163,7 +169,8 @@
     "Chayei Adam, Vilna, 1844"
    ]
   },
-  "period": "achronim"
+  "period": "achronim",
+  "core": 9
  },
  {
   "id": "chokhmat-adam",
@@ -199,7 +206,8 @@
   "texts": [
    "Chafetz Chaim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "core": 7
  },
  {
   "id": "sefer-hamitzvot",
@@ -217,7 +225,8 @@
   "texts": [
    "Sefer HaMitzvot"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "core": 11
  },
  {
   "id": "sefer-hachinukh",
@@ -236,7 +245,8 @@
   "texts": [
    "Sefer HaChinukh"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "core": 8
  },
  {
   "id": "mesillat-yesharim",
@@ -252,7 +262,8 @@
   "texts": [
    "Mesillat Yesharim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "core": 1
  },
  {
   "id": "ahavat-david",
@@ -324,7 +335,8 @@
   "texts": [
    "Cheshbon HaNefesh"
   ],
-  "period": "modern"
+  "period": "modern",
+  "core": 6
  },
  {
   "id": "davar-beitto",
@@ -595,7 +607,8 @@
   "texts": [
    "Orchot Tzadikim"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "core": 3
  },
  {
   "id": "pele-yoetz",
@@ -613,7 +626,8 @@
   "texts": [
    "Pele Yoetz"
   ],
-  "period": "modern"
+  "period": "modern",
+  "core": 5
  },
  {
   "id": "sefer-hachaim",
@@ -703,7 +717,8 @@
   "texts": [
    "Sha'arei Teshuvah"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "core": 2
  },
  {
   "id": "shekel-hakodesh",
@@ -740,7 +755,8 @@
   "texts": [
    "Shemirat HaLashon"
   ],
-  "period": "modern"
+  "period": "modern",
+  "core": 4
  },
  {
   "id": "shenei-luchot-haberit",
@@ -758,7 +774,8 @@
   "texts": [
    "Shenei Luchot HaBerit"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "core": 7
  },
  {
   "id": "shevet-musar",
@@ -900,7 +917,8 @@
   "texts": [
    "Kuzari"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "core": 1
  },
  {
   "id": "akeidat-yitzchak",
@@ -1008,7 +1026,8 @@
   "texts": [
    "Derekh Hashem"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "core": 6
  },
  {
   "id": "derush-al-hatorah",
@@ -1063,7 +1082,8 @@
   "texts": [
    "Duties of the Heart"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "core": 2
  },
  {
   "id": "eight-chapters",
@@ -1137,7 +1157,8 @@
   "texts": [
    "Guide for the Perplexed"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "core": 3
  },
  {
   "id": "haemunot-vehadeot",
@@ -1301,7 +1322,8 @@
   "texts": [
    "Nefesh HaChayim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "core": 5
  },
  {
   "id": "ner-mitzvah",
@@ -1338,7 +1360,8 @@
   "texts": [
    "Netivot Olam"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "core": 7
  },
  {
   "id": "netzach-yisrael",
@@ -1429,7 +1452,8 @@
   "texts": [
    "Sefer HaIkkarim"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "core": 4
  },
  {
   "id": "sefer-hamelitzah",
@@ -1945,7 +1969,8 @@
   "texts": [
    "Orot"
   ],
-  "period": "modern"
+  "period": "modern",
+  "core": 8
  },
  {
   "id": "orot-hakodesh",
@@ -2939,7 +2964,8 @@
   "texts": [
    "Kedushat Levi"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "core": 3
  },
  {
   "id": "maggid-devarav-leyaakov",
@@ -2993,7 +3019,8 @@
   "texts": [
    "Noam Elimelekh"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "core": 4
  },
  {
   "id": "peri-haaretz",
@@ -3101,7 +3128,8 @@
   "texts": [
    "Likkutei Etzot"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "core": 9
  },
  {
   "id": "likutei-moharan",
@@ -3119,7 +3147,8 @@
   "texts": [
    "Likutei Moharan"
   ],
-  "period": "modern"
+  "period": "modern",
+  "core": 2
  },
  {
   "id": "sefer-hamiddot",
@@ -3246,7 +3275,8 @@
   "texts": [
    "Tanya"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "core": 1
  },
  {
   "id": "torah-ohr",
@@ -3282,7 +3312,8 @@
   "texts": [
    "Mei HaShiloach"
   ],
-  "period": "modern"
+  "period": "modern",
+  "core": 7
  },
  {
   "id": "sod-yesharim",
@@ -3498,7 +3529,8 @@
   "texts": [
    "Peri Tzadik"
   ],
-  "period": "modern"
+  "period": "modern",
+  "core": 8
  },
  {
   "id": "poked-akarim",
@@ -4183,7 +4215,8 @@
   "texts": [
    "Sefat Emet"
   ],
-  "period": "modern"
+  "period": "modern",
+  "core": 5
  },
  {
   "id": "shaarei-avodah",
@@ -4237,7 +4270,8 @@
   "texts": [
    "Shem MiShmuel"
   ],
-  "period": "modern"
+  "period": "modern",
+  "core": 6
  },
  {
   "id": "shivchei-habesht",
@@ -5894,6 +5928,7 @@
    "Peninei Halakhah, Women's Prayer",
    "Peninei Halakhah, Zemanim"
   ],
-  "period": "contemporary"
+  "period": "contemporary",
+  "core": 10
  }
 ]

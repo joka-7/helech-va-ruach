@@ -1220,6 +1220,7 @@
     if (readerBooks) populateReaderBooks();
     if (readerPosition) {
       readerBookSelect.value = readerPosition.book;
+      syncBookButton();
       if (readerData) renderReaderPage(readerData);
     }
 
@@ -1705,29 +1706,132 @@
   // are listed under it by name. A book with no period is put last.
   var READER_PERIODS = ["sages", "geonim", "rishonim", "achronim", "modern", "contemporary", "other"];
 
-  function populateReaderBooks() {
-    readerBookSelect.textContent = "";
-    markReaderGroup();
+  // The shelves of the books in the field on screen: the central ones first, in the order the catalog gives
+  // them, then the rest by period and, within a period, by name.
+  function readerShelves() {
+    var core = [];
     var shelves = {};
     readerBooks.filter(function (book) { return readerGroupOf(book) === readerGroup; }).forEach(function (book) {
+      if (book.core) {
+        core.push(book);
+        return;
+      }
       var period = READER_PERIODS.indexOf(book.period) === -1 ? "other" : book.period;
       (shelves[period] = shelves[period] || []).push(book);
     });
+    var result = [];
+    if (core.length) {
+      result.push({ label: t(locale, "period.core"), books: core.sort(function (a, b) { return a.core - b.core; }) });
+    }
     READER_PERIODS.forEach(function (period) {
       if (!shelves[period]) return;
-      var shelf = document.createElement("optgroup");
-      shelf.label = t(locale, "period." + period);
-      shelves[period]
-        .sort(function (a, b) { return localizedName(a.he, a.en).localeCompare(localizedName(b.he, b.en), locale); })
-        .forEach(function (book) {
-          var option = document.createElement("option");
-          option.value = book.id;
-          option.textContent = localizedName(book.he, book.en);
-          shelf.appendChild(option);
-        });
-      readerBookSelect.appendChild(shelf);
+      result.push({
+        label: t(locale, "period." + period),
+        books: shelves[period].sort(function (a, b) {
+          return localizedName(a.he, a.en).localeCompare(localizedName(b.he, b.en), locale);
+        }),
+      });
     });
+    return result;
   }
+
+  function populateReaderBooks() {
+    readerBookSelect.textContent = "";
+    markReaderGroup();
+    readerShelves().forEach(function (shelf) {
+      var group = document.createElement("optgroup");
+      group.label = shelf.label;
+      shelf.books.forEach(function (book) {
+        var option = document.createElement("option");
+        option.value = book.id;
+        option.textContent = localizedName(book.he, book.en);
+        group.appendChild(option);
+      });
+      readerBookSelect.appendChild(group);
+    });
+    syncBookButton();
+  }
+
+  // --- The book picker: the list of books, with a box to find one by name ---------------------------
+
+  var readerBookButton = document.getElementById("reader-book-button");
+  var readerBookPanel = document.getElementById("reader-book-panel");
+  var readerBookFilter = document.getElementById("reader-book-filter");
+  var readerBookList = document.getElementById("reader-book-list");
+
+  // A name for comparing: lower case, without quotation marks and spaces, so "חפץ חיים" finds
+  // "חפץ-חיים" and "רמב\"ם" finds "רמבם".
+  function bookNameKey(name) {
+    return name.toLowerCase().replace(/["'״׳\-\s]/g, "");
+  }
+
+  function syncBookButton() {
+    var chosen = readerBookSelect.options[readerBookSelect.selectedIndex];
+    readerBookButton.textContent = chosen ? chosen.textContent : "";
+  }
+
+  function renderBookPanel() {
+    var wanted = bookNameKey(readerBookFilter.value);
+    readerBookList.textContent = "";
+    var any = false;
+    readerShelves().forEach(function (shelf) {
+      var found = shelf.books.filter(function (book) {
+        return !wanted || bookNameKey(book.he).indexOf(wanted) !== -1 || bookNameKey(book.en || "").indexOf(wanted) !== -1;
+      });
+      if (!found.length) return;
+      any = true;
+      readerBookList.appendChild(el("p", "book-picker-shelf", shelf.label));
+      found.forEach(function (book) {
+        var item = el("button", "book-picker-item", localizedName(book.he, book.en));
+        item.type = "button";
+        item.setAttribute("aria-current", String(book.id === readerBookSelect.value));
+        item.addEventListener("click", function () { chooseBook(book.id); });
+        readerBookList.appendChild(item);
+      });
+    });
+    if (!any) readerBookList.appendChild(el("p", "book-picker-empty", t(locale, "reader.noBook")));
+  }
+
+  function closeBookPanel() {
+    readerBookPanel.hidden = true;
+    readerBookButton.setAttribute("aria-expanded", "false");
+  }
+
+  function chooseBook(id) {
+    readerBookSelect.value = id;
+    syncBookButton();
+    closeBookPanel();
+    readerBookSelect.dispatchEvent(new Event("change"));
+  }
+
+  readerBookButton.addEventListener("click", function () {
+    if (!readerBookPanel.hidden) {
+      closeBookPanel();
+      return;
+    }
+    readerBookFilter.value = "";
+    renderBookPanel();
+    readerBookPanel.hidden = false;
+    readerBookButton.setAttribute("aria-expanded", "true");
+    readerBookFilter.focus();
+  });
+
+  readerBookFilter.addEventListener("input", renderBookPanel);
+
+  readerBookFilter.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      var first = readerBookList.querySelector(".book-picker-item");
+      if (first) first.click();
+    } else if (event.key === "Escape") {
+      closeBookPanel();
+      readerBookButton.focus();
+    }
+  });
+
+  document.addEventListener("click", function (event) {
+    if (!readerBookPanel.hidden && !document.getElementById("reader-book-picker").contains(event.target)) closeBookPanel();
+  });
 
   // The unit picker appears only for a book with more than one unit.
   function populateReaderUnits(book) {
@@ -1767,6 +1871,7 @@
       populateReaderBooks();
     }
     readerBookSelect.value = position.book;
+    syncBookButton();
     populateReaderUnits(position.book);
     readerUnitSelect.value = position.unit;
     populateReaderPages(position.book, position.unit);
