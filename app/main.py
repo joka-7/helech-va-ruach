@@ -12,6 +12,8 @@ the CORS allowlist a cross-origin caller has to pass.
 
 from __future__ import annotations
 
+import json
+import logging
 import os
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -39,17 +41,20 @@ from .read_store import (
     UnitNotFoundError,
     UnknownReadBookError,
 )
-from .reader import align_commentary, hit_json, page_json
+from .reader import align_commentary, hit_json, page_json, page_of
 from .search import (
     DEFAULT_CONTEXT,
     DEFAULT_LIMIT,
     MAX_LIMIT,
     find_proximity,
     search,
+    search_one,
 )
 from .search import (
     Query as SearchQuery,
 )
+
+logger = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -63,7 +68,10 @@ MAX_QUERIES = 5
 # Built at import, so a bad ENABLED_BOOKS or a missing data file stops the
 # server at startup rather than failing a visitor's request.
 library = BookLibrary.from_environ(os.environ)
-read_store = ReadStore(DATA_DIR / "read")
+read_store = ReadStore(
+    DATA_DIR / "read",
+    periods=json.loads((DATA_DIR / "periods.json").read_text(encoding="utf-8")),
+)
 daily_study = DailyStudy(read_store)
 
 
@@ -266,6 +274,7 @@ def library_endpoint() -> dict[str, Any]:
                 "he": book.he,
                 "en": book.en,
                 "group": group_json(book.group),
+                "period": book.period,
                 "units": len(book.units),
                 "license": book.license,
                 "otherLicenses": list(book.other_licenses),
@@ -545,6 +554,83 @@ def search_endpoint(
         unit_filter=unit,
         offset=offset,
     )
+
+
+@app.get("/api/search/all")
+def search_all_endpoint(
+    q: str = Query(..., description="A word, or a phrase"),
+    per_book: int = Query(3, ge=1, le=10, description="Matches shown for each book"),
+) -> dict[str, Any]:
+    """Search every enabled book that is loaded, and start loading the others.
+
+    Loading a book takes seconds to a minute, so a request never waits for one: ``pending``
+    counts the books not searched yet, and asking again finds them as they load. ``failed``
+    names the books that could not be loaded or whose hits cannot be opened in the reader.
+    """
+    try:
+        query = SearchQuery.parse(q)
+    except ValueError:
+        raise HTTPException(
+            status_code=400, detail=error("invalid_query", "יש להזין טקסט באותיות עבריות")
+        ) from None
+    books = library.books()
+    failed = library.failed()
+    loaded = [book for book in books if library.is_loaded(book.id)]
+    if len(loaded) + len(failed) < len(books):
+        library.load_in_background()
+    found = []
+    for book in loaded:
+        group = search_one(
+            library.corpus(book.id), query, DEFAULT_CONTEXT, DEFAULT_CONTEXT, per_book
+        )
+        if not group["total"]:
+            continue
+        try:
+            results = [_all_books_hit(book.id, hit) for hit in group["results"]]
+        except LookupError:  # no reading archive, or a unit the reader does not have
+            logger.exception("hits of book %s cannot be placed in the reader", book.id)
+            failed = [*failed, book.id]
+            continue
+        found.append((book, group["total"], results))
+    found.sort(key=lambda entry: -entry[1])
+    return {
+        "query": query.raw,
+        "searched": len(loaded),
+        "pending": len(books) - len(loaded) - len(library.failed()),
+        "failed": failed,
+        "books": [
+            {
+                "id": book.id,
+                "he": book.he,
+                "en": book.en,
+                "group": book.group,
+                "total": total,
+                "results": results,
+            }
+            for book, total, results in found
+        ],
+    }
+
+
+def _all_books_hit(book_id: str, hit: dict[str, Any]) -> dict[str, Any]:
+    """A match of the corpus search, with the page of the reader it is on.
+
+    Raises:
+        LookupError: If the book has no reading archive or the archive lacks the hit's unit.
+    """
+    units = read_store.book(book_id).units
+    unit = next((candidate for candidate in units if candidate.he == hit["unit"]["he"]), None)
+    if unit is None:
+        raise LookupError(f"{book_id}: no unit {hit['unit']['he']!r} in the reading archive")
+    return {
+        "unit": hit["unit"],
+        "page": page_of(unit, hit["ref"]),
+        "ref": hit["ref"],
+        "citation": hit["citation"],
+        "before": hit["before"],
+        "match": hit["match"],
+        "after": hit["after"],
+    }
 
 
 @app.get("/api/proximity")

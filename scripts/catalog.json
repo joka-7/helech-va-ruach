@@ -12,7 +12,8 @@
   ],
   "texts": [
    "Kitzur Shulchan Arukh"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "shulchan-arukh",
@@ -36,7 +37,8 @@
   "work": [
    "שולחן ערוך",
    "Shulchan Arukh"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "mishneh-torah",
@@ -57,7 +59,8 @@
   ],
   "skipCategories": [
    "Commentary"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "tur",
@@ -81,7 +84,8 @@
     "Choshen Mishpat, Vilna, 1923",
     "Warsaw 1861"
    ]
-  }
+  },
+  "period": "rishonim"
  },
  {
   "id": "arukh-hashulchan",
@@ -104,7 +108,8 @@
     "Arukh HaShulchan, Orach Chayim -- Wikisource",
     "Arukh HaShulchan, Yoreh De'ah -- Wikisource"
    ]
-  }
+  },
+  "period": "modern"
  },
  {
   "id": "mishnah-berurah",
@@ -134,7 +139,8 @@
   "marker": "Mishnah Berurah",
   "commentsOn": {
    "Mishnah Berurah": "Shulchan Arukh, Orach Chayim"
-  }
+  },
+  "period": "modern"
  },
  {
   "id": "chayei-adam",
@@ -156,7 +162,8 @@
    "Chayyei Adam": [
     "Chayei Adam, Vilna, 1844"
    ]
-  }
+  },
+  "period": "achronim"
  },
  {
   "id": "chokhmat-adam",
@@ -173,7 +180,8 @@
   ],
   "texts": [
    "Chokhmat Adam"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "chafetz-chaim",
@@ -190,7 +198,8 @@
   ],
   "texts": [
    "Chafetz Chaim"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "sefer-hamitzvot",
@@ -207,7 +216,8 @@
   ],
   "texts": [
    "Sefer HaMitzvot"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "sefer-hachinukh",
@@ -225,7 +235,8 @@
   ],
   "texts": [
    "Sefer HaChinukh"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "mesillat-yesharim",
@@ -240,7 +251,8 @@
   ],
   "texts": [
    "Mesillat Yesharim"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "ahavat-david",
@@ -257,7 +269,8 @@
   ],
   "texts": [
    "Ahavat David"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "ahavat-yisrael",
@@ -274,7 +287,8 @@
   ],
   "texts": [
    "Ahavat Yisrael"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "bechinat-olam",
@@ -291,7 +305,8 @@
   ],
   "texts": [
    "Bechinat Olam"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "cheshbon-hanefesh",
@@ -308,7 +323,8 @@
   ],
   "texts": [
    "Cheshbon HaNefesh"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "davar-beitto",
@@ -325,7 +341,8 @@
   ],
   "texts": [
    "Davar BeItto"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "iggeret-hagra",
@@ -342,7 +359,8 @@
   ],
   "texts": [
    "Iggeret HaGra"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "iggeret-haramban",
@@ -359,7 +377,8 @@
   ],
   "texts": [
    "Iggeret HaRamban"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "kad-hakemach",
@@ -376,7 +395,8 @@
   ],
   "texts": [
    "Kad HaKemach"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "kav-hayashar",
@@ -393,7 +413,8 @@
   ],
   "texts": [
    "Kav HaYashar"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "kuntres-chovat-hashemirah",
@@ -410,7 +431,8 @@
   ],
   "texts": [
    "Kuntres Chovat HaShemirah"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "kuntres-sefat-tamim",
@@ -427,7 +449,8 @@
   ],
   "texts": [
    "Kuntres Sefat Tamim"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "letter-from-ramban-to-his-son",
@@ -444,7 +467,8 @@
   ],
   "texts": [
    "Letter from Ramban to his Son"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "ma-alot-hamiddot",
@@ -461,7 +485,8 @@
   ],
   "texts": [
    "Ma'alot HaMiddot"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "ma-amar-torat-habayit",
@@ -478,7 +503,8 @@
   ],
   "texts": [
    "Ma'amar Torat HaBayit"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "ma-amar-tzipita-leyeshuah",
@@ -495,7 +521,8 @@
   ],
   "texts": [
    "Ma'amar Tzipita LeYeshuah"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "menorat-hamaor",
@@ -512,7 +539,8 @@
   ],
   "texts": [
    "Menorat HaMaor"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "mivchar-hapeninim",
@@ -529,7 +557,8 @@
   ],
   "texts": [
    "Mivchar HaPeninim"
-  ]
+  ],
+  "period": "geonim"
  },
  {
   "id": "ohr-yisrael",
@@ -546,7 +575,8 @@
   ],
   "texts": [
    "Ohr Yisrael"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "orchot-chaim-l-harosh",
@@ -563,7 +593,8 @@
   ],
   "texts": [
    "Orchot Chaim L'HaRosh"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "orchot-tzadikim",
@@ -581,7 +612,8 @@
   ],
   "texts": [
    "Orchot Tzadikim"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "pele-yoetz",
@@ -598,7 +630,8 @@
   ],
   "texts": [
    "Pele Yoetz"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "sefer-hachaim",
@@ -615,7 +648,8 @@
   ],
   "texts": [
    "Sefer HaChaim"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "sefer-hayashar",
@@ -632,7 +666,8 @@
   ],
   "texts": [
    "Sefer HaYashar"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "sefer-hayirah",
@@ -649,7 +684,8 @@
   ],
   "texts": [
    "Sefer HaYirah"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "sha-ar-hagemul-of-the-ramban",
@@ -666,7 +702,8 @@
   ],
   "texts": [
    "Sha'ar HaGemul of the Ramban"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "sha-arei-teshuvah",
@@ -683,7 +720,8 @@
   ],
   "texts": [
    "Sha'arei Teshuvah"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "shekel-hakodesh",
@@ -700,7 +738,8 @@
   ],
   "texts": [
    "Shekel HaKodesh"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "shemirat-halashon",
@@ -718,7 +757,8 @@
   ],
   "texts": [
    "Shemirat HaLashon"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "shenei-luchot-haberit",
@@ -735,7 +775,8 @@
   ],
   "texts": [
    "Shenei Luchot HaBerit"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "shevet-musar",
@@ -752,7 +793,8 @@
   ],
   "texts": [
    "Shevet Musar"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "the-improvement-of-the-moral-qualities",
@@ -769,7 +811,8 @@
   ],
   "texts": [
    "The Improvement of the Moral Qualities"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "tomer-devorah",
@@ -786,7 +829,8 @@
   ],
   "texts": [
    "Tomer Devorah"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "ya-arot-devash-i",
@@ -803,7 +847,8 @@
   ],
   "texts": [
    "Ya'arot Devash I"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "ya-arot-devash-ii",
@@ -820,7 +865,8 @@
   ],
   "texts": [
    "Ya'arot Devash II"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "yesod-hateshuvah",
@@ -837,7 +883,8 @@
   ],
   "texts": [
    "Yesod HaTeshuvah"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "yesod-hayirah",
@@ -854,7 +901,8 @@
   ],
   "texts": [
    "Yesod HaYirah"
-  ]
+  ],
+  "period": "geonim"
  },
  {
   "id": "yesod-veshoresh-haavodah",
@@ -871,7 +919,8 @@
   ],
   "texts": [
    "Yesod VeShoresh HaAvodah"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "kuzari",
@@ -886,7 +935,8 @@
   ],
   "texts": [
    "Kuzari"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "akeidat-yitzchak",
@@ -903,7 +953,8 @@
   ],
   "texts": [
    "Akeidat Yitzchak"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "be-er-hagolah",
@@ -920,7 +971,8 @@
   ],
   "texts": [
    "Be'er HaGolah"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "beit-elohim",
@@ -937,7 +989,8 @@
   ],
   "texts": [
    "Beit Elohim"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "derashat-shabbat-hagadol",
@@ -954,7 +1007,8 @@
   ],
   "texts": [
    "Derashat Shabbat HaGadol"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "derashot-haran",
@@ -971,7 +1025,8 @@
   ],
   "texts": [
    "Derashot HaRan"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "derekh-hashem",
@@ -988,7 +1043,8 @@
   ],
   "texts": [
    "Derekh Hashem"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "derush-chiddushei-halevanah",
@@ -1005,7 +1061,8 @@
   ],
   "texts": [
    "Derush Chiddushei HaLevanah"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "derush-al-hatorah",
@@ -1022,7 +1079,8 @@
   ],
   "texts": [
    "Derush al HaTorah"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "drashot-maharal",
@@ -1039,7 +1097,8 @@
   ],
   "texts": [
    "Drashot Maharal"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "duties-of-the-heart",
@@ -1057,7 +1116,8 @@
   ],
   "texts": [
    "Duties of the Heart"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "eight-chapters",
@@ -1074,7 +1134,8 @@
   ],
   "texts": [
    "Eight Chapters"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "essay-on-fundamentals",
@@ -1091,7 +1152,8 @@
   ],
   "texts": [
    "Essay on Fundamentals"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "gevurot-hashem",
@@ -1109,7 +1171,8 @@
   ],
   "texts": [
    "Gevurot Hashem"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "guide-for-the-perplexed",
@@ -1127,7 +1190,8 @@
   ],
   "texts": [
    "Guide for the Perplexed"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "haemunot-vehadeot",
@@ -1144,7 +1208,8 @@
   ],
   "texts": [
    "HaEmunot veHaDeot"
-  ]
+  ],
+  "period": "geonim"
  },
  {
   "id": "horeb",
@@ -1162,7 +1227,8 @@
   ],
   "texts": [
    "Horeb"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "imrei-binah",
@@ -1179,7 +1245,8 @@
   ],
   "texts": [
    "Imrei Binah"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "kol-hator",
@@ -1196,7 +1263,8 @@
   ],
   "texts": [
    "Kol HaTor"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "letter-to-the-ten-lost-tribes-of-israel",
@@ -1213,7 +1281,8 @@
   ],
   "texts": [
    "Letter to the Ten Lost Tribes of Israel"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "ma-amar-al-yishmael",
@@ -1230,7 +1299,8 @@
   ],
   "texts": [
    "Ma'amar al Yishmael"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "matteh-dan",
@@ -1247,7 +1317,8 @@
   ],
   "texts": [
    "Matteh Dan"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "midrash-haittamari",
@@ -1264,7 +1335,8 @@
   ],
   "texts": [
    "Midrash HaIttamari"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "minchat-kenaot",
@@ -1281,7 +1353,8 @@
   ],
   "texts": [
    "Minchat Kenaot"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "nefesh-hachayim",
@@ -1299,7 +1372,8 @@
   ],
   "texts": [
    "Nefesh HaChayim"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "ner-mitzvah",
@@ -1316,7 +1390,8 @@
   ],
   "texts": [
    "Ner Mitzvah"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "netivot-olam",
@@ -1334,7 +1409,8 @@
   ],
   "texts": [
    "Netivot Olam"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "netzach-yisrael",
@@ -1351,7 +1427,8 @@
   ],
   "texts": [
    "Netzach Yisrael"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "nineteen-letters",
@@ -1368,7 +1445,8 @@
   ],
   "texts": [
    "Nineteen Letters"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "ohr-hashem",
@@ -1385,7 +1463,8 @@
   ],
   "texts": [
    "Ohr Hashem"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "parashat-derakhim",
@@ -1402,7 +1481,8 @@
   ],
   "texts": [
    "Parashat Derakhim"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "sefer-hahiggayon",
@@ -1419,7 +1499,8 @@
   ],
   "texts": [
    "Sefer HaHiggayon"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "sefer-haikkarim",
@@ -1437,7 +1518,8 @@
   ],
   "texts": [
    "Sefer HaIkkarim"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "sefer-hamelitzah",
@@ -1454,7 +1536,8 @@
   ],
   "texts": [
    "Sefer HaMelitzah"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "the-third-beit-hamikdash",
@@ -1471,7 +1554,8 @@
   ],
   "texts": [
    "The Third Beit HaMikdash"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "the-wars-of-the-lord",
@@ -1488,7 +1572,8 @@
   ],
   "texts": [
    "The Wars of the Lord"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "tiferet-yisrael",
@@ -1505,7 +1590,8 @@
   ],
   "texts": [
    "Tiferet Yisrael"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "torat-haolah",
@@ -1522,7 +1608,8 @@
   ],
   "texts": [
    "Torat HaOlah"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "treatise-on-logic",
@@ -1539,7 +1626,8 @@
   ],
   "texts": [
    "Treatise on Logic"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "yesod-mora-vesod-hatorah",
@@ -1556,7 +1644,8 @@
   ],
   "texts": [
    "Yesod Mora VeSod HaTorah"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "maggid-mishneh",
@@ -1577,7 +1666,8 @@
    "Mishneh Torah",
    "Commentary",
    "Maggid Mishneh"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "kessef-mishneh",
@@ -1598,7 +1688,8 @@
    "Mishneh Torah",
    "Commentary",
    "Kessef Mishneh"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "hasagot-haraavad",
@@ -1619,7 +1710,8 @@
    "Mishneh Torah",
    "Commentary",
    "Hasagot HaRa'avad"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "lechem-mishneh",
@@ -1640,7 +1732,8 @@
    "Mishneh Torah",
    "Commentary",
    "Lechem Mishneh"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "migdal-oz",
@@ -1661,7 +1754,8 @@
    "Mishneh Torah",
    "Commentary",
    "Migdal Oz"
-  ]
+  ],
+  "period": "rishonim"
  },
  {
   "id": "mishneh-lamelech",
@@ -1682,7 +1776,8 @@
    "Mishneh Torah",
    "Commentary",
    "Mishneh LaMelech"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "ohr-sameach",
@@ -1703,7 +1798,8 @@
    "Mishneh Torah",
    "Commentary",
    "Ohr Sameach"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "kiryat-sefer",
@@ -1724,7 +1820,8 @@
    "Mishneh Torah",
    "Commentary",
    "Kiryat Sefer"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "magen-avraham",
@@ -1749,7 +1846,8 @@
   "marker": "Magen Avraham",
   "commentsOn": {
    "Magen Avraham": "Shulchan Arukh, Orach Chayim"
-  }
+  },
+  "period": "achronim"
  },
  {
   "id": "turei-zahav",
@@ -1771,7 +1869,8 @@
    "Turei Zahav on Shulchan Arukh, Yoreh De'ah",
    "Turei Zahav on Shulchan Arukh, Even HaEzer",
    "Turei Zahav on Shulchan Arukh, Choshen Mishpat"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "beer-hagolah",
@@ -1793,7 +1892,8 @@
    "Commentary",
    "Be'er HaGolah"
   ],
-  "marker": "Be'er HaGolah"
+  "marker": "Be'er HaGolah",
+  "period": "achronim"
  },
  {
   "id": "baer-hetev",
@@ -1815,7 +1915,8 @@
    "Commentary",
    "Ba'er Hetev"
   ],
-  "marker": "Ba'er Hetev"
+  "marker": "Ba'er Hetev",
+  "period": "achronim"
  },
  {
   "id": "shaarei-teshuvah-sa",
@@ -1837,7 +1938,8 @@
    "Commentary",
    "Sha'arei Teshuvah"
   ],
-  "marker": "Sha'arei Teshuvah"
+  "marker": "Sha'arei Teshuvah",
+  "period": "modern"
  },
  {
   "id": "ateret-zekenim",
@@ -1859,7 +1961,8 @@
    "Commentary",
    "Ateret Zekenim"
   ],
-  "marker": "Ateret Zekenim"
+  "marker": "Ateret Zekenim",
+  "period": "achronim"
  },
  {
   "id": "chok-yaakov",
@@ -1881,7 +1984,8 @@
    "Commentary",
    "Chok Yaakov"
   ],
-  "marker": "Chok Yaakov"
+  "marker": "Chok Yaakov",
+  "period": "achronim"
  },
  {
   "id": "eshel-avraham",
@@ -1903,7 +2007,8 @@
    "Commentary",
    "Eshel Avraham"
   ],
-  "marker": "Eshel Avraham"
+  "marker": "Eshel Avraham",
+  "period": "achronim"
  },
  {
   "id": "biur-halacha",
@@ -1924,7 +2029,8 @@
   ],
   "commentsOn": {
    "Biur Halacha": "Shulchan Arukh, Orach Chayim"
-  }
+  },
+  "period": "modern"
  },
  {
   "id": "beur-hagra",
@@ -1945,7 +2051,8 @@
    "Shulchan Arukh",
    "Commentary",
    "Beur HaGra"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "orot",
@@ -1963,7 +2070,8 @@
   ],
   "texts": [
    "Orot"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "orot-hakodesh",
@@ -1981,7 +2089,8 @@
   ],
   "texts": [
    "Orot HaKodesh"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "orot-hateshuvah",
@@ -1999,7 +2108,8 @@
   ],
   "texts": [
    "Orot HaTeshuvah"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "orot-hatorah",
@@ -2017,7 +2127,8 @@
   ],
   "texts": [
    "Orot HaTorah"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "olat-reiyah",
@@ -2040,7 +2151,8 @@
    "Olat Reiyah": [
     "Rav Kook public files"
    ]
-  }
+  },
+  "period": "modern"
  },
  {
   "id": "shemonah-kevatzim",
@@ -2058,7 +2170,8 @@
   ],
   "texts": [
    "Shemonah Kevatzim"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "middot-haraayah",
@@ -2076,7 +2189,8 @@
   ],
   "texts": [
    "Middot HaRa'ayah"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "musar-avikha",
@@ -2094,7 +2208,8 @@
   ],
   "texts": [
    "Musar Avikha"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "midbar-shur",
@@ -2112,7 +2227,8 @@
   ],
   "texts": [
    "Midbar Shur"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "maamar-hador",
@@ -2130,7 +2246,8 @@
   ],
   "texts": [
    "Ma'amar Hador"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "lenevukhei-hador",
@@ -2148,7 +2265,8 @@
   ],
   "texts": [
    "For the Perplexed of the Generation"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "kaf-hachayim",
@@ -2170,7 +2288,8 @@
    "Commentary",
    "Kaf HaChayim"
   ],
-  "seifTags": true
+  "seifTags": true,
+  "period": "modern"
  },
  {
   "id": "beit-yosef",
@@ -2203,7 +2322,8 @@
    "Beit Yosef, Even HaEzer": "Tur, Even HaEzer",
    "Beit Yosef, Choshen Mishpat": "Tur, Choshen Mishpat"
   },
-  "wholeChapter": true
+  "wholeChapter": true,
+  "period": "achronim"
  },
  {
   "id": "darkhei-moshe",
@@ -2236,7 +2356,8 @@
    "Darkhei Moshe, Even HaEzer": "Tur, Even HaEzer",
    "Darkhei Moshe, Choshen Mishpat": "Tur, Choshen Mishpat"
   },
-  "wholeChapter": true
+  "wholeChapter": true,
+  "period": "achronim"
  },
  {
   "id": "bach",
@@ -2269,7 +2390,8 @@
    "Bach, Even HaEzer": "Tur, Even HaEzer",
    "Bach, Choshen Mishpat": "Tur, Choshen Mishpat"
   },
-  "wholeChapter": true
+  "wholeChapter": true,
+  "period": "achronim"
  },
  {
   "id": "drisha",
@@ -2302,7 +2424,8 @@
    "Drisha, Even HaEzer": "Tur, Even HaEzer",
    "Drisha, Choshen Mishpat": "Tur, Choshen Mishpat"
   },
-  "wholeChapter": true
+  "wholeChapter": true,
+  "period": "achronim"
  },
  {
   "id": "prisha",
@@ -2335,7 +2458,8 @@
    "Prisha, Even HaEzer": "Tur, Even HaEzer",
    "Prisha, Choshen Mishpat": "Tur, Choshen Mishpat"
   },
-  "wholeChapter": true
+  "wholeChapter": true,
+  "period": "achronim"
  },
  {
   "id": "shakh",
@@ -2355,7 +2479,8 @@
    "Siftei Kohen on Shulchan Arukh, Yoreh De'ah",
    "Siftei Kohen on Shulchan Arukh, Choshen Mishpat"
   ],
-  "marker": "Siftei Kohen"
+  "marker": "Siftei Kohen",
+  "period": "achronim"
  },
  {
   "id": "pitchei-teshuva",
@@ -2376,7 +2501,8 @@
    "Pitchei Teshuva on Shulchan Arukh, Even HaEzer",
    "Pitchei Teshuva on Shulchan Arukh, Choshen Mishpat"
   ],
-  "marker": "Pithei Teshuva"
+  "marker": "Pithei Teshuva",
+  "period": "modern"
  },
  {
   "id": "meirat-einayim",
@@ -2395,7 +2521,8 @@
   "texts": [
    "Me'irat Einayim on Shulchan Arukh, Choshen Mishpat"
   ],
-  "marker": "Me'irat Einayim"
+  "marker": "Me'irat Einayim",
+  "period": "achronim"
  },
  {
   "id": "urim",
@@ -2417,7 +2544,8 @@
   "marker": "Urim VeTumim, Urim",
   "commentsOn": {
    "Urim VeTumim, Urim": "Shulchan Arukh, Choshen Mishpat"
-  }
+  },
+  "period": "achronim"
  },
  {
   "id": "tumim",
@@ -2439,7 +2567,8 @@
   "marker": "Urim VeTumim, Tumim",
   "commentsOn": {
    "Urim VeTumim, Tumim": "Shulchan Arukh, Choshen Mishpat"
-  }
+  },
+  "period": "achronim"
  },
  {
   "id": "netivot-hidushim",
@@ -2458,7 +2587,8 @@
   "texts": [
    "Netivot HaMishpat, Hidushim on Shulchan Arukh, Choshen Mishpat"
   ],
-  "marker": "Netivot HaMishpat, Hidushim"
+  "marker": "Netivot HaMishpat, Hidushim",
+  "period": "achronim"
  },
  {
   "id": "netivot-beurim",
@@ -2477,7 +2607,8 @@
   "texts": [
    "Netivot HaMishpat, Beurim on Shulchan Arukh, Choshen Mishpat"
   ],
-  "marker": "Netivot HaMishpat, Beurim"
+  "marker": "Netivot HaMishpat, Beurim",
+  "period": "achronim"
  },
  {
   "id": "beit-shmuel",
@@ -2499,7 +2630,8 @@
   "marker": "Beit Shmuel",
   "commentsOn": {
    "Beit Shmuel": "Shulchan Arukh, Even HaEzer"
-  }
+  },
+  "period": "achronim"
  },
  {
   "id": "chelkat-mechokek",
@@ -2521,7 +2653,8 @@
   "marker": "Chelkat Mechokek",
   "commentsOn": {
    "Chelkat Mechokek": "Shulchan Arukh, Even HaEzer"
-  }
+  },
+  "period": "achronim"
  },
  {
   "id": "kereti",
@@ -2540,7 +2673,8 @@
   "texts": [
    "Kereti on Shulchan Arukh, Yoreh De'ah"
   ],
-  "marker": "Kereti"
+  "marker": "Kereti",
+  "period": "achronim"
  },
  {
   "id": "peleti",
@@ -2559,7 +2693,8 @@
   "texts": [
    "Peleti on Shulchan Arukh, Yoreh De'ah"
   ],
-  "marker": "Peleti"
+  "marker": "Peleti",
+  "period": "achronim"
  },
  {
   "id": "torat-hashlamim",
@@ -2578,7 +2713,8 @@
   "texts": [
    "Torat HaShlamim on Shulchan Arukh, Yoreh De'ah"
   ],
-  "marker": "Torat HaShlamim"
+  "marker": "Torat HaShlamim",
+  "period": "achronim"
  },
  {
   "id": "ketzot-hachoshen",
@@ -2597,7 +2733,8 @@
   "texts": [
    "Ketzot HaChoshen on Shulchan Arukh, Choshen Mishpat"
   ],
-  "marker": "Ketzot HaChoshen"
+  "marker": "Ketzot HaChoshen",
+  "period": "achronim"
  },
  {
   "id": "rabbi-akiva-eiger-sa",
@@ -2618,7 +2755,8 @@
    "Rabbi Akiva Eiger on Shulchan Arukh, Yoreh De'ah",
    "Rabbi Akiva Eiger on Shulchan Arukh, Even HaEzer",
    "Rabbi Akiva Eiger on Shulchan Arukh, Choshen Mishpat"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "chatam-sofer-sa",
@@ -2637,7 +2775,8 @@
   "texts": [
    "Chatam Sofer on Shulchan Arukh, Orach Chayim",
    "Chatam Sofer on Shulchan Arukh, Choshen Mishpat"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "chokhmat-shlomo-sa",
@@ -2657,7 +2796,8 @@
    "Chokhmat Shlomo on Shulchan Arukh, Orach Chayim",
    "Chokhmat Shlomo on Shulchan Arukh, Even HaEzer",
    "Chokhmat Shlomo on Shulchan Arukh, Choshen Mishpat"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "eliyah-rabbah",
@@ -2675,7 +2815,8 @@
   ],
   "texts": [
    "Eliyah Rabbah on Shulchan Arukh, Orach Chayim"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "dagul-merevava",
@@ -2693,7 +2834,8 @@
   ],
   "texts": [
    "Dagul MeRevava on Shulchan Arukh, Orach Chayim"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "levushei-serad",
@@ -2711,7 +2853,8 @@
   ],
   "texts": [
    "Levushei Serad on Shulchan Arukh, Orach Chayim"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "netiv-chayim",
@@ -2729,7 +2872,8 @@
   ],
   "texts": [
    "Netiv Chayim on Shulchan Arukh, Orach Chayim"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "yad-ephraim",
@@ -2748,7 +2892,8 @@
   "texts": [
    "Yad Ephraim on Shulchan Arukh, Orach Chayim",
    "Yad Ephraim on Shulchan Arukh, Yoreh De'ah"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "yad-avraham",
@@ -2769,7 +2914,8 @@
   ],
   "commentsOn": {
    "Yad Avraham on Shulchan Arukh, Yoreh Deah": "Shulchan Arukh, Yoreh De'ah"
-  }
+  },
+  "period": "modern"
  },
  {
   "id": "tiferet-yisrael-yd",
@@ -2787,7 +2933,8 @@
   ],
   "texts": [
    "Tiferet Yisrael on Shulchan Arukh, Yoreh De'ah"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "mateh-yehonatan",
@@ -2805,7 +2952,8 @@
   ],
   "texts": [
    "Mateh Yehonatan on Shulchan Arukh, Yoreh De'ah"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "beit-meir",
@@ -2823,7 +2971,8 @@
   ],
   "texts": [
    "Beit Meir on Shulchan Arukh, Even HaEzer"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "ezer-mikodesh",
@@ -2841,7 +2990,8 @@
   ],
   "texts": [
    "Ezer MiKodesh on Shulchan Arukh, Even HaEzer"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "haggahot-imrei-barukh",
@@ -2859,7 +3009,8 @@
   ],
   "texts": [
    "Haggahot Imrei Barukh on Shulchan Arukh, Choshen Mishpat"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "kessef-hakodashim",
@@ -2877,7 +3028,8 @@
   ],
   "texts": [
    "Kessef HaKodashim on Shulchan Arukh, Choshen Mishpat"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "chiddushei-hilkhot-niddah",
@@ -2896,7 +3048,8 @@
   "texts": [
    "Chiddushei Hilkhot Niddah on Shulchan Arukh, Yoreh De'ah"
   ],
-  "marker": "Chiddushei Hilkhot Niddah"
+  "marker": "Chiddushei Hilkhot Niddah",
+  "period": "achronim"
  },
  {
   "id": "ben-porat-yosef",
@@ -2913,7 +3066,8 @@
   ],
   "texts": [
    "Ben Porat Yosef"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "kedushat-levi",
@@ -2930,7 +3084,8 @@
   ],
   "texts": [
    "Kedushat Levi"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "ketonet-pasim",
@@ -2947,7 +3102,8 @@
   ],
   "texts": [
    "Ketonet Pasim"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "maggid-devarav-leyaakov",
@@ -2964,7 +3120,8 @@
   ],
   "texts": [
    "Maggid Devarav leYaakov"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "meor-einayim",
@@ -2981,7 +3138,8 @@
   ],
   "texts": [
    "Me'or Einayim"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "noam-elimelekh",
@@ -2998,7 +3156,8 @@
   ],
   "texts": [
    "Noam Elimelekh"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "peri-haaretz",
@@ -3015,7 +3174,8 @@
   ],
   "texts": [
    "Peri HaAretz"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "toldot-yaakov-yosef",
@@ -3032,7 +3192,8 @@
   ],
   "texts": [
    "Toldot Yaakov Yosef"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "tzavaat-harivash",
@@ -3049,7 +3210,8 @@
   ],
   "texts": [
    "Tzava'at HaRivash"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "tzofnat-paneach",
@@ -3066,7 +3228,8 @@
   ],
   "texts": [
    "Tzofnat Paneach"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "chayei-moharan",
@@ -3083,7 +3246,8 @@
   ],
   "texts": [
    "Chayei Moharan"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "likkutei-etzot",
@@ -3100,7 +3264,8 @@
   ],
   "texts": [
    "Likkutei Etzot"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "likutei-moharan",
@@ -3117,7 +3282,8 @@
   ],
   "texts": [
    "Likutei Moharan"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "likutei-tefilot",
@@ -3134,7 +3300,8 @@
   ],
   "texts": [
    "Likutei Tefilot"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "sefer-hamiddot",
@@ -3151,7 +3318,8 @@
   ],
   "texts": [
    "Sefer HaMiddot"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "shivchei-haran",
@@ -3168,7 +3336,8 @@
   ],
   "texts": [
    "Shivchei HaRan"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "sichot-haran",
@@ -3185,7 +3354,8 @@
   ],
   "texts": [
    "Sichot HaRan"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "sippurei-maasiyot",
@@ -3202,7 +3372,8 @@
   ],
   "texts": [
    "Sippurei Maasiyot"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "derekh-mitzvotekha",
@@ -3219,7 +3390,8 @@
   ],
   "texts": [
    "Derekh Mitzvotekha"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "kuntres-hahitpaalut",
@@ -3236,7 +3408,8 @@
   ],
   "texts": [
    "Kuntres HaHitpa'alut"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "likkutei-torah",
@@ -3253,7 +3426,8 @@
   ],
   "texts": [
    "Likkutei Torah"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "sources-and-references-on-likkutei-torah",
@@ -3270,7 +3444,8 @@
   ],
   "texts": [
    "Sources and References on Likkutei Torah"
-  ]
+  ],
+  "period": "contemporary"
  },
  {
   "id": "sources-and-references-on-torah-ohr",
@@ -3287,7 +3462,8 @@
   ],
   "texts": [
    "Sources and References on Torah Ohr"
-  ]
+  ],
+  "period": "contemporary"
  },
  {
   "id": "tanya",
@@ -3305,7 +3481,8 @@
   ],
   "texts": [
    "Tanya"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "the-gate-of-unity",
@@ -3322,7 +3499,8 @@
   ],
   "texts": [
    "The Gate of Unity"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "torah-ohr",
@@ -3339,7 +3517,8 @@
   ],
   "texts": [
    "Torah Ohr"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "beit-yaakov-on-torah",
@@ -3356,7 +3535,8 @@
   ],
   "texts": [
    "Beit Yaakov on Torah"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "mei-hashiloach",
@@ -3373,7 +3553,8 @@
   ],
   "texts": [
    "Mei HaShiloach"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "shaar-haemunah-veyesod-hachasidut",
@@ -3390,7 +3571,8 @@
   ],
   "texts": [
    "Sha'ar HaEmunah VeYesod HaChasidut"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "sod-yesharim",
@@ -3407,7 +3589,8 @@
   ],
   "texts": [
    "Sod Yesharim"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "tiferet-yosef",
@@ -3424,7 +3607,8 @@
   ],
   "texts": [
    "Tiferet Yosef"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "divrei-chalomot",
@@ -3441,7 +3625,8 @@
   ],
   "texts": [
    "Divrei Chalomot"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "divrei-soferim",
@@ -3458,7 +3643,8 @@
   ],
   "texts": [
    "Divrei Soferim"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "dover-tzedek",
@@ -3475,7 +3661,8 @@
   ],
   "texts": [
    "Dover Tzedek"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "et-haochel",
@@ -3492,7 +3679,8 @@
   ],
   "texts": [
    "Et HaOchel"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "kometz-haminchah",
@@ -3509,7 +3697,8 @@
   ],
   "texts": [
    "Kometz HaMinchah"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "likkutei-maamarim",
@@ -3526,7 +3715,8 @@
   ],
   "texts": [
    "Likkutei Maamarim"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "machshavot-charutz",
@@ -3543,7 +3733,8 @@
   ],
   "texts": [
    "Machshavot Charutz"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "meshiv-hataanah",
@@ -3560,7 +3751,8 @@
   ],
   "texts": [
    "Meshiv HaTa'anah"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "meshiv-tzedek",
@@ -3577,7 +3769,8 @@
   ],
   "texts": [
    "Meshiv Tzedek"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "ohr-zarua-latzadik",
@@ -3594,7 +3787,8 @@
   ],
   "texts": [
    "Ohr Zarua LaTzadik"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "peri-tzadik",
@@ -3611,7 +3805,8 @@
   ],
   "texts": [
    "Peri Tzadik"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "poked-akarim",
@@ -3628,7 +3823,8 @@
   ],
   "texts": [
    "Poked Akarim"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "resisei-layla",
@@ -3645,7 +3841,8 @@
   ],
   "texts": [
    "Resisei Layla"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "sichat-malakhei-hasharet",
@@ -3662,7 +3859,8 @@
   ],
   "texts": [
    "Sichat Malakhei HaSharet"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "sichat-shedim",
@@ -3679,7 +3877,8 @@
   ],
   "texts": [
    "Sichat Shedim"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "takanat-hashavin",
@@ -3696,7 +3895,8 @@
   ],
   "texts": [
    "Takanat HaShavin"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "tzidkat-hatzadik",
@@ -3713,7 +3913,8 @@
   ],
   "texts": [
    "Tzidkat HaTzadik"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "yisrael-kedoshim",
@@ -3730,7 +3931,8 @@
   ],
   "texts": [
    "Yisrael Kedoshim"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "bnei-machshava-tova",
@@ -3747,7 +3949,8 @@
   ],
   "texts": [
    "Bnei Machshava Tova"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "derekh-hamelekh",
@@ -3764,7 +3967,8 @@
   ],
   "texts": [
    "Derekh HaMelekh"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "esh-kodesh",
@@ -3781,7 +3985,8 @@
   ],
   "texts": [
    "Esh Kodesh"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "hakhsharat-haavrekhim",
@@ -3798,7 +4003,8 @@
   ],
   "texts": [
    "Hakhsharat HaAvrekhim"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "mevo-hashearim",
@@ -3815,7 +4021,8 @@
   ],
   "texts": [
    "Mevo HaShearim"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "tzav-vezeruz",
@@ -3832,7 +4039,8 @@
   ],
   "texts": [
    "Tzav VeZeruz"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "agra-dekala",
@@ -3849,7 +4057,8 @@
   ],
   "texts": [
    "Agra DeKala"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "arvei-nachal",
@@ -3866,7 +4075,8 @@
   ],
   "texts": [
    "Arvei Nachal"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "avodat-yisrael",
@@ -3883,7 +4093,8 @@
   ],
   "texts": [
    "Avodat Yisrael"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "baal-shem-tov",
@@ -3900,7 +4111,8 @@
   ],
   "texts": [
    "Ba'al Shem Tov"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "bat-ayin",
@@ -3917,7 +4129,8 @@
   ],
   "texts": [
    "Bat Ayin"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "beer-mayim-chaim",
@@ -3934,7 +4147,8 @@
   ],
   "texts": [
    "Be'er Mayim Chaim"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "bepardes-hachasidut-vehakabbalah",
@@ -3951,7 +4165,8 @@
   ],
   "texts": [
    "BePardes HaChasidut VeHakabbalah"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "beit-aharon",
@@ -3968,7 +4183,8 @@
   ],
   "texts": [
    "Beit Aharon"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "beit-yisrael-ruzhin",
@@ -3985,7 +4201,8 @@
   ],
   "texts": [
    "Beit Yisrael (Ruzhin)"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "bnei-yissaschar",
@@ -4002,7 +4219,8 @@
   ],
   "texts": [
    "Bnei Yissaschar"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "chanah-ariel",
@@ -4019,7 +4237,8 @@
   ],
   "texts": [
    "Chanah Ariel"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "chayyim-vachesed",
@@ -4036,7 +4255,8 @@
   ],
   "texts": [
    "Chayyim VaChesed"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "chiddushei-harim-on-torah",
@@ -4053,7 +4273,8 @@
   ],
   "texts": [
    "Chiddushei HaRim on Torah"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "darkhei-yesharim",
@@ -4070,7 +4291,8 @@
   ],
   "texts": [
    "Darkhei Yesharim"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "degel-machaneh-ephraim",
@@ -4087,7 +4309,8 @@
   ],
   "texts": [
    "Degel Machaneh Ephraim"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "divrei-emet",
@@ -4104,7 +4327,8 @@
   ],
   "texts": [
    "Divrei Emet"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "imrei-shefer",
@@ -4121,7 +4345,8 @@
   ],
   "texts": [
    "Imrei Shefer"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "irin-kadishin",
@@ -4138,7 +4363,8 @@
   ],
   "texts": [
    "Irin Kadishin"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "irin-kadishin-tinyana",
@@ -4155,7 +4381,8 @@
   ],
   "texts": [
    "Irin Kadishin Tinyana"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "irin-kadishin-tlitaa",
@@ -4172,7 +4399,8 @@
   ],
   "texts": [
    "Irin Kadishin Tlita'a"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "keter-shem-tov",
@@ -4189,7 +4417,8 @@
   ],
   "texts": [
    "Keter Shem Tov"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "maor-vashemesh",
@@ -4206,7 +4435,8 @@
   ],
   "texts": [
    "Maor VaShemesh"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "mareh-yechezkel-on-torah",
@@ -4223,7 +4453,8 @@
   ],
   "texts": [
    "Mareh Yechezkel on Torah"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "mekor-mayim-chayim-on-baal-shem-tov",
@@ -4240,7 +4471,8 @@
   ],
   "texts": [
    "Mekor Mayim Chayim on Baal Shem Tov"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "midrash-pinchas",
@@ -4257,7 +4489,8 @@
   ],
   "texts": [
    "Midrash Pinchas"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "ohev-yisrael",
@@ -4274,7 +4507,8 @@
   ],
   "texts": [
    "Ohev Yisrael"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "ohr-hameir",
@@ -4291,7 +4525,8 @@
   ],
   "texts": [
    "Ohr HaMeir"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "ohr-lashamayim",
@@ -4308,7 +4543,8 @@
   ],
   "texts": [
    "Ohr LaShamayim"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "sefat-emet",
@@ -4326,7 +4562,8 @@
   ],
   "texts": [
    "Sefat Emet"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "shaarei-avodah",
@@ -4343,7 +4580,8 @@
   ],
   "texts": [
    "Sha'arei Avodah"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "shaarei-hayichud-veemunah",
@@ -4360,7 +4598,8 @@
   ],
   "texts": [
    "Sha'arei HaYichud VeEmunah"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "shem-mishmuel",
@@ -4377,7 +4616,8 @@
   ],
   "texts": [
    "Shem MiShmuel"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "shivchei-habesht",
@@ -4394,7 +4634,8 @@
   ],
   "texts": [
    "Shivchei HaBesht"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "sidduro-shel-shabbat",
@@ -4411,7 +4652,8 @@
   ],
   "texts": [
    "Sidduro Shel Shabbat"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "tiferet-shlomo",
@@ -4428,7 +4670,8 @@
   ],
   "texts": [
    "Tiferet Shlomo"
-  ]
+  ],
+  "period": "modern"
  },
  {
   "id": "yakar-mipaz",
@@ -4445,7 +4688,8 @@
   ],
   "texts": [
    "Yakar MiPaz"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "yismach-moshe",
@@ -4462,7 +4706,8 @@
   ],
   "texts": [
    "Yismach Moshe"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "yosher-divrei-emet",
@@ -4479,7 +4724,8 @@
   ],
   "texts": [
    "Yosher Divrei Emet"
-  ]
+  ],
+  "period": "achronim"
  },
  {
   "id": "zera-kodesh",
@@ -4496,6 +4742,1861 @@
   ],
   "texts": [
    "Zera Kodesh"
-  ]
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "kitzur-sefer-haredim-of-rabbi-elazar-azcari",
+  "he": "קיצור ספר חרדים",
+  "en": "Kitzur Sefer Haredim of Rabbi Elazar Azcari",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kitzur Sefer Haredim of Rabbi Elazar Azcari"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "minchat-chinukh",
+  "he": "מנחת חינוך",
+  "en": "Minchat Chinukh",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Minchat Chinukh"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "hasagot-haramban-on-sefer-hamitzvot",
+  "he": "השגות הרמב\"ן על ספר המצוות",
+  "en": "Hasagot HaRamban on Sefer HaMitzvot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Hasagot HaRamban on Sefer HaMitzvot"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "megillat-esther-on-sefer-hamitzvot",
+  "he": "מגילת אסתר על ספר המצוות",
+  "en": "Megillat Esther on Sefer HaMitzvot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Megillat Esther on Sefer HaMitzvot"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "marganita-tava-on-sefer-hamitzvot",
+  "he": "מרגניתא טבא על ספר המצוות",
+  "en": "Marganita Tava on Sefer HaMitzvot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Marganita Tava on Sefer HaMitzvot"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "kinaat-sofrim-on-sefer-hamitzvot",
+  "he": "קנאת סופרים על ספר המצוות",
+  "en": "Kinaat Sofrim on Sefer HaMitzvot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kinaat Sofrim on Sefer HaMitzvot"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "lev-sameach",
+  "he": "לב שמח",
+  "en": "Lev Sameach",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Lev Sameach"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "sefer-hamitzvot-hakatzar",
+  "he": "ספר המצות הקצר",
+  "en": "Sefer HaMitzvot HaKatzar",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaMitzvot HaKatzar"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "sefer-hamitzvot-of-rasag",
+  "he": "ספר המצוות לרס\"ג",
+  "en": "Sefer Hamitzvot of Rasag",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer Hamitzvot of Rasag"
+  ],
+  "period": "geonim"
+ },
+ {
+  "id": "sefer-mitzvot-gadol",
+  "he": "ספר מצוות גדול",
+  "en": "Sefer Mitzvot Gadol",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer Mitzvot Gadol"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "sefer-mitzvot-katan",
+  "he": "ספר מצוות קטן",
+  "en": "Sefer Mitzvot Katan",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer Mitzvot Katan"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "sefer-yereim",
+  "he": "ספר יראים",
+  "en": "Sefer Yereim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer Yereim"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "abudarham",
+  "he": "אבודרהם",
+  "en": "Abudarham",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Abudarham"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "avodat-hakodesh",
+  "he": "עבודת הקדש",
+  "en": "Avodat HaKodesh",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Avodat HaKodesh"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "baalei-hanefesh",
+  "he": "בעלי הנפש",
+  "en": "Ba'alei HaNefesh",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ba'alei HaNefesh"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "bedikat-hasakin",
+  "he": "משפטי בדיקת הסכין לרבי' יונה זצ\"ל",
+  "en": "Bedikat HaSakin",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Bedikat HaSakin"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "dina-degarmei",
+  "he": "דינא דגרמי",
+  "en": "Dina DeGarmei",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Dina DeGarmei"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "ginzei-mitzrayim-hilkhot-sefer-torah",
+  "he": "גנזי מצרים, הלכות ספר תורה",
+  "en": "Ginzei Mitzrayim, Hilkhot Sefer Torah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ginzei Mitzrayim, Hilkhot Sefer Torah"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "haagur",
+  "he": "האגור",
+  "en": "HaAgur",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "HaAgur"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "hilkhot-niddah-of-the-ramban",
+  "he": "הלכות נדה לרמב\"ן",
+  "en": "Hilkhot Niddah of the Ramban",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Hilkhot Niddah of the Ramban"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "issur-vheter-lrabbeinu-yerucham",
+  "he": "איסור והיתר לרבנו ירוחם",
+  "en": "Issur V'Heter L'Rabbeinu Yerucham",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Issur V'Heter L'Rabbeinu Yerucham"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "issur-veheter-haarokh",
+  "he": "איסור והיתר הארוך",
+  "en": "Issur VeHeter HaArokh",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Issur VeHeter HaArokh"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "issur-veheter-lerashi",
+  "he": "איסור והיתר לרש\"י",
+  "en": "Issur VeHeter LeRashi",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Issur VeHeter LeRashi"
+  ],
+  "period": "geonim"
+ },
+ {
+  "id": "kol-bo",
+  "he": "כל בו",
+  "en": "Kol Bo",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kol Bo"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "leket-yosher",
+  "he": "לקט יושר",
+  "en": "Leket Yosher",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Leket Yosher"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "likkutei-hapardes",
+  "he": "לקוטי הפרדס",
+  "en": "Likkutei HaPardes",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Likkutei HaPardes"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "machzor-vitry",
+  "he": "מחזור ויטרי",
+  "en": "Machzor Vitry",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Machzor Vitry"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "ohr-zarua",
+  "he": "אור זרוע",
+  "en": "Ohr Zarua",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ohr Zarua"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "piskei-challah",
+  "he": "פסקי חלה",
+  "en": "Piskei Challah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Piskei Challah"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "seder-troyes",
+  "he": "סדר טרוייש",
+  "en": "Seder Troyes",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Seder Troyes"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "sefer-chasidim",
+  "he": "ספר חסידים",
+  "en": "Sefer Chasidim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer Chasidim"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "sefer-haitim",
+  "he": "ספר העיתים",
+  "en": "Sefer HaItim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaItim"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "sefer-hamachkim",
+  "he": "ספר המחכים",
+  "en": "Sefer HaMachkim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaMachkim"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "sefer-hamakhria",
+  "he": "ספר המכריע",
+  "en": "Sefer HaMakhria",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaMakhria"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "sefer-haorah",
+  "he": "ספר האורה",
+  "en": "Sefer HaOrah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaOrah"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "sefer-haparnas",
+  "he": "ספר הפרנס",
+  "en": "Sefer HaParnas",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaParnas"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "sefer-haterumah",
+  "he": "ספר התרומה",
+  "en": "Sefer HaTerumah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaTerumah"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "sela-hamachlakot-on-baalei-hanefesh",
+  "he": "סלע המחלקות על בעלי הנפש",
+  "en": "Sela HaMachlakot on Ba'alei HaNefesh",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sela HaMachlakot on Ba'alei HaNefesh"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "shaar-hamayim-haaroch",
+  "he": "שער המים הארוך",
+  "en": "Sha'ar HaMayim HaAroch",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sha'ar HaMayim HaAroch"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "shaar-hamayim-hakatzar",
+  "he": "שער המים הקצר",
+  "en": "Sha'ar HaMayim HaKatzar",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sha'ar HaMayim HaKatzar"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "sheiltot-drav-achai-gaon",
+  "he": "שאילתות דרב אחאי גאון",
+  "en": "Sheiltot d'Rav Achai Gaon",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sheiltot d'Rav Achai Gaon"
+  ],
+  "period": "geonim"
+ },
+ {
+  "id": "shibbolei-haleket",
+  "he": "שבלי הלקט",
+  "en": "Shibbolei HaLeket",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shibbolei HaLeket"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "shulchan-shel-arba",
+  "he": "שלחן של ארבע",
+  "en": "Shulchan Shel Arba",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shulchan Shel Arba"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "siddur-rashi",
+  "he": "סידור רש\"י",
+  "en": "Siddur Rashi",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Siddur Rashi"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "tashbetz-katan",
+  "he": "תשב\"ץ קטן",
+  "en": "Tashbetz Katan",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tashbetz Katan"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "the-sabbath-epistle",
+  "he": "אגרת השבת",
+  "en": "The Sabbath Epistle",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "The Sabbath Epistle"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "torat-haadam",
+  "he": "תורת האדם",
+  "en": "Torat HaAdam",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Torat HaAdam"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "torat-habayit-haaroch",
+  "he": "תורת הבית הארוך",
+  "en": "Torat HaBayit HaAroch",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Torat HaBayit HaAroch"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "torat-habayit-hakatzar",
+  "he": "תורת הבית הקצר",
+  "en": "Torat HaBayit HaKatzar",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Torat HaBayit HaKatzar"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "ahavat-chesed",
+  "he": "אהבת חסד",
+  "en": "Ahavat Chesed",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ahavat Chesed"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "moreh-beetzba",
+  "he": "מורה באצבע",
+  "en": "Moreh BeEtzba",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Moreh BeEtzba"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "tziporen-shamir",
+  "he": "צפורן שמיר",
+  "en": "Tziporen Shamir",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tziporen Shamir"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "kesher-gudal",
+  "he": "קשר גודל",
+  "en": "Kesher Gudal",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kesher Gudal"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "kaf-achat",
+  "he": "כף אחת",
+  "en": "Kaf Achat",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kaf Achat"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "yosef-beseder",
+  "he": "יוסף בסדר",
+  "en": "Yosef BeSeder",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Yosef BeSeder"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "sansan-leyair",
+  "he": "סנסן ליאיר",
+  "en": "Sansan LeYair",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sansan LeYair"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "shomer-yisrael",
+  "he": "שומר ישראל",
+  "en": "Shomer Yisrael",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shomer Yisrael"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "ein-hatekhelet",
+  "he": "עין התכלת",
+  "en": "Ein HaTekhelet",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ein HaTekhelet"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "geder-olam",
+  "he": "גדר עולם",
+  "en": "Geder Olam",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Geder Olam"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "gevurat-anashim",
+  "he": "גבורת אנשים",
+  "en": "Gevurat Anashim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Gevurat Anashim"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "keset-hasofer",
+  "he": "קסת הסופר",
+  "en": "Keset HaSofer",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Keset HaSofer"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "maaseh-rav",
+  "he": "מעשה רב",
+  "en": "Maaseh Rav",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Maaseh Rav"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "mateh-efrayim",
+  "he": "מטה אפרים",
+  "en": "Mateh Efrayim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Mateh Efrayim"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "nehar-misrayim",
+  "he": "נהר מצרים",
+  "en": "Nehar Misrayim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Nehar Misrayim"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "od-yosef-chai-halakhot",
+  "he": "עוד יוסף חי; הלכות",
+  "en": "Od Yosef Chai; Halakhot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Od Yosef Chai; Halakhot"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "ptil-tekhelet",
+  "he": "פתיל תכלת",
+  "en": "Ptil Tekhelet",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ptil Tekhelet"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "seder-hayom",
+  "he": "סדר היום",
+  "en": "Seder HaYom",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Seder HaYom"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "shaarei-ephraim",
+  "he": "שערי אפרים",
+  "en": "Sha'arei Ephraim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sha'arei Ephraim"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "shabbat-haaretz",
+  "he": "שבת הארץ",
+  "en": "Shabbat HaAretz",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shabbat HaAretz"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "shev-shmateta",
+  "he": "שב שמעתתא",
+  "en": "Shev Shmateta",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shev Shmateta"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "simlah-chadashah",
+  "he": "שמלה חדשה",
+  "en": "Simlah Chadashah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Simlah Chadashah"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "taamei-haminhagim",
+  "he": "טעמי המנהגים",
+  "en": "Ta'amei HaMinhagim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ta'amei HaMinhagim"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "treasures-hidden-in-the-sand",
+  "he": "מאמר שפוני טמוני חול",
+  "en": "Treasures Hidden in the Sand",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Treasures Hidden in the Sand"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "care-of-the-critically-ill",
+  "he": "תשובות רפואיות",
+  "en": "Care of the Critically Ill",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Care of the Critically Ill"
+  ],
+  "period": "contemporary"
+ },
+ {
+  "id": "hahalakhah-kochah-vetafkidah",
+  "he": "ההלכה כוחה ותפקידה",
+  "en": "HaHalakhah; Kochah VeTafkidah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "HaHalakhah; Kochah VeTafkidah"
+  ],
+  "period": "contemporary"
+ },
+ {
+  "id": "sefer-puah",
+  "he": "ספר פוע\"ה",
+  "en": "Sefer Puah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer Puah"
+  ],
+  "period": "contemporary"
+ },
+ {
+  "id": "shaleach-teshalach",
+  "he": "שלח תשלח",
+  "en": "Shaleach Teshalach",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shaleach Teshalach"
+  ],
+  "period": "contemporary"
+ },
+ {
+  "id": "she-is-life-halakha-and-women-at-lifes-crossroads",
+  "he": "חיים היא; הלכה ונשים בצומתי חיים",
+  "en": "She Is Life; Halakha and Women at Life's Crossroads",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "She Is Life; Halakha and Women at Life's Crossroads"
+  ],
+  "period": "contemporary"
+ },
+ {
+  "id": "tenai-benissuin-uveget",
+  "he": "תנאי בנישואין ובגט",
+  "en": "Tenai BeNissuin Uveget",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tenai BeNissuin Uveget"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "torat-hahiggayon-bahalakhah",
+  "he": "תורת ההגיון בהלכה",
+  "en": "Torat HaHiggayon BaHalakhah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Torat HaHiggayon BaHalakhah"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "nishmat-adam",
+  "he": "נשמת אדם",
+  "en": "Nishmat Adam",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Nishmat Adam"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "beer-mayim-chaim-on-chafetz-chaim",
+  "he": "באר מים חיים על חפץ חיים",
+  "en": "Be'er Mayim Chaim on Chafetz Chaim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Be'er Mayim Chaim on Chafetz Chaim"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "bedek-habayit-on-torat-habayit-haarokh",
+  "he": "בדק הבית על תורת הבית הארוך",
+  "en": "Bedek HaBayit on Torat HaBayit HaArokh",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Bedek HaBayit on Torat HaBayit HaArokh"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "binat-adam",
+  "he": "בינת אדם",
+  "en": "Binat Adam",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Binat Adam"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "brit-moshe",
+  "he": "ברית משה",
+  "en": "Brit Moshe",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Brit Moshe"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "brit-olam-on-sefer-chasidim",
+  "he": "ברית עולם על ספר חסידים",
+  "en": "Brit Olam on Sefer Chasidim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Brit Olam on Sefer Chasidim"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "commentary-on-sefer-hamitzvot-of-rasag",
+  "he": "ביאור על ספר המצוות לרס\"ג",
+  "en": "Commentary on Sefer Hamitzvot of Rasag",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Commentary on Sefer Hamitzvot of Rasag"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "ein-yosef-on-sefer-hamitzvot",
+  "he": "עין יוסף על ספר המצוות",
+  "en": "Ein Yosef on Sefer HaMitzvot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ein Yosef on Sefer HaMitzvot"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "haamek-sheilah-on-sheiltot-drav-achai-gaon",
+  "he": "העמק שאלה על שאילתות דרב אחאי גאון",
+  "en": "Haamek Sheilah on Sheiltot d'Rav Achai Gaon",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Haamek Sheilah on Sheiltot d'Rav Achai Gaon"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "haggahot-chadashot-on-sefer-mitzvot-katan",
+  "he": "הגהות חדשות על ספר מצוות קטן",
+  "en": "Haggahot Chadashot on Sefer Mitzvot Katan",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Haggahot Chadashot on Sefer Mitzvot Katan"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "haggahot-rabbeinu-peretz-on-sefer-mitzvot-katan",
+  "he": "הגהות רבנו פרץ על ספר מצוות קטן",
+  "en": "Haggahot Rabbeinu Peretz on Sefer Mitzvot Katan",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Haggahot Rabbeinu Peretz on Sefer Mitzvot Katan"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "haggahot-of-radal-on-sefer-haparnas",
+  "he": "הגהות הרד\"ל על ספר הפרנס",
+  "en": "Haggahot of Radal on Sefer HaParnas",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Haggahot of Radal on Sefer HaParnas"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "mishmeret-habayit-on-torat-habayit-haaroch",
+  "he": "משמרת הבית על תורת הבית הארוך",
+  "en": "Mishmeret HaBayit on Torat HaBayit HaAroch",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Mishmeret HaBayit on Torat HaBayit HaAroch"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "netiv-chesed-on-ahavat-chesed",
+  "he": "נתיב חסד על אהבת חסד",
+  "en": "Netiv Chesed on Ahavat Chesed",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Netiv Chesed on Ahavat Chesed"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "perush-kadmon-on-sefer-chasidim",
+  "he": "פירוש קדמון על ספר חסידים",
+  "en": "Perush Kadmon on Sefer Chasidim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Perush Kadmon on Sefer Chasidim"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "publishers-haggahot-on-sefer-haparnas",
+  "he": "הגהות המו\"ל על ספר הפרנס",
+  "en": "Publisher's Haggahot on Sefer HaParnas",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Publisher's Haggahot on Sefer HaParnas"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "sheilat-shalom-on-sheiltot-drav-achai-gaon",
+  "he": "שאילת שלום על שאילתות דרב אחאי גאון",
+  "en": "Sheilat Shalom on Sheiltot d'Rav Achai Gaon",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sheilat Shalom on Sheiltot d'Rav Achai Gaon"
+  ],
+  "period": "achronim"
+ },
+ {
+  "id": "toafot-reem",
+  "he": "תועפות ראם",
+  "en": "Toafot Re'em",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Toafot Re'em"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "zohar-harakia",
+  "he": "זוהר הרקיע",
+  "en": "Zohar HaRakia",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Zohar HaRakia"
+  ],
+  "period": "rishonim"
+ },
+ {
+  "id": "likutei-halakhot",
+  "he": "ליקוטי הלכות",
+  "en": "Likutei Halakhot",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Likutei Halakhot"
+  ],
+  "versions": {
+   "Likutei Halakhot": [
+    "Likutey Halakhot, Breslov Research Institute. Jerusalem-New York, 2019",
+    "Likutei Halachot: Orach Chaim 1",
+    "Likutei Halachot: Orach Chaim 2",
+    "Likutei Halachot: Yoreh Deah 1",
+    "Likutei Halachot: Yoreh Deah 2",
+    "Likutei Halachot: Even HaEzer 1",
+    "Likutei Halachot: Even HaEzer 2",
+    "Likutei Halachot: Choshen Mishpat 1",
+    "Likutei Halachot: Choshen Mishpat 2"
+   ]
+  },
+  "missingParts": [
+   "Likutei Halakhot, Choshen Mishpat, Laws of Gifting",
+   "Likutei Halakhot, Choshen Mishpat, Laws of Lost and Found"
+  ],
+  "period": "modern"
+ },
+ {
+  "id": "peninei-halakhah",
+  "he": "פניני הלכה",
+  "en": "Peninei Halakhah",
+  "group": "halakha",
+  "searchable": true,
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Berakhot",
+   "Peninei Halakhah, Days of Awe",
+   "Peninei Halakhah, Emunah Umitzvoteha",
+   "Peninei Halakhah, Family",
+   "Peninei Halakhah, Family Purity",
+   "Peninei Halakhah, Festivals",
+   "Peninei Halakhah, Giyur",
+   "Peninei Halakhah, Kashrut",
+   "Peninei Halakhah, Likkutim I",
+   "Peninei Halakhah, Likkutim II",
+   "Peninei Halakhah, Pesach",
+   "Peninei Halakhah, Prayer",
+   "Peninei Halakhah, Shabbat",
+   "Peninei Halakhah, Shemitah and Yovel",
+   "Peninei Halakhah, Simchat Habayit U'Virkhato",
+   "Peninei Halakhah, Sukkot",
+   "Peninei Halakhah, The Nation and the Land",
+   "Peninei Halakhah, Women's Prayer",
+   "Peninei Halakhah, Zemanim"
+  ],
+  "period": "contemporary"
  }
 ]

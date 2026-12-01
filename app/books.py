@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import logging
 import threading
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -19,6 +20,8 @@ from pathlib import Path
 from typing import Any
 
 from .corpus import Corpus, load_corpus
+
+logger = logging.getLogger(__name__)
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DEFAULT_BOOK = "kitzur-shulchan-arukh"
@@ -56,6 +59,9 @@ class Book:
     def data_path(self) -> Path:
         return DATA_DIR / self.data_file
 
+
+# The periods a work can be from, earliest first; the reader's library lists books by them.
+PERIODS: tuple[str, ...] = ("sages", "geonim", "rishonim", "achronim", "modern", "contemporary")
 
 GROUPS: dict[str, tuple[str, str]] = {
     "halakha": ("הלכה", "Halakhah"),
@@ -150,6 +156,9 @@ KNOWN_BOOKS: tuple[Book, ...] = (
         "machshava",
     ),
     Book("maamar-hador", "מאמר הדור", "Ma'amar Hador", "maamar-hador.json.gz", "machshava"),
+    Book(
+        "peninei-halakhah", "פניני הלכה", "Peninei Halakhah", "peninei-halakhah.json.gz", "halakha"
+    ),
 )
 
 
@@ -202,6 +211,9 @@ class BookLibrary:
         self._locks = {book_id: threading.Lock() for book_id in self._books}
         self._loaded: dict[str, Corpus] = {}
         self._headers: dict[str, dict[str, Any]] = {}
+        self._failed: dict[str, str] = {}
+        self._background: threading.Thread | None = None
+        self._background_lock = threading.Lock()
 
     @classmethod
     def from_environ(cls, environ: Mapping[str, str]) -> BookLibrary:
@@ -244,6 +256,40 @@ class BookLibrary:
         if book.id not in self._headers:
             self._headers[book.id] = read_header(book.data_path)
         return self._headers[book.id]
+
+    def load_in_background(self) -> None:
+        """Start loading every enabled book that is not loaded yet, one after another.
+
+        Does nothing while an earlier call is still loading. The caller does not wait; a
+        search across the books uses what is loaded and asks again later.
+        """
+        with self._background_lock:
+            if self._background is not None and self._background.is_alive():
+                return
+            self._background = threading.Thread(target=self._load_all, daemon=True)
+            self._background.start()
+
+    def wait_for_background(self, timeout: float) -> bool:
+        """Wait for the background loading to end; ``True`` if it has (or never started)."""
+        thread = self._background
+        if thread is not None:
+            thread.join(timeout)
+            return not thread.is_alive()
+        return True
+
+    def failed(self) -> list[str]:
+        """The books the background loading could not load, in the order tried."""
+        return list(self._failed)
+
+    def _load_all(self) -> None:
+        for book_id in self._books:
+            if book_id in self._failed:
+                continue
+            try:
+                self.corpus(book_id)
+            except Exception as exc:  # one bad book must not stop the rest: recorded and logged
+                self._failed[book_id] = repr(exc)
+                logger.exception("loading book %s failed", book_id)
 
     def is_loaded(self, book_id: str) -> bool:
         return book_id in self._loaded

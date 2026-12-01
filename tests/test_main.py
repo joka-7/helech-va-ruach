@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.hebrew import words
-from app.main import app
+from app.main import app, library
 
 client = TestClient(app)
 KITZUR = {"book": "kitzur-shulchan-arukh", "unit": "קיצור שלחן ערוך"}
@@ -412,3 +412,57 @@ class TestDailyMonth:
     def test_a_bad_request_is_refused_with_a_code(self, params, status, code):
         response = client.get("/api/daily/month", params=params)
         assert (response.status_code, response.json()["code"]) == (status, code)
+
+
+class TestSearchAll:
+    QUERY: ClassVar[dict[str, str]] = {"q": "זהירות"}
+
+    def test_searches_the_books_already_loaded_and_says_how_many_are_still_loading(self):
+        client.get("/api/search", params={"q": "זהירות", "book": "mesillat-yesharim", "limit": 1})
+        body = client.get("/api/search/all", params=self.QUERY).json()
+        found = {book["id"]: book for book in body["books"]}
+        assert found["mesillat-yesharim"]["total"] > 0
+        assert len(found["mesillat-yesharim"]["results"]) <= 3
+        total = len(client.get("/api/books").json()["books"])
+        assert body["searched"] + body["pending"] + len(body["failed"]) == total
+
+    def test_the_books_still_loading_are_found_by_a_later_search(self):
+        client.get("/api/search/all", params=self.QUERY)  # starts the background loading
+        assert library.wait_for_background(timeout=600)
+        body = client.get("/api/search/all", params=self.QUERY).json()
+        assert body["pending"] == 0 and body["failed"] == []
+        assert body["searched"] == len(client.get("/api/books").json()["books"])
+
+    def test_a_book_that_could_not_load_is_named_and_not_counted_as_pending(self, monkeypatch):
+        is_loaded = library.is_loaded
+        monkeypatch.setattr(library, "failed", lambda: ["kuzari"])
+        monkeypatch.setattr(
+            library, "is_loaded", lambda book_id: book_id != "kuzari" and is_loaded(book_id)
+        )
+        body = client.get("/api/search/all", params=self.QUERY).json()
+        assert body["failed"] == ["kuzari"]
+        assert "kuzari" not in [book["id"] for book in body["books"]]
+
+    def test_a_hit_says_which_page_of_the_reader_it_is_on(self):
+        client.get("/api/search", params={"q": "זהירות", "book": "mesillat-yesharim", "limit": 1})
+        body = client.get("/api/search/all", params=self.QUERY).json()
+        hit = next(b for b in body["books"] if b["id"] == "mesillat-yesharim")["results"][0]
+        page = client.get(
+            "/api/read",
+            params={"book": "mesillat-yesharim", "unit": hit["unit"]["he"], "page": hit["page"]},
+        )
+        assert page.status_code == 200
+        assert hit["ref"] in [s["ref"] for s in page.json()["sections"]]
+
+    def test_a_query_without_hebrew_is_a_400(self):
+        response = client.get("/api/search/all", params={"q": "abc"})
+        assert (response.status_code, response.json()["code"]) == (400, "invalid_query")
+
+
+class TestLibraryPeriods:
+    def test_every_book_says_the_period_it_was_written_in(self):
+        books = client.get("/api/library").json()["books"]
+        from app.books import PERIODS
+
+        assert {book["period"] for book in books} <= set(PERIODS)
+        assert next(b for b in books if b["id"] == "kuzari")["period"] == "rishonim"

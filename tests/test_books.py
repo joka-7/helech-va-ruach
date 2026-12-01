@@ -170,3 +170,49 @@ class TestDatasets:
             if leftovers.search(segment.text)
         ]
         assert dirty == []
+
+
+class TestLoadInBackground:
+    def test_loads_every_enabled_book_without_blocking_the_caller(self):
+        library = BookLibrary(
+            [book for book in KNOWN_BOOKS if book.id in ("kitzur-shulchan-arukh", "kuzari")]
+        )
+        library.load_in_background()
+        assert library.wait_for_background(timeout=120)
+        assert [library.is_loaded(book.id) for book in library.books()] == [True, True]
+
+    def test_a_second_call_while_loading_starts_no_second_loader(self, monkeypatch):
+        calls = []
+        started = threading.Event()
+        release = threading.Event()
+
+        def slow_load(self):
+            calls.append(1)
+            started.set()
+            release.wait(timeout=30)
+
+        monkeypatch.setattr(BookLibrary, "_load_all", slow_load)
+        library = BookLibrary([KITZUR])
+        library.load_in_background()
+        assert started.wait(timeout=30)
+        library.load_in_background()
+        release.set()
+        assert library.wait_for_background(timeout=30)
+        assert calls == [1]
+
+    def test_a_book_that_fails_to_load_is_recorded_and_the_others_still_load(self, monkeypatch):
+        real = books_module.load_corpus
+
+        def flaky(path):
+            if path.name == "kuzari.json.gz":
+                raise ValueError("corrupt")
+            return real(path)
+
+        monkeypatch.setattr(books_module, "load_corpus", flaky)
+        library = BookLibrary(
+            [book for book in KNOWN_BOOKS if book.id in ("kitzur-shulchan-arukh", "kuzari")]
+        )
+        library.load_in_background()
+        assert library.wait_for_background(timeout=120)
+        assert library.failed() == ["kuzari"]
+        assert library.is_loaded("kitzur-shulchan-arukh") and not library.is_loaded("kuzari")

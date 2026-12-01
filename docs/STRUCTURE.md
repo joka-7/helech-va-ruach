@@ -31,21 +31,28 @@ helech-va-ruach/
 │   └── search.py          # Talmud search: exact word, attached-prefix, exact phrase, and KWIC context.
 ├── data/
 │   ├── read/
+│   │   ├── abudarham.zip
 │   │   ├── agra-dekala.zip
+│   │   ├── ahavat-chesed.zip
 │   │   ├── ahavat-david.zip
 │   │   ├── ahavat-yisrael.zip
 │   │   ├── akeidat-yitzchak.zip
 │   │   ├── arukh-hashulchan.zip
 │   │   ├── arvei-nachal.zip
 │   │   ├── ateret-zekenim.zip
+│   │   ├── avodat-hakodesh.zip
 │   │   ├── avodat-yisrael.zip
 │   │   ├── baal-shem-tov.zip
+│   │   ├── baalei-hanefesh.zip
 │   │   ├── bach.zip
 │   │   ├── baer-hetev.zip
 │   │   ├── bat-ayin.zip
 │   │   ├── be-er-hagolah.zip
 │   │   ├── bechinat-olam.zip
+│   │   ├── bedek-habayit-on-torat-habayit-haarokh.zip
+│   │   ├── bedikat-hasakin.zip
 │   │   ├── beer-hagolah.zip
+│   │   ├── beer-mayim-chaim-on-chafetz-chaim.zip
 │   │   ├── beer-mayim-chaim.zip
 │   │   ├── beit-aharon.zip
 │   │   ├── beit-elohim.zip
@@ -57,9 +64,13 @@ helech-va-ruach/
 │   │   ├── ben-porat-yosef.zip
 │   │   ├── bepardes-hachasidut-vehakabbalah.zip
 │   │   ├── beur-hagra.zip
+│   │   ├── binat-adam.zip
 │   │   ├── biur-halacha.zip
 │   │   ├── bnei-machshava-tova.zip
 │   │   ├── bnei-yissaschar.zip
+│   │   ├── brit-moshe.zip
+│   │   ├── brit-olam-on-sefer-chasidim.zip
+│   │   ├── care-of-the-critically-ill.zip
 │   │   ├── chafetz-chaim.zip
 │   │   ├── chanah-ariel.zip
 │   │   ├── chatam-sofer-sa.zip
@@ -73,6 +84,7 @@ helech-va-ruach/
 │   │   ├── chok-yaakov.zip
 │   │   ├── chokhmat-adam.zip
 │   │   ├── chokhmat-shlomo-sa.zip
+│   │   ├── commentary-on-sefer-hamitzvot-of-rasag.zip
 │   │   ├── dagul-merevava.zip
 │   │   ├── darkhei-moshe.zip
 │   │   ├── darkhei-yesharim.zip
@@ -85,6 +97,7 @@ helech-va-ruach/
 │   │   ├── derekh-mitzvotekha.zip
 │   │   ├── derush-al-hatorah.zip
 │   │   ├── derush-chiddushei-halevanah.zip
+│   │   ├── dina-degarmei.zip
 │   │   ├── divrei-chalomot.zip
 │   │   ├── divrei-emet.zip
 │   │   ├── divrei-soferim.zip
@@ -93,18 +106,31 @@ helech-va-ruach/
 │   │   ├── drisha.zip
 │   │   ├── duties-of-the-heart.zip
 │   │   ├── eight-chapters.zip
+│   │   ├── ein-hatekhelet.zip
+│   │   ├── ein-yosef-on-sefer-hamitzvot.zip
 │   │   ├── eliyah-rabbah.zip
 │   │   ├── esh-kodesh.zip
 │   │   ├── eshel-avraham.zip
 │   │   ├── essay-on-fundamentals.zip
 │   │   ├── et-haochel.zip
 │   │   ├── ezer-mikodesh.zip
+│   │   ├── geder-olam.zip
+│   │   ├── gevurat-anashim.zip
 │   │   ├── gevurot-hashem.zip
+│   │   ├── ginzei-mitzrayim-hilkhot-sefer-torah.zip
 │   │   ├── guide-for-the-perplexed.zip
+│   │   ├── haagur.zip
+│   │   ├── haamek-sheilah-on-sheiltot-drav-achai-gaon.zip
 │   │   ├── haemunot-vehadeot.zip
+│   │   ├── haggahot-chadashot-on-sefer-mitzvot-katan.zip
 │   │   ├── haggahot-imrei-barukh.zip
+│   │   ├── haggahot-of-radal-on-sefer-haparnas.zip
+│   │   ├── haggahot-rabbeinu-peretz-on-sefer-mitzvot-katan.zip
+│   │   ├── hahalakhah-kochah-vetafkidah.zip
 │   │   ├── hakhsharat-haavrekhim.zip
 │   │   ├── hasagot-haraavad.zip
+│   │   ├── hasagot-haramban-on-sefer-hamitzvot.zip
+│   │   ├── hilkhot-niddah-of-the-ramban.zip
 │   │   ├── horeb.zip
 │   │   ├── iggeret-hagra.zip
 │   │   ├── iggeret-haramban.zip
@@ -113,18 +139,27 @@ helech-va-ruach/
 │   │   ├── irin-kadishin-tinyana.zip
 │   │   ├── irin-kadishin-tlitaa.zip
 │   │   ├── irin-kadishin.zip
+│   │   ├── issur-veheter-haarokh.zip
+│   │   ├── issur-veheter-lerashi.zip
+│   │   ├── issur-vheter-lrabbeinu-yerucham.zip
 │   │   ├── kad-hakemach.zip
+│   │   ├── kaf-achat.zip
 │   │   ├── kaf-hachayim.zip
 │   │   ├── kav-hayashar.zip
 │   │   ├── kedushat-levi.zip
 │   │   ├── kereti.zip
+│   │   ├── keset-hasofer.zip
+│   │   ├── kesher-gudal.zip
 │   │   ├── kessef-hakodashim.zip
 │   │   ├── kessef-mishneh.zip
 │   │   ├── keter-shem-tov.zip
 │   │   ├── ketonet-pasim.zip
 │   │   ├── ketzot-hachoshen.zip
+│   │   ├── kinaat-sofrim-on-sefer-hamitzvot.zip
 │   │   ├── kiryat-sefer.zip
+│   │   ├── kitzur-sefer-haredim-of-rabbi-elazar-azcari.zip
 │   │   ├── kitzur-shulchan-arukh.zip
+│   │   ├── kol-bo.zip
 │   │   ├── kol-hator.zip
 │   │   ├── kometz-haminchah.zip
 │   │   ├── kuntres-chovat-hashemirah.zip
@@ -132,13 +167,17 @@ helech-va-ruach/
 │   │   ├── kuntres-sefat-tamim.zip
 │   │   ├── kuzari.zip
 │   │   ├── lechem-mishneh.zip
+│   │   ├── leket-yosher.zip
 │   │   ├── lenevukhei-hador.zip
 │   │   ├── letter-from-ramban-to-his-son.zip
 │   │   ├── letter-to-the-ten-lost-tribes-of-israel.zip
+│   │   ├── lev-sameach.zip
 │   │   ├── levushei-serad.zip
 │   │   ├── likkutei-etzot.zip
+│   │   ├── likkutei-hapardes.zip
 │   │   ├── likkutei-maamarim.zip
 │   │   ├── likkutei-torah.zip
+│   │   ├── likutei-halakhot.zip
 │   │   ├── likutei-moharan.zip
 │   │   ├── likutei-tefilot.zip
 │   │   ├── ma-alot-hamiddot.zip
@@ -146,14 +185,19 @@ helech-va-ruach/
 │   │   ├── ma-amar-torat-habayit.zip
 │   │   ├── ma-amar-tzipita-leyeshuah.zip
 │   │   ├── maamar-hador.zip
+│   │   ├── maaseh-rav.zip
 │   │   ├── machshavot-charutz.zip
+│   │   ├── machzor-vitry.zip
 │   │   ├── magen-avraham.zip
 │   │   ├── maggid-devarav-leyaakov.zip
 │   │   ├── maggid-mishneh.zip
 │   │   ├── maor-vashemesh.zip
 │   │   ├── mareh-yechezkel-on-torah.zip
+│   │   ├── marganita-tava-on-sefer-hamitzvot.zip
+│   │   ├── mateh-efrayim.zip
 │   │   ├── mateh-yehonatan.zip
 │   │   ├── matteh-dan.zip
+│   │   ├── megillat-esther-on-sefer-hamitzvot.zip
 │   │   ├── mei-hashiloach.zip
 │   │   ├── meirat-einayim.zip
 │   │   ├── mekor-mayim-chayim-on-baal-shem-tov.zip
@@ -168,21 +212,28 @@ helech-va-ruach/
 │   │   ├── midrash-haittamari.zip
 │   │   ├── midrash-pinchas.zip
 │   │   ├── migdal-oz.zip
+│   │   ├── minchat-chinukh.zip
 │   │   ├── minchat-kenaot.zip
+│   │   ├── mishmeret-habayit-on-torat-habayit-haaroch.zip
 │   │   ├── mishnah-berurah.zip
 │   │   ├── mishneh-lamelech.zip
 │   │   ├── mishneh-torah.zip
 │   │   ├── mivchar-hapeninim.zip
+│   │   ├── moreh-beetzba.zip
 │   │   ├── musar-avikha.zip
 │   │   ├── nefesh-hachayim.zip
+│   │   ├── nehar-misrayim.zip
 │   │   ├── ner-mitzvah.zip
 │   │   ├── netiv-chayim.zip
+│   │   ├── netiv-chesed-on-ahavat-chesed.zip
 │   │   ├── netivot-beurim.zip
 │   │   ├── netivot-hidushim.zip
 │   │   ├── netivot-olam.zip
 │   │   ├── netzach-yisrael.zip
 │   │   ├── nineteen-letters.zip
+│   │   ├── nishmat-adam.zip
 │   │   ├── noam-elimelekh.zip
+│   │   ├── od-yosef-chai-halakhot.zip
 │   │   ├── ohev-yisrael.zip
 │   │   ├── ohr-hameir.zip
 │   │   ├── ohr-hashem.zip
@@ -190,6 +241,7 @@ helech-va-ruach/
 │   │   ├── ohr-sameach.zip
 │   │   ├── ohr-yisrael.zip
 │   │   ├── ohr-zarua-latzadik.zip
+│   │   ├── ohr-zarua.zip
 │   │   ├── olat-reiyah.zip
 │   │   ├── orchot-chaim-l-harosh.zip
 │   │   ├── orchot-tzadikim.zip
@@ -200,62 +252,108 @@ helech-va-ruach/
 │   │   ├── parashat-derakhim.zip
 │   │   ├── pele-yoetz.zip
 │   │   ├── peleti.zip
+│   │   ├── peninei-halakhah.zip
 │   │   ├── peri-haaretz.zip
 │   │   ├── peri-tzadik.zip
+│   │   ├── perush-kadmon-on-sefer-chasidim.zip
+│   │   ├── piskei-challah.zip
 │   │   ├── pitchei-teshuva.zip
 │   │   ├── poked-akarim.zip
 │   │   ├── prisha.zip
+│   │   ├── ptil-tekhelet.zip
+│   │   ├── publishers-haggahot-on-sefer-haparnas.zip
 │   │   ├── rabbi-akiva-eiger-sa.zip
 │   │   ├── resisei-layla.zip
+│   │   ├── sansan-leyair.zip
+│   │   ├── seder-hayom.zip
+│   │   ├── seder-troyes.zip
 │   │   ├── sefat-emet.zip
+│   │   ├── sefer-chasidim.zip
 │   │   ├── sefer-hachaim.zip
 │   │   ├── sefer-hachinukh.zip
 │   │   ├── sefer-hahiggayon.zip
 │   │   ├── sefer-haikkarim.zip
+│   │   ├── sefer-haitim.zip
+│   │   ├── sefer-hamachkim.zip
+│   │   ├── sefer-hamakhria.zip
 │   │   ├── sefer-hamelitzah.zip
 │   │   ├── sefer-hamiddot.zip
+│   │   ├── sefer-hamitzvot-hakatzar.zip
+│   │   ├── sefer-hamitzvot-of-rasag.zip
 │   │   ├── sefer-hamitzvot.zip
+│   │   ├── sefer-haorah.zip
+│   │   ├── sefer-haparnas.zip
+│   │   ├── sefer-haterumah.zip
 │   │   ├── sefer-hayashar.zip
 │   │   ├── sefer-hayirah.zip
+│   │   ├── sefer-mitzvot-gadol.zip
+│   │   ├── sefer-mitzvot-katan.zip
+│   │   ├── sefer-puah.zip
+│   │   ├── sefer-yereim.zip
+│   │   ├── sela-hamachlakot-on-baalei-hanefesh.zip
 │   │   ├── sha-ar-hagemul-of-the-ramban.zip
 │   │   ├── sha-arei-teshuvah.zip
 │   │   ├── shaar-haemunah-veyesod-hachasidut.zip
+│   │   ├── shaar-hamayim-haaroch.zip
+│   │   ├── shaar-hamayim-hakatzar.zip
 │   │   ├── shaarei-avodah.zip
+│   │   ├── shaarei-ephraim.zip
 │   │   ├── shaarei-hayichud-veemunah.zip
 │   │   ├── shaarei-teshuvah-sa.zip
+│   │   ├── shabbat-haaretz.zip
 │   │   ├── shakh.zip
+│   │   ├── shaleach-teshalach.zip
+│   │   ├── she-is-life-halakha-and-women-at-lifes-crossroads.zip
+│   │   ├── sheilat-shalom-on-sheiltot-drav-achai-gaon.zip
+│   │   ├── sheiltot-drav-achai-gaon.zip
 │   │   ├── shekel-hakodesh.zip
 │   │   ├── shem-mishmuel.zip
 │   │   ├── shemirat-halashon.zip
 │   │   ├── shemonah-kevatzim.zip
 │   │   ├── shenei-luchot-haberit.zip
+│   │   ├── shev-shmateta.zip
 │   │   ├── shevet-musar.zip
+│   │   ├── shibbolei-haleket.zip
 │   │   ├── shivchei-habesht.zip
 │   │   ├── shivchei-haran.zip
+│   │   ├── shomer-yisrael.zip
 │   │   ├── shulchan-arukh.zip
+│   │   ├── shulchan-shel-arba.zip
 │   │   ├── sichat-malakhei-hasharet.zip
 │   │   ├── sichat-shedim.zip
 │   │   ├── sichot-haran.zip
+│   │   ├── siddur-rashi.zip
 │   │   ├── sidduro-shel-shabbat.zip
+│   │   ├── simlah-chadashah.zip
 │   │   ├── sippurei-maasiyot.zip
 │   │   ├── sod-yesharim.zip
 │   │   ├── sources-and-references-on-likkutei-torah.zip
 │   │   ├── sources-and-references-on-torah-ohr.zip
+│   │   ├── taamei-haminhagim.zip
 │   │   ├── takanat-hashavin.zip
 │   │   ├── tanya.zip
+│   │   ├── tashbetz-katan.zip
+│   │   ├── tenai-benissuin-uveget.zip
 │   │   ├── the-gate-of-unity.zip
 │   │   ├── the-improvement-of-the-moral-qualities.zip
+│   │   ├── the-sabbath-epistle.zip
 │   │   ├── the-third-beit-hamikdash.zip
 │   │   ├── the-wars-of-the-lord.zip
 │   │   ├── tiferet-shlomo.zip
 │   │   ├── tiferet-yisrael-yd.zip
 │   │   ├── tiferet-yisrael.zip
 │   │   ├── tiferet-yosef.zip
+│   │   ├── toafot-reem.zip
 │   │   ├── toldot-yaakov-yosef.zip
 │   │   ├── tomer-devorah.zip
 │   │   ├── torah-ohr.zip
+│   │   ├── torat-haadam.zip
+│   │   ├── torat-habayit-haaroch.zip
+│   │   ├── torat-habayit-hakatzar.zip
+│   │   ├── torat-hahiggayon-bahalakhah.zip
 │   │   ├── torat-haolah.zip
 │   │   ├── torat-hashlamim.zip
+│   │   ├── treasures-hidden-in-the-sand.zip
 │   │   ├── treatise-on-logic.zip
 │   │   ├── tumim.zip
 │   │   ├── tur.zip
@@ -263,6 +361,7 @@ helech-va-ruach/
 │   │   ├── tzav-vezeruz.zip
 │   │   ├── tzavaat-harivash.zip
 │   │   ├── tzidkat-hatzadik.zip
+│   │   ├── tziporen-shamir.zip
 │   │   ├── tzofnat-paneach.zip
 │   │   ├── urim.zip
 │   │   ├── ya-arot-devash-i.zip
@@ -276,8 +375,10 @@ helech-va-ruach/
 │   │   ├── yesod-veshoresh-haavodah.zip
 │   │   ├── yismach-moshe.zip
 │   │   ├── yisrael-kedoshim.zip
+│   │   ├── yosef-beseder.zip
 │   │   ├── yosher-divrei-emet.zip
-│   │   └── zera-kodesh.zip
+│   │   ├── zera-kodesh.zip
+│   │   └── zohar-harakia.zip
 │   ├── daily-hebcal.json.gz
 │   ├── duties-of-the-heart.json.gz
 │   ├── gevurot-hashem.json.gz
@@ -301,6 +402,8 @@ helech-va-ruach/
 │   ├── orot-hateshuvah.json.gz
 │   ├── orot-hatorah.json.gz
 │   ├── orot.json.gz
+│   ├── peninei-halakhah.json.gz
+│   ├── periods.json
 │   ├── sefat-emet.json.gz
 │   ├── sefer-hachinukh.json.gz
 │   ├── sefer-haikkarim.json.gz
@@ -437,11 +540,22 @@ helech-va-ruach/
 │   │   └── package.json
 │   └── .package-lock.json
 ├── scripts/
+│   ├── build_calendar.py  # Write ``static/calendar/<cycle>.json``: each daily-study cycle's days, shipped with the page.
 │   ├── build_daily.mjs
-│   ├── build_dataset.py  # Build the local datasets used by the app.
+│   ├── build_dataset.py   # Build the local datasets used by the app.
 │   ├── catalog.json
-│   └── gen_tree.py       # Generate or check the annotated repository tree used in the docs.
+│   ├── fetch_periods.py   # Give each catalog book the period it was written in, for the library's grouping by time.
+│   └── gen_tree.py        # Generate or check the annotated repository tree used in the docs.
 ├── static/
+│   ├── calendar/
+│   │   ├── arukh-hashulchan.json
+│   │   ├── chafetz-chaim.json
+│   │   ├── dirshu-daf-halacha.json
+│   │   ├── kitzur-shulchan-arukh.json
+│   │   ├── rambam-1.json
+│   │   ├── rambam-3.json
+│   │   ├── sefer-hamitzvot.json
+│   │   └── shemirat-halashon.json
 │   ├── icons/
 │   │   ├── app-icon.png
 │   │   ├── apple-touch-icon.png
@@ -465,10 +579,12 @@ helech-va-ruach/
 │   ├── conftest.py             # Test configuration: every book is enabled, so the API tests can reach them.
 │   ├── test_ai.py              # Tests for app/ai.py and POST /api/analyze/prompt -- the optional AI feature.
 │   ├── test_books.py           # Tests for app/books.py: the book registry, configuration, and lazy loading.
+│   ├── test_build_calendar.py  # Tests for scripts/build_calendar.py: the calendar months shipped with the page.
 │   ├── test_build_dataset.py   # Tests for scripts/build_dataset.py: the pure helpers, not the network fetches.
 │   ├── test_citation.py        # Tests for app/citation.py: ref packing and the folio citation scheme.
 │   ├── test_corpus.py          # Tests for app/corpus.py: the compact word index.
 │   ├── test_daily.py           # Tests for app/daily.py, against the committed archives and the exported cycles.
+│   ├── test_fetch_periods.py   # Tests for scripts/fetch_periods.py: the period each book was written in.
 │   ├── test_hebrew.py          # Tests for the Hebrew/Aramaic normalization primitives.
 │   ├── test_main.py            # Tests for the reading routes in app/main.py, against the committed archives.
 │   ├── test_manifest.py        # Tests for static/manifest.json: what the installed app is allowed to do.

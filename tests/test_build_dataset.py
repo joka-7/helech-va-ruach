@@ -125,6 +125,14 @@ class TestSchemaUnits:
         (unit,) = build_dataset.schema_units(node, [["x"]], [], [])
         assert (unit.en, unit.he, unit.text) == ("Kuzari", "הכוזרי", [["x"]])
 
+    def test_a_part_missing_from_the_text_is_skipped_when_asked(self):
+        units = list(
+            build_dataset.schema_units(
+                SCHEMA, {"Orach Chayim": {"": [["x"]]}}, [], [], lenient=True
+            )
+        )
+        assert [u.en for u in units] == ["Tur, Orach Chayim"]
+
     def test_a_part_missing_from_the_text_is_an_error(self):
         with pytest.raises(ValueError, match="Introduction"):
             list(build_dataset.schema_units(SCHEMA, {"Orach Chayim": {"": []}}, [], []))
@@ -132,6 +140,16 @@ class TestSchemaUnits:
     def test_parts_in_a_text_that_is_not_keyed_by_part_is_an_error(self):
         with pytest.raises(ValueError):
             list(build_dataset.schema_units(SCHEMA, ["x"], [], []))
+
+
+class TestMissingParts:
+    def test_names_the_schema_leaves_no_unit_was_built_for(self):
+        built = ["Tur, Orach Chayim, Introduction"]
+        assert build_dataset.missing_parts(SCHEMA, built) == ["Tur, Orach Chayim"]
+
+    def test_a_leaf_built_counts_whatever_its_title_starts_like(self):
+        built = ["Tur, Orach Chayim, Introduction", "Tur, Orach Chayim"]
+        assert build_dataset.missing_parts(SCHEMA, built) == []
 
 
 class TestSplitDeep:
@@ -155,6 +173,14 @@ class TestSplitDeep:
         unit = build_dataset.Unit("ספר", "B", self.DEEP)
         found = build_dataset.split_deep(unit, ["Volume", "Gate", "Section", "Paragraph"])
         assert [u.sefaria for u in found] == ["B.1.1", "B.3.1", "B.3.2"]
+
+    def test_a_schema_leafs_parts_remember_the_leaf(self):
+        node = {
+            "heTitle": "ספר",
+            "enTitle": "B",
+            "sectionNames": ["Volume", "Gate", "Section", "Paragraph"],
+        }
+        assert {u.leaf for u in build_dataset.schema_units(node, self.DEEP, [], [])} == {"B"}
 
     def test_a_level_it_has_no_hebrew_name_for_is_an_error(self):
         unit = build_dataset.Unit("ספר", "B", self.DEEP)
@@ -598,6 +624,15 @@ class TestSpecFromEntry:
     def test_reads_the_seif_tag_flag(self):
         assert build_dataset.spec_from_entry({**self.ENTRY, "seifTags": True}).seif_tags is True
 
+    def test_reads_the_period(self):
+        assert (
+            build_dataset.spec_from_entry({**self.ENTRY, "period": "rishonim"}).period == "rishonim"
+        )
+
+    def test_reads_the_parts_a_work_may_lack(self):
+        spec = build_dataset.spec_from_entry({**self.ENTRY, "missingParts": ["B, Gifting"]})
+        assert spec.missing_parts == ("B, Gifting",)
+
     def test_reads_the_whole_chapter_flag(self):
         spec = build_dataset.spec_from_entry({**self.ENTRY, "wholeChapter": True})
         assert spec.whole_chapter is True
@@ -772,3 +807,12 @@ class TestSpecs:
     def test_every_book_has_a_unique_output_file(self):
         outputs = [spec.output for spec in build_dataset.SPECS.values()]
         assert len(set(outputs)) == len(outputs)
+
+
+class TestPeriods:
+    def test_every_catalog_book_has_a_period_the_app_knows(self):
+        from app.books import PERIODS
+
+        periods = {spec.period for spec in build_dataset.SPECS.values()}
+        assert periods <= set(PERIODS)
+        assert None not in periods

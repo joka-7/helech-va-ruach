@@ -268,3 +268,13 @@ class TestScan:
         _write(tmp_path, "b", 0)
         with pytest.raises(UnknownReadBookError):
             list(ReadStore(tmp_path).scan("zzz"))
+
+
+class TestPeriod:
+    def test_a_books_period_comes_from_the_periods_it_is_given(self, tmp_path):
+        _write(tmp_path, "b", 0)
+        assert ReadStore(tmp_path, periods={"b": "modern"}).book("b").period == "modern"
+
+    def test_a_book_without_one_has_none(self, tmp_path):
+        _write(tmp_path, "b", 0)
+        assert ReadStore(tmp_path).book("b").period is None
