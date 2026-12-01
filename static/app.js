@@ -1629,6 +1629,36 @@
     readerText.appendChild(el("p", "attribution reader-commentary-credit", credit));
   }
 
+  // A commentary on a page as the server gave it, kept for the session and, with a saved page, on the
+  // device: the key is the commentary and the page.
+  var readerCommentaryCache = {};
+
+  function commentaryCacheKey(commentary, position) {
+    return commentary.id + "|" + savedKey(position);
+  }
+
+  function fetchReaderCommentary(commentary, position) {
+    var key = commentaryCacheKey(commentary, position);
+    if (readerCommentaryCache[key]) return Promise.resolve(readerCommentaryCache[key]);
+    var params = new URLSearchParams({
+      book: position.book,
+      unit: position.unit,
+      page: String(position.page),
+      commentary: commentary.id,
+    });
+    return apiFetch("/api/read/commentary?" + params.toString())
+      .then(function (r) {
+        return r.json().then(function (body) {
+          if (!r.ok) throw new Error(body.error || t(locale, "error.generic"));
+          return body;
+        });
+      })
+      .then(function (body) {
+        readerCommentaryCache[key] = body;
+        return body;
+      });
+  }
+
   // Loads each chosen commentary for the page on screen. A slow answer for a page the reader
   // has since left is dropped.
   function renderReaderCommentaries() {
@@ -1637,19 +1667,7 @@
     readerText.querySelectorAll(".reader-commentary-credit").forEach(function (node) { node.remove(); });
     var data = readerData;
     chosenReaderCommentaries().forEach(function (commentary) {
-      var params = new URLSearchParams({
-        book: readerPosition.book,
-        unit: readerPosition.unit,
-        page: String(readerPosition.page),
-        commentary: commentary.id,
-      });
-      apiFetch("/api/read/commentary?" + params.toString())
-        .then(function (r) {
-          return r.json().then(function (body) {
-            if (!r.ok) throw new Error(body.error || t(locale, "error.generic"));
-            return body;
-          });
-        })
+      fetchReaderCommentary(commentary, readerPosition)
         .then(function (body) {
           if (data === readerData) showReaderCommentary(commentary, body);
         })
@@ -1860,9 +1878,25 @@
     }
   }
 
-  // The page itself: from this browser, else (for a book's first page) the file shipped with the page
-  // (scripts/build_first_pages.py), else the server.
+  // The page itself: the copy saved on this device, else one read lately, else (for a book's first page)
+  // the file shipped with the page (scripts/build_first_pages.py), else the server. A saved page opens with
+  // no connection, and with the commentaries kept beside it.
   function loadReaderPageData(place, params) {
+    return savedGet(savedKey(place)).catch(function () { return null; }).then(function (saved) {
+      if (saved && saved.data) {
+        Object.keys(saved.commentaries).forEach(function (id) {
+          readerCommentaryCache[id + "|" + savedKey(place)] = saved.commentaries[id];
+        });
+        return saved.data;
+      }
+      return loadPageFromNetwork(place, params).then(function (data) {
+        if (saved) savedPut(Object.assign({}, saved, { data: data })).catch(function () { /* kept as it was */ });
+        return data;
+      });
+    });
+  }
+
+  function loadPageFromNetwork(place, params) {
     var cached = cachedReaderPage(place);
     if (cached) return Promise.resolve(cached);
     var first = ((readerUnits[place.book] || {}).units || [])[0];
@@ -1894,14 +1928,17 @@
     readerHighlight = highlight || null;
     readerText.setAttribute("aria-busy", "true");
     var disarm = armWaking();
+    // With no connection the list of units may be missing: a saved page still opens, as asked for.
     return fetchUnits(position.book)
+      .catch(function () { return null; })
       .then(function () {
+        if (!readerUnits[position.book]) return position;
         var unit = readerUnitInfo(position.book, position.unit) || readerUnits[position.book].units[0];
         var page = unit.pages.indexOf(position.page) === -1 ? unit.pages[0] : position.page;
         return { book: position.book, unit: unit.he, page: page };
       })
       .then(function (place) {
-        syncReaderPickers(place);
+        if (readerUnits[place.book]) syncReaderPickers(place);
         var params = new URLSearchParams({ book: place.book, unit: place.unit, page: String(place.page) });
         return loadReaderPageData(place, params)
           .then(function (data) {
@@ -1918,9 +1955,15 @@
       .then(disarm);
   }
 
-  // --- Saved pages: a page kept with a note, on this device only ---------------------------------
+  // --- Saved pages: a page kept with its note and commentaries, on this device only -----------------
+  //
+  // A saved page is kept whole, in the browser's IndexedDB, so it opens with no connection. The pages
+  // saved before that were only a place and a note (localStorage): they move across once, and fill in
+  // their text the next time they are opened with a connection.
 
-  var SAVED_KEY = "helech-va-ruach:saved";
+  var LEGACY_SAVED_KEY = "helech-va-ruach:saved";
+  var SAVED_DB_NAME = "helech-va-ruach-saved";
+  var SAVED_STORE = "pages";
   var readerSaveBtn = document.getElementById("reader-save");
   var readerNoteField = document.getElementById("reader-note-field");
   var readerNote = document.getElementById("reader-note");
@@ -1929,29 +1972,93 @@
   var readerSavedPanel = document.getElementById("reader-saved-panel");
   var readerDoneBtn = document.getElementById("reader-done");
   var readerDoneLabel = document.getElementById("reader-done-label");
+  var savedDbPromise = null;
+  var savingNow = false; // a save or un-save is in progress
 
-  // The saved pages from storage, each entry checked: one that is not a well-formed page is dropped, so
-  // damaged or foreign data cannot break the reader.
-  function readSaved() {
-    var clean = {};
+  function savedDb() {
+    if (savedDbPromise) return savedDbPromise;
+    savedDbPromise = new Promise(function (resolve, reject) {
+      if (!window.indexedDB) {
+        reject(new Error("no indexedDB"));
+        return;
+      }
+      var open = indexedDB.open(SAVED_DB_NAME, 1);
+      open.onupgradeneeded = function () {
+        open.result.createObjectStore(SAVED_STORE, { keyPath: "id" });
+      };
+      open.onsuccess = function () { resolve(open.result); };
+      open.onerror = function () { reject(open.error); };
+    });
+    return savedDbPromise;
+  }
+
+  function savedRequest(mode, run) {
+    return savedDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var transaction = db.transaction(SAVED_STORE, mode);
+        var request = run(transaction.objectStore(SAVED_STORE));
+        transaction.oncomplete = function () { resolve(request && request.result); };
+        transaction.onerror = function () { reject(transaction.error); };
+        transaction.onabort = function () { reject(transaction.error); };
+      });
+    });
+  }
+
+  function savedAll() {
+    return savedRequest("readonly", function (store) { return store.getAll(); });
+  }
+
+  function savedGet(id) {
+    return savedRequest("readonly", function (store) { return store.get(id); });
+  }
+
+  function savedPut(item) {
+    return savedRequest("readwrite", function (store) { return store.put(item); });
+  }
+
+  function savedDelete(id) {
+    return savedRequest("readwrite", function (store) { return store.delete(id); });
+  }
+
+  function savedKey(position) {
+    return [position.book, position.unit, position.page].join("|");
+  }
+
+  // The pages saved before IndexedDB, from localStorage, each entry checked: one that is not a well-formed
+  // page is dropped, so damaged or foreign data cannot break the reader.
+  function readLegacySaved() {
+    var clean = [];
     try {
-      var stored = JSON.parse(localStorage.getItem(SAVED_KEY));
+      var stored = JSON.parse(localStorage.getItem(LEGACY_SAVED_KEY));
       if (!stored || typeof stored !== "object" || Array.isArray(stored)) return clean;
       Object.keys(stored).forEach(function (key) {
         var item = stored[key];
         if (item && typeof item === "object" && typeof item.book === "string" && typeof item.unit === "string" &&
             typeof item.page === "number" && typeof item.title === "string") {
-          clean[key] = {
-            book: item.book, unit: item.unit, page: item.page, title: item.title,
+          clean.push({
+            id: savedKey(item), book: item.book, unit: item.unit, page: item.page,
+            title: item.title, titleEn: item.title,
             note: typeof item.note === "string" ? item.note : "",
-            at: typeof item.at === "string" ? item.at : "",
-          };
+            savedAt: Date.parse(item.at) || 0, data: null, commentaries: {},
+          });
         }
       });
     } catch (err) {
       /* nothing saved that can be read */
     }
     return clean;
+  }
+
+  function migrateLegacySaved() {
+    var legacy = readLegacySaved();
+    if (!legacy.length) return Promise.resolve();
+    return Promise.all(legacy.map(savedPut)).then(function () {
+      try {
+        localStorage.removeItem(LEGACY_SAVED_KEY);
+      } catch (err) {
+        /* the old copy stays; saving it again does no harm */
+      }
+    });
   }
 
   var SAVED_LIMIT_KEY = "helech-va-ruach:saved-limit";
@@ -1969,10 +2076,11 @@
   }
 
   // Keeps the newest pages up to the limit; the oldest are dropped.
-  function trimSaved(all) {
-    var keys = Object.keys(all).sort(function (a, b) { return all[a].at < all[b].at ? 1 : -1; });
-    keys.slice(savedLimit()).forEach(function (key) { delete all[key]; });
-    return all;
+  function trimSaved() {
+    return savedAll().then(function (items) {
+      items.sort(function (a, b) { return b.savedAt - a.savedAt; });
+      return Promise.all(items.slice(savedLimit()).map(function (item) { return savedDelete(item.id); }));
+    });
   }
 
   savedLimitSelect.value = String(savedLimit());
@@ -1982,8 +2090,7 @@
     } catch (err) {
       /* the limit holds until the page is reloaded */
     }
-    writeSaved(trimSaved(readSaved()));
-    syncSaveUI();
+    trimSaved().then(syncSaveUI).catch(function () { /* nothing saved to trim */ });
   });
 
   // Asks the browser once to keep this site's data (saved pages, learned days) rather than clear it
@@ -1999,19 +2106,6 @@
     }
   }
 
-  function writeSaved(all) {
-    try {
-      localStorage.setItem(SAVED_KEY, JSON.stringify(all));
-      return true;
-    } catch (err) {
-      return false;
-    }
-  }
-
-  function savedKey(position) {
-    return [position.book, position.unit, position.page].join("|");
-  }
-
   // An icon button has no text of its own: its label is for screen readers and a tooltip.
   function setToolLabel(button, key) {
     var label = t(locale, key);
@@ -2021,56 +2115,67 @@
 
   // The saved pages in a panel under the list icon, newest first, with a count on the icon.
   function renderSavedList() {
-    var all = readSaved();
-    var keys = Object.keys(all).sort(function (a, b) { return all[b].at < all[a].at ? -1 : 1; });
-    var badge = readerSavedEl.querySelector(".badge");
-    badge.textContent = String(keys.length);
-    badge.hidden = keys.length === 0;
-    setToolLabel(readerSavedEl.querySelector("summary"), "reader.savedList");
-    readerSavedPanel.textContent = "";
-    readerSavedPanel.appendChild(el("p", "reader-saved-heading",
-      t(locale, "reader.savedCount", { count: keys.length, limit: savedLimit() })));
-    if (!keys.length) {
-      readerSavedPanel.appendChild(el("p", "reader-saved-heading", t(locale, "reader.noSaved")));
-      return;
-    }
-    keys.forEach(function (key) {
-      var item = all[key];
-      var row = el("div", "reader-saved-row");
-      var open = hebrewSpan("button", "reader-saved-open", item.title);
-      open.type = "button";
-      if (item.note) open.title = item.note;
-      open.addEventListener("click", function () {
-        readerSavedEl.open = false;
-        openReaderPage({ book: item.book, unit: item.unit, page: item.page }, true);
-      });
-      var remove = el("button", "reader-saved-remove", "✕");
-      remove.type = "button";
-      remove.setAttribute("aria-label", t(locale, "reader.delete"));
-      remove.addEventListener("click", function () {
-        var current = readSaved();
-        delete current[key];
-        writeSaved(current);
-        syncSaveUI();
-      });
-      row.appendChild(open);
-      row.appendChild(remove);
-      readerSavedPanel.appendChild(row);
+    savedAll().then(function (items) {
+      items.sort(function (a, b) { return b.savedAt - a.savedAt; });
+      var badge = readerSavedEl.querySelector(".badge");
+      badge.textContent = String(items.length);
+      badge.hidden = items.length === 0;
+      setToolLabel(readerSavedEl.querySelector("summary"), "reader.savedList");
+      readerSavedPanel.textContent = "";
+      readerSavedPanel.appendChild(el("p", "reader-saved-heading",
+        t(locale, "reader.savedCount", { count: items.length, limit: savedLimit() })));
+      if (!items.length) {
+        readerSavedPanel.appendChild(el("p", "reader-saved-heading", t(locale, "reader.noSaved")));
+        return;
+      }
+      items.forEach(function (item) { readerSavedPanel.appendChild(savedRow(item)); });
+    }).catch(function () { /* the list stays as it was */ });
+  }
+
+  function savedRow(item) {
+    var row = el("div", "reader-saved-row");
+    var open = hebrewSpan("button", "reader-saved-open", locale === "he" ? item.title : item.titleEn);
+    open.type = "button";
+    if (item.note) open.title = item.note;
+    open.addEventListener("click", function () {
+      readerSavedEl.open = false;
+      openReaderPage({ book: item.book, unit: item.unit, page: item.page }, true);
     });
+    var remove = el("button", "reader-saved-remove", "✕");
+    remove.type = "button";
+    remove.setAttribute("aria-label", t(locale, "reader.delete"));
+    remove.addEventListener("click", function () {
+      savedDelete(item.id).then(syncSaveUI).catch(function () {
+        remove.textContent = "!"; // the row is still there: the delete did not happen
+      });
+    });
+    row.appendChild(open);
+    row.appendChild(remove);
+    return row;
   }
 
   function syncSaveUI() {
-    var saved = readerPosition ? readSaved()[savedKey(readerPosition)] : null;
-    readerSaveBtn.disabled = !readerPosition;
     readerDownloadBtn.disabled = !readerData;
-    readerSaveBtn.setAttribute("aria-pressed", saved ? "true" : "false");
-    readerSaveBtn.setAttribute("aria-label", t(locale, "reader.save"));
-    readerSaveBtn.title = t(locale, saved ? "reader.saved" : "reader.save");
     setToolLabel(readerDownloadBtn, "reader.download");
-    readerNoteField.hidden = !saved;
-    readerNote.value = saved ? saved.note : "";
     syncDoneButton();
-    renderSavedList();
+    savedDb().then(function () {
+      readerSaveBtn.hidden = false;
+      readerSavedEl.hidden = false;
+      readerSaveBtn.disabled = !readerPosition;
+      readerSaveBtn.setAttribute("aria-label", t(locale, "reader.save"));
+      return readerPosition ? savedGet(savedKey(readerPosition)) : null;
+    }).then(function (saved) {
+      readerSaveBtn.setAttribute("aria-pressed", saved ? "true" : "false");
+      readerSaveBtn.title = t(locale, saved ? "reader.saved" : "reader.save");
+      readerNoteField.hidden = !saved;
+      readerNote.value = saved ? saved.note : "";
+      renderSavedList();
+    }).catch(function () {
+      // No IndexedDB (a private window, say): downloading and marking still work, saving does not.
+      readerSaveBtn.hidden = true;
+      readerSavedEl.hidden = true;
+      readerNoteField.hidden = true;
+    });
   }
 
   // --- Marking a page learned: on this device only ------------------------------------------------
@@ -2158,35 +2263,50 @@
 
   readerDownloadBtn.addEventListener("click", downloadReaderPage);
 
-  readerSaveBtn.addEventListener("click", function () {
-    if (!readerPosition || !readerData) return;
-    var all = readSaved();
-    var key = savedKey(readerPosition);
-    if (all[key]) delete all[key];
-    else {
-      all[key] = {
-        book: readerPosition.book,
-        unit: readerPosition.unit,
-        page: readerPosition.page,
-        title: locale === "he" ? readerData.citation : readerData.citationEn,
-        note: "",
-        at: new Date().toISOString(),
+  // The page on screen as one saved item, with the commentaries ticked for it.
+  function savedItemFor(position, data, note) {
+    var chosen = chosenReaderCommentaries();
+    return Promise.all(chosen.map(function (commentary) {
+      return fetchReaderCommentary(commentary, position).then(function (body) {
+        return [commentary.id, body];
+      }, function () { return null; }); // the page is saved with the commentaries that did load
+    })).then(function (pairs) {
+      var commentaries = {};
+      pairs.filter(Boolean).forEach(function (pair) { commentaries[pair[0]] = pair[1]; });
+      return {
+        id: savedKey(position), book: position.book, unit: position.unit, page: position.page,
+        title: data.citation, titleEn: data.citationEn, note: note, savedAt: Date.now(),
+        data: data, commentaries: commentaries,
       };
-    }
-    writeSaved(trimSaved(all));
-    askToKeepStorage();
-    syncSaveUI();
+    });
+  }
+
+  readerSaveBtn.addEventListener("click", function () {
+    if (!readerPosition || !readerData || savingNow) return;
+    savingNow = true;
+    var position = readerPosition;
+    var data = readerData;
+    var step = savedGet(savedKey(position)).then(function (saved) {
+      if (saved) return savedDelete(saved.id);
+      return savedItemFor(position, data, "").then(savedPut).then(trimSaved).then(askToKeepStorage);
+    });
+    step.catch(function () { toast(t(locale, "reader.saveFailed")); })
+      .then(function () {
+        savingNow = false;
+        syncSaveUI();
+      });
   });
 
   readerNote.addEventListener("input", function () {
     if (!readerPosition) return;
-    var all = readSaved();
     var key = savedKey(readerPosition);
-    if (!all[key]) return;
-    all[key].note = readerNote.value;
-    writeSaved(all);
-    renderSavedList();
+    var note = readerNote.value;
+    savedGet(key).then(function (saved) {
+      if (saved) return savedPut(Object.assign({}, saved, { note: note }));
+    }).then(renderSavedList).catch(function () { /* the note is not kept */ });
   });
+
+  savedDb().then(migrateLegacySaved).then(syncSaveUI).catch(function () { /* no IndexedDB: see syncSaveUI */ });
 
   // The books and their chapters as shipped with the page (scripts/build_library.py): the lists appear at
   // once, even with the server asleep, and only a chapter's text needs it. Where the file is missing the
