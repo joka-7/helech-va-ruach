@@ -558,7 +558,7 @@
   "texts": [
    "Mivchar HaPeninim"
   ],
-  "period": "geonim"
+  "period": "rishonim"
  },
  {
   "id": "ohr-yisrael",
@@ -902,7 +902,7 @@
   "texts": [
    "Yesod HaYirah"
   ],
-  "period": "geonim"
+  "period": "rishonim"
  },
  {
   "id": "yesod-veshoresh-haavodah",
@@ -4795,7 +4795,7 @@
   "texts": [
    "Megillat Esther on Sefer HaMitzvot"
   ],
-  "period": "rishonim"
+  "period": "achronim"
  },
  {
   "id": "marganita-tava-on-sefer-hamitzvot",
@@ -5119,7 +5119,7 @@
   "texts": [
    "Issur VeHeter LeRashi"
   ],
-  "period": "geonim"
+  "period": "rishonim"
  },
  {
   "id": "kol-bo",
