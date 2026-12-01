@@ -332,15 +332,27 @@ def _split_levels(unit: Unit, level_names: Sequence[str], levels: int) -> Iterat
 
 
 def schema_units(
-    node: dict[str, Any], text: object, he: Sequence[str], en: Sequence[str]
+    node: dict[str, Any],
+    text: object,
+    he: Sequence[str],
+    en: Sequence[str],
+    lenient: bool = False,
 ) -> Iterator[Unit]:
     """The leaves of a Sefaria schema tree, each with its titles and its text.
 
     A node's titles are appended to its parents'; the unnamed default node
     (empty titles) adds nothing, so a work's body is titled as the work itself.
 
+    Args:
+        node: A node of the schema tree.
+        text: The text under that node.
+        he: The Hebrew titles of the node's ancestors.
+        en: Their English titles.
+        lenient: Skip a part the text lacks instead of refusing. For a work whose versions
+            each hold some of its parts (one volume to a version).
+
     Raises:
-        ValueError: If the text lacks a child the schema lists.
+        ValueError: If the text lacks a child the schema lists, unless ``lenient``.
     """
     he = [*he, node["heTitle"]] if node.get("heTitle") else list(he)
     en = [*en, node["enTitle"]] if node.get("enTitle") else list(en)
@@ -355,8 +367,10 @@ def schema_units(
     for child in children:
         key = child.get("enTitle", "")
         if key not in text:
+            if lenient:
+                continue
             raise ValueError(f"{', '.join(en)}: text has no part {key!r}")
-        yield from schema_units(child, text[key], he, en)
+        yield from schema_units(child, text[key], he, en, lenient)
 
 
 def build_unit(
@@ -690,7 +704,7 @@ def build_text(
                 "sectionNames": merged.get("sectionNames", []),
             }
         )
-        for unit in schema_units(schema, data["text"], [], []):
+        for unit in schema_units(schema, data["text"], [], [], lenient=len(chosen) > 1):
             entry = build_unit(unit, group_he, group_en, markers)
             if entry is None:
                 continue

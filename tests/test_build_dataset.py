@@ -125,6 +125,14 @@ class TestSchemaUnits:
         (unit,) = build_dataset.schema_units(node, [["x"]], [], [])
         assert (unit.en, unit.he, unit.text) == ("Kuzari", "הכוזרי", [["x"]])
 
+    def test_a_part_missing_from_the_text_is_skipped_when_asked(self):
+        units = list(
+            build_dataset.schema_units(
+                SCHEMA, {"Orach Chayim": {"": [["x"]]}}, [], [], lenient=True
+            )
+        )
+        assert [u.en for u in units] == ["Tur, Orach Chayim"]
+
     def test_a_part_missing_from_the_text_is_an_error(self):
         with pytest.raises(ValueError, match="Introduction"):
             list(build_dataset.schema_units(SCHEMA, {"Orach Chayim": {"": []}}, [], []))
