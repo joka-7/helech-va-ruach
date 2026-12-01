@@ -70,7 +70,6 @@ helech-va-ruach/
 │   │   ├── bnei-yissaschar.zip
 │   │   ├── brit-moshe.zip
 │   │   ├── brit-olam-on-sefer-chasidim.zip
-│   │   ├── care-of-the-critically-ill.zip
 │   │   ├── chafetz-chaim.zip
 │   │   ├── chanah-ariel.zip
 │   │   ├── chatam-sofer-sa.zip
@@ -80,7 +79,6 @@ helech-va-ruach/
 │   │   ├── chelkat-mechokek.zip
 │   │   ├── cheshbon-hanefesh.zip
 │   │   ├── chiddushei-harim-on-torah.zip
-│   │   ├── chiddushei-hilkhot-niddah.zip
 │   │   ├── chok-yaakov.zip
 │   │   ├── chokhmat-adam.zip
 │   │   ├── chokhmat-shlomo-sa.zip
@@ -130,7 +128,6 @@ helech-va-ruach/
 │   │   ├── hakhsharat-haavrekhim.zip
 │   │   ├── hasagot-haraavad.zip
 │   │   ├── hasagot-haramban-on-sefer-hamitzvot.zip
-│   │   ├── hilkhot-niddah-of-the-ramban.zip
 │   │   ├── horeb.zip
 │   │   ├── iggeret-hagra.zip
 │   │   ├── iggeret-haramban.zip
@@ -288,7 +285,6 @@ helech-va-ruach/
 │   │   ├── sefer-hayirah.zip
 │   │   ├── sefer-mitzvot-gadol.zip
 │   │   ├── sefer-mitzvot-katan.zip
-│   │   ├── sefer-puah.zip
 │   │   ├── sefer-yereim.zip
 │   │   ├── sela-hamachlakot-on-baalei-hanefesh.zip
 │   │   ├── sha-ar-hagemul-of-the-ramban.zip
@@ -303,7 +299,6 @@ helech-va-ruach/
 │   │   ├── shabbat-haaretz.zip
 │   │   ├── shakh.zip
 │   │   ├── shaleach-teshalach.zip
-│   │   ├── she-is-life-halakha-and-women-at-lifes-crossroads.zip
 │   │   ├── sheilat-shalom-on-sheiltot-drav-achai-gaon.zip
 │   │   ├── sheiltot-drav-achai-gaon.zip
 │   │   ├── shekel-hakodesh.zip
@@ -597,7 +592,6 @@ helech-va-ruach/
 │   │   ├── bnei-machshava-tova.json
 │   │   ├── bnei-yissaschar.json
 │   │   ├── brit-olam-on-sefer-chasidim.json
-│   │   ├── care-of-the-critically-ill.json
 │   │   ├── chafetz-chaim.json
 │   │   ├── chanah-ariel.json
 │   │   ├── chatam-sofer-sa.json
@@ -607,7 +601,6 @@ helech-va-ruach/
 │   │   ├── chelkat-mechokek.json
 │   │   ├── cheshbon-hanefesh.json
 │   │   ├── chiddushei-harim-on-torah.json
-│   │   ├── chiddushei-hilkhot-niddah.json
 │   │   ├── chok-yaakov.json
 │   │   ├── chokhmat-adam.json
 │   │   ├── chokhmat-shlomo-sa.json
@@ -657,7 +650,6 @@ helech-va-ruach/
 │   │   ├── hakhsharat-haavrekhim.json
 │   │   ├── hasagot-haraavad.json
 │   │   ├── hasagot-haramban-on-sefer-hamitzvot.json
-│   │   ├── hilkhot-niddah-of-the-ramban.json
 │   │   ├── horeb.json
 │   │   ├── iggeret-hagra.json
 │   │   ├── iggeret-haramban.json
@@ -811,7 +803,6 @@ helech-va-ruach/
 │   │   ├── sefer-hayirah.json
 │   │   ├── sefer-mitzvot-gadol.json
 │   │   ├── sefer-mitzvot-katan.json
-│   │   ├── sefer-puah.json
 │   │   ├── sefer-yereim.json
 │   │   ├── sela-hamachlakot-on-baalei-hanefesh.json
 │   │   ├── shaar-haemunah-veyesod-hachasidut.json
@@ -824,7 +815,6 @@ helech-va-ruach/
 │   │   ├── shabbat-haaretz.json
 │   │   ├── shakh.json
 │   │   ├── shaleach-teshalach.json
-│   │   ├── she-is-life-halakha-and-women-at-lifes-crossroads.json
 │   │   ├── sheilat-shalom-on-sheiltot-drav-achai-gaon.json
 │   │   ├── sheiltot-drav-achai-gaon.json
 │   │   ├── shekel-hakodesh.json

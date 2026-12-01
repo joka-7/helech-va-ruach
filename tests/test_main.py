@@ -233,8 +233,7 @@ class TestMishnahBerurahUnderTheShulchanArukh:
                 "שולחן ערוך, יורה דעה",
                 "turei-zahav beer-hagolah baer-hetev beur-hagra kaf-hachayim shakh"
                 " pitchei-teshuva kereti peleti torat-hashlamim rabbi-akiva-eiger-sa"
-                " yad-ephraim yad-avraham tiferet-yisrael-yd mateh-yehonatan"
-                " chiddushei-hilkhot-niddah",
+                " yad-ephraim yad-avraham tiferet-yisrael-yd mateh-yehonatan",
             ),
             (
                 "שולחן ערוך, אבן העזר",

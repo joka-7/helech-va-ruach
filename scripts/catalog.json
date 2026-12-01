@@ -3032,26 +3032,6 @@
   "period": "achronim"
  },
  {
-  "id": "chiddushei-hilkhot-niddah",
-  "he": "חידושי הלכות נדה",
-  "en": "Chiddushei Hilkhot Niddah",
-  "group": "commentary",
-  "commentaryOn": "shulchan-arukh",
-  "licensePreference": [
-   "Public Domain",
-   "CC0",
-   "CC-BY",
-   "CC-BY-SA",
-   "CC-BY-NC",
-   "unknown"
-  ],
-  "texts": [
-   "Chiddushei Hilkhot Niddah on Shulchan Arukh, Yoreh De'ah"
-  ],
-  "marker": "Chiddushei Hilkhot Niddah",
-  "period": "achronim"
- },
- {
   "id": "ben-porat-yosef",
   "he": "בן פורת יוסף",
   "en": "Ben Porat Yosef",
@@ -5088,24 +5068,6 @@
   "period": "rishonim"
  },
  {
-  "id": "hilkhot-niddah-of-the-ramban",
-  "he": "הלכות נדה לרמב\"ן",
-  "en": "Hilkhot Niddah of the Ramban",
-  "group": "halakha",
-  "licensePreference": [
-   "Public Domain",
-   "CC0",
-   "CC-BY",
-   "CC-BY-SA",
-   "CC-BY-NC",
-   "unknown"
-  ],
-  "texts": [
-   "Hilkhot Niddah of the Ramban"
-  ],
-  "period": "rishonim"
- },
- {
   "id": "issur-vheter-lrabbeinu-yerucham",
   "he": "איסור והיתר לרבנו ירוחם",
   "en": "Issur V'Heter L'Rabbeinu Yerucham",
@@ -6060,24 +6022,6 @@
   "period": "modern"
  },
  {
-  "id": "care-of-the-critically-ill",
-  "he": "תשובות רפואיות",
-  "en": "Care of the Critically Ill",
-  "group": "halakha",
-  "licensePreference": [
-   "Public Domain",
-   "CC0",
-   "CC-BY",
-   "CC-BY-SA",
-   "CC-BY-NC",
-   "unknown"
-  ],
-  "texts": [
-   "Care of the Critically Ill"
-  ],
-  "period": "contemporary"
- },
- {
   "id": "hahalakhah-kochah-vetafkidah",
   "he": "ההלכה כוחה ותפקידה",
   "en": "HaHalakhah; Kochah VeTafkidah",
@@ -6096,24 +6040,6 @@
   "period": "contemporary"
  },
  {
-  "id": "sefer-puah",
-  "he": "ספר פוע\"ה",
-  "en": "Sefer Puah",
-  "group": "halakha",
-  "licensePreference": [
-   "Public Domain",
-   "CC0",
-   "CC-BY",
-   "CC-BY-SA",
-   "CC-BY-NC",
-   "unknown"
-  ],
-  "texts": [
-   "Sefer Puah"
-  ],
-  "period": "contemporary"
- },
- {
   "id": "shaleach-teshalach",
   "he": "שלח תשלח",
   "en": "Shaleach Teshalach",
@@ -6128,24 +6054,6 @@
   ],
   "texts": [
    "Shaleach Teshalach"
-  ],
-  "period": "contemporary"
- },
- {
-  "id": "she-is-life-halakha-and-women-at-lifes-crossroads",
-  "he": "חיים היא; הלכה ונשים בצומתי חיים",
-  "en": "She Is Life; Halakha and Women at Life's Crossroads",
-  "group": "halakha",
-  "licensePreference": [
-   "Public Domain",
-   "CC0",
-   "CC-BY",
-   "CC-BY-SA",
-   "CC-BY-NC",
-   "unknown"
-  ],
-  "texts": [
-   "She Is Life; Halakha and Women at Life's Crossroads"
   ],
   "period": "contemporary"
  },
