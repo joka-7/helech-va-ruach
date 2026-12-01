@@ -295,6 +295,11 @@
       </section>
 
       <section class="settings-section">
+        <h3 class="settings-section-title" data-i18n="tour.title">מה יש באפליקציה</h3>
+        <button type="button" class="copy" id="settings-tour" data-i18n="tour.open">סיור באפליקציה</button>
+      </section>
+
+      <section class="settings-section">
         <h3 class="settings-section-title" data-i18n="settings.appsHeading">האפליקציות שלי</h3>
         <ul class="settings-apps" id="settings-apps"></ul>
       </section>
@@ -375,6 +380,22 @@
     (iOS Share-then-Add vs. a generic browser-menu path) are built by app.js,
     since which set applies depends on the visitor's own browser.
   -->
+  <dialog id="tour-dialog" class="tour" aria-labelledby="tour-title">
+    <div class="tour-head">
+      <h2 id="tour-title" data-i18n="tour.title">מה יש באפליקציה</h2>
+      <button type="button" class="copy" id="tour-close" data-i18n="tour.close">סגירה</button>
+    </div>
+    <figure class="tour-slide">
+      <img id="tour-image" alt="" width="390" height="780">
+      <figcaption id="tour-caption"></figcaption>
+    </figure>
+    <div class="tour-nav">
+      <button type="button" class="copy" id="tour-prev" data-i18n="tour.prev">הקודם</button>
+      <span id="tour-step" aria-live="polite"></span>
+      <button type="button" class="copy" id="tour-next" data-i18n="tour.next">הבא</button>
+    </div>
+  </dialog>
+
   <dialog id="install-help-dialog" class="ai-settings-dialog install-help-dialog">
     <form method="dialog" class="ai-settings-form">
       <div class="ai-settings-head">
