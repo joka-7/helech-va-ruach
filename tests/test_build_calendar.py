@@ -51,3 +51,16 @@ class TestShippedFiles:
             "rebuild with: python scripts/build_calendar.py"
         )
         assert json.loads(shipped)["days"]
+
+
+class TestCyclesFile:
+    def test_matches_the_cycles_the_api_lists_now(self, study):
+        from fastapi.testclient import TestClient
+
+        from app.main import app
+
+        shipped = (build_calendar.OUT / "cycles.json").read_text(encoding="utf-8")
+        assert json.loads(shipped) == TestClient(app).get("/api/daily/cycles").json()
+        assert shipped == build_calendar.render_cycles(build_calendar.cycles_index(study)), (
+            "rebuild with: python scripts/build_calendar.py"
+        )

@@ -1,9 +1,10 @@
-"""Write ``static/calendar/<cycle>.json``: each daily-study cycle's days, shipped with the page.
+"""Write ``static/calendar/<cycle>.json`` and ``cycles.json``: the cycles and their days.
 
-The calendar of the daily view needs a short label for every day of a month. Shipping them
-means a month opens at once, offline and while the server is asleep; ``/api/daily/month`` gives
-the same labels and stays as the fallback. ``tests/test_build_calendar.py`` fails when a file no
-longer matches the books, so rebuild after changing the archives:
+Both ship with the page. The calendar of the daily view needs a short label for every day of a
+month. Shipping them means a month opens at once, offline and while the server is asleep;
+``/api/daily/month`` gives the same labels and stays as the fallback.
+``tests/test_build_calendar.py`` fails when a file no longer matches the books, so rebuild
+after changing the archives:
 
     python scripts/build_calendar.py
 """
@@ -43,6 +44,28 @@ def cycle_calendar(study: DailyStudy, cycle_id: str) -> dict[str, list[str]]:
     return days
 
 
+def cycles_index(study: DailyStudy) -> dict[str, list[dict[str, object]]]:
+    """The cycles and the dates each has readings for, as ``/api/daily/cycles`` gives them."""
+    return {
+        "cycles": [
+            {
+                "id": cycle.id,
+                "he": cycle.he,
+                "en": cycle.en,
+                "books": list(cycle.books),
+                "firstDay": study.first_day.isoformat(),
+                "lastDay": study.last_reading_day(cycle.id).isoformat(),
+            }
+            for cycle in study.cycles()
+        ]
+    }
+
+
+def render_cycles(index: dict[str, list[dict[str, object]]]) -> str:
+    """The cycles file's text, in the order the API lists them."""
+    return json.dumps(index, ensure_ascii=False, separators=(",", ":"))
+
+
 def render(days: dict[str, list[str]]) -> str:
     """The file's text: compact, in date order, so a rebuild changes only what changed."""
     return json.dumps({"days": days}, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
@@ -52,6 +75,7 @@ def main() -> None:
     """Write one file per cycle."""
     study = DailyStudy(ReadStore(ROOT / "data" / "read"))
     OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "cycles.json").write_text(render_cycles(cycles_index(study)), encoding="utf-8")
     for cycle in study.cycles():
         path = OUT / f"{cycle.id}.json"
         path.write_text(render(cycle_calendar(study, cycle.id)), encoding="utf-8")

@@ -1163,7 +1163,7 @@
   // --- Language switching ------------------------------------------------
 
   // The author's other apps, listed in settings; this one is left out. Fixed addresses, never taken from a link.
-  var OTHER_APPS = [{"id": "shasRadar", "url": "https://shas-radar.vercel.app"}, {"id": "otVaOt", "url": "https://ot-va-ot.vercel.app"}, {"id": "helechVaRuach", "url": "https://helech-va-ruach.vercel.app"}, {"id": "azKavanu", "url": "https://kavanu-yahad.vercel.app"}, {"id": "hub", "url": "https://joka-7-study-apps.vercel.app"}];
+  var OTHER_APPS = [{"id": "shasRadar", "url": "https://shas-radar.vercel.app"}, {"id": "otVaOt", "url": "https://ot-va-ot.vercel.app"}, {"id": "helechVaRuach", "url": "https://helech-va-ruach.vercel.app"}, {"id": "kachMispar", "url": "https://kach-mispar.vercel.app/"}, {"id": "azKavanu", "url": "https://kavanu-yahad.vercel.app"}, {"id": "hub", "url": "https://joka-7-study-apps.vercel.app"}];
 
   function renderOtherApps() {
     var list = document.getElementById("settings-apps");
@@ -1823,6 +1823,71 @@
       });
   }
 
+  // A page read lately is kept in this browser, so it opens at once with the server asleep. Few pages and
+  // oldest out first: a page is a few kilobytes, and the browser's storage is small.
+  var PAGE_CACHE_KEY = "helech-va-ruach:page-cache";
+  var PAGE_CACHE_SIZE = 12;
+
+  function readPageCache() {
+    try {
+      var cache = JSON.parse(localStorage.getItem(PAGE_CACHE_KEY));
+      return Array.isArray(cache) ? cache : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function pageCacheKey(place) {
+    return place.book + "|" + place.unit + "|" + place.page;
+  }
+
+  function cachedReaderPage(place) {
+    var key = pageCacheKey(place);
+    var hit = readPageCache().filter(function (entry) { return entry.key === key; })[0];
+    return hit ? hit.data : null;
+  }
+
+  function rememberReaderPage(place, data) {
+    var key = pageCacheKey(place);
+    var kept = readPageCache().filter(function (entry) { return entry.key !== key; });
+    kept.push({ key: key, data: data });
+    while (kept.length > PAGE_CACHE_SIZE) kept.shift();
+    try {
+      localStorage.setItem(PAGE_CACHE_KEY, JSON.stringify(kept));
+    } catch (err) {
+      /* full or unavailable: the page is simply not kept */
+    }
+  }
+
+  // The page itself: from this browser, else (for a book's first page) the file shipped with the page
+  // (scripts/build_first_pages.py), else the server.
+  function loadReaderPageData(place, params) {
+    var cached = cachedReaderPage(place);
+    if (cached) return Promise.resolve(cached);
+    var first = ((readerUnits[place.book] || {}).units || [])[0];
+    var isFirstPage = first && first.he === place.unit && first.pages[0] === place.page;
+    var fromServer = function () {
+      return apiFetch("/api/read?" + params.toString()).then(function (r) {
+        return r.json().then(function (body) {
+          if (!r.ok) throw new Error(body.error || t(locale, "error.generic"));
+          return body;
+        });
+      });
+    };
+    var ready = isFirstPage
+      ? fetch("/first-pages/" + encodeURIComponent(place.book) + ".json")
+          .then(function (r) {
+            if (!r.ok) throw new Error("first page " + r.status);
+            return r.json();
+          })
+          .catch(fromServer)
+      : fromServer();
+    return ready.then(function (data) {
+      rememberReaderPage(place, data);
+      return data;
+    });
+  }
+
   // Shows a page. Where the place named is not a real one, the book's first page opens.
   function openReaderPage(position, pushHash, highlight) {
     readerHighlight = highlight || null;
@@ -1837,13 +1902,7 @@
       .then(function (place) {
         syncReaderPickers(place);
         var params = new URLSearchParams({ book: place.book, unit: place.unit, page: String(place.page) });
-        return apiFetch("/api/read?" + params.toString())
-          .then(function (r) {
-            return r.json().then(function (body) {
-              if (!r.ok) throw new Error(body.error || t(locale, "error.generic"));
-              return body;
-            });
-          })
+        return loadReaderPageData(place, params)
           .then(function (data) {
             readerPosition = place;
             saveReaderPosition(place);
@@ -2366,16 +2425,29 @@
       });
   }
 
+  // The cycles as shipped with the page (scripts/build_calendar.py), so the picker and the calendar
+  // appear with the server asleep; where the file is missing the server is asked.
+  function loadShippedCycles() {
+    return fetch("/calendar/cycles.json").then(function (r) {
+      if (!r.ok) throw new Error("cycles.json " + r.status);
+      return r.json();
+    });
+  }
+
+  function loadCyclesFromServer() {
+    return apiFetch("/api/daily/cycles").then(function (r) {
+      if (!r.ok) throw new Error("cycles " + r.status);
+      return r.json();
+    });
+  }
+
   // Opens the daily view at a cycle and date: those asked for, else the last cycle used, today.
   function openDaily(position, pushHash) {
     showView("daily", false);
     var ready = dailyCycles
       ? Promise.resolve()
-      : apiFetch("/api/daily/cycles")
-          .then(function (r) {
-            if (!r.ok) throw new Error("cycles " + r.status);
-            return r.json();
-          })
+      : loadShippedCycles()
+          .catch(loadCyclesFromServer)
           .then(function (data) {
             dailyCycles = data.cycles;
             populateDailyCycles();

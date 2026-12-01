@@ -540,23 +540,364 @@ helech-va-ruach/
 │   │   └── package.json
 │   └── .package-lock.json
 ├── scripts/
-│   ├── build_calendar.py  # Write ``static/calendar/<cycle>.json``: each daily-study cycle's days, shipped with the page.
+│   ├── build_calendar.py     # Write ``static/calendar/<cycle>.json`` and ``cycles.json``: the cycles and their days.
 │   ├── build_daily.mjs
-│   ├── build_dataset.py   # Build the local datasets used by the app.
-│   ├── build_library.py   # Write ``static/library.json``: every readable book and its units, shipped with the page.
+│   ├── build_dataset.py      # Build the local datasets used by the app.
+│   ├── build_first_pages.py  # Write ``static/first-pages/<book>.json``: the first page of every book, shipped with the page.
+│   ├── build_library.py      # Write ``static/library.json``: every readable book and its units, shipped with the page.
 │   ├── catalog.json
-│   ├── fetch_periods.py   # Give each catalog book the period it was written in, for the library's grouping by time.
-│   └── gen_tree.py        # Generate or check the annotated repository tree used in the docs.
+│   ├── fetch_periods.py      # Give each catalog book the period it was written in, for the library's grouping by time.
+│   └── gen_tree.py           # Generate or check the annotated repository tree used in the docs.
 ├── static/
 │   ├── calendar/
 │   │   ├── arukh-hashulchan.json
 │   │   ├── chafetz-chaim.json
+│   │   ├── cycles.json
 │   │   ├── dirshu-daf-halacha.json
 │   │   ├── kitzur-shulchan-arukh.json
 │   │   ├── rambam-1.json
 │   │   ├── rambam-3.json
 │   │   ├── sefer-hamitzvot.json
 │   │   └── shemirat-halashon.json
+│   ├── first-pages/
+│   │   ├── abudarham.json
+│   │   ├── agra-dekala.json
+│   │   ├── ahavat-chesed.json
+│   │   ├── ahavat-david.json
+│   │   ├── ahavat-yisrael.json
+│   │   ├── akeidat-yitzchak.json
+│   │   ├── arukh-hashulchan.json
+│   │   ├── arvei-nachal.json
+│   │   ├── ateret-zekenim.json
+│   │   ├── avodat-hakodesh.json
+│   │   ├── avodat-yisrael.json
+│   │   ├── baal-shem-tov.json
+│   │   ├── baalei-hanefesh.json
+│   │   ├── bach.json
+│   │   ├── baer-hetev.json
+│   │   ├── bat-ayin.json
+│   │   ├── be-er-hagolah.json
+│   │   ├── bechinat-olam.json
+│   │   ├── bedek-habayit-on-torat-habayit-haarokh.json
+│   │   ├── bedikat-hasakin.json
+│   │   ├── beer-hagolah.json
+│   │   ├── beer-mayim-chaim-on-chafetz-chaim.json
+│   │   ├── beit-aharon.json
+│   │   ├── beit-elohim.json
+│   │   ├── beit-meir.json
+│   │   ├── beit-shmuel.json
+│   │   ├── beit-yaakov-on-torah.json
+│   │   ├── beit-yisrael-ruzhin.json
+│   │   ├── beit-yosef.json
+│   │   ├── ben-porat-yosef.json
+│   │   ├── bepardes-hachasidut-vehakabbalah.json
+│   │   ├── beur-hagra.json
+│   │   ├── binat-adam.json
+│   │   ├── biur-halacha.json
+│   │   ├── bnei-machshava-tova.json
+│   │   ├── bnei-yissaschar.json
+│   │   ├── brit-olam-on-sefer-chasidim.json
+│   │   ├── care-of-the-critically-ill.json
+│   │   ├── chafetz-chaim.json
+│   │   ├── chanah-ariel.json
+│   │   ├── chatam-sofer-sa.json
+│   │   ├── chayei-adam.json
+│   │   ├── chayei-moharan.json
+│   │   ├── chayyim-vachesed.json
+│   │   ├── chelkat-mechokek.json
+│   │   ├── cheshbon-hanefesh.json
+│   │   ├── chiddushei-harim-on-torah.json
+│   │   ├── chiddushei-hilkhot-niddah.json
+│   │   ├── chok-yaakov.json
+│   │   ├── chokhmat-adam.json
+│   │   ├── chokhmat-shlomo-sa.json
+│   │   ├── commentary-on-sefer-hamitzvot-of-rasag.json
+│   │   ├── dagul-merevava.json
+│   │   ├── darkhei-moshe.json
+│   │   ├── darkhei-yesharim.json
+│   │   ├── davar-beitto.json
+│   │   ├── degel-machaneh-ephraim.json
+│   │   ├── derashat-shabbat-hagadol.json
+│   │   ├── derashot-haran.json
+│   │   ├── derekh-hamelekh.json
+│   │   ├── derekh-hashem.json
+│   │   ├── derekh-mitzvotekha.json
+│   │   ├── derush-al-hatorah.json
+│   │   ├── derush-chiddushei-halevanah.json
+│   │   ├── dina-degarmei.json
+│   │   ├── divrei-chalomot.json
+│   │   ├── divrei-emet.json
+│   │   ├── divrei-soferim.json
+│   │   ├── dover-tzedek.json
+│   │   ├── drashot-maharal.json
+│   │   ├── drisha.json
+│   │   ├── duties-of-the-heart.json
+│   │   ├── eight-chapters.json
+│   │   ├── ein-hatekhelet.json
+│   │   ├── ein-yosef-on-sefer-hamitzvot.json
+│   │   ├── eliyah-rabbah.json
+│   │   ├── esh-kodesh.json
+│   │   ├── eshel-avraham.json
+│   │   ├── essay-on-fundamentals.json
+│   │   ├── et-haochel.json
+│   │   ├── ezer-mikodesh.json
+│   │   ├── geder-olam.json
+│   │   ├── gevurat-anashim.json
+│   │   ├── gevurot-hashem.json
+│   │   ├── ginzei-mitzrayim-hilkhot-sefer-torah.json
+│   │   ├── guide-for-the-perplexed.json
+│   │   ├── haagur.json
+│   │   ├── haamek-sheilah-on-sheiltot-drav-achai-gaon.json
+│   │   ├── haemunot-vehadeot.json
+│   │   ├── haggahot-chadashot-on-sefer-mitzvot-katan.json
+│   │   ├── haggahot-imrei-barukh.json
+│   │   ├── haggahot-of-radal-on-sefer-haparnas.json
+│   │   ├── haggahot-rabbeinu-peretz-on-sefer-mitzvot-katan.json
+│   │   ├── hahalakhah-kochah-vetafkidah.json
+│   │   ├── hakhsharat-haavrekhim.json
+│   │   ├── hasagot-haraavad.json
+│   │   ├── hasagot-haramban-on-sefer-hamitzvot.json
+│   │   ├── hilkhot-niddah-of-the-ramban.json
+│   │   ├── horeb.json
+│   │   ├── iggeret-hagra.json
+│   │   ├── iggeret-haramban.json
+│   │   ├── imrei-binah.json
+│   │   ├── imrei-shefer.json
+│   │   ├── irin-kadishin-tinyana.json
+│   │   ├── irin-kadishin-tlitaa.json
+│   │   ├── irin-kadishin.json
+│   │   ├── issur-veheter-haarokh.json
+│   │   ├── issur-veheter-lerashi.json
+│   │   ├── issur-vheter-lrabbeinu-yerucham.json
+│   │   ├── kad-hakemach.json
+│   │   ├── kaf-achat.json
+│   │   ├── kaf-hachayim.json
+│   │   ├── kav-hayashar.json
+│   │   ├── kedushat-levi.json
+│   │   ├── kereti.json
+│   │   ├── keset-hasofer.json
+│   │   ├── kesher-gudal.json
+│   │   ├── kessef-hakodashim.json
+│   │   ├── kessef-mishneh.json
+│   │   ├── ketonet-pasim.json
+│   │   ├── ketzot-hachoshen.json
+│   │   ├── kinaat-sofrim-on-sefer-hamitzvot.json
+│   │   ├── kiryat-sefer.json
+│   │   ├── kitzur-sefer-haredim-of-rabbi-elazar-azcari.json
+│   │   ├── kitzur-shulchan-arukh.json
+│   │   ├── kol-bo.json
+│   │   ├── kol-hator.json
+│   │   ├── kometz-haminchah.json
+│   │   ├── kuntres-chovat-hashemirah.json
+│   │   ├── kuntres-hahitpaalut.json
+│   │   ├── kuntres-sefat-tamim.json
+│   │   ├── lechem-mishneh.json
+│   │   ├── leket-yosher.json
+│   │   ├── lenevukhei-hador.json
+│   │   ├── letter-from-ramban-to-his-son.json
+│   │   ├── letter-to-the-ten-lost-tribes-of-israel.json
+│   │   ├── levushei-serad.json
+│   │   ├── likkutei-etzot.json
+│   │   ├── likkutei-hapardes.json
+│   │   ├── likkutei-torah.json
+│   │   ├── likutei-halakhot.json
+│   │   ├── likutei-moharan.json
+│   │   ├── likutei-tefilot.json
+│   │   ├── ma-alot-hamiddot.json
+│   │   ├── ma-amar-al-yishmael.json
+│   │   ├── ma-amar-torat-habayit.json
+│   │   ├── ma-amar-tzipita-leyeshuah.json
+│   │   ├── maamar-hador.json
+│   │   ├── maaseh-rav.json
+│   │   ├── machshavot-charutz.json
+│   │   ├── machzor-vitry.json
+│   │   ├── magen-avraham.json
+│   │   ├── maggid-devarav-leyaakov.json
+│   │   ├── maggid-mishneh.json
+│   │   ├── maor-vashemesh.json
+│   │   ├── mareh-yechezkel-on-torah.json
+│   │   ├── marganita-tava-on-sefer-hamitzvot.json
+│   │   ├── mateh-efrayim.json
+│   │   ├── mateh-yehonatan.json
+│   │   ├── matteh-dan.json
+│   │   ├── megillat-esther-on-sefer-hamitzvot.json
+│   │   ├── mei-hashiloach.json
+│   │   ├── meirat-einayim.json
+│   │   ├── mekor-mayim-chayim-on-baal-shem-tov.json
+│   │   ├── menorat-hamaor.json
+│   │   ├── meor-einayim.json
+│   │   ├── meshiv-hataanah.json
+│   │   ├── meshiv-tzedek.json
+│   │   ├── mesillat-yesharim.json
+│   │   ├── mevo-hashearim.json
+│   │   ├── midbar-shur.json
+│   │   ├── middot-haraayah.json
+│   │   ├── midrash-haittamari.json
+│   │   ├── midrash-pinchas.json
+│   │   ├── migdal-oz.json
+│   │   ├── minchat-chinukh.json
+│   │   ├── minchat-kenaot.json
+│   │   ├── mishmeret-habayit-on-torat-habayit-haaroch.json
+│   │   ├── mishnah-berurah.json
+│   │   ├── mishneh-lamelech.json
+│   │   ├── mishneh-torah.json
+│   │   ├── mivchar-hapeninim.json
+│   │   ├── moreh-beetzba.json
+│   │   ├── musar-avikha.json
+│   │   ├── nefesh-hachayim.json
+│   │   ├── nehar-misrayim.json
+│   │   ├── ner-mitzvah.json
+│   │   ├── netiv-chayim.json
+│   │   ├── netiv-chesed-on-ahavat-chesed.json
+│   │   ├── netivot-beurim.json
+│   │   ├── netivot-hidushim.json
+│   │   ├── netivot-olam.json
+│   │   ├── netzach-yisrael.json
+│   │   ├── nineteen-letters.json
+│   │   ├── nishmat-adam.json
+│   │   ├── noam-elimelekh.json
+│   │   ├── od-yosef-chai-halakhot.json
+│   │   ├── ohev-yisrael.json
+│   │   ├── ohr-hameir.json
+│   │   ├── ohr-hashem.json
+│   │   ├── ohr-lashamayim.json
+│   │   ├── ohr-sameach.json
+│   │   ├── ohr-yisrael.json
+│   │   ├── ohr-zarua-latzadik.json
+│   │   ├── ohr-zarua.json
+│   │   ├── olat-reiyah.json
+│   │   ├── orchot-chaim-l-harosh.json
+│   │   ├── orchot-tzadikim.json
+│   │   ├── orot-hakodesh.json
+│   │   ├── orot-hateshuvah.json
+│   │   ├── orot-hatorah.json
+│   │   ├── orot.json
+│   │   ├── parashat-derakhim.json
+│   │   ├── pele-yoetz.json
+│   │   ├── peleti.json
+│   │   ├── peninei-halakhah.json
+│   │   ├── peri-haaretz.json
+│   │   ├── peri-tzadik.json
+│   │   ├── perush-kadmon-on-sefer-chasidim.json
+│   │   ├── piskei-challah.json
+│   │   ├── pitchei-teshuva.json
+│   │   ├── poked-akarim.json
+│   │   ├── prisha.json
+│   │   ├── ptil-tekhelet.json
+│   │   ├── publishers-haggahot-on-sefer-haparnas.json
+│   │   ├── rabbi-akiva-eiger-sa.json
+│   │   ├── resisei-layla.json
+│   │   ├── sansan-leyair.json
+│   │   ├── seder-hayom.json
+│   │   ├── seder-troyes.json
+│   │   ├── sefat-emet.json
+│   │   ├── sefer-chasidim.json
+│   │   ├── sefer-hachaim.json
+│   │   ├── sefer-hachinukh.json
+│   │   ├── sefer-hahiggayon.json
+│   │   ├── sefer-haikkarim.json
+│   │   ├── sefer-haitim.json
+│   │   ├── sefer-hamachkim.json
+│   │   ├── sefer-hamakhria.json
+│   │   ├── sefer-hamelitzah.json
+│   │   ├── sefer-hamiddot.json
+│   │   ├── sefer-hamitzvot-hakatzar.json
+│   │   ├── sefer-hamitzvot-of-rasag.json
+│   │   ├── sefer-hamitzvot.json
+│   │   ├── sefer-haorah.json
+│   │   ├── sefer-haparnas.json
+│   │   ├── sefer-haterumah.json
+│   │   ├── sefer-hayashar.json
+│   │   ├── sefer-hayirah.json
+│   │   ├── sefer-mitzvot-gadol.json
+│   │   ├── sefer-mitzvot-katan.json
+│   │   ├── sefer-puah.json
+│   │   ├── sefer-yereim.json
+│   │   ├── sela-hamachlakot-on-baalei-hanefesh.json
+│   │   ├── shaar-haemunah-veyesod-hachasidut.json
+│   │   ├── shaar-hamayim-haaroch.json
+│   │   ├── shaar-hamayim-hakatzar.json
+│   │   ├── shaarei-avodah.json
+│   │   ├── shaarei-ephraim.json
+│   │   ├── shaarei-hayichud-veemunah.json
+│   │   ├── shaarei-teshuvah-sa.json
+│   │   ├── shabbat-haaretz.json
+│   │   ├── shakh.json
+│   │   ├── shaleach-teshalach.json
+│   │   ├── she-is-life-halakha-and-women-at-lifes-crossroads.json
+│   │   ├── sheilat-shalom-on-sheiltot-drav-achai-gaon.json
+│   │   ├── sheiltot-drav-achai-gaon.json
+│   │   ├── shekel-hakodesh.json
+│   │   ├── shem-mishmuel.json
+│   │   ├── shemirat-halashon.json
+│   │   ├── shenei-luchot-haberit.json
+│   │   ├── shev-shmateta.json
+│   │   ├── shevet-musar.json
+│   │   ├── shibbolei-haleket.json
+│   │   ├── shivchei-habesht.json
+│   │   ├── shivchei-haran.json
+│   │   ├── shomer-yisrael.json
+│   │   ├── shulchan-arukh.json
+│   │   ├── shulchan-shel-arba.json
+│   │   ├── sichat-malakhei-hasharet.json
+│   │   ├── sichat-shedim.json
+│   │   ├── sichot-haran.json
+│   │   ├── siddur-rashi.json
+│   │   ├── sidduro-shel-shabbat.json
+│   │   ├── simlah-chadashah.json
+│   │   ├── sippurei-maasiyot.json
+│   │   ├── sod-yesharim.json
+│   │   ├── sources-and-references-on-likkutei-torah.json
+│   │   ├── sources-and-references-on-torah-ohr.json
+│   │   ├── taamei-haminhagim.json
+│   │   ├── takanat-hashavin.json
+│   │   ├── tanya.json
+│   │   ├── tashbetz-katan.json
+│   │   ├── tenai-benissuin-uveget.json
+│   │   ├── the-gate-of-unity.json
+│   │   ├── the-improvement-of-the-moral-qualities.json
+│   │   ├── the-sabbath-epistle.json
+│   │   ├── the-third-beit-hamikdash.json
+│   │   ├── the-wars-of-the-lord.json
+│   │   ├── tiferet-shlomo.json
+│   │   ├── tiferet-yisrael-yd.json
+│   │   ├── tiferet-yisrael.json
+│   │   ├── tiferet-yosef.json
+│   │   ├── toafot-reem.json
+│   │   ├── toldot-yaakov-yosef.json
+│   │   ├── tomer-devorah.json
+│   │   ├── torah-ohr.json
+│   │   ├── torat-haadam.json
+│   │   ├── torat-habayit-haaroch.json
+│   │   ├── torat-habayit-hakatzar.json
+│   │   ├── torat-hahiggayon-bahalakhah.json
+│   │   ├── torat-haolah.json
+│   │   ├── torat-hashlamim.json
+│   │   ├── treasures-hidden-in-the-sand.json
+│   │   ├── treatise-on-logic.json
+│   │   ├── tumim.json
+│   │   ├── tur.json
+│   │   ├── turei-zahav.json
+│   │   ├── tzav-vezeruz.json
+│   │   ├── tzavaat-harivash.json
+│   │   ├── tzidkat-hatzadik.json
+│   │   ├── tziporen-shamir.json
+│   │   ├── tzofnat-paneach.json
+│   │   ├── urim.json
+│   │   ├── ya-arot-devash-ii.json
+│   │   ├── yad-avraham.json
+│   │   ├── yad-ephraim.json
+│   │   ├── yakar-mipaz.json
+│   │   ├── yesod-hateshuvah.json
+│   │   ├── yesod-hayirah.json
+│   │   ├── yesod-mora-vesod-hatorah.json
+│   │   ├── yesod-veshoresh-haavodah.json
+│   │   ├── yismach-moshe.json
+│   │   ├── yisrael-kedoshim.json
+│   │   ├── yosef-beseder.json
+│   │   ├── yosher-divrei-emet.json
+│   │   ├── zera-kodesh.json
+│   │   └── zohar-harakia.json
 │   ├── icons/
 │   │   ├── app-icon.png
 │   │   ├── apple-touch-icon.png
@@ -578,24 +919,25 @@ helech-va-ruach/
 │   ├── styles.css
 │   └── sw.js
 ├── tests/
-│   ├── conftest.py             # Test configuration: every book is enabled, so the API tests can reach them.
-│   ├── test_ai.py              # Tests for app/ai.py and POST /api/analyze/prompt -- the optional AI feature.
-│   ├── test_books.py           # Tests for app/books.py: the book registry, configuration, and lazy loading.
-│   ├── test_build_calendar.py  # Tests for scripts/build_calendar.py: the calendar months shipped with the page.
-│   ├── test_build_dataset.py   # Tests for scripts/build_dataset.py: the pure helpers, not the network fetches.
-│   ├── test_build_library.py   # Tests for scripts/build_library.py: the book list shipped with the page.
-│   ├── test_citation.py        # Tests for app/citation.py: ref packing and the folio citation scheme.
-│   ├── test_corpus.py          # Tests for app/corpus.py: the compact word index.
-│   ├── test_daily.py           # Tests for app/daily.py, against the committed archives and the exported cycles.
-│   ├── test_fetch_periods.py   # Tests for scripts/fetch_periods.py: the period each book was written in.
-│   ├── test_hebrew.py          # Tests for the Hebrew/Aramaic normalization primitives.
-│   ├── test_main.py            # Tests for the reading routes in app/main.py, against the committed archives.
-│   ├── test_manifest.py        # Tests for static/manifest.json: what the installed app is allowed to do.
-│   ├── test_process_memory.py  # Tests for app/process_memory.py.
-│   ├── test_read_search.py     # Tests for app/read_search.py, against archives written by scripts/build_dataset.py.
-│   ├── test_read_store.py      # Tests for app/read_store.py, against archives written by scripts/build_dataset.py.
-│   ├── test_reader.py          # Tests for app/reader.py: shaping a page for reading.
-│   └── test_search.py          # Tests for the corpus, matching logic, and API -- against the real committed corpus rather than a fixture, the same way פסוק לשם's tests do.
+│   ├── conftest.py                # Test configuration: every book is enabled, so the API tests can reach them.
+│   ├── test_ai.py                 # Tests for app/ai.py and POST /api/analyze/prompt -- the optional AI feature.
+│   ├── test_books.py              # Tests for app/books.py: the book registry, configuration, and lazy loading.
+│   ├── test_build_calendar.py     # Tests for scripts/build_calendar.py: the calendar months shipped with the page.
+│   ├── test_build_dataset.py      # Tests for scripts/build_dataset.py: the pure helpers, not the network fetches.
+│   ├── test_build_first_pages.py  # Tests for scripts/build_first_pages.py: the first page of each book, shipped with the page.
+│   ├── test_build_library.py      # Tests for scripts/build_library.py: the book list shipped with the page.
+│   ├── test_citation.py           # Tests for app/citation.py: ref packing and the folio citation scheme.
+│   ├── test_corpus.py             # Tests for app/corpus.py: the compact word index.
+│   ├── test_daily.py              # Tests for app/daily.py, against the committed archives and the exported cycles.
+│   ├── test_fetch_periods.py      # Tests for scripts/fetch_periods.py: the period each book was written in.
+│   ├── test_hebrew.py             # Tests for the Hebrew/Aramaic normalization primitives.
+│   ├── test_main.py               # Tests for the reading routes in app/main.py, against the committed archives.
+│   ├── test_manifest.py           # Tests for static/manifest.json: what the installed app is allowed to do.
+│   ├── test_process_memory.py     # Tests for app/process_memory.py.
+│   ├── test_read_search.py        # Tests for app/read_search.py, against archives written by scripts/build_dataset.py.
+│   ├── test_read_store.py         # Tests for app/read_store.py, against archives written by scripts/build_dataset.py.
+│   ├── test_reader.py             # Tests for app/reader.py: shaping a page for reading.
+│   └── test_search.py             # Tests for the corpus, matching logic, and API -- against the real committed corpus rather than a fixture, the same way פסוק לשם's tests do.
 ├── .gitignore
 ├── .gitmodules
 ├── AGENTS.md
