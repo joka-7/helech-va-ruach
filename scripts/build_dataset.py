@@ -115,6 +115,9 @@ class BookSpec:
     # How central the work is to its field, where it is among the books to start with: 1 is first
     # (the library lists these ahead of the rest).
     core: int | None = None
+    # Other names the book picker finds it by: its author, a nickname, the usual abbreviation, a
+    # transliteration.
+    aliases: tuple[str, ...] = ()
     # Schema leaves that no pinned version has text for, so a build with several versions may lack
     # them without failing (English titles, as the build prints them).
     missing_parts: tuple[str, ...] = ()
@@ -141,7 +144,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
         "id", "he", "en", "group", "textSource", "licensePreference", "license",
         "searchable", "texts", "category", "skipCategories", "versions", "work",
         "commentaryOn", "marker", "commentsOn", "seifTags", "wholeChapter", "missingParts",
-        "period", "core",
+        "period", "core", "aliases",
     }  # fmt: skip
     unknown = set(entry) - known
     if unknown:
@@ -167,6 +170,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
             seif_tags=entry.get("seifTags", False),
             period=entry.get("period"),
             core=entry.get("core"),
+            aliases=tuple(entry.get("aliases", ())),
             missing_parts=tuple(entry.get("missingParts", ())),
             whole_chapter=entry.get("wholeChapter", False),
         )

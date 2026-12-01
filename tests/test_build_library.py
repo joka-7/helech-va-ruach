@@ -20,11 +20,9 @@ _SPEC.loader.exec_module(build_library)
 
 client = TestClient(app)
 
-CATALOG_CORE = {
-    entry["id"]: entry["core"]
-    for entry in json.loads((ROOT / "scripts" / "catalog.json").read_text(encoding="utf-8"))
-    if "core" in entry
-}
+_CATALOG = json.loads((ROOT / "scripts" / "catalog.json").read_text(encoding="utf-8"))
+CATALOG_CORE = {entry["id"]: entry["core"] for entry in _CATALOG if "core" in entry}
+CATALOG_ALIASES = {entry["id"]: entry["aliases"] for entry in _CATALOG if "aliases" in entry}
 
 
 @pytest.fixture(scope="module")
@@ -36,7 +34,7 @@ class TestShippedLibrary:
     def test_the_file_is_what_the_archives_give_now(self):
         periods = json.loads((ROOT / "data" / "periods.json").read_text(encoding="utf-8"))
         assert build_library.OUT.read_text(encoding="utf-8") == build_library.render(
-            build_library.library_data(read_store, periods, CATALOG_CORE)
+            build_library.library_data(read_store, periods, CATALOG_CORE, CATALOG_ALIASES)
         ), "rebuild with: python scripts/build_library.py"
 
     def test_it_lists_the_books_the_api_lists_with_the_same_fields(self, shipped):
@@ -63,3 +61,17 @@ class TestCoreBooks:
         for group in {book["group"]["id"] for book in shipped}:
             ranks = [b["core"] for b in shipped if b["group"]["id"] == group and b["core"]]
             assert len(ranks) == len(set(ranks)), group
+
+
+class TestAliases:
+    def test_a_book_is_found_by_its_authors_abbreviation(self, shipped):
+        by_id = {book["id"]: book for book in shipped}
+        assert "רמב״ם" in by_id["mishneh-torah"]["aliases"]
+        assert by_id["ohr-zarua"]["aliases"] == []
+
+    def test_every_alias_is_a_non_empty_string_and_none_repeats_in_a_book(self, shipped):
+        for book in shipped:
+            assert all(isinstance(alias, str) and alias.strip() for alias in book["aliases"]), book[
+                "id"
+            ]
+            assert len(book["aliases"]) == len(set(book["aliases"])), book["id"]

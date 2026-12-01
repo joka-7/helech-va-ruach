@@ -14,7 +14,14 @@
    "Kitzur Shulchan Arukh"
   ],
   "period": "modern",
-  "core": 5
+  "core": 5,
+  "aliases": [
+   "קיצור שו״ע",
+   "קש״ע",
+   "גאנצפריד",
+   "Kitzur",
+   "Ganzfried"
+  ]
  },
  {
   "id": "shulchan-arukh",
@@ -40,7 +47,15 @@
    "Shulchan Arukh"
   ],
   "period": "achronim",
-  "core": 1
+  "core": 1,
+  "aliases": [
+   "שו״ע",
+   "השו״ע",
+   "מרן",
+   "יוסף קארו",
+   "Shulchan Aruch",
+   "Karo"
+  ]
  },
  {
   "id": "mishneh-torah",
@@ -63,7 +78,16 @@
    "Commentary"
   ],
   "period": "rishonim",
-  "core": 2
+  "core": 2,
+  "aliases": [
+   "רמב״ם",
+   "הרמב״ם",
+   "Rambam",
+   "Maimonides",
+   "יד החזקה",
+   "היד החזקה",
+   "Yad Hachazakah"
+  ]
  },
  {
   "id": "tur",
@@ -89,7 +113,14 @@
    ]
   },
   "period": "rishonim",
-  "core": 3
+  "core": 3,
+  "aliases": [
+   "הטור",
+   "ארבעה טורים",
+   "בעל הטורים",
+   "Arba'ah Turim",
+   "Four Rows"
+  ]
  },
  {
   "id": "arukh-hashulchan",
@@ -114,7 +145,14 @@
    ]
   },
   "period": "modern",
-  "core": 6
+  "core": 6,
+  "aliases": [
+   "ערוה״ש",
+   "ערוך השלחן",
+   "אפשטיין",
+   "Aruch Hashulchan",
+   "Epstein"
+  ]
  },
  {
   "id": "mishnah-berurah",
@@ -146,7 +184,15 @@
    "Mishnah Berurah": "Shulchan Arukh, Orach Chayim"
   },
   "period": "modern",
-  "core": 4
+  "core": 4,
+  "aliases": [
+   "מ״ב",
+   "משנ״ב",
+   "החפץ חיים",
+   "חפץ חיים",
+   "Mishna Berura",
+   "Chofetz Chaim"
+  ]
  },
  {
   "id": "chayei-adam",
@@ -207,7 +253,13 @@
    "Chafetz Chaim"
   ],
   "period": "modern",
-  "core": 7
+  "core": 7,
+  "aliases": [
+   "החפץ חיים",
+   "Chofetz Chaim",
+   "Chafetz Chaim",
+   "ישראל מאיר הכהן"
+  ]
  },
  {
   "id": "sefer-hamitzvot",
@@ -226,7 +278,13 @@
    "Sefer HaMitzvot"
   ],
   "period": "rishonim",
-  "core": 11
+  "core": 11,
+  "aliases": [
+   "רמב״ם",
+   "הרמב״ם",
+   "Rambam",
+   "Maimonides"
+  ]
  },
  {
   "id": "sefer-hachinukh",
@@ -246,7 +304,12 @@
    "Sefer HaChinukh"
   ],
   "period": "rishonim",
-  "core": 8
+  "core": 8,
+  "aliases": [
+   "החינוך",
+   "Chinuch",
+   "Sefer HaChinuch"
+  ]
  },
  {
   "id": "mesillat-yesharim",
@@ -263,7 +326,16 @@
    "Mesillat Yesharim"
   ],
   "period": "achronim",
-  "core": 1
+  "core": 1,
+  "aliases": [
+   "רמח״ל",
+   "מס״י",
+   "לוצאטו",
+   "Ramchal",
+   "Path of the Just",
+   "Mesilat Yesharim",
+   "Messilat Yesharim"
+  ]
  },
  {
   "id": "ahavat-david",
@@ -336,7 +408,12 @@
    "Cheshbon HaNefesh"
   ],
   "period": "modern",
-  "core": 6
+  "core": 6,
+  "aliases": [
+   "לפין",
+   "Lefin",
+   "Accounting of the Soul"
+  ]
  },
  {
   "id": "davar-beitto",
@@ -390,7 +467,12 @@
   "texts": [
    "Iggeret HaRamban"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "aliases": [
+   "רמב״ן",
+   "Ramban",
+   "Nachmanides"
+  ]
  },
  {
   "id": "kad-hakemach",
@@ -480,7 +562,12 @@
   "texts": [
    "Letter from Ramban to his Son"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "aliases": [
+   "רמב״ן",
+   "Ramban",
+   "Nachmanides"
+  ]
  },
  {
   "id": "ma-alot-hamiddot",
@@ -608,7 +695,11 @@
    "Orchot Tzadikim"
   ],
   "period": "rishonim",
-  "core": 3
+  "core": 3,
+  "aliases": [
+   "Orchos Tzaddikim",
+   "Ways of the Righteous"
+  ]
  },
  {
   "id": "pele-yoetz",
@@ -627,7 +718,12 @@
    "Pele Yoetz"
   ],
   "period": "modern",
-  "core": 5
+  "core": 5,
+  "aliases": [
+   "פאפו",
+   "Pele Yoez",
+   "Wonderful Counselor"
+  ]
  },
  {
   "id": "sefer-hachaim",
@@ -699,7 +795,12 @@
   "texts": [
    "Sha'ar HaGemul of the Ramban"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "aliases": [
+   "רמב״ן",
+   "Ramban",
+   "Nachmanides"
+  ]
  },
  {
   "id": "sha-arei-teshuvah",
@@ -718,7 +819,13 @@
    "Sha'arei Teshuvah"
   ],
   "period": "rishonim",
-  "core": 2
+  "core": 2,
+  "aliases": [
+   "רבינו יונה",
+   "רבנו יונה",
+   "Gates of Repentance",
+   "Rabbeinu Yonah"
+  ]
  },
  {
   "id": "shekel-hakodesh",
@@ -756,7 +863,12 @@
    "Shemirat HaLashon"
   ],
   "period": "modern",
-  "core": 4
+  "core": 4,
+  "aliases": [
+   "חפץ חיים",
+   "החפץ חיים",
+   "Chofetz Chaim"
+  ]
  },
  {
   "id": "shenei-luchot-haberit",
@@ -775,7 +887,14 @@
    "Shenei Luchot HaBerit"
   ],
   "period": "achronim",
-  "core": 7
+  "core": 7,
+  "aliases": [
+   "של״ה",
+   "השל״ה",
+   "השלה הקדוש",
+   "Shelah",
+   "Shnei Luchot HaBrit"
+  ]
  },
  {
   "id": "shevet-musar",
@@ -918,7 +1037,14 @@
    "Kuzari"
   ],
   "period": "rishonim",
-  "core": 1
+  "core": 1,
+  "aliases": [
+   "כוזרי",
+   "הריה״ל",
+   "יהודה הלוי",
+   "Cuzari",
+   "Judah Halevi"
+  ]
  },
  {
   "id": "akeidat-yitzchak",
@@ -954,7 +1080,12 @@
   "texts": [
    "Be'er HaGolah"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "מהר״ל",
+   "המהר״ל",
+   "Maharal"
+  ]
  },
  {
   "id": "beit-elohim",
@@ -1027,7 +1158,13 @@
    "Derekh Hashem"
   ],
   "period": "achronim",
-  "core": 6
+  "core": 6,
+  "aliases": [
+   "רמח״ל",
+   "לוצאטו",
+   "Ramchal",
+   "Way of God"
+  ]
  },
  {
   "id": "derush-al-hatorah",
@@ -1083,7 +1220,13 @@
    "Duties of the Heart"
   ],
   "period": "rishonim",
-  "core": 2
+  "core": 2,
+  "aliases": [
+   "חובת הלבבות",
+   "רבנו בחיי",
+   "Chovot Halevavot",
+   "Bachya"
+  ]
  },
  {
   "id": "eight-chapters",
@@ -1101,7 +1244,13 @@
   "texts": [
    "Eight Chapters"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "aliases": [
+   "רמב״ם",
+   "הרמב״ם",
+   "Rambam",
+   "Maimonides"
+  ]
  },
  {
   "id": "essay-on-fundamentals",
@@ -1138,7 +1287,12 @@
   "texts": [
    "Gevurot Hashem"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "מהר״ל",
+   "המהר״ל",
+   "Maharal"
+  ]
  },
  {
   "id": "guide-for-the-perplexed",
@@ -1158,7 +1312,15 @@
    "Guide for the Perplexed"
   ],
   "period": "rishonim",
-  "core": 3
+  "core": 3,
+  "aliases": [
+   "רמב״ם",
+   "הרמב״ם",
+   "Rambam",
+   "Maimonides",
+   "המורה",
+   "Guide"
+  ]
  },
  {
   "id": "haemunot-vehadeot",
@@ -1323,7 +1485,13 @@
    "Nefesh HaChayim"
   ],
   "period": "achronim",
-  "core": 5
+  "core": 5,
+  "aliases": [
+   "רבי חיים מוולוז׳ין",
+   "וולוז׳ין",
+   "Volozhin",
+   "Nefesh HaChaim"
+  ]
  },
  {
   "id": "ner-mitzvah",
@@ -1361,7 +1529,12 @@
    "Netivot Olam"
   ],
   "period": "achronim",
-  "core": 7
+  "core": 7,
+  "aliases": [
+   "מהר״ל",
+   "המהר״ל",
+   "Maharal"
+  ]
  },
  {
   "id": "netzach-yisrael",
@@ -1379,7 +1552,12 @@
   "texts": [
    "Netzach Yisrael"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "מהר״ל",
+   "המהר״ל",
+   "Maharal"
+  ]
  },
  {
   "id": "nineteen-letters",
@@ -1453,7 +1631,14 @@
    "Sefer HaIkkarim"
   ],
   "period": "rishonim",
-  "core": 4
+  "core": 4,
+  "aliases": [
+   "העיקרים",
+   "עיקרים",
+   "אלבו",
+   "Albo",
+   "Ikkarim"
+  ]
  },
  {
   "id": "sefer-hamelitzah",
@@ -1507,7 +1692,12 @@
   "texts": [
    "Tiferet Yisrael"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "מהר״ל",
+   "המהר״ל",
+   "Maharal"
+  ]
  },
  {
   "id": "torat-haolah",
@@ -1565,7 +1755,10 @@
    "Commentary",
    "Maggid Mishneh"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "aliases": [
+   "מ״מ"
+  ]
  },
  {
   "id": "kessef-mishneh",
@@ -1587,7 +1780,10 @@
    "Commentary",
    "Kessef Mishneh"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "כס״מ"
+  ]
  },
  {
   "id": "hasagot-haraavad",
@@ -1609,7 +1805,12 @@
    "Commentary",
    "Hasagot HaRa'avad"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "aliases": [
+   "ראב״ד",
+   "השגות",
+   "Raavad"
+  ]
  },
  {
   "id": "lechem-mishneh",
@@ -1631,7 +1832,10 @@
    "Commentary",
    "Lechem Mishneh"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "ל״מ"
+  ]
  },
  {
   "id": "migdal-oz",
@@ -1675,7 +1879,10 @@
    "Commentary",
    "Mishneh LaMelech"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "מל״מ"
+  ]
  },
  {
   "id": "ohr-sameach",
@@ -1745,7 +1952,11 @@
   "commentsOn": {
    "Magen Avraham": "Shulchan Arukh, Orach Chayim"
   },
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "מג״א",
+   "Magen Avraham"
+  ]
  },
  {
   "id": "turei-zahav",
@@ -1768,7 +1979,12 @@
    "Turei Zahav on Shulchan Arukh, Even HaEzer",
    "Turei Zahav on Shulchan Arukh, Choshen Mishpat"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "ט״ז",
+   "טז",
+   "Taz"
+  ]
  },
  {
   "id": "beer-hagolah",
@@ -1814,7 +2030,10 @@
    "Ba'er Hetev"
   ],
   "marker": "Ba'er Hetev",
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "באה״ט"
+  ]
  },
  {
   "id": "shaarei-teshuvah-sa",
@@ -1928,7 +2147,11 @@
   "commentsOn": {
    "Biur Halacha": "Shulchan Arukh, Orach Chayim"
   },
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "Beur Halacha",
+   "Biur Halakha"
+  ]
  },
  {
   "id": "beur-hagra",
@@ -1950,7 +2173,14 @@
    "Commentary",
    "Beur HaGra"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "גר״א",
+   "הגר״א",
+   "הגאון מווילנה",
+   "Vilna Gaon",
+   "Gra"
+  ]
  },
  {
   "id": "orot",
@@ -1970,7 +2200,14 @@
    "Orot"
   ],
   "period": "modern",
-  "core": 8
+  "core": 8,
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "ראי״ה",
+   "Rav Kook",
+   "Kook"
+  ]
  },
  {
   "id": "orot-hakodesh",
@@ -1989,7 +2226,13 @@
   "texts": [
    "Orot HaKodesh"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ]
  },
  {
   "id": "orot-hateshuvah",
@@ -2008,7 +2251,13 @@
   "texts": [
    "Orot HaTeshuvah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ]
  },
  {
   "id": "orot-hatorah",
@@ -2027,7 +2276,13 @@
   "texts": [
    "Orot HaTorah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ]
  },
  {
   "id": "olat-reiyah",
@@ -2051,7 +2306,13 @@
     "Rav Kook public files"
    ]
   },
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ]
  },
  {
   "id": "shemonah-kevatzim",
@@ -2070,7 +2331,13 @@
   "texts": [
    "Shemonah Kevatzim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ]
  },
  {
   "id": "middot-haraayah",
@@ -2089,7 +2356,13 @@
   "texts": [
    "Middot HaRa'ayah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ]
  },
  {
   "id": "musar-avikha",
@@ -2108,7 +2381,13 @@
   "texts": [
    "Musar Avikha"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ]
  },
  {
   "id": "midbar-shur",
@@ -2127,7 +2406,13 @@
   "texts": [
    "Midbar Shur"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ]
  },
  {
   "id": "maamar-hador",
@@ -2146,7 +2431,13 @@
   "texts": [
    "Ma'amar Hador"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ]
  },
  {
   "id": "lenevukhei-hador",
@@ -2165,7 +2456,13 @@
   "texts": [
    "For the Perplexed of the Generation"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ]
  },
  {
   "id": "kaf-hachayim",
@@ -2188,7 +2485,10 @@
    "Kaf HaChayim"
   ],
   "seifTags": true,
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "כה״ח"
+  ]
  },
  {
   "id": "beit-yosef",
@@ -2290,7 +2590,11 @@
    "Bach, Choshen Mishpat": "Tur, Choshen Mishpat"
   },
   "wholeChapter": true,
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "ב״ח",
+   "בית חדש"
+  ]
  },
  {
   "id": "drisha",
@@ -2379,7 +2683,11 @@
    "Siftei Kohen on Shulchan Arukh, Choshen Mishpat"
   ],
   "marker": "Siftei Kohen",
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "ש״ך",
+   "Shach"
+  ]
  },
  {
   "id": "pitchei-teshuva",
@@ -2401,7 +2709,10 @@
    "Pitchei Teshuva on Shulchan Arukh, Choshen Mishpat"
   ],
   "marker": "Pithei Teshuva",
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "פת״ש"
+  ]
  },
  {
   "id": "meirat-einayim",
@@ -2655,7 +2966,12 @@
    "Rabbi Akiva Eiger on Shulchan Arukh, Even HaEzer",
    "Rabbi Akiva Eiger on Shulchan Arukh, Choshen Mishpat"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "רע״א",
+   "עקיבא איגר",
+   "Akiva Eiger"
+  ]
  },
  {
   "id": "chatam-sofer-sa",
@@ -2675,7 +2991,11 @@
    "Chatam Sofer on Shulchan Arukh, Orach Chayim",
    "Chatam Sofer on Shulchan Arukh, Choshen Mishpat"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "חת״ס",
+   "Chatam Sofer"
+  ]
  },
  {
   "id": "chokhmat-shlomo-sa",
@@ -2965,7 +3285,13 @@
    "Kedushat Levi"
   ],
   "period": "achronim",
-  "core": 3
+  "core": 3,
+  "aliases": [
+   "ברדיצ׳ב",
+   "לוי יצחק",
+   "Berditchev",
+   "Levi Yitzchak"
+  ]
  },
  {
   "id": "maggid-devarav-leyaakov",
@@ -3020,7 +3346,13 @@
    "Noam Elimelekh"
   ],
   "period": "achronim",
-  "core": 4
+  "core": 4,
+  "aliases": [
+   "ליז׳נסק",
+   "אלימלך",
+   "Lizhensk",
+   "Elimelech"
+  ]
  },
  {
   "id": "peri-haaretz",
@@ -3110,7 +3442,13 @@
   "texts": [
    "Chayei Moharan"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "ברסלב",
+   "רבי נחמן",
+   "Breslov",
+   "Rebbe Nachman"
+  ]
  },
  {
   "id": "likkutei-etzot",
@@ -3129,7 +3467,14 @@
    "Likkutei Etzot"
   ],
   "period": "achronim",
-  "core": 9
+  "core": 9,
+  "aliases": [
+   "ברסלב",
+   "רבי נחמן",
+   "ר׳ נחמן",
+   "Breslov",
+   "Rebbe Nachman"
+  ]
  },
  {
   "id": "likutei-moharan",
@@ -3148,7 +3493,14 @@
    "Likutei Moharan"
   ],
   "period": "modern",
-  "core": 2
+  "core": 2,
+  "aliases": [
+   "ברסלב",
+   "רבי נחמן",
+   "ר׳ נחמן",
+   "Breslov",
+   "Rebbe Nachman"
+  ]
  },
  {
   "id": "sefer-hamiddot",
@@ -3166,7 +3518,13 @@
   "texts": [
    "Sefer HaMiddot"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "ברסלב",
+   "רבי נחמן",
+   "Breslov",
+   "Rebbe Nachman"
+  ]
  },
  {
   "id": "shivchei-haran",
@@ -3184,7 +3542,13 @@
   "texts": [
    "Shivchei HaRan"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "ברסלב",
+   "רבי נחמן",
+   "Breslov",
+   "Rebbe Nachman"
+  ]
  },
  {
   "id": "sichot-haran",
@@ -3202,7 +3566,13 @@
   "texts": [
    "Sichot HaRan"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "ברסלב",
+   "רבי נחמן",
+   "Breslov",
+   "Rebbe Nachman"
+  ]
  },
  {
   "id": "sippurei-maasiyot",
@@ -3220,7 +3590,13 @@
   "texts": [
    "Sippurei Maasiyot"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "ברסלב",
+   "רבי נחמן",
+   "Breslov",
+   "Rebbe Nachman"
+  ]
  },
  {
   "id": "derekh-mitzvotekha",
@@ -3238,7 +3614,12 @@
   "texts": [
    "Derekh Mitzvotekha"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "חב״ד",
+   "Chabad",
+   "Lubavitch"
+  ]
  },
  {
   "id": "likkutei-torah",
@@ -3256,7 +3637,12 @@
   "texts": [
    "Likkutei Torah"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "חב״ד",
+   "Chabad",
+   "Lubavitch"
+  ]
  },
  {
   "id": "tanya",
@@ -3276,7 +3662,16 @@
    "Tanya"
   ],
   "period": "achronim",
-  "core": 1
+  "core": 1,
+  "aliases": [
+   "בעל התניא",
+   "אדמו״ר הזקן",
+   "חב״ד",
+   "ליקוטי אמרים",
+   "Chabad",
+   "Lubavitch",
+   "Likutei Amarim"
+  ]
  },
  {
   "id": "torah-ohr",
@@ -3294,7 +3689,12 @@
   "texts": [
    "Torah Ohr"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "חב״ד",
+   "Chabad",
+   "Lubavitch"
+  ]
  },
  {
   "id": "mei-hashiloach",
@@ -3313,7 +3713,15 @@
    "Mei HaShiloach"
   ],
   "period": "modern",
-  "core": 7
+  "core": 7,
+  "aliases": [
+   "איזביצא",
+   "איזבצא",
+   "ליינר",
+   "Izbica",
+   "Izhbitz",
+   "Leiner"
+  ]
  },
  {
   "id": "sod-yesharim",
@@ -3349,7 +3757,14 @@
   "texts": [
    "Divrei Chalomot"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "רבי צדוק",
+   "צדוק הכהן",
+   "לובלין",
+   "Tzadok",
+   "Lublin"
+  ]
  },
  {
   "id": "divrei-soferim",
@@ -3385,7 +3800,14 @@
   "texts": [
    "Dover Tzedek"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "רבי צדוק",
+   "צדוק הכהן",
+   "לובלין",
+   "Tzadok",
+   "Lublin"
+  ]
  },
  {
   "id": "et-haochel",
@@ -3511,7 +3933,14 @@
   "texts": [
    "Ohr Zarua LaTzadik"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "רבי צדוק",
+   "צדוק הכהן",
+   "לובלין",
+   "Tzadok",
+   "Lublin"
+  ]
  },
  {
   "id": "peri-tzadik",
@@ -3530,7 +3959,14 @@
    "Peri Tzadik"
   ],
   "period": "modern",
-  "core": 8
+  "core": 8,
+  "aliases": [
+   "רבי צדוק",
+   "צדוק הכהן",
+   "לובלין",
+   "Tzadok",
+   "Lublin"
+  ]
  },
  {
   "id": "poked-akarim",
@@ -3548,7 +3984,14 @@
   "texts": [
    "Poked Akarim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "רבי צדוק",
+   "צדוק הכהן",
+   "לובלין",
+   "Tzadok",
+   "Lublin"
+  ]
  },
  {
   "id": "resisei-layla",
@@ -3566,7 +4009,14 @@
   "texts": [
    "Resisei Layla"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "רבי צדוק",
+   "צדוק הכהן",
+   "לובלין",
+   "Tzadok",
+   "Lublin"
+  ]
  },
  {
   "id": "sichat-malakhei-hasharet",
@@ -3638,7 +4088,14 @@
   "texts": [
    "Tzidkat HaTzadik"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "רבי צדוק",
+   "צדוק הכהן",
+   "לובלין",
+   "Tzadok",
+   "Lublin"
+  ]
  },
  {
   "id": "yisrael-kedoshim",
@@ -4216,7 +4673,13 @@
    "Sefat Emet"
   ],
   "period": "modern",
-  "core": 5
+  "core": 5,
+  "aliases": [
+   "גור",
+   "אלתר",
+   "Gur",
+   "Ger"
+  ]
  },
  {
   "id": "shaarei-avodah",
@@ -4271,7 +4734,14 @@
    "Shem MiShmuel"
   ],
   "period": "modern",
-  "core": 6
+  "core": 6,
+  "aliases": [
+   "סוכטשוב",
+   "סוחצ׳וב",
+   "בורנשטיין",
+   "Sochatchov",
+   "Bornsztain"
+  ]
  },
  {
   "id": "shivchei-habesht",
@@ -4451,7 +4921,12 @@
   "texts": [
    "Hasagot HaRamban on Sefer HaMitzvot"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "aliases": [
+   "רמב״ן",
+   "Ramban",
+   "Nachmanides"
+  ]
  },
  {
   "id": "megillat-esther-on-sefer-hamitzvot",
@@ -5929,6 +6404,13 @@
    "Peninei Halakhah, Zemanim"
   ],
   "period": "contemporary",
-  "core": 10
+  "core": 10,
+  "aliases": [
+   "הרב מלמד",
+   "אליעזר מלמד",
+   "הר ברכה",
+   "Melamed",
+   "Peninei Halacha"
+  ]
  }
 ]

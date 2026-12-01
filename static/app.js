@@ -1776,7 +1776,9 @@
     var any = false;
     readerShelves().forEach(function (shelf) {
       var found = shelf.books.filter(function (book) {
-        return !wanted || bookNameKey(book.he).indexOf(wanted) !== -1 || bookNameKey(book.en || "").indexOf(wanted) !== -1;
+        return !wanted || [book.he, book.en || ""].concat(book.aliases || []).some(function (name) {
+          return bookNameKey(name).indexOf(wanted) !== -1;
+        });
       });
       if (!found.length) return;
       any = true;
