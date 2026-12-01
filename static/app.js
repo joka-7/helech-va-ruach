@@ -1823,6 +1823,71 @@
       });
   }
 
+  // A page read lately is kept in this browser, so it opens at once with the server asleep. Few pages and
+  // oldest out first: a page is a few kilobytes, and the browser's storage is small.
+  var PAGE_CACHE_KEY = "helech-va-ruach:page-cache";
+  var PAGE_CACHE_SIZE = 12;
+
+  function readPageCache() {
+    try {
+      var cache = JSON.parse(localStorage.getItem(PAGE_CACHE_KEY));
+      return Array.isArray(cache) ? cache : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function pageCacheKey(place) {
+    return place.book + "|" + place.unit + "|" + place.page;
+  }
+
+  function cachedReaderPage(place) {
+    var key = pageCacheKey(place);
+    var hit = readPageCache().filter(function (entry) { return entry.key === key; })[0];
+    return hit ? hit.data : null;
+  }
+
+  function rememberReaderPage(place, data) {
+    var key = pageCacheKey(place);
+    var kept = readPageCache().filter(function (entry) { return entry.key !== key; });
+    kept.push({ key: key, data: data });
+    while (kept.length > PAGE_CACHE_SIZE) kept.shift();
+    try {
+      localStorage.setItem(PAGE_CACHE_KEY, JSON.stringify(kept));
+    } catch (err) {
+      /* full or unavailable: the page is simply not kept */
+    }
+  }
+
+  // The page itself: from this browser, else (for a book's first page) the file shipped with the page
+  // (scripts/build_first_pages.py), else the server.
+  function loadReaderPageData(place, params) {
+    var cached = cachedReaderPage(place);
+    if (cached) return Promise.resolve(cached);
+    var first = ((readerUnits[place.book] || {}).units || [])[0];
+    var isFirstPage = first && first.he === place.unit && first.pages[0] === place.page;
+    var fromServer = function () {
+      return apiFetch("/api/read?" + params.toString()).then(function (r) {
+        return r.json().then(function (body) {
+          if (!r.ok) throw new Error(body.error || t(locale, "error.generic"));
+          return body;
+        });
+      });
+    };
+    var ready = isFirstPage
+      ? fetch("/first-pages/" + encodeURIComponent(place.book) + ".json")
+          .then(function (r) {
+            if (!r.ok) throw new Error("first page " + r.status);
+            return r.json();
+          })
+          .catch(fromServer)
+      : fromServer();
+    return ready.then(function (data) {
+      rememberReaderPage(place, data);
+      return data;
+    });
+  }
+
   // Shows a page. Where the place named is not a real one, the book's first page opens.
   function openReaderPage(position, pushHash, highlight) {
     readerHighlight = highlight || null;
@@ -1837,13 +1902,7 @@
       .then(function (place) {
         syncReaderPickers(place);
         var params = new URLSearchParams({ book: place.book, unit: place.unit, page: String(place.page) });
-        return apiFetch("/api/read?" + params.toString())
-          .then(function (r) {
-            return r.json().then(function (body) {
-              if (!r.ok) throw new Error(body.error || t(locale, "error.generic"));
-              return body;
-            });
-          })
+        return loadReaderPageData(place, params)
           .then(function (data) {
             readerPosition = place;
             saveReaderPosition(place);
