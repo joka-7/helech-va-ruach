@@ -150,6 +150,16 @@ KNOWN_BOOKS: tuple[Book, ...] = (
         "machshava",
     ),
     Book("maamar-hador", "מאמר הדור", "Ma'amar Hador", "maamar-hador.json.gz", "machshava"),
+    Book("chokhmat-adam", "חכמת אדם", "Chokhmat Adam", "chokhmat-adam.json.gz", "halakha"),
+    Book("menorat-hamaor", "מנורת המאור", "Menorat HaMaor", "menorat-hamaor.json.gz", "mussar"),
+    Book(
+        "shenei-luchot-haberit",
+        "שני לוחות הברית",
+        "Shenei Luchot HaBerit",
+        "shenei-luchot-haberit.json.gz",
+        "mussar",
+    ),
+    Book("pele-yoetz", "פלא יועץ", "Pele Yoetz", "pele-yoetz.json.gz", "mussar"),
 )
 
 
@@ -202,6 +212,8 @@ class BookLibrary:
         self._locks = {book_id: threading.Lock() for book_id in self._books}
         self._loaded: dict[str, Corpus] = {}
         self._headers: dict[str, dict[str, Any]] = {}
+        self._background: threading.Thread | None = None
+        self._background_lock = threading.Lock()
 
     @classmethod
     def from_environ(cls, environ: Mapping[str, str]) -> BookLibrary:
@@ -244,6 +256,30 @@ class BookLibrary:
         if book.id not in self._headers:
             self._headers[book.id] = read_header(book.data_path)
         return self._headers[book.id]
+
+    def load_in_background(self) -> None:
+        """Start loading every enabled book that is not loaded yet, one after another.
+
+        Does nothing while an earlier call is still loading. The caller does not wait; a
+        search across the books uses what is loaded and asks again later.
+        """
+        with self._background_lock:
+            if self._background is not None and self._background.is_alive():
+                return
+            self._background = threading.Thread(target=self._load_all, daemon=True)
+            self._background.start()
+
+    def wait_for_background(self, timeout: float) -> bool:
+        """Wait for the background loading to end; ``True`` if it has (or never started)."""
+        thread = self._background
+        if thread is not None:
+            thread.join(timeout)
+            return not thread.is_alive()
+        return True
+
+    def _load_all(self) -> None:
+        for book_id in self._books:
+            self.corpus(book_id)
 
     def is_loaded(self, book_id: str) -> bool:
         return book_id in self._loaded

@@ -39,13 +39,14 @@ from .read_store import (
     UnitNotFoundError,
     UnknownReadBookError,
 )
-from .reader import align_commentary, hit_json, page_json
+from .reader import align_commentary, hit_json, page_json, page_of
 from .search import (
     DEFAULT_CONTEXT,
     DEFAULT_LIMIT,
     MAX_LIMIT,
     find_proximity,
     search,
+    search_one,
 )
 from .search import (
     Query as SearchQuery,
@@ -545,6 +546,67 @@ def search_endpoint(
         unit_filter=unit,
         offset=offset,
     )
+
+
+@app.get("/api/search/all")
+def search_all_endpoint(
+    q: str = Query(..., description="A word, or a phrase"),
+    per_book: int = Query(3, ge=1, le=10, description="Matches shown for each book"),
+) -> dict[str, Any]:
+    """Search every enabled book that is loaded, and start loading the others.
+
+    Loading a book takes seconds to a minute, so a request never waits for one: ``pending``
+    counts the books not searched yet, and asking again finds them as they load.
+    """
+    try:
+        query = SearchQuery.parse(q)
+    except ValueError:
+        raise HTTPException(
+            status_code=400, detail=error("invalid_query", "יש להזין טקסט באותיות עבריות")
+        ) from None
+    books = library.books()
+    loaded = [book for book in books if library.is_loaded(book.id)]
+    if len(loaded) < len(books):
+        library.load_in_background()
+    found = []
+    for book in loaded:
+        group = search_one(
+            library.corpus(book.id), query, DEFAULT_CONTEXT, DEFAULT_CONTEXT, per_book
+        )
+        if group["total"]:
+            found.append((book, group))
+    found.sort(key=lambda pair: -pair[1]["total"])
+    return {
+        "query": query.raw,
+        "searched": len(loaded),
+        "pending": len(books) - len(loaded),
+        "books": [
+            {
+                "id": book.id,
+                "he": book.he,
+                "en": book.en,
+                "group": book.group,
+                "total": group["total"],
+                "results": [_all_books_hit(book.id, hit) for hit in group["results"]],
+            }
+            for book, group in found
+        ],
+    }
+
+
+def _all_books_hit(book_id: str, hit: dict[str, Any]) -> dict[str, Any]:
+    """A match of the corpus search, with the page of the reader it is on."""
+    units = read_store.book(book_id).units
+    unit = next(candidate for candidate in units if candidate.he == hit["unit"]["he"])
+    return {
+        "unit": hit["unit"],
+        "page": page_of(unit, hit["ref"]),
+        "ref": hit["ref"],
+        "citation": hit["citation"],
+        "before": hit["before"],
+        "match": hit["match"],
+        "after": hit["after"],
+    }
 
 
 @app.get("/api/proximity")

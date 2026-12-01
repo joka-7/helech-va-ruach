@@ -11,7 +11,7 @@ from typing import Any
 
 from .hebrew import he_number
 from .read_search import ReadHit
-from .read_store import BookInfo, Page, UnitInfo
+from .read_store import SECTIONS_PER_BLOCK, BookInfo, Page, UnitInfo
 
 SEFARIA = "https://www.sefaria.org/"
 
@@ -113,6 +113,13 @@ def hit_json(book: BookInfo, hit: ReadHit) -> dict[str, Any]:
         "match": hit.match,
         "after": hit.after,
     }
+
+
+def page_of(unit: UnitInfo, ref: Sequence[int]) -> int:
+    """The page of the reader a section is on: its chapter, or its block of sections."""
+    if unit.page_kind == "chapter":
+        return ref[0]
+    return (ref[0] - 1) // SECTIONS_PER_BLOCK + 1
 
 
 def page_json(

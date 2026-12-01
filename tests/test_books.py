@@ -170,3 +170,20 @@ class TestDatasets:
             if leftovers.search(segment.text)
         ]
         assert dirty == []
+
+
+class TestLoadInBackground:
+    def test_loads_every_enabled_book_without_blocking_the_caller(self):
+        library = BookLibrary(
+            [book for book in KNOWN_BOOKS if book.id in ("kitzur-shulchan-arukh", "kuzari")]
+        )
+        library.load_in_background()
+        assert library.wait_for_background(timeout=120)
+        assert [library.is_loaded(book.id) for book in library.books()] == [True, True]
+
+    def test_a_second_call_while_loading_starts_nothing_more(self):
+        library = BookLibrary([KITZUR])
+        library.load_in_background()
+        library.load_in_background()
+        assert library.wait_for_background(timeout=120)
+        assert library.is_loaded(KITZUR.id)

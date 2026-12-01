@@ -412,3 +412,29 @@ class TestDailyMonth:
     def test_a_bad_request_is_refused_with_a_code(self, params, status, code):
         response = client.get("/api/daily/month", params=params)
         assert (response.status_code, response.json()["code"]) == (status, code)
+
+
+class TestSearchAll:
+    def test_searches_the_books_already_loaded_and_says_how_many_are_still_loading(self):
+        client.get("/api/search", params={"q": "זהירות", "book": "mesillat-yesharim", "limit": 1})
+        body = client.get("/api/search/all", params={"q": "זהירות"}).json()
+        found = {book["id"]: book for book in body["books"]}
+        assert found["mesillat-yesharim"]["total"] > 0
+        assert len(found["mesillat-yesharim"]["results"]) <= 3
+        assert body["searched"] >= 1 and body["pending"] >= 0
+        assert body["searched"] + body["pending"] == len(client.get("/api/books").json()["books"])
+
+    def test_a_hit_says_which_page_of_the_reader_it_is_on(self):
+        client.get("/api/search", params={"q": "זהירות", "book": "mesillat-yesharim", "limit": 1})
+        body = client.get("/api/search/all", params={"q": "זהירות"}).json()
+        hit = next(b for b in body["books"] if b["id"] == "mesillat-yesharim")["results"][0]
+        page = client.get(
+            "/api/read",
+            params={"book": "mesillat-yesharim", "unit": hit["unit"]["he"], "page": hit["page"]},
+        )
+        assert page.status_code == 200
+        assert hit["ref"] in [s["ref"] for s in page.json()["sections"]]
+
+    def test_a_query_without_hebrew_is_a_400(self):
+        response = client.get("/api/search/all", params={"q": "abc"})
+        assert (response.status_code, response.json()["code"]) == (400, "invalid_query")
