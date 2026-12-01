@@ -163,6 +163,7 @@
   "he": "חכמת אדם",
   "en": "Chokhmat Adam",
   "group": "halakha",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -502,6 +503,7 @@
   "he": "מנורת המאור",
   "en": "Menorat HaMaor",
   "group": "mussar",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -588,6 +590,7 @@
   "he": "פלא יועץ",
   "en": "Pele Yoetz",
   "group": "mussar",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -725,6 +728,7 @@
   "he": "שני לוחות הברית",
   "en": "Shenei Luchot HaBerit",
   "group": "mussar",
+  "searchable": true,
   "licensePreference": [
    "Public Domain",
    "CC0",
@@ -4497,5 +4501,2041 @@
   "texts": [
    "Zera Kodesh"
   ]
+ },
+ {
+  "id": "kitzur-sefer-haredim-of-rabbi-elazar-azcari",
+  "he": "קיצור ספר חרדים",
+  "en": "Kitzur Sefer Haredim of Rabbi Elazar Azcari",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kitzur Sefer Haredim of Rabbi Elazar Azcari"
+  ]
+ },
+ {
+  "id": "minchat-chinukh",
+  "he": "מנחת חינוך",
+  "en": "Minchat Chinukh",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Minchat Chinukh"
+  ]
+ },
+ {
+  "id": "hasagot-haramban-on-sefer-hamitzvot",
+  "he": "השגות הרמב\"ן על ספר המצוות",
+  "en": "Hasagot HaRamban on Sefer HaMitzvot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Hasagot HaRamban on Sefer HaMitzvot"
+  ]
+ },
+ {
+  "id": "megillat-esther-on-sefer-hamitzvot",
+  "he": "מגילת אסתר על ספר המצוות",
+  "en": "Megillat Esther on Sefer HaMitzvot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Megillat Esther on Sefer HaMitzvot"
+  ]
+ },
+ {
+  "id": "marganita-tava-on-sefer-hamitzvot",
+  "he": "מרגניתא טבא על ספר המצוות",
+  "en": "Marganita Tava on Sefer HaMitzvot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Marganita Tava on Sefer HaMitzvot"
+  ]
+ },
+ {
+  "id": "kinaat-sofrim-on-sefer-hamitzvot",
+  "he": "קנאת סופרים על ספר המצוות",
+  "en": "Kinaat Sofrim on Sefer HaMitzvot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kinaat Sofrim on Sefer HaMitzvot"
+  ]
+ },
+ {
+  "id": "lev-sameach",
+  "he": "לב שמח",
+  "en": "Lev Sameach",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Lev Sameach"
+  ]
+ },
+ {
+  "id": "sefer-hamitzvot-hakatzar",
+  "he": "ספר המצות הקצר",
+  "en": "Sefer HaMitzvot HaKatzar",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaMitzvot HaKatzar"
+  ]
+ },
+ {
+  "id": "sefer-hamitzvot-of-rasag",
+  "he": "ספר המצוות לרס\"ג",
+  "en": "Sefer Hamitzvot of Rasag",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer Hamitzvot of Rasag"
+  ]
+ },
+ {
+  "id": "sefer-mitzvot-gadol",
+  "he": "ספר מצוות גדול",
+  "en": "Sefer Mitzvot Gadol",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer Mitzvot Gadol"
+  ]
+ },
+ {
+  "id": "sefer-mitzvot-katan",
+  "he": "ספר מצוות קטן",
+  "en": "Sefer Mitzvot Katan",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer Mitzvot Katan"
+  ]
+ },
+ {
+  "id": "sefer-yereim",
+  "he": "ספר יראים",
+  "en": "Sefer Yereim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer Yereim"
+  ]
+ },
+ {
+  "id": "abudarham",
+  "he": "אבודרהם",
+  "en": "Abudarham",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Abudarham"
+  ]
+ },
+ {
+  "id": "avodat-hakodesh",
+  "he": "עבודת הקדש",
+  "en": "Avodat HaKodesh",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Avodat HaKodesh"
+  ]
+ },
+ {
+  "id": "baalei-hanefesh",
+  "he": "בעלי הנפש",
+  "en": "Ba'alei HaNefesh",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ba'alei HaNefesh"
+  ]
+ },
+ {
+  "id": "bedikat-hasakin",
+  "he": "משפטי בדיקת הסכין לרבי' יונה זצ\"ל",
+  "en": "Bedikat HaSakin",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Bedikat HaSakin"
+  ]
+ },
+ {
+  "id": "dina-degarmei",
+  "he": "דינא דגרמי",
+  "en": "Dina DeGarmei",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Dina DeGarmei"
+  ]
+ },
+ {
+  "id": "ginzei-mitzrayim-hilkhot-sefer-torah",
+  "he": "גנזי מצרים, הלכות ספר תורה",
+  "en": "Ginzei Mitzrayim, Hilkhot Sefer Torah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ginzei Mitzrayim, Hilkhot Sefer Torah"
+  ]
+ },
+ {
+  "id": "haagur",
+  "he": "האגור",
+  "en": "HaAgur",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "HaAgur"
+  ]
+ },
+ {
+  "id": "hilkhot-niddah-of-the-ramban",
+  "he": "הלכות נדה לרמב\"ן",
+  "en": "Hilkhot Niddah of the Ramban",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Hilkhot Niddah of the Ramban"
+  ]
+ },
+ {
+  "id": "issur-vheter-lrabbeinu-yerucham",
+  "he": "איסור והיתר לרבנו ירוחם",
+  "en": "Issur V'Heter L'Rabbeinu Yerucham",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Issur V'Heter L'Rabbeinu Yerucham"
+  ]
+ },
+ {
+  "id": "issur-veheter-haarokh",
+  "he": "איסור והיתר הארוך",
+  "en": "Issur VeHeter HaArokh",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Issur VeHeter HaArokh"
+  ]
+ },
+ {
+  "id": "issur-veheter-lerashi",
+  "he": "איסור והיתר לרש\"י",
+  "en": "Issur VeHeter LeRashi",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Issur VeHeter LeRashi"
+  ]
+ },
+ {
+  "id": "kol-bo",
+  "he": "כל בו",
+  "en": "Kol Bo",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kol Bo"
+  ]
+ },
+ {
+  "id": "leket-yosher",
+  "he": "לקט יושר",
+  "en": "Leket Yosher",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Leket Yosher"
+  ]
+ },
+ {
+  "id": "likkutei-hapardes",
+  "he": "לקוטי הפרדס",
+  "en": "Likkutei HaPardes",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Likkutei HaPardes"
+  ]
+ },
+ {
+  "id": "machzor-vitry",
+  "he": "מחזור ויטרי",
+  "en": "Machzor Vitry",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Machzor Vitry"
+  ]
+ },
+ {
+  "id": "ohr-zarua",
+  "he": "אור זרוע",
+  "en": "Ohr Zarua",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ohr Zarua"
+  ]
+ },
+ {
+  "id": "piskei-challah",
+  "he": "פסקי חלה",
+  "en": "Piskei Challah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Piskei Challah"
+  ]
+ },
+ {
+  "id": "seder-troyes",
+  "he": "סדר טרוייש",
+  "en": "Seder Troyes",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Seder Troyes"
+  ]
+ },
+ {
+  "id": "sefer-chasidim",
+  "he": "ספר חסידים",
+  "en": "Sefer Chasidim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer Chasidim"
+  ]
+ },
+ {
+  "id": "sefer-haitim",
+  "he": "ספר העיתים",
+  "en": "Sefer HaItim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaItim"
+  ]
+ },
+ {
+  "id": "sefer-hamachkim",
+  "he": "ספר המחכים",
+  "en": "Sefer HaMachkim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaMachkim"
+  ]
+ },
+ {
+  "id": "sefer-hamakhria",
+  "he": "ספר המכריע",
+  "en": "Sefer HaMakhria",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaMakhria"
+  ]
+ },
+ {
+  "id": "sefer-haorah",
+  "he": "ספר האורה",
+  "en": "Sefer HaOrah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaOrah"
+  ]
+ },
+ {
+  "id": "sefer-haparnas",
+  "he": "ספר הפרנס",
+  "en": "Sefer HaParnas",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaParnas"
+  ]
+ },
+ {
+  "id": "sefer-haterumah",
+  "he": "ספר התרומה",
+  "en": "Sefer HaTerumah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer HaTerumah"
+  ]
+ },
+ {
+  "id": "sela-hamachlakot-on-baalei-hanefesh",
+  "he": "סלע המחלקות על בעלי הנפש",
+  "en": "Sela HaMachlakot on Ba'alei HaNefesh",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sela HaMachlakot on Ba'alei HaNefesh"
+  ]
+ },
+ {
+  "id": "shaar-hamayim-haaroch",
+  "he": "שער המים הארוך",
+  "en": "Sha'ar HaMayim HaAroch",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sha'ar HaMayim HaAroch"
+  ]
+ },
+ {
+  "id": "shaar-hamayim-hakatzar",
+  "he": "שער המים הקצר",
+  "en": "Sha'ar HaMayim HaKatzar",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sha'ar HaMayim HaKatzar"
+  ]
+ },
+ {
+  "id": "sheiltot-drav-achai-gaon",
+  "he": "שאילתות דרב אחאי גאון",
+  "en": "Sheiltot d'Rav Achai Gaon",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sheiltot d'Rav Achai Gaon"
+  ]
+ },
+ {
+  "id": "shibbolei-haleket",
+  "he": "שבלי הלקט",
+  "en": "Shibbolei HaLeket",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shibbolei HaLeket"
+  ]
+ },
+ {
+  "id": "shulchan-shel-arba",
+  "he": "שלחן של ארבע",
+  "en": "Shulchan Shel Arba",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shulchan Shel Arba"
+  ]
+ },
+ {
+  "id": "siddur-rashi",
+  "he": "סידור רש\"י",
+  "en": "Siddur Rashi",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Siddur Rashi"
+  ]
+ },
+ {
+  "id": "tashbetz-katan",
+  "he": "תשב\"ץ קטן",
+  "en": "Tashbetz Katan",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tashbetz Katan"
+  ]
+ },
+ {
+  "id": "the-sabbath-epistle",
+  "he": "אגרת השבת",
+  "en": "The Sabbath Epistle",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "The Sabbath Epistle"
+  ]
+ },
+ {
+  "id": "torat-haadam",
+  "he": "תורת האדם",
+  "en": "Torat HaAdam",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Torat HaAdam"
+  ]
+ },
+ {
+  "id": "torat-habayit-haaroch",
+  "he": "תורת הבית הארוך",
+  "en": "Torat HaBayit HaAroch",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Torat HaBayit HaAroch"
+  ]
+ },
+ {
+  "id": "torat-habayit-hakatzar",
+  "he": "תורת הבית הקצר",
+  "en": "Torat HaBayit HaKatzar",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Torat HaBayit HaKatzar"
+  ]
+ },
+ {
+  "id": "ahavat-chesed",
+  "he": "אהבת חסד",
+  "en": "Ahavat Chesed",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ahavat Chesed"
+  ]
+ },
+ {
+  "id": "moreh-beetzba",
+  "he": "מורה באצבע",
+  "en": "Moreh BeEtzba",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Moreh BeEtzba"
+  ]
+ },
+ {
+  "id": "tziporen-shamir",
+  "he": "צפורן שמיר",
+  "en": "Tziporen Shamir",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tziporen Shamir"
+  ]
+ },
+ {
+  "id": "kesher-gudal",
+  "he": "קשר גודל",
+  "en": "Kesher Gudal",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kesher Gudal"
+  ]
+ },
+ {
+  "id": "kaf-achat",
+  "he": "כף אחת",
+  "en": "Kaf Achat",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Kaf Achat"
+  ]
+ },
+ {
+  "id": "yosef-beseder",
+  "he": "יוסף בסדר",
+  "en": "Yosef BeSeder",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Yosef BeSeder"
+  ]
+ },
+ {
+  "id": "sansan-leyair",
+  "he": "סנסן ליאיר",
+  "en": "Sansan LeYair",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sansan LeYair"
+  ]
+ },
+ {
+  "id": "shomer-yisrael",
+  "he": "שומר ישראל",
+  "en": "Shomer Yisrael",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shomer Yisrael"
+  ]
+ },
+ {
+  "id": "ein-hatekhelet",
+  "he": "עין התכלת",
+  "en": "Ein HaTekhelet",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ein HaTekhelet"
+  ]
+ },
+ {
+  "id": "geder-olam",
+  "he": "גדר עולם",
+  "en": "Geder Olam",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Geder Olam"
+  ]
+ },
+ {
+  "id": "gevurat-anashim",
+  "he": "גבורת אנשים",
+  "en": "Gevurat Anashim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Gevurat Anashim"
+  ]
+ },
+ {
+  "id": "keset-hasofer",
+  "he": "קסת הסופר",
+  "en": "Keset HaSofer",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Keset HaSofer"
+  ]
+ },
+ {
+  "id": "maaseh-rav",
+  "he": "מעשה רב",
+  "en": "Maaseh Rav",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Maaseh Rav"
+  ]
+ },
+ {
+  "id": "mateh-efrayim",
+  "he": "מטה אפרים",
+  "en": "Mateh Efrayim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Mateh Efrayim"
+  ]
+ },
+ {
+  "id": "nehar-misrayim",
+  "he": "נהר מצרים",
+  "en": "Nehar Misrayim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Nehar Misrayim"
+  ]
+ },
+ {
+  "id": "od-yosef-chai-halakhot",
+  "he": "עוד יוסף חי; הלכות",
+  "en": "Od Yosef Chai; Halakhot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Od Yosef Chai; Halakhot"
+  ]
+ },
+ {
+  "id": "ptil-tekhelet",
+  "he": "פתיל תכלת",
+  "en": "Ptil Tekhelet",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ptil Tekhelet"
+  ]
+ },
+ {
+  "id": "seder-hayom",
+  "he": "סדר היום",
+  "en": "Seder HaYom",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Seder HaYom"
+  ]
+ },
+ {
+  "id": "shaarei-ephraim",
+  "he": "שערי אפרים",
+  "en": "Sha'arei Ephraim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sha'arei Ephraim"
+  ]
+ },
+ {
+  "id": "shabbat-haaretz",
+  "he": "שבת הארץ",
+  "en": "Shabbat HaAretz",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shabbat HaAretz"
+  ]
+ },
+ {
+  "id": "shev-shmateta",
+  "he": "שב שמעתתא",
+  "en": "Shev Shmateta",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shev Shmateta"
+  ]
+ },
+ {
+  "id": "simlah-chadashah",
+  "he": "שמלה חדשה",
+  "en": "Simlah Chadashah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Simlah Chadashah"
+  ]
+ },
+ {
+  "id": "taamei-haminhagim",
+  "he": "טעמי המנהגים",
+  "en": "Ta'amei HaMinhagim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ta'amei HaMinhagim"
+  ]
+ },
+ {
+  "id": "treasures-hidden-in-the-sand",
+  "he": "מאמר שפוני טמוני חול",
+  "en": "Treasures Hidden in the Sand",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Treasures Hidden in the Sand"
+  ]
+ },
+ {
+  "id": "care-of-the-critically-ill",
+  "he": "תשובות רפואיות",
+  "en": "Care of the Critically Ill",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Care of the Critically Ill"
+  ]
+ },
+ {
+  "id": "hahalakhah-kochah-vetafkidah",
+  "he": "ההלכה כוחה ותפקידה",
+  "en": "HaHalakhah; Kochah VeTafkidah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "HaHalakhah; Kochah VeTafkidah"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-berakhot",
+  "he": "פניני הלכה, ברכות",
+  "en": "Peninei Halakhah, Berakhot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Berakhot"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-days-of-awe",
+  "he": "פניני הלכה, ימים נוראים",
+  "en": "Peninei Halakhah, Days of Awe",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Days of Awe"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-emunah-umitzvoteha",
+  "he": "פניני הלכה, אמונה ומצוותיה",
+  "en": "Peninei Halakhah, Emunah Umitzvoteha",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Emunah Umitzvoteha"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-family",
+  "he": "פניני הלכה, משפחה",
+  "en": "Peninei Halakhah, Family",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Family"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-family-purity",
+  "he": "פניני הלכה, טהרת המשפחה",
+  "en": "Peninei Halakhah, Family Purity",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Family Purity"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-festivals",
+  "he": "פניני הלכה, מועדים",
+  "en": "Peninei Halakhah, Festivals",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Festivals"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-giyur",
+  "he": "פניני הלכה, גיור",
+  "en": "Peninei Halakhah, Giyur",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Giyur"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-kashrut",
+  "he": "פניני הלכה, כשרות",
+  "en": "Peninei Halakhah, Kashrut",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Kashrut"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-likkutim-i",
+  "he": "פניני הלכה, ליקוטים א",
+  "en": "Peninei Halakhah, Likkutim I",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Likkutim I"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-likkutim-ii",
+  "he": "פניני הלכה, ליקוטים ב",
+  "en": "Peninei Halakhah, Likkutim II",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Likkutim II"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-pesach",
+  "he": "פניני הלכה, פסח",
+  "en": "Peninei Halakhah, Pesach",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Pesach"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-prayer",
+  "he": "פניני הלכה, תפילה",
+  "en": "Peninei Halakhah, Prayer",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Prayer"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-shabbat",
+  "he": "פניני הלכה, שבת",
+  "en": "Peninei Halakhah, Shabbat",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Shabbat"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-shemitah-and-yovel",
+  "he": "פניני הלכה, שביעית ויובל",
+  "en": "Peninei Halakhah, Shemitah and Yovel",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Shemitah and Yovel"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-simchat-habayit-uvirkhato",
+  "he": "פניני הלכה, שמחת הבית וברכתו",
+  "en": "Peninei Halakhah, Simchat Habayit U'Virkhato",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Simchat Habayit U'Virkhato"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-sukkot",
+  "he": "פניני הלכה, סוכות",
+  "en": "Peninei Halakhah, Sukkot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Sukkot"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-the-nation-and-the-land",
+  "he": "פניני הלכה, העם והארץ",
+  "en": "Peninei Halakhah, The Nation and the Land",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, The Nation and the Land"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-womens-prayer",
+  "he": "פניני הלכה, תפילת נשים",
+  "en": "Peninei Halakhah, Women's Prayer",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Women's Prayer"
+  ]
+ },
+ {
+  "id": "peninei-halakhah-zemanim",
+  "he": "פניני הלכה, זמנים",
+  "en": "Peninei Halakhah, Zemanim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Peninei Halakhah, Zemanim"
+  ]
+ },
+ {
+  "id": "sefer-puah",
+  "he": "ספר פוע\"ה",
+  "en": "Sefer Puah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sefer Puah"
+  ]
+ },
+ {
+  "id": "shaleach-teshalach",
+  "he": "שלח תשלח",
+  "en": "Shaleach Teshalach",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Shaleach Teshalach"
+  ]
+ },
+ {
+  "id": "she-is-life-halakha-and-women-at-lifes-crossroads",
+  "he": "חיים היא; הלכה ונשים בצומתי חיים",
+  "en": "She Is Life; Halakha and Women at Life's Crossroads",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "She Is Life; Halakha and Women at Life's Crossroads"
+  ]
+ },
+ {
+  "id": "tenai-benissuin-uveget",
+  "he": "תנאי בנישואין ובגט",
+  "en": "Tenai BeNissuin Uveget",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Tenai BeNissuin Uveget"
+  ]
+ },
+ {
+  "id": "torat-hahiggayon-bahalakhah",
+  "he": "תורת ההגיון בהלכה",
+  "en": "Torat HaHiggayon BaHalakhah",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Torat HaHiggayon BaHalakhah"
+  ]
+ },
+ {
+  "id": "nishmat-adam",
+  "he": "נשמת אדם",
+  "en": "Nishmat Adam",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Nishmat Adam"
+  ]
+ },
+ {
+  "id": "beer-mayim-chaim-on-chafetz-chaim",
+  "he": "באר מים חיים על חפץ חיים",
+  "en": "Be'er Mayim Chaim on Chafetz Chaim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Be'er Mayim Chaim on Chafetz Chaim"
+  ]
+ },
+ {
+  "id": "bedek-habayit-on-torat-habayit-haarokh",
+  "he": "בדק הבית על תורת הבית הארוך",
+  "en": "Bedek HaBayit on Torat HaBayit HaArokh",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Bedek HaBayit on Torat HaBayit HaArokh"
+  ]
+ },
+ {
+  "id": "binat-adam",
+  "he": "בינת אדם",
+  "en": "Binat Adam",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Binat Adam"
+  ]
+ },
+ {
+  "id": "brit-moshe",
+  "he": "ברית משה",
+  "en": "Brit Moshe",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Brit Moshe"
+  ]
+ },
+ {
+  "id": "brit-olam-on-sefer-chasidim",
+  "he": "ברית עולם על ספר חסידים",
+  "en": "Brit Olam on Sefer Chasidim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Brit Olam on Sefer Chasidim"
+  ]
+ },
+ {
+  "id": "commentary-on-sefer-hamitzvot-of-rasag",
+  "he": "ביאור על ספר המצוות לרס\"ג",
+  "en": "Commentary on Sefer Hamitzvot of Rasag",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Commentary on Sefer Hamitzvot of Rasag"
+  ]
+ },
+ {
+  "id": "ein-yosef-on-sefer-hamitzvot",
+  "he": "עין יוסף על ספר המצוות",
+  "en": "Ein Yosef on Sefer HaMitzvot",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Ein Yosef on Sefer HaMitzvot"
+  ]
+ },
+ {
+  "id": "haamek-sheilah-on-sheiltot-drav-achai-gaon",
+  "he": "העמק שאלה על שאילתות דרב אחאי גאון",
+  "en": "Haamek Sheilah on Sheiltot d'Rav Achai Gaon",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Haamek Sheilah on Sheiltot d'Rav Achai Gaon"
+  ]
+ },
+ {
+  "id": "haggahot-chadashot-on-sefer-mitzvot-katan",
+  "he": "הגהות חדשות על ספר מצוות קטן",
+  "en": "Haggahot Chadashot on Sefer Mitzvot Katan",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Haggahot Chadashot on Sefer Mitzvot Katan"
+  ]
+ },
+ {
+  "id": "haggahot-rabbeinu-peretz-on-sefer-mitzvot-katan",
+  "he": "הגהות רבנו פרץ על ספר מצוות קטן",
+  "en": "Haggahot Rabbeinu Peretz on Sefer Mitzvot Katan",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Haggahot Rabbeinu Peretz on Sefer Mitzvot Katan"
+  ]
+ },
+ {
+  "id": "haggahot-of-radal-on-sefer-haparnas",
+  "he": "הגהות הרד\"ל על ספר הפרנס",
+  "en": "Haggahot of Radal on Sefer HaParnas",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Haggahot of Radal on Sefer HaParnas"
+  ]
+ },
+ {
+  "id": "mishmeret-habayit-on-torat-habayit-haaroch",
+  "he": "משמרת הבית על תורת הבית הארוך",
+  "en": "Mishmeret HaBayit on Torat HaBayit HaAroch",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Mishmeret HaBayit on Torat HaBayit HaAroch"
+  ]
+ },
+ {
+  "id": "netiv-chesed-on-ahavat-chesed",
+  "he": "נתיב חסד על אהבת חסד",
+  "en": "Netiv Chesed on Ahavat Chesed",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Netiv Chesed on Ahavat Chesed"
+  ]
+ },
+ {
+  "id": "perush-kadmon-on-sefer-chasidim",
+  "he": "פירוש קדמון על ספר חסידים",
+  "en": "Perush Kadmon on Sefer Chasidim",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Perush Kadmon on Sefer Chasidim"
+  ]
+ },
+ {
+  "id": "publishers-haggahot-on-sefer-haparnas",
+  "he": "הגהות המו\"ל על ספר הפרנס",
+  "en": "Publisher's Haggahot on Sefer HaParnas",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Publisher's Haggahot on Sefer HaParnas"
+  ]
+ },
+ {
+  "id": "sheilat-shalom-on-sheiltot-drav-achai-gaon",
+  "he": "שאילת שלום על שאילתות דרב אחאי גאון",
+  "en": "Sheilat Shalom on Sheiltot d'Rav Achai Gaon",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Sheilat Shalom on Sheiltot d'Rav Achai Gaon"
+  ]
+ },
+ {
+  "id": "toafot-reem",
+  "he": "תועפות ראם",
+  "en": "Toafot Re'em",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Toafot Re'em"
+  ]
+ },
+ {
+  "id": "zohar-harakia",
+  "he": "זוהר הרקיע",
+  "en": "Zohar HaRakia",
+  "group": "halakha",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Zohar HaRakia"
+  ]
+ },
+ {
+  "id": "likutei-halakhot",
+  "he": "ליקוטי הלכות",
+  "en": "Likutei Halakhot",
+  "group": "chasidut",
+  "licensePreference": [
+   "Public Domain",
+   "CC0",
+   "CC-BY",
+   "CC-BY-SA",
+   "CC-BY-NC",
+   "unknown"
+  ],
+  "texts": [
+   "Likutei Halakhot"
+  ],
+  "versions": {
+   "Likutei Halakhot": [
+    "Likutey Halakhot, Breslov Research Institute. Jerusalem-New York, 2019",
+    "Likutei Halachot: Orach Chaim 1",
+    "Likutei Halachot: Orach Chaim 2",
+    "Likutei Halachot: Yoreh Deah 1",
+    "Likutei Halachot: Yoreh Deah 2",
+    "Likutei Halachot: Even HaEzer 1",
+    "Likutei Halachot: Even HaEzer 2",
+    "Likutei Halachot: Choshen Mishpat 1",
+    "Likutei Halachot: Choshen Mishpat 2"
+   ]
+  }
  }
 ]
