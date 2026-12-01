@@ -1308,9 +1308,11 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 
 .daily-stats { margin: .6rem 0 .8rem; font-size: .85rem; color: var(--text-soft); text-align: center; }
 .daily-stats:empty { display: none; }
-.reader-note-field { display: grid; gap: .2rem; margin: .6rem 0; font-size: .85rem; color: var(--text-soft); }
-.reader-note-field[hidden] { display: none; }
-.reader-note-field textarea { width: 100%; font: inherit; resize: vertical; }
+.reader-note-box { margin: 0 0 .9rem; }
+.reader-note-box > summary { cursor: pointer; font-size: .9rem; color: var(--text-soft); }
+.reader-note-box[data-has-note] > summary { color: var(--accent-text); font-weight: 600; }
+.reader-note-box textarea { width: 100%; margin-top: .4rem; font: inherit; resize: vertical; }
+.reader-note-excerpt { display: block; font-size: .8rem; color: var(--text-faint); font-weight: 400; }
 .reader-saved-heading { margin: .4rem .6rem .1rem; font-size: .8rem; font-weight: 700; color: var(--text-faint); }
 .reader-saved-row { display: flex; align-items: center; gap: .25rem; }
 .reader-saved-open {

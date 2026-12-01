@@ -2070,7 +2070,8 @@
   var SAVED_DB_NAME = "helech-va-ruach-saved";
   var SAVED_STORE = "pages";
   var readerSaveBtn = document.getElementById("reader-save");
-  var readerNoteField = document.getElementById("reader-note-field");
+  var readerNoteBox = document.getElementById("reader-note-box");
+  var readerNoteSummary = document.getElementById("reader-note-summary");
   var readerNote = document.getElementById("reader-note");
   var readerDownloadBtn = document.getElementById("reader-download");
   var readerSavedEl = document.getElementById("reader-saved");
@@ -2231,9 +2232,9 @@
         t(locale, "reader.savedCount", { count: items.length, limit: savedLimit() })));
       if (!items.length) {
         readerSavedPanel.appendChild(el("p", "reader-saved-heading", t(locale, "reader.noSaved")));
-        return;
       }
       items.forEach(function (item) { readerSavedPanel.appendChild(savedRow(item)); });
+      appendNotesToSavedPanel(readerSavedPanel);
     }).catch(function () { /* the list stays as it was */ });
   }
 
@@ -2241,7 +2242,6 @@
     var row = el("div", "reader-saved-row");
     var open = hebrewSpan("button", "reader-saved-open", locale === "he" ? item.title : item.titleEn);
     open.type = "button";
-    if (item.note) open.title = item.note;
     open.addEventListener("click", function () {
       readerSavedEl.open = false;
       openReaderPage({ book: item.book, unit: item.unit, page: item.page }, true);
@@ -2263,6 +2263,7 @@
     readerDownloadBtn.disabled = !readerData;
     setToolLabel(readerDownloadBtn, "reader.download");
     syncDoneButton();
+    syncNoteBox();
     savedDb().then(function () {
       readerSaveBtn.hidden = false;
       readerSavedEl.hidden = false;
@@ -2272,14 +2273,11 @@
     }).then(function (saved) {
       readerSaveBtn.setAttribute("aria-pressed", saved ? "true" : "false");
       readerSaveBtn.title = t(locale, saved ? "reader.saved" : "reader.save");
-      readerNoteField.hidden = !saved;
-      readerNote.value = saved ? saved.note : "";
       renderSavedList();
     }).catch(function () {
       // No IndexedDB (a private window, say): downloading and marking still work, saving does not.
       readerSaveBtn.hidden = true;
       readerSavedEl.hidden = true;
-      readerNoteField.hidden = true;
     });
   }
 
@@ -2369,7 +2367,7 @@
   readerDownloadBtn.addEventListener("click", downloadReaderPage);
 
   // The page on screen as one saved item, with the commentaries ticked for it.
-  function savedItemFor(position, data, note) {
+  function savedItemFor(position, data) {
     var chosen = chosenReaderCommentaries();
     return Promise.all(chosen.map(function (commentary) {
       return fetchReaderCommentary(commentary, position).then(function (body) {
@@ -2380,7 +2378,7 @@
       pairs.filter(Boolean).forEach(function (pair) { commentaries[pair[0]] = pair[1]; });
       return {
         id: savedKey(position), book: position.book, unit: position.unit, page: position.page,
-        title: data.citation, titleEn: data.citationEn, note: note, savedAt: Date.now(),
+        title: data.citation, titleEn: data.citationEn, savedAt: Date.now(),
         data: data, commentaries: commentaries,
       };
     });
@@ -2393,7 +2391,7 @@
     var data = readerData;
     var step = savedGet(savedKey(position)).then(function (saved) {
       if (saved) return savedDelete(saved.id);
-      return savedItemFor(position, data, "").then(savedPut).then(trimSaved).then(askToKeepStorage);
+      return savedItemFor(position, data).then(savedPut).then(trimSaved).then(askToKeepStorage);
     });
     step.catch(function () { toast(t(locale, "reader.saveFailed")); })
       .then(function () {
@@ -2402,16 +2400,120 @@
       });
   });
 
+  // --- Notes: a few words on a page, in this browser only ---------------------------------------
+  //
+  // Kept apart from the saved pages, so a note needs no save and outlives the saved limit: a map from the
+  // page's key to its note, its titles and where to open it.
+
+  var NOTES_KEY = "helech-va-ruach:notes";
+  var noteSaveTimer = null;
+
+  function readNotes() {
+    try {
+      var stored = JSON.parse(localStorage.getItem(NOTES_KEY));
+      return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+    } catch (err) {
+      return {}; // private browsing, or a value that is not JSON: there are no notes
+    }
+  }
+
+  function writeNotes(notes) {
+    try {
+      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function noteTarget(position, data) {
+    return {
+      key: savedKey(position), title: data.citation, titleEn: data.citationEn,
+      position: { book: position.book, unit: position.unit, page: position.page },
+    };
+  }
+
+  // The box shows the note of the page on screen: open when there is one, marked in its title.
+  function syncNoteBox() {
+    readerNoteBox.hidden = !readerData || !readerPosition;
+    if (readerNoteBox.hidden || document.activeElement === readerNote) return;
+    var note = readNotes()[savedKey(readerPosition)];
+    readerNote.value = note ? note.text : "";
+    readerNoteBox.open = !!note;
+    readerNoteBox.toggleAttribute("data-has-note", !!note);
+  }
+
   readerNote.addEventListener("input", function () {
-    if (!readerPosition) return;
-    var key = savedKey(readerPosition);
-    var note = readerNote.value;
-    savedGet(key).then(function (saved) {
-      if (saved) return savedPut(Object.assign({}, saved, { note: note }));
-    }).then(renderSavedList).catch(function () { /* the note is not kept */ });
+    if (!readerPosition || !readerData) return;
+    var target = noteTarget(readerPosition, readerData);
+    clearTimeout(noteSaveTimer);
+    noteSaveTimer = setTimeout(function () {
+      var notes = readNotes();
+      var text = readerNote.value.trim();
+      if (text) notes[target.key] = { text: text, title: target.title, titleEn: target.titleEn, position: target.position, at: Date.now() };
+      else delete notes[target.key];
+      if (!writeNotes(notes)) {
+        toast(t(locale, "reader.saveFailed"));
+        return;
+      }
+      readerNoteBox.toggleAttribute("data-has-note", !!text);
+      renderSavedList();
+    }, 400);
   });
 
-  savedDb().then(migrateLegacySaved).then(syncSaveUI).catch(function () { /* no IndexedDB: see syncSaveUI */ });
+  // The pages that have a note, under the saved ones in the saved list.
+  function appendNotesToSavedPanel(panel) {
+    var notes = readNotes();
+    var keys = Object.keys(notes).sort(function (a, b) { return notes[b].at - notes[a].at; });
+    if (!keys.length) return;
+    panel.appendChild(el("p", "reader-saved-heading", t(locale, "reader.notesHeading")));
+    keys.forEach(function (key) {
+      var note = notes[key];
+      var row = el("div", "reader-saved-row");
+      var open = hebrewSpan("button", "reader-saved-open", locale === "he" ? note.title : note.titleEn);
+      open.type = "button";
+      open.appendChild(el("span", "reader-note-excerpt", note.text.length > 60 ? note.text.slice(0, 60) + "…" : note.text));
+      open.addEventListener("click", function () {
+        readerSavedEl.open = false;
+        openReaderPage(note.position, true);
+      });
+      var remove = el("button", "reader-saved-remove", "✕");
+      remove.type = "button";
+      remove.setAttribute("aria-label", t(locale, "reader.delete"));
+      remove.addEventListener("click", function () {
+        var all = readNotes();
+        delete all[key];
+        writeNotes(all);
+        renderSavedList();
+        syncNoteBox();
+      });
+      row.appendChild(open);
+      row.appendChild(remove);
+      panel.appendChild(row);
+    });
+  }
+
+  // A note used to belong to a saved page (and only a saved page could have one): each moves to the notes
+  // map once, and the saved page keeps none.
+  function migrateSavedNotes() {
+    return savedAll().then(function (items) {
+      var withNote = items.filter(function (item) { return typeof item.note === "string" && item.note.trim(); });
+      if (!withNote.length) return null;
+      var notes = readNotes();
+      withNote.forEach(function (item) {
+        if (!notes[item.id]) {
+          notes[item.id] = {
+            text: item.note.trim(), title: item.title, titleEn: item.titleEn || item.title,
+            position: { book: item.book, unit: item.unit, page: item.page }, at: item.savedAt || Date.now(),
+          };
+        }
+      });
+      if (!writeNotes(notes)) return null; // keep the notes where they are if they cannot be moved
+      return Promise.all(withNote.map(function (item) { return savedPut(Object.assign({}, item, { note: "" })); }));
+    });
+  }
+
+  savedDb().then(migrateLegacySaved).then(migrateSavedNotes).then(syncSaveUI).catch(function () { /* no IndexedDB: see syncSaveUI */ });
 
   // The books and their chapters as shipped with the page (scripts/build_library.py): the lists appear at
   // once, even with the server asleep, and only a chapter's text needs it. Where the file is missing the
