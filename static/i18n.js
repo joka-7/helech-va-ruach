@@ -48,6 +48,8 @@ var I18N = (function () {
       "apps.helechVaRuach.desc": "חיפוש ולימוד בהלכה, מוסר, חסידות ומחשבת ישראל",
       "apps.azKavanu.name": "אז קבענו",
       "apps.azKavanu.desc": "מעקב ותזמון לימוד",
+      "apps.hub.name": "כל האפליקציות",
+      "apps.hub.desc": "מה כל אפליקציה עושה, עם לינק לכולן",
       "settings.linksHeading": "קישורים",
 
       "search.label": "מילה בודדת, מילים ברצף או מופרדות בפסיק",
@@ -240,6 +242,8 @@ var I18N = (function () {
       "apps.helechVaRuach.desc": "Search and study in halacha, mussar, Hasidut and Jewish thought",
       "apps.azKavanu.name": "Az Kavanu",
       "apps.azKavanu.desc": "Study tracking and scheduling",
+      "apps.hub.name": "All the apps",
+      "apps.hub.desc": "What each app does, with a link to every one",
       "settings.linksHeading": "Links",
 
       "search.label": "Word, name, phrase, or several separated by a comma",
@@ -432,6 +436,8 @@ var I18N = (function () {
       "apps.helechVaRuach.desc": "Recherche et étude dans la halakha, le moussar, la hassidout et la pensée juive",
       "apps.azKavanu.name": "Az Kavanu",
       "apps.azKavanu.desc": "Suivi et planification de l'étude",
+      "apps.hub.name": "Toutes les applications",
+      "apps.hub.desc": "Ce que fait chaque application, avec un lien vers chacune",
       "settings.linksHeading": "Liens",
 
       "search.label": "Mot, nom, expression, ou plusieurs séparés par une virgule",
