@@ -252,25 +252,6 @@ helech-va-ruach/
 │   │   ├── parashat-derakhim.zip
 │   │   ├── pele-yoetz.zip
 │   │   ├── peleti.zip
-│   │   ├── peninei-halakhah-berakhot.zip
-│   │   ├── peninei-halakhah-days-of-awe.zip
-│   │   ├── peninei-halakhah-emunah-umitzvoteha.zip
-│   │   ├── peninei-halakhah-family-purity.zip
-│   │   ├── peninei-halakhah-family.zip
-│   │   ├── peninei-halakhah-festivals.zip
-│   │   ├── peninei-halakhah-giyur.zip
-│   │   ├── peninei-halakhah-kashrut.zip
-│   │   ├── peninei-halakhah-likkutim-i.zip
-│   │   ├── peninei-halakhah-likkutim-ii.zip
-│   │   ├── peninei-halakhah-pesach.zip
-│   │   ├── peninei-halakhah-prayer.zip
-│   │   ├── peninei-halakhah-shabbat.zip
-│   │   ├── peninei-halakhah-shemitah-and-yovel.zip
-│   │   ├── peninei-halakhah-simchat-habayit-uvirkhato.zip
-│   │   ├── peninei-halakhah-sukkot.zip
-│   │   ├── peninei-halakhah-the-nation-and-the-land.zip
-│   │   ├── peninei-halakhah-womens-prayer.zip
-│   │   ├── peninei-halakhah-zemanim.zip
 │   │   ├── peninei-halakhah.zip
 │   │   ├── peri-haaretz.zip
 │   │   ├── peri-tzadik.zip
@@ -398,7 +379,6 @@ helech-va-ruach/
 │   │   ├── yosher-divrei-emet.zip
 │   │   ├── zera-kodesh.zip
 │   │   └── zohar-harakia.zip
-│   ├── chokhmat-adam.json.gz
 │   ├── daily-hebcal.json.gz
 │   ├── duties-of-the-heart.json.gz
 │   ├── gevurot-hashem.json.gz
@@ -408,7 +388,6 @@ helech-va-ruach/
 │   ├── kuzari.json.gz
 │   ├── lenevukhei-hador.json.gz
 │   ├── maamar-hador.json.gz
-│   ├── menorat-hamaor.json.gz
 │   ├── mesillat-yesharim.json.gz
 │   ├── midbar-shur.json.gz
 │   ├── middot-haraayah.json.gz
@@ -423,7 +402,6 @@ helech-va-ruach/
 │   ├── orot-hateshuvah.json.gz
 │   ├── orot-hatorah.json.gz
 │   ├── orot.json.gz
-│   ├── pele-yoetz.json.gz
 │   ├── peninei-halakhah.json.gz
 │   ├── periods.json
 │   ├── sefat-emet.json.gz
@@ -431,7 +409,6 @@ helech-va-ruach/
 │   ├── sefer-haikkarim.json.gz
 │   ├── shemirat-halashon.json.gz
 │   ├── shemonah-kevatzim.json.gz
-│   ├── shenei-luchot-haberit.json.gz
 │   ├── shulchan-arukh.json.gz
 │   ├── tanya.json.gz
 │   └── tur.json.gz
