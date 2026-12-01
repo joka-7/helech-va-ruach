@@ -132,6 +132,10 @@
           <input class="input" id="reader-search-input" type="search" dir="rtl" required
             data-i18n-aria-label="reader.searchLabel" aria-label="חיפוש בספר"
             data-i18n-placeholder="reader.searchPlaceholder" placeholder="חפשו בספר זה">
+          <select class="select reader-search-scope" id="reader-search-scope" data-i18n-aria-label="reader.scope" aria-label="היקף החיפוש">
+            <option value="book" data-i18n="reader.scopeBook">בספר זה</option>
+            <option value="all" data-i18n="reader.scopeAll">בכל הספרים</option>
+          </select>
           <button type="submit" class="copy" data-i18n="reader.searchButton">חיפוש</button>
         </form>
         <div class="reader-search-results" id="reader-search-results" aria-live="polite"></div>
@@ -154,6 +158,17 @@
         </header>
         <article class="reader-page" id="reader-text" aria-live="polite" aria-busy="false"></article>
       </div>
+      <div class="reader-save">
+        <button type="button" class="copy" id="reader-save" aria-pressed="false" data-i18n="reader.save">שמירה</button>
+        <label class="reader-note-field" id="reader-note-field" hidden>
+          <span data-i18n="reader.noteLabel">הערה</span>
+          <textarea class="input" id="reader-note" rows="2" maxlength="500"></textarea>
+        </label>
+      </div>
+      <details class="reader-saved" id="reader-saved">
+        <summary data-i18n="reader.savedList">השמורים שלי</summary>
+        <ul class="reader-saved-list" id="reader-saved-list"></ul>
+      </details>
       <div class="reader-nav">
         <button type="button" class="copy reader-step" id="reader-prev-bottom" data-i18n="reader.previous">הקודם</button>
         <button type="button" class="copy reader-step" id="reader-next-bottom" data-i18n="reader.next">הבא</button>
@@ -178,6 +193,7 @@
         <button type="button" class="ibtn" id="cal-next" data-i18n-aria-label="daily.calNext" aria-label="החודש הבא"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
       <div class="dafyomi-grid" id="cal-grid" aria-busy="false"></div>
+      <p class="daily-stats" id="daily-stats"></p>
       <div class="reader-card">
         <h2 class="reader-citation" id="daily-heading" aria-live="polite"></h2>
         <p class="daily-range" id="daily-range"></p>

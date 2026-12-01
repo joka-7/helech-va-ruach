@@ -1401,3 +1401,23 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 @media (prefers-color-scheme: dark) {
   .header { background: linear-gradient(160deg, #7a3a16 0%, #4a230b 100%); }
 }
+
+.daily-stats { margin: .6rem 0 .8rem; font-size: .85rem; color: var(--text-soft); text-align: center; }
+.daily-stats:empty { display: none; }
+.reader-save { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; margin: .6rem 0; }
+.reader-save .copy { margin: 0; }
+.reader-save .copy[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+.reader-note-field { flex: 1 1 14rem; display: grid; gap: .2rem; font-size: .85rem; color: var(--text-soft); }
+.reader-note-field textarea { width: 100%; font: inherit; resize: vertical; }
+.reader-saved { margin: 0 0 .8rem; }
+.reader-saved > summary { cursor: pointer; color: var(--text-soft); font-size: .9rem; }
+.reader-saved-list { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.reader-saved-item { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; padding: .5rem .7rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.reader-saved-title { flex: 1 1 100%; font-weight: 700; color: var(--accent-text); }
+.reader-saved-note { flex: 1 1 100%; font-size: .85rem; color: var(--text-soft); overflow-wrap: anywhere; }
+.reader-saved-item .copy { margin: 0; }
+.reader-saved-empty { color: var(--text-faint); font-size: .85rem; }
+
+.reader-search-scope { flex: 0 0 auto; width: auto; }
+.reader-search-book { margin: 0 0 .8rem; }
+.reader-search-book-title { margin: 0 0 .4rem; font-size: .9rem; color: var(--accent-text); }

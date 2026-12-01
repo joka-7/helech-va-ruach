@@ -1788,6 +1788,7 @@
     readerText.setAttribute("aria-busy", "false");
     syncReaderCommentaries();
     renderReaderCommentaries();
+    syncSaveUI();
   }
 
   function showReaderError(message) {
@@ -1845,6 +1846,107 @@
       .catch(function (err) { showReaderError(err.message); })
       .then(disarm);
   }
+
+  // --- Saved pages: a page kept with a note, on this device only ---------------------------------
+
+  var SAVED_KEY = "helech-va-ruach:saved";
+  var readerSaveBtn = document.getElementById("reader-save");
+  var readerNoteField = document.getElementById("reader-note-field");
+  var readerNote = document.getElementById("reader-note");
+  var readerSavedList = document.getElementById("reader-saved-list");
+
+  function readSaved() {
+    try {
+      var stored = JSON.parse(localStorage.getItem(SAVED_KEY));
+      return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function writeSaved(all) {
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(all));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function savedKey(position) {
+    return [position.book, position.unit, position.page].join("|");
+  }
+
+  function renderSavedList() {
+    var all = readSaved();
+    var keys = Object.keys(all).sort(function (a, b) { return all[b].at < all[a].at ? -1 : 1; });
+    readerSavedList.textContent = "";
+    if (!keys.length) {
+      readerSavedList.appendChild(el("li", "reader-saved-empty", t(locale, "reader.noSaved")));
+      return;
+    }
+    keys.forEach(function (key) {
+      var item = all[key];
+      var row = el("li", "reader-saved-item");
+      row.appendChild(hebrewSpan("span", "reader-saved-title", item.title));
+      if (item.note) row.appendChild(el("span", "reader-saved-note", item.note));
+      var open = el("button", "copy", t(locale, "reader.openSaved"));
+      open.type = "button";
+      open.addEventListener("click", function () {
+        openReaderPage({ book: item.book, unit: item.unit, page: item.page }, true);
+      });
+      var remove = el("button", "copy", t(locale, "reader.removeSaved"));
+      remove.type = "button";
+      remove.addEventListener("click", function () {
+        var current = readSaved();
+        delete current[key];
+        writeSaved(current);
+        syncSaveUI();
+      });
+      row.appendChild(open);
+      row.appendChild(remove);
+      readerSavedList.appendChild(row);
+    });
+  }
+
+  function syncSaveUI() {
+    var saved = readerPosition ? readSaved()[savedKey(readerPosition)] : null;
+    readerSaveBtn.disabled = !readerPosition;
+    readerSaveBtn.setAttribute("aria-pressed", saved ? "true" : "false");
+    readerSaveBtn.textContent = t(locale, saved ? "reader.saved" : "reader.save");
+    readerNoteField.hidden = !saved;
+    readerNote.value = saved ? saved.note : "";
+    renderSavedList();
+  }
+
+  readerSaveBtn.addEventListener("click", function () {
+    if (!readerPosition || !readerData) return;
+    var all = readSaved();
+    var key = savedKey(readerPosition);
+    if (all[key]) delete all[key];
+    else {
+      all[key] = {
+        book: readerPosition.book,
+        unit: readerPosition.unit,
+        page: readerPosition.page,
+        title: locale === "he" ? readerData.citation : readerData.citationEn,
+        note: "",
+        at: new Date().toISOString(),
+      };
+    }
+    writeSaved(all);
+    syncSaveUI();
+  });
+
+  readerNote.addEventListener("input", function () {
+    if (!readerPosition) return;
+    var all = readSaved();
+    var key = savedKey(readerPosition);
+    if (!all[key]) return;
+    all[key].note = readerNote.value;
+    writeSaved(all);
+    renderSavedList();
+  });
 
   function ensureReaderLibrary() {
     if (readerBooks) return Promise.resolve();
@@ -1942,10 +2044,49 @@
       .then(function () { readerSearchResults.setAttribute("aria-busy", "false"); });
   }
 
+  // Search in every book that is loaded (GET /api/search/all): the books with matches, most first. The
+  // server never waits for a book to load, so some may still be pending; searching again finds them.
+  function runAllBooksSearch(query) {
+    readerSearchResults.setAttribute("aria-busy", "true");
+    return apiFetch("/api/search/all?" + new URLSearchParams({ q: query }).toString())
+      .then(function (r) {
+        return r.json().then(function (body) {
+          if (!r.ok) throw new Error(body.error || t(locale, "reader.searchError"));
+          return body;
+        });
+      })
+      .then(function (body) {
+        readerSearchResults.textContent = "";
+        if (!body.books.length) readerSearchResults.appendChild(el("p", "reader-search-none", t(locale, "reader.searchNone")));
+        body.books.forEach(function (book) {
+          var group = el("section", "reader-search-book");
+          group.appendChild(el("h3", "reader-search-book-title", localizedName(book.he, book.en) + " · " + book.total));
+          var list = el("ol", "reader-search-list");
+          book.results.forEach(function (hit) { list.appendChild(renderReaderHit(book.id, hit)); });
+          group.appendChild(list);
+          readerSearchResults.appendChild(group);
+        });
+        if (body.pending) {
+          readerSearchResults.appendChild(el("p", "reader-search-none", t(locale, "reader.searchPending", { pending: body.pending })));
+          var again = el("button", "copy reader-search-more", t(locale, "reader.searchAgain"));
+          again.type = "button";
+          again.addEventListener("click", function () { runAllBooksSearch(query); });
+          readerSearchResults.appendChild(again);
+        }
+      })
+      .catch(function (err) {
+        readerSearchResults.textContent = "";
+        readerSearchResults.appendChild(notice(t(locale, "error.title"), err.message, "error"));
+      })
+      .then(function () { readerSearchResults.setAttribute("aria-busy", "false"); });
+  }
+
   readerSearchForm.addEventListener("submit", function (event) {
     event.preventDefault();
     var query = readerSearchInput.value.trim();
-    if (query && readerPosition) runReaderSearch(query, 0, null);
+    if (!query) return;
+    if (document.getElementById("reader-search-scope").value === "all") runAllBooksSearch(query);
+    else if (readerPosition) runReaderSearch(query, 0, null);
   });
 
   readerGroupButtons.forEach(function (button) {
@@ -2244,7 +2385,35 @@
     return keys;
   }
 
+  // The cycle's days as shipped with the page (scripts/build_calendar.py): every month at once, with no
+  // wait on the server. Resolves to false where the file is missing, and the months are then asked for.
+  var calendarFiles = {};
+
+  function loadCalendarFile(cycle) {
+    if (!calendarFiles[cycle]) {
+      calendarFiles[cycle] = fetch("/calendar/" + encodeURIComponent(cycle) + ".json")
+        .then(function (r) {
+          if (!r.ok) throw new Error("calendar " + r.status);
+          return r.json();
+        })
+        .then(function (data) {
+          Object.keys(data.days).forEach(function (date) {
+            calLabels[cycle + "|" + date] = { he: data.days[date][0], en: data.days[date][1] };
+          });
+          return true;
+        })
+        .catch(function () { return false; });
+    }
+    return calendarFiles[cycle];
+  }
+
   function fetchCalendarMonths(cycle, keys) {
+    return loadCalendarFile(cycle).then(function (shipped) {
+      return shipped ? null : fetchCalendarMonthsFromApi(cycle, keys);
+    });
+  }
+
+  function fetchCalendarMonthsFromApi(cycle, keys) {
     return Promise.all(keys.map(function (key) {
       if (calFetched[cycle + "|" + key]) return null;
       return apiFetch("/api/daily/month?" + new URLSearchParams({ cycle: cycle, month: key }).toString())
@@ -2353,10 +2522,48 @@
     refreshCalendar();
   });
 
+  // What has been learned in the cycle on screen: the days marked, the streak ending today (or
+  // yesterday, while today is still open), and the longest streak.
+  function learnedDates(cycle) {
+    var prefix = cycle + "|";
+    return Object.keys(readLearned())
+      .filter(function (key) { return key.indexOf(prefix) === 0; })
+      .map(function (key) { return key.slice(prefix.length); })
+      .sort();
+  }
+
+  function renderLearnedStats() {
+    var el_ = document.getElementById("daily-stats");
+    if (!dailyPosition) { el_.textContent = ""; return; }
+    var dates = learnedDates(dailyPosition.cycle);
+    var marked = {};
+    dates.forEach(function (date) { marked[date] = true; });
+    var best = 0;
+    var run = 0;
+    var previous = null;
+    dates.forEach(function (date) {
+      run = previous && shiftIso(previous, 1) === date ? run + 1 : 1;
+      best = Math.max(best, run);
+      previous = date;
+    });
+    var day = isoDate(new Date());
+    if (!marked[day]) day = shiftIso(day, -1);
+    var streak = 0;
+    while (marked[day]) { streak++; day = shiftIso(day, -1); }
+    el_.textContent = dates.length
+      ? t(locale, "daily.stats", { days: dates.length, streak: streak, best: best })
+      : "";
+  }
+
+  function shiftIso(text, days) {
+    return isoDate(addDays(parseIsoDate(text), days));
+  }
+
   function syncLearnedButton() {
     var learned = dailyPosition ? isLearned(dailyPosition.cycle, dailyPosition.date) : false;
     dailyLearnedBtn.setAttribute("aria-pressed", String(learned));
     dailyLearnedBtn.textContent = t(locale, learned ? "daily.learnedYes" : "daily.markLearned");
+    renderLearnedStats();
   }
 
   dailyLearnedBtn.addEventListener("click", function () {

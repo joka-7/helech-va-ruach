@@ -195,6 +195,7 @@ Wiring: the library is built at import (a bad `ENABLED_BOOKS` stops startup);
 | `GET /api/books` | each book: names, group, scheme, unit count, source, license, loaded |
 | `GET /api/units?book=` | a searchable book's units with `workHe`, `workEn` and word counts |
 | `GET /api/library` | every readable book: names, group, unit count, license, `otherLicenses`, source, `searchable` |
+| `GET /api/search/all` | `q`, `per_book` (≤ 10): `books` (each with `id`, names, `group`, `total` and up to `per_book` `results` carrying `unit`, `page`, `ref`, `citation`, `before`, `match`, `after`), `searched` and `pending`. Books not loaded yet are not waited for: `BookLibrary.load_in_background` loads them one after another and a later request finds them |
 | `GET /api/read/search` | `book`, `q`, optional `unit` (Hebrew name), `limit` (≤ 100), `offset`: `results` (each with `unit`, `page`, `ref`, `label`, `citation`, `kind`, `before`, `match`, `after`) and `more`. `app/read_search.py` scans the book's pages (`ReadStore.scan`), the first word with an attached prefix as in `app/search.py`, and stops at the first match past the page asked for |
 | `GET /api/read/units?book=` | a readable book's units with `pageKind` and `pages` |
 | `GET /api/read/commentary` | `book`, `unit`, `page`, `commentary`: `bySection` (halacha number → comments), `unaligned`, and the commentary's license and source; a chapter it does not reach gives both empty |

@@ -16,14 +16,14 @@ bundled locally so the running app never touches the network for search.
 
 ## Status
 
-**Reading:** 193 books (11 of הלכה, 38 of מוסר, 50 of מחשבת ישראל, among them ten of Rav Kook's, and 94 of חסידות: Breslov, Chabad, Izhbitz, Tzadok HaKohen, the Piaseczno Rebbe and the early works), and 53 commentaries, read a chapter at a
+**Reading:** 313 books (129 of הלכה, among them the Rishonim, the Acharonim, books of mitzvot and Peninei Halakhah; 38 of מוסר; 51 of מחשבת ישראל, among them ten of Rav Kook's; and 95 of חסידות: Breslov, Chabad, Izhbitz, Tzadok HaKohen, the Piaseczno Rebbe and the early works), and 53 commentaries, read a chapter at a
 time, with eight commentaries on the Mishneh Torah (Maggid Mishneh, Kessef Mishneh, Hasagot
 HaRa'avad, Lechem Mishneh, Migdal Oz, Mishneh LaMelech, Ohr Sameach, Kiryat Sefer) shown under
 each halacha, five commentaries on the Tur (Beit Yosef, Darkhei Moshe, Bach, Drisha, Prisha) shown under each siman, and forty-one on the Shulchan Arukh shown under each seif, by part (Mishnah Berurah, Kaf HaChayim, Magen Avraham,
 Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel
 Avraham, Biur Halacha, Beur HaGra, and for Yoreh De'ah, Even HaEzer and Choshen Mishpat the Shakh, Pitchei Teshuva, Beit Shmuel,
 Chelkat Mechokek, Kereti, Peleti, Torat HaShlamim, Me'irat Einayim, Urim, Tumim, both Netivot HaMishpat and Ketzot HaChoshen; and sixteen more, among them Rabbi Akiva Eiger, Chatam Sofer, Eliyah Rabbah, Levushei Serad and Yad Ephraim). Those the text does not mark are numbered by siman only, so their comments are shown together at the top of the siman. Turei Zahav, Be'er HaGolah, Ba'er Hetev and Beur HaGra cover
-all four parts of the Shulchan Arukh; Kaf HaChayim covers Orach Chayim from siman 319 and Yoreh De'ah. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** thirty of
+all four parts of the Shulchan Arukh; Kaf HaChayim covers Orach Chayim from siman 319 and Yoreh De'ah. **Daily study:** eight worldwide cycles mapped onto those books. **Search:** thirty-four of
 the books (below).
 
 | Group | Searchable book (id) | Cited as | License | Words |
@@ -58,9 +58,13 @@ the books (below).
 | מחשבת ישראל | Musar Avikha (`musar-avikha`) | chapter:section | Public Domain | 14,636 |
 | מחשבת ישראל | Middot HaRa'ayah (`middot-haraayah`) | section | Public Domain | 8,968 |
 | מחשבת ישראל | Ma'amar Hador (`maamar-hador`) | section | CC-BY-SA | 3,393 |
+| הלכה | Chokhmat Adam (`chokhmat-adam`) | chapter:section | Public Domain | 283,497 |
+| מוסר | Menorat HaMaor (`menorat-hamaor`) | chapter:section | Public Domain | 381,915 |
+| מוסר | Shenei Luchot HaBerit (`shenei-luchot-haberit`) | chapter:section | Public Domain | 261,551 |
+| מוסר | Pele Yoetz (`pele-yoetz`) | chapter:section | CC-BY-NC | 233,551 |
 
 The texts come from [Sefaria's public export](https://github.com/Sefaria/Sefaria-Export).
-The other 163 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
+The other 279 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
 them. Licenses are Sefaria's own version records. A book whose parts come from
 versions under different licenses lists the others (`otherLicenses` in
 `/api/books`), and the footer credits them with the selected book. Parts
@@ -179,6 +183,7 @@ GET  /api/units?book=kuzari              -- a searchable book's units, for the f
 GET  /api/library                        -- every readable book, its group, license, and whether it is searchable
 GET  /api/read/units?book=tur            -- a readable book's units and the pages each has
 GET  /api/read?book=tur&unit=...&page=4  -- one chapter, with its citation, Sefaria link and the pages either side
+GET  /api/search/all?q=...               -- a word or phrase in every searchable book that is loaded, with the number still loading
 GET  /api/read/search?book=tur&q=...        -- a word or phrase inside one readable book, in reading order (limit, offset, unit)
 GET  /api/read/commentary?book=mishneh-torah&unit=...&page=1&commentary=kessef-mishneh
                                          -- a commentary's comments on that page, under the sections they are on
@@ -219,7 +224,7 @@ included): `/api/library` lists 89 books and `/api/daily/cycles` answers. `/api/
 the process's memory; read after a search in each of the first seven searchable books it was
 **377 MB resident, 412 MB peak** against the 512 MB limit: 81 MB with only the default book,
 130, 165 and 194 MB as the Shulchan Arukh, Mishneh Torah and Tur load, and 377 MB once
-Arukh HaShulchan (3.5M words) is loaded. Arukh HaShulchan was then taken out of search (it is still read, and in the daily study), and six books were added (Mishnah Berurah and five small ones). That set of twelve, read on Render on 2026-11-30 (commit `1a6ee71`) after a search in each, is **263 MB resident, 282 MB peak**. Twelve more were then made searchable (Sefer HaChinukh, Sefat Emet, Tanya and nine of thought): the first twenty-four, read on Render on 2026-11-30 (commit `7476677`) after a search in each, are **362 MB resident, 363 MB peak** (356 MB locally). Six more books of Rav Kook (about 116,000 words) were then made searchable; all thirty, read on Render on 2026-11-30 (commit `ec84551`) after a search in each, are **377 MB resident, 377 MB peak** (352 MB locally). Reading pages of two large books afterwards changed
+Arukh HaShulchan (3.5M words) is loaded. Arukh HaShulchan was then taken out of search (it is still read, and in the daily study), and six books were added (Mishnah Berurah and five small ones). That set of twelve, read on Render on 2026-11-30 (commit `1a6ee71`) after a search in each, is **263 MB resident, 282 MB peak**. Twelve more were then made searchable (Sefer HaChinukh, Sefat Emet, Tanya and nine of thought): the first twenty-four, read on Render on 2026-11-30 (commit `7476677`) after a search in each, are **362 MB resident, 363 MB peak** (356 MB locally). Six more books of Rav Kook (about 116,000 words) were then made searchable; all thirty, read on Render on 2026-11-30 (commit `ec84551`) after a search in each, are **377 MB resident, 377 MB peak** (352 MB locally). Four more (Chokhmat Adam, Menorat HaMaor, Shenei Luchot HaBerit, Pele Yoetz) hold 415 MB resident, 421 MB peak locally for all thirty-four, so expect about 440 MB there. Not read there yet. Reading pages of two large books afterwards changed
 nothing (a page is the only thing decompressed, at about 0.3 s a request). The first search in
 `arukh-hashulchan` took about 65 s while it loaded on 2026-11-29, 14–19 s for the
 mid-size books (it is no longer searchable). The Vercel front end has not been checked.
