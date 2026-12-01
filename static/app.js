@@ -1163,7 +1163,7 @@
   // --- Language switching ------------------------------------------------
 
   // The author's other apps, listed in settings; this one is left out. Fixed addresses, never taken from a link.
-  var OTHER_APPS = [{"id": "shasRadar", "url": "https://shas-radar.vercel.app"}, {"id": "otVaOt", "url": "https://ot-va-ot.vercel.app"}, {"id": "helechVaRuach", "url": "https://helech-va-ruach.vercel.app"}, {"id": "azKavanu", "url": "https://kavanu-yahad.vercel.app"}];
+  var OTHER_APPS = [{"id": "shasRadar", "url": "https://shas-radar.vercel.app"}, {"id": "otVaOt", "url": "https://ot-va-ot.vercel.app"}, {"id": "helechVaRuach", "url": "https://helech-va-ruach.vercel.app"}, {"id": "azKavanu", "url": "https://kavanu-yahad.vercel.app"}, {"id": "hub", "url": "https://joka-7-study-apps.vercel.app"}];
 
   function renderOtherApps() {
     var list = document.getElementById("settings-apps");
