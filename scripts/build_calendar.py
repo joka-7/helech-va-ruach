@@ -2,8 +2,9 @@
 
 Both ship with the page. The calendar of the daily view needs a short label for every day of a
 month. Shipping them means a month opens at once, offline and while the server is asleep;
-``/api/daily/month`` gives the same labels and stays as the fallback. ``tests/test_build_calendar.py`` fails when a file no
-longer matches the books, so rebuild after changing the archives:
+``/api/daily/month`` gives the same labels and stays as the fallback.
+``tests/test_build_calendar.py`` fails when a file no longer matches the books, so rebuild
+after changing the archives:
 
     python scripts/build_calendar.py
 """
