@@ -3032,26 +3032,6 @@
   "period": "achronim"
  },
  {
-  "id": "chiddushei-hilkhot-niddah",
-  "he": "חידושי הלכות נדה",
-  "en": "Chiddushei Hilkhot Niddah",
-  "group": "commentary",
-  "commentaryOn": "shulchan-arukh",
-  "licensePreference": [
-   "Public Domain",
-   "CC0",
-   "CC-BY",
-   "CC-BY-SA",
-   "CC-BY-NC",
-   "unknown"
-  ],
-  "texts": [
-   "Chiddushei Hilkhot Niddah on Shulchan Arukh, Yoreh De'ah"
-  ],
-  "marker": "Chiddushei Hilkhot Niddah",
-  "period": "achronim"
- },
- {
   "id": "ben-porat-yosef",
   "he": "בן פורת יוסף",
   "en": "Ben Porat Yosef",
@@ -5088,24 +5068,6 @@
   "period": "rishonim"
  },
  {
-  "id": "hilkhot-niddah-of-the-ramban",
-  "he": "הלכות נדה לרמב\"ן",
-  "en": "Hilkhot Niddah of the Ramban",
-  "group": "halakha",
-  "licensePreference": [
-   "Public Domain",
-   "CC0",
-   "CC-BY",
-   "CC-BY-SA",
-   "CC-BY-NC",
-   "unknown"
-  ],
-  "texts": [
-   "Hilkhot Niddah of the Ramban"
-  ],
-  "period": "rishonim"
- },
- {
   "id": "issur-vheter-lrabbeinu-yerucham",
   "he": "איסור והיתר לרבנו ירוחם",
   "en": "Issur V'Heter L'Rabbeinu Yerucham",
@@ -6058,24 +6020,6 @@
    "Treasures Hidden in the Sand"
   ],
   "period": "modern"
- },
- {
-  "id": "care-of-the-critically-ill",
-  "he": "תשובות רפואיות",
-  "en": "Care of the Critically Ill",
-  "group": "halakha",
-  "licensePreference": [
-   "Public Domain",
-   "CC0",
-   "CC-BY",
-   "CC-BY-SA",
-   "CC-BY-NC",
-   "unknown"
-  ],
-  "texts": [
-   "Care of the Critically Ill"
-  ],
-  "period": "contemporary"
  },
  {
   "id": "hahalakhah-kochah-vetafkidah",

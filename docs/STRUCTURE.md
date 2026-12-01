@@ -70,7 +70,6 @@ helech-va-ruach/
 │   │   ├── bnei-yissaschar.zip
 │   │   ├── brit-moshe.zip
 │   │   ├── brit-olam-on-sefer-chasidim.zip
-│   │   ├── care-of-the-critically-ill.zip
 │   │   ├── chafetz-chaim.zip
 │   │   ├── chanah-ariel.zip
 │   │   ├── chatam-sofer-sa.zip
@@ -80,7 +79,6 @@ helech-va-ruach/
 │   │   ├── chelkat-mechokek.zip
 │   │   ├── cheshbon-hanefesh.zip
 │   │   ├── chiddushei-harim-on-torah.zip
-│   │   ├── chiddushei-hilkhot-niddah.zip
 │   │   ├── chok-yaakov.zip
 │   │   ├── chokhmat-adam.zip
 │   │   ├── chokhmat-shlomo-sa.zip
@@ -130,7 +128,6 @@ helech-va-ruach/
 │   │   ├── hakhsharat-haavrekhim.zip
 │   │   ├── hasagot-haraavad.zip
 │   │   ├── hasagot-haramban-on-sefer-hamitzvot.zip
-│   │   ├── hilkhot-niddah-of-the-ramban.zip
 │   │   ├── horeb.zip
 │   │   ├── iggeret-hagra.zip
 │   │   ├── iggeret-haramban.zip
@@ -595,7 +592,6 @@ helech-va-ruach/
 │   │   ├── bnei-machshava-tova.json
 │   │   ├── bnei-yissaschar.json
 │   │   ├── brit-olam-on-sefer-chasidim.json
-│   │   ├── care-of-the-critically-ill.json
 │   │   ├── chafetz-chaim.json
 │   │   ├── chanah-ariel.json
 │   │   ├── chatam-sofer-sa.json
@@ -605,7 +601,6 @@ helech-va-ruach/
 │   │   ├── chelkat-mechokek.json
 │   │   ├── cheshbon-hanefesh.json
 │   │   ├── chiddushei-harim-on-torah.json
-│   │   ├── chiddushei-hilkhot-niddah.json
 │   │   ├── chok-yaakov.json
 │   │   ├── chokhmat-adam.json
 │   │   ├── chokhmat-shlomo-sa.json
@@ -655,7 +650,6 @@ helech-va-ruach/
 │   │   ├── hakhsharat-haavrekhim.json
 │   │   ├── hasagot-haraavad.json
 │   │   ├── hasagot-haramban-on-sefer-hamitzvot.json
-│   │   ├── hilkhot-niddah-of-the-ramban.json
 │   │   ├── horeb.json
 │   │   ├── iggeret-hagra.json
 │   │   ├── iggeret-haramban.json
