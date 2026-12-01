@@ -288,7 +288,6 @@ helech-va-ruach/
 │   │   ├── sefer-hayirah.zip
 │   │   ├── sefer-mitzvot-gadol.zip
 │   │   ├── sefer-mitzvot-katan.zip
-│   │   ├── sefer-puah.zip
 │   │   ├── sefer-yereim.zip
 │   │   ├── sela-hamachlakot-on-baalei-hanefesh.zip
 │   │   ├── sha-ar-hagemul-of-the-ramban.zip
@@ -303,7 +302,6 @@ helech-va-ruach/
 │   │   ├── shabbat-haaretz.zip
 │   │   ├── shakh.zip
 │   │   ├── shaleach-teshalach.zip
-│   │   ├── she-is-life-halakha-and-women-at-lifes-crossroads.zip
 │   │   ├── sheilat-shalom-on-sheiltot-drav-achai-gaon.zip
 │   │   ├── sheiltot-drav-achai-gaon.zip
 │   │   ├── shekel-hakodesh.zip
@@ -811,7 +809,6 @@ helech-va-ruach/
 │   │   ├── sefer-hayirah.json
 │   │   ├── sefer-mitzvot-gadol.json
 │   │   ├── sefer-mitzvot-katan.json
-│   │   ├── sefer-puah.json
 │   │   ├── sefer-yereim.json
 │   │   ├── sela-hamachlakot-on-baalei-hanefesh.json
 │   │   ├── shaar-haemunah-veyesod-hachasidut.json
@@ -824,7 +821,6 @@ helech-va-ruach/
 │   │   ├── shabbat-haaretz.json
 │   │   ├── shakh.json
 │   │   ├── shaleach-teshalach.json
-│   │   ├── she-is-life-halakha-and-women-at-lifes-crossroads.json
 │   │   ├── sheilat-shalom-on-sheiltot-drav-achai-gaon.json
 │   │   ├── sheiltot-drav-achai-gaon.json
 │   │   ├── shekel-hakodesh.json

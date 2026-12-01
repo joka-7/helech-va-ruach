@@ -6096,24 +6096,6 @@
   "period": "contemporary"
  },
  {
-  "id": "sefer-puah",
-  "he": "ספר פוע\"ה",
-  "en": "Sefer Puah",
-  "group": "halakha",
-  "licensePreference": [
-   "Public Domain",
-   "CC0",
-   "CC-BY",
-   "CC-BY-SA",
-   "CC-BY-NC",
-   "unknown"
-  ],
-  "texts": [
-   "Sefer Puah"
-  ],
-  "period": "contemporary"
- },
- {
   "id": "shaleach-teshalach",
   "he": "שלח תשלח",
   "en": "Shaleach Teshalach",
@@ -6128,24 +6110,6 @@
   ],
   "texts": [
    "Shaleach Teshalach"
-  ],
-  "period": "contemporary"
- },
- {
-  "id": "she-is-life-halakha-and-women-at-lifes-crossroads",
-  "he": "חיים היא; הלכה ונשים בצומתי חיים",
-  "en": "She Is Life; Halakha and Women at Life's Crossroads",
-  "group": "halakha",
-  "licensePreference": [
-   "Public Domain",
-   "CC0",
-   "CC-BY",
-   "CC-BY-SA",
-   "CC-BY-NC",
-   "unknown"
-  ],
-  "texts": [
-   "She Is Life; Halakha and Women at Life's Crossroads"
   ],
   "period": "contemporary"
  },
