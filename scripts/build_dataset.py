@@ -112,6 +112,9 @@ class BookSpec:
     seif_tags: bool = False
     # When the work was written, as scripts/fetch_periods.py sets it (one of app.books.PERIODS).
     period: str | None = None
+    # How central the work is to its field, where it is among the books to start with: 1 is first
+    # (the library lists these ahead of the rest).
+    core: int | None = None
     # Schema leaves that no pinned version has text for, so a build with several versions may lack
     # them without failing (English titles, as the build prints them).
     missing_parts: tuple[str, ...] = ()
@@ -138,7 +141,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
         "id", "he", "en", "group", "textSource", "licensePreference", "license",
         "searchable", "texts", "category", "skipCategories", "versions", "work",
         "commentaryOn", "marker", "commentsOn", "seifTags", "wholeChapter", "missingParts",
-        "period",
+        "period", "core",
     }  # fmt: skip
     unknown = set(entry) - known
     if unknown:
@@ -163,6 +166,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
             units_on=dict(entry.get("commentsOn", {})),
             seif_tags=entry.get("seifTags", False),
             period=entry.get("period"),
+            core=entry.get("core"),
             missing_parts=tuple(entry.get("missingParts", ())),
             whole_chapter=entry.get("wholeChapter", False),
         )

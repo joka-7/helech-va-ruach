@@ -126,7 +126,14 @@
       </div>
       <div class="reader-controls">
         <div class="reader-row">
-          <select class="select" id="reader-book" data-i18n-aria-label="reader.book" aria-label="ספר"></select>
+          <div class="book-picker" id="reader-book-picker">
+            <button type="button" class="select book-picker-button" id="reader-book-button" aria-haspopup="true" aria-expanded="false" data-i18n-aria-label="reader.book" aria-label="ספר"></button>
+            <div class="book-picker-panel" id="reader-book-panel" hidden>
+              <input class="input" id="reader-book-filter" type="search" autocomplete="off" data-i18n-placeholder="reader.bookFilter" placeholder="חיפוש ספר" data-i18n-aria-label="reader.bookFilter" aria-label="חיפוש ספר">
+              <div class="book-picker-list" id="reader-book-list"></div>
+            </div>
+          </div>
+          <select class="select" id="reader-book" tabindex="-1" aria-hidden="true" hidden></select>
         </div>
         <form class="reader-row reader-search" id="reader-search-form" role="search" autocomplete="off">
           <input class="input" id="reader-search-input" type="search" dir="rtl" required

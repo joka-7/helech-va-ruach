@@ -20,6 +20,12 @@ _SPEC.loader.exec_module(build_library)
 
 client = TestClient(app)
 
+CATALOG_CORE = {
+    entry["id"]: entry["core"]
+    for entry in json.loads((ROOT / "scripts" / "catalog.json").read_text(encoding="utf-8"))
+    if "core" in entry
+}
+
 
 @pytest.fixture(scope="module")
 def shipped():
@@ -30,7 +36,7 @@ class TestShippedLibrary:
     def test_the_file_is_what_the_archives_give_now(self):
         periods = json.loads((ROOT / "data" / "periods.json").read_text(encoding="utf-8"))
         assert build_library.OUT.read_text(encoding="utf-8") == build_library.render(
-            build_library.library_data(read_store, periods)
+            build_library.library_data(read_store, periods, CATALOG_CORE)
         ), "rebuild with: python scripts/build_library.py"
 
     def test_it_lists_the_books_the_api_lists_with_the_same_fields(self, shipped):
@@ -45,3 +51,15 @@ class TestShippedLibrary:
         mine = next(b for b in shipped if b["id"] == book)["unitList"]
         theirs = client.get("/api/read/units", params={"book": book}).json()["units"]
         assert mine == theirs
+
+
+class TestCoreBooks:
+    def test_the_shulchan_arukh_leads_its_field_and_a_minor_book_is_not_core(self, shipped):
+        by_id = {book["id"]: book for book in shipped}
+        assert by_id["shulchan-arukh"]["core"] == 1
+        assert by_id["ohr-zarua"]["core"] is None
+
+    def test_ranks_within_a_field_are_distinct(self, shipped):
+        for group in {book["group"]["id"] for book in shipped}:
+            ranks = [b["core"] for b in shipped if b["group"]["id"] == group and b["core"]]
+            assert len(ranks) == len(set(ranks)), group
