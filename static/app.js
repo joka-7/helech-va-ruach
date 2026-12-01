@@ -1242,6 +1242,7 @@
     locale = next;
     saveLocale(locale);
     applyStaticTranslations();
+    syncSaveUI();
     // Redraw the current results in the new language without a network
     // round-trip -- the data itself doesn't change, only its labels. Any
     // "show more" pages loaded before the switch reset to the first page,
@@ -1923,7 +1924,11 @@
   var readerSaveBtn = document.getElementById("reader-save");
   var readerNoteField = document.getElementById("reader-note-field");
   var readerNote = document.getElementById("reader-note");
-  var readerSavedList = document.getElementById("reader-saved-list");
+  var readerDownloadBtn = document.getElementById("reader-download");
+  var readerSavedEl = document.getElementById("reader-saved");
+  var readerSavedPanel = document.getElementById("reader-saved-panel");
+  var readerDoneBtn = document.getElementById("reader-done");
+  var readerDoneLabel = document.getElementById("reader-done-label");
 
   // The saved pages from storage, each entry checked: one that is not a well-formed page is dropped, so
   // damaged or foreign data cannot break the reader.
@@ -2007,28 +2012,41 @@
     return [position.book, position.unit, position.page].join("|");
   }
 
+  // An icon button has no text of its own: its label is for screen readers and a tooltip.
+  function setToolLabel(button, key) {
+    var label = t(locale, key);
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }
+
+  // The saved pages in a panel under the list icon, newest first, with a count on the icon.
   function renderSavedList() {
     var all = readSaved();
     var keys = Object.keys(all).sort(function (a, b) { return all[b].at < all[a].at ? -1 : 1; });
-    document.getElementById("reader-saved-summary").textContent =
-      t(locale, "reader.savedCount", { count: keys.length, limit: savedLimit() });
-    readerSavedList.textContent = "";
+    var badge = readerSavedEl.querySelector(".badge");
+    badge.textContent = String(keys.length);
+    badge.hidden = keys.length === 0;
+    setToolLabel(readerSavedEl.querySelector("summary"), "reader.savedList");
+    readerSavedPanel.textContent = "";
+    readerSavedPanel.appendChild(el("p", "reader-saved-heading",
+      t(locale, "reader.savedCount", { count: keys.length, limit: savedLimit() })));
     if (!keys.length) {
-      readerSavedList.appendChild(el("li", "reader-saved-empty", t(locale, "reader.noSaved")));
+      readerSavedPanel.appendChild(el("p", "reader-saved-heading", t(locale, "reader.noSaved")));
       return;
     }
     keys.forEach(function (key) {
       var item = all[key];
-      var row = el("li", "reader-saved-item");
-      row.appendChild(hebrewSpan("span", "reader-saved-title", item.title));
-      if (item.note) row.appendChild(el("span", "reader-saved-note", item.note));
-      var open = el("button", "copy", t(locale, "reader.openSaved"));
+      var row = el("div", "reader-saved-row");
+      var open = hebrewSpan("button", "reader-saved-open", item.title);
       open.type = "button";
+      if (item.note) open.title = item.note;
       open.addEventListener("click", function () {
+        readerSavedEl.open = false;
         openReaderPage({ book: item.book, unit: item.unit, page: item.page }, true);
       });
-      var remove = el("button", "copy", t(locale, "reader.removeSaved"));
+      var remove = el("button", "reader-saved-remove", "✕");
       remove.type = "button";
+      remove.setAttribute("aria-label", t(locale, "reader.delete"));
       remove.addEventListener("click", function () {
         var current = readSaved();
         delete current[key];
@@ -2037,19 +2055,108 @@
       });
       row.appendChild(open);
       row.appendChild(remove);
-      readerSavedList.appendChild(row);
+      readerSavedPanel.appendChild(row);
     });
   }
 
   function syncSaveUI() {
     var saved = readerPosition ? readSaved()[savedKey(readerPosition)] : null;
     readerSaveBtn.disabled = !readerPosition;
+    readerDownloadBtn.disabled = !readerData;
     readerSaveBtn.setAttribute("aria-pressed", saved ? "true" : "false");
-    readerSaveBtn.textContent = t(locale, saved ? "reader.saved" : "reader.save");
+    readerSaveBtn.setAttribute("aria-label", t(locale, "reader.save"));
+    readerSaveBtn.title = t(locale, saved ? "reader.saved" : "reader.save");
+    setToolLabel(readerDownloadBtn, "reader.download");
     readerNoteField.hidden = !saved;
     readerNote.value = saved ? saved.note : "";
+    syncDoneButton();
     renderSavedList();
   }
+
+  // --- Marking a page learned: on this device only ------------------------------------------------
+
+  var LEARNED_PAGES_KEY = "helech-va-ruach:learned-pages";
+
+  function readLearnedPages() {
+    try {
+      var stored = JSON.parse(localStorage.getItem(LEARNED_PAGES_KEY));
+      return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function syncDoneButton() {
+    var learned = readerPosition ? Boolean(readLearnedPages()[savedKey(readerPosition)]) : false;
+    readerDoneBtn.disabled = !readerPosition;
+    readerDoneBtn.setAttribute("aria-pressed", String(learned));
+    readerDoneLabel.textContent = t(locale, learned ? "reader.doneMarked" : "reader.done");
+  }
+
+  readerDoneBtn.addEventListener("click", function () {
+    if (!readerPosition) return;
+    var all = readLearnedPages();
+    var key = savedKey(readerPosition);
+    if (all[key]) delete all[key];
+    else all[key] = new Date().toISOString();
+    try {
+      localStorage.setItem(LEARNED_PAGES_KEY, JSON.stringify(all));
+      askToKeepStorage();
+    } catch (err) {
+      toast(t(locale, "reader.saveFailed"));
+    }
+    syncDoneButton();
+  });
+
+  // --- Downloading the page on screen --------------------------------------------------------------
+
+  var DOWNLOAD_FALLBACK_CSS =
+    "body{font-family:serif;max-width:46rem;margin:1rem auto;padding:0 1rem;line-height:1.9}" +
+    ".reader-segment{margin:0 0 .6rem}";
+
+  function downloadFile(name, html) {
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
+  }
+
+  // The page as the visitor sees it (commentaries included) in one self-contained .html file, styled
+  // with the app's own stylesheet.
+  function downloadReaderPage() {
+    if (!readerData) return;
+    var title = locale === "he" ? readerData.citation : readerData.citationEn;
+    // An English name: a Hebrew file name is lost in some browsers' downloads.
+    var fileName = readerData.citationEn.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") + ".html";
+    fetch("/styles.css").then(function (response) {
+      if (!response.ok) throw new Error("css " + response.status);
+      return response.text();
+    }).catch(function () { return DOWNLOAD_FALLBACK_CSS; }).then(function (css) {
+      var doc = document.implementation.createHTMLDocument(title);
+      doc.documentElement.lang = locale;
+      doc.documentElement.dir = DIR[locale];
+      doc.head.appendChild(doc.createElement("meta")).setAttribute("charset", "utf-8");
+      doc.head.appendChild(doc.createElement("style")).textContent = css;
+      var page = readerText.cloneNode(true);
+      page.removeAttribute("id");
+      var card = doc.createElement("div");
+      card.className = "reader-card";
+      var heading = doc.createElement("h2");
+      heading.className = "reader-citation";
+      heading.textContent = title;
+      card.appendChild(heading);
+      card.appendChild(page);
+      doc.body.appendChild(card);
+      downloadFile(fileName, "<!doctype html>\n" + doc.documentElement.outerHTML);
+    }).catch(function () {
+      toast(t(locale, "reader.downloadFailed"));
+    });
+  }
+
+  readerDownloadBtn.addEventListener("click", downloadReaderPage);
 
   readerSaveBtn.addEventListener("click", function () {
     if (!readerPosition || !readerData) return;
