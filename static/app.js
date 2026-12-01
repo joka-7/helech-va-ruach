@@ -1469,7 +1469,7 @@
   var readerSearchInput = document.getElementById("reader-search-input");
   var readerSearchResults = document.getElementById("reader-search-results");
   var readerHighlight = null; // the ref of the section a search result named, until it is shown
-  var readerBooks = null; // GET /api/library
+  var readerBooks = null; // /library.json, else GET /api/library
   var readerUnits = {}; // book id -> GET /api/read/units, once asked for
   var readerPosition = null; // {book, unit, page} on screen
   var readerData = null; // the last page shown, kept so a language switch can relabel it
@@ -2022,21 +2022,40 @@
     renderSavedList();
   });
 
-  function ensureReaderLibrary() {
-    if (readerBooks) return Promise.resolve();
+  // The books and their chapters as shipped with the page (scripts/build_library.py): the lists appear at
+  // once, even with the server asleep, and only a chapter's text needs it. Where the file is missing the
+  // server is asked.
+  function loadShippedLibrary() {
+    return fetch("/library.json").then(function (r) {
+      if (!r.ok) throw new Error("library.json " + r.status);
+      return r.json();
+    }).then(function (data) {
+      data.books.forEach(function (book) { readerUnits[book.id] = { units: book.unitList }; });
+      return data.books;
+    });
+  }
+
+  function loadLibraryFromServer() {
     var disarm = armWaking();
     return apiFetch("/api/library")
       .then(function (r) {
         if (!r.ok) throw new Error("library " + r.status);
         return r.json();
       })
-      .then(function (data) {
-        readerBooks = data.books;
-        populateReaderBooks();
-      })
-      .then(disarm, function (err) {
+      .then(function (data) { return data.books; })
+      .then(function (books) { disarm(); return books; }, function (err) {
         disarm();
         throw err;
+      });
+  }
+
+  function ensureReaderLibrary() {
+    if (readerBooks) return Promise.resolve();
+    return loadShippedLibrary()
+      .catch(loadLibraryFromServer)
+      .then(function (books) {
+        readerBooks = books;
+        populateReaderBooks();
       });
   }
 

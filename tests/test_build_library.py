@@ -1,0 +1,47 @@
+"""Tests for scripts/build_library.py: the book list shipped with the page."""
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app, read_store
+
+ROOT = Path(__file__).resolve().parent.parent
+_SPEC = importlib.util.spec_from_file_location(
+    "build_library", ROOT / "scripts" / "build_library.py"
+)
+build_library = importlib.util.module_from_spec(_SPEC)
+sys.modules["build_library"] = build_library
+_SPEC.loader.exec_module(build_library)
+
+client = TestClient(app)
+
+
+@pytest.fixture(scope="module")
+def shipped():
+    return json.loads((build_library.OUT).read_text(encoding="utf-8"))["books"]
+
+
+class TestShippedLibrary:
+    def test_the_file_is_what_the_archives_give_now(self):
+        periods = json.loads((ROOT / "data" / "periods.json").read_text(encoding="utf-8"))
+        assert build_library.OUT.read_text(encoding="utf-8") == build_library.render(
+            build_library.library_data(read_store, periods)
+        ), "rebuild with: python scripts/build_library.py"
+
+    def test_it_lists_the_books_the_api_lists_with_the_same_fields(self, shipped):
+        api = client.get("/api/library").json()["books"]
+        assert [b["id"] for b in shipped] == [b["id"] for b in api]
+        keep = ("he", "en", "group", "period", "license", "otherLicenses", "textSource", "source")
+        for mine, theirs in zip(shipped, api, strict=True):
+            assert {k: mine[k] for k in keep} == {k: theirs[k] for k in keep}
+
+    @pytest.mark.parametrize("book", ["kuzari", "kaf-hachayim", "peninei-halakhah"])
+    def test_a_books_units_are_what_the_api_gives(self, shipped, book):
+        mine = next(b for b in shipped if b["id"] == book)["unitList"]
+        theirs = client.get("/api/read/units", params={"book": book}).json()["units"]
+        assert mine == theirs
