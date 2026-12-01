@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import zipfile
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 ARCHIVE_FORMAT = 1
@@ -79,6 +79,7 @@ class BookInfo:
     word_count: int
     units: tuple[UnitInfo, ...]
     commentary_on: str | None = None  # the id of the book this one comments on
+    period: str | None = None  # when it was written, one of app.books.PERIODS (from periods.json)
 
 
 @dataclass(frozen=True)
@@ -164,10 +165,11 @@ def _read_page(archive: zipfile.ZipFile, unit_index: int, page: int) -> Page:
 class ReadStore:
     """Every readable book, listed in catalog order, and a page-at-a-time reader."""
 
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, periods: Mapping[str, str] | None = None):
         """
         Args:
             directory: Holds one ``<book id>.zip`` per book.
+            periods: The period each book was written in, by book id (``data/periods.json``).
 
         Raises:
             ReadArchiveError: If the directory is missing or empty, or an archive is bad.
@@ -176,7 +178,13 @@ class ReadStore:
         paths = sorted(directory.glob("*.zip")) if directory.is_dir() else []
         if not paths:
             raise ReadArchiveError(f"no reading archives in {directory}")
-        books = sorted((read_book_info(path) for path in paths), key=lambda book: book.order)
+        books = sorted(
+            (
+                replace(info, period=(periods or {}).get(info.id))
+                for info in (read_book_info(path) for path in paths)
+            ),
+            key=lambda book: book.order,
+        )
         self._books = {book.id: book for book in books}
         # (book, unit's English name in lower case) -> the commentaries on it, as (book id, unit)
         self._commentaries: dict[tuple[str, str], list[tuple[str, int]]] = {}

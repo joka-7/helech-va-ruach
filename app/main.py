@@ -12,6 +12,7 @@ the CORS allowlist a cross-origin caller has to pass.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -67,7 +68,10 @@ MAX_QUERIES = 5
 # Built at import, so a bad ENABLED_BOOKS or a missing data file stops the
 # server at startup rather than failing a visitor's request.
 library = BookLibrary.from_environ(os.environ)
-read_store = ReadStore(DATA_DIR / "read")
+read_store = ReadStore(
+    DATA_DIR / "read",
+    periods=json.loads((DATA_DIR / "periods.json").read_text(encoding="utf-8")),
+)
 daily_study = DailyStudy(read_store)
 
 
@@ -270,6 +274,7 @@ def library_endpoint() -> dict[str, Any]:
                 "he": book.he,
                 "en": book.en,
                 "group": group_json(book.group),
+                "period": book.period,
                 "units": len(book.units),
                 "license": book.license,
                 "otherLicenses": list(book.other_licenses),

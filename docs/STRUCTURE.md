@@ -271,6 +271,7 @@ helech-va-ruach/
 │   │   ├── peninei-halakhah-the-nation-and-the-land.zip
 │   │   ├── peninei-halakhah-womens-prayer.zip
 │   │   ├── peninei-halakhah-zemanim.zip
+│   │   ├── peninei-halakhah.zip
 │   │   ├── peri-haaretz.zip
 │   │   ├── peri-tzadik.zip
 │   │   ├── perush-kadmon-on-sefer-chasidim.zip
@@ -423,6 +424,8 @@ helech-va-ruach/
 │   ├── orot-hatorah.json.gz
 │   ├── orot.json.gz
 │   ├── pele-yoetz.json.gz
+│   ├── peninei-halakhah.json.gz
+│   ├── periods.json
 │   ├── sefat-emet.json.gz
 │   ├── sefer-hachinukh.json.gz
 │   ├── sefer-haikkarim.json.gz
@@ -564,6 +567,7 @@ helech-va-ruach/
 │   ├── build_daily.mjs
 │   ├── build_dataset.py   # Build the local datasets used by the app.
 │   ├── catalog.json
+│   ├── fetch_periods.py   # Give each catalog book the period it was written in, for the library's grouping by time.
 │   └── gen_tree.py        # Generate or check the annotated repository tree used in the docs.
 ├── static/
 │   ├── calendar/
@@ -603,6 +607,7 @@ helech-va-ruach/
 │   ├── test_citation.py        # Tests for app/citation.py: ref packing and the folio citation scheme.
 │   ├── test_corpus.py          # Tests for app/corpus.py: the compact word index.
 │   ├── test_daily.py           # Tests for app/daily.py, against the committed archives and the exported cycles.
+│   ├── test_fetch_periods.py   # Tests for scripts/fetch_periods.py: the period each book was written in.
 │   ├── test_hebrew.py          # Tests for the Hebrew/Aramaic normalization primitives.
 │   ├── test_main.py            # Tests for the reading routes in app/main.py, against the committed archives.
 │   ├── test_manifest.py        # Tests for static/manifest.json: what the installed app is allowed to do.

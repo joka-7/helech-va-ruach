@@ -110,6 +110,8 @@ class BookSpec:
     # The comments are numbered through each chapter, and the seif each is on is only said in
     # a ``[סעיף א']`` tag at the start of its first comment (the Kaf HaChayim).
     seif_tags: bool = False
+    # When the work was written, as scripts/fetch_periods.py sets it (one of app.books.PERIODS).
+    period: str | None = None
     # Schema leaves that no pinned version has text for, so a build with several versions may lack
     # them without failing (English titles, as the build prints them).
     missing_parts: tuple[str, ...] = ()
@@ -136,6 +138,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
         "id", "he", "en", "group", "textSource", "licensePreference", "license",
         "searchable", "texts", "category", "skipCategories", "versions", "work",
         "commentaryOn", "marker", "commentsOn", "seifTags", "wholeChapter", "missingParts",
+        "period",
     }  # fmt: skip
     unknown = set(entry) - known
     if unknown:
@@ -159,6 +162,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
             marker=entry.get("marker"),
             units_on=dict(entry.get("commentsOn", {})),
             seif_tags=entry.get("seifTags", False),
+            period=entry.get("period"),
             missing_parts=tuple(entry.get("missingParts", ())),
             whole_chapter=entry.get("wholeChapter", False),
         )

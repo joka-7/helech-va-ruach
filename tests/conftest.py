@@ -9,5 +9,5 @@ os.environ["ENABLED_BOOKS"] = (
     "shemirat-halashon,orchot-tzadikim,"
     "sefer-hachinukh,netivot-olam,horeb,gevurot-hashem,sefer-haikkarim,guide-for-the-perplexed,olat-reiyah,shemonah-kevatzim,midbar-shur,lenevukhei-hador,tanya,sefat-emet,"
     "orot-hakodesh,orot-hateshuvah,orot-hatorah,musar-avikha,middot-haraayah,maamar-hador,"
-    "chokhmat-adam,menorat-hamaor,shenei-luchot-haberit,pele-yoetz"
+    "peninei-halakhah"
 )

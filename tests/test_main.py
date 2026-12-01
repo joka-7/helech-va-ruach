@@ -457,3 +457,12 @@ class TestSearchAll:
     def test_a_query_without_hebrew_is_a_400(self):
         response = client.get("/api/search/all", params={"q": "abc"})
         assert (response.status_code, response.json()["code"]) == (400, "invalid_query")
+
+
+class TestLibraryPeriods:
+    def test_every_book_says_the_period_it_was_written_in(self):
+        books = client.get("/api/library").json()["books"]
+        from app.books import PERIODS
+
+        assert {book["period"] for book in books} <= set(PERIODS)
+        assert next(b for b in books if b["id"] == "kuzari")["period"] == "rishonim"

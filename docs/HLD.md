@@ -19,18 +19,19 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   deep link. A proximity search finds two words within N tokens.
 - Books are grouped (הלכה, מוסר, מחשבת ישראל, חסידות) and may be split into units
   that can be filtered by name.
-- Every book can be **read** a chapter at a time (313 books and 53 commentaries), with the chapter on
+- Every book can be **read** a chapter at a time (295 books and 53 commentaries), with the chapter on
   either side one step away and the reading continuing into the next unit. Only
-  thirty-four books are also searchable.
+  thirty-one books are also searchable.
 - Eight commentaries on the Mishneh Torah can be shown **under each halacha** of the page being
   read (Maggid Mishneh, Kessef Mishneh, Hasagot HaRa'avad, Lechem Mishneh, Migdal Oz, Mishneh
   LaMelech, Ohr Sameach, Kiryat Sefer), five commentaries on the Tur under each **siman**, and forty-one under each **seif of the Shulchan
   Arukh**, by part (Mishnah Berurah, Kaf HaChayim, Magen Avraham, Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei
   Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel Avraham, Biur Halacha, Beur HaGra). Each is a book
   of its own too.
-- A reader can **search inside the book it has open** (any of the readable books, not only the thirty-four searchable ones): the server scans that book's pages from its archive, so no extra memory is held, and a result opens its page at the section.
+- A reader can **search inside the book it has open** (any of the readable books, not only the thirty-one searchable ones): the server scans that book's pages from its archive, so no extra memory is held, and a result opens its page at the section.
 - The reader's search box can search **every searchable book** at once (`/api/search/all`): the books that are loaded answer at once, and the rest load in the background, so a first search after a restart is partial and says how many books are pending. The first such search starts loading all the searchable books, so the process then holds them all (about 440 MB expected on Render).
-- A page can be **saved with a note**, and the view of daily study counts the days learned and their streak; both live in the browser's storage only.
+- The reader lists a field's books **by the period they were written in** (גאונים, ראשונים, אחרונים, the 19th and 20th centuries, contemporary), each shelf by name. Each book's period is `period` in `scripts/catalog.json` (set by `scripts/fetch_periods.py` from Sefaria's index, a few by hand) and is served from `data/periods.json`.
+- A page can be **saved with a note** (up to a number the settings choose, 20 by default; the oldest goes first), the browser is asked once to keep the site's data, and the view of daily study counts the days learned and their streak; both live in the browser's storage only.
 - The month calendar of each daily cycle is **shipped with the page** (`static/calendar/<cycle>.json`, built by `scripts/build_calendar.py` and checked by a test), so a month opens at once and offline; `/api/daily/month` is the fallback.
 - A **daily-study** view maps eight worldwide cycles (Daily Rambam, Kitzur
   Shulchan Arukh, Arukh HaShulchan, Shemirat HaLashon, Chafetz Chaim, Sefer
@@ -59,9 +60,8 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   searchable; all twenty-four read **362 MB (363 MB peak)** on Render
   (commit `7476677`) after a search in each (356 MB locally). Six more books of Rav Kook were then made
   searchable: all thirty read **377 MB (377 MB peak)** on Render (commit `ec84551`) after a search in
-  each (352 MB locally). Four more (Chokhmat Adam, Menorat HaMaor, Shenei Luchot HaBerit, Pele
-  Yoetz) hold 415 MB (421 MB peak) locally for all thirty-four, so about 440 MB is expected on Render;
-  not read there yet. Reading adds nothing measurable: two reads of
+  each (352 MB locally). Four more books were then made searchable and replaced by Peninei Halakhah (the same 1.2 million
+  words): all thirty-one hold 407 MB locally, so about 430 MB is expected on Render; not read there yet. Reading adds nothing measurable: two reads of
   large books after loading left it at 377 MB.
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.

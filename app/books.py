@@ -60,6 +60,9 @@ class Book:
         return DATA_DIR / self.data_file
 
 
+# The periods a work can be from, earliest first; the reader's library lists books by them.
+PERIODS: tuple[str, ...] = ("sages", "geonim", "rishonim", "achronim", "modern", "contemporary")
+
 GROUPS: dict[str, tuple[str, str]] = {
     "halakha": ("הלכה", "Halakhah"),
     "mussar": ("מוסר", "Mussar"),
@@ -153,16 +156,9 @@ KNOWN_BOOKS: tuple[Book, ...] = (
         "machshava",
     ),
     Book("maamar-hador", "מאמר הדור", "Ma'amar Hador", "maamar-hador.json.gz", "machshava"),
-    Book("chokhmat-adam", "חכמת אדם", "Chokhmat Adam", "chokhmat-adam.json.gz", "halakha"),
-    Book("menorat-hamaor", "מנורת המאור", "Menorat HaMaor", "menorat-hamaor.json.gz", "mussar"),
     Book(
-        "shenei-luchot-haberit",
-        "שני לוחות הברית",
-        "Shenei Luchot HaBerit",
-        "shenei-luchot-haberit.json.gz",
-        "mussar",
+        "peninei-halakhah", "פניני הלכה", "Peninei Halakhah", "peninei-halakhah.json.gz", "halakha"
     ),
-    Book("pele-yoetz", "פלא יועץ", "Pele Yoetz", "pele-yoetz.json.gz", "mussar"),
 )
 
 

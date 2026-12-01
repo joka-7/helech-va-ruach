@@ -624,6 +624,11 @@ class TestSpecFromEntry:
     def test_reads_the_seif_tag_flag(self):
         assert build_dataset.spec_from_entry({**self.ENTRY, "seifTags": True}).seif_tags is True
 
+    def test_reads_the_period(self):
+        assert (
+            build_dataset.spec_from_entry({**self.ENTRY, "period": "rishonim"}).period == "rishonim"
+        )
+
     def test_reads_the_parts_a_work_may_lack(self):
         spec = build_dataset.spec_from_entry({**self.ENTRY, "missingParts": ["B, Gifting"]})
         assert spec.missing_parts == ("B, Gifting",)
@@ -802,3 +807,12 @@ class TestSpecs:
     def test_every_book_has_a_unique_output_file(self):
         outputs = [spec.output for spec in build_dataset.SPECS.values()]
         assert len(set(outputs)) == len(outputs)
+
+
+class TestPeriods:
+    def test_every_catalog_book_has_a_period_the_app_knows(self):
+        from app.books import PERIODS
+
+        periods = {spec.period for spec in build_dataset.SPECS.values()}
+        assert periods <= set(PERIODS)
+        assert None not in periods
