@@ -32,7 +32,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, cast
 
@@ -110,6 +110,9 @@ class BookSpec:
     # The comments are numbered through each chapter, and the seif each is on is only said in
     # a ``[סעיף א']`` tag at the start of its first comment (the Kaf HaChayim).
     seif_tags: bool = False
+    # Schema leaves that no pinned version has text for, so a build with several versions may lack
+    # them without failing (English titles, as the build prints them).
+    missing_parts: tuple[str, ...] = ()
     # The text it is on has one section to a chapter (the Tur's siman), so all of a chapter's
     # comments go under it, in order.
     whole_chapter: bool = False
@@ -132,7 +135,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
     known = {
         "id", "he", "en", "group", "textSource", "licensePreference", "license",
         "searchable", "texts", "category", "skipCategories", "versions", "work",
-        "commentaryOn", "marker", "commentsOn", "seifTags", "wholeChapter",
+        "commentaryOn", "marker", "commentsOn", "seifTags", "wholeChapter", "missingParts",
     }  # fmt: skip
     unknown = set(entry) - known
     if unknown:
@@ -156,6 +159,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
             marker=entry.get("marker"),
             units_on=dict(entry.get("commentsOn", {})),
             seif_tags=entry.get("seifTags", False),
+            missing_parts=tuple(entry.get("missingParts", ())),
             whole_chapter=entry.get("wholeChapter", False),
         )
     except KeyError as exc:
@@ -258,6 +262,8 @@ class Unit:
     # The title Sefaria's links use, where it is not ``en``: a part of a deep text is reached by
     # its numbers in the whole text (``Orot HaKodesh.3.2``).
     sefaria: str | None = None
+    # The schema leaf this unit is, or is a part of when a deep text was split.
+    leaf: str | None = None
 
 
 _NUMERAL_LETTERS = (
@@ -358,9 +364,9 @@ def schema_units(
     en = [*en, node["enTitle"]] if node.get("enTitle") else list(en)
     children = node.get("nodes")
     if not children:
-        yield from split_deep(
-            Unit(", ".join(he), ", ".join(en), text), node.get("sectionNames", [])
-        )
+        leaf = Unit(", ".join(he), ", ".join(en), text, leaf=", ".join(en))
+        for part in split_deep(leaf, node.get("sectionNames", [])):
+            yield replace(part, leaf=leaf.leaf)
         return
     if not isinstance(text, dict):
         raise ValueError(f"{', '.join(en)}: schema has parts but the text is not keyed by part")
@@ -371,6 +377,27 @@ def schema_units(
                 continue
             raise ValueError(f"{', '.join(en)}: text has no part {key!r}")
         yield from schema_units(child, text[key], he, en, lenient)
+
+
+def schema_leaf_titles(node: dict[str, Any], en: Sequence[str] = ()) -> Iterator[str]:
+    """The English titles of a schema tree's leaves, as :func:`schema_units` titles them."""
+    en = [*en, node["enTitle"]] if node.get("enTitle") else list(en)
+    children = node.get("nodes")
+    if not children:
+        yield ", ".join(en)
+        return
+    for child in children:
+        yield from schema_leaf_titles(child, en)
+
+
+def missing_parts(schema: dict[str, Any], built: Sequence[str]) -> list[str]:
+    """The schema's leaves that no built unit came from.
+
+    Args:
+        schema: A work's schema tree.
+        built: The leaf each built unit came from (``Unit.leaf``).
+    """
+    return [leaf for leaf in schema_leaf_titles(schema) if leaf not in built]
 
 
 def build_unit(
@@ -693,6 +720,7 @@ def build_text(
     # A text with no parts has no schema: it is one unit titled as the work.
     group_he, group_en = group or (merged["heTitle"], merged["title"])
     units: dict[str, dict[str, Any]] = {}
+    seen: list[str] = []
     for version, license_name in chosen:
         data = fetched[version]
         schema = (
@@ -705,6 +733,7 @@ def build_text(
             }
         )
         for unit in schema_units(schema, data["text"], [], [], lenient=len(chosen) > 1):
+            seen.append(unit.leaf or unit.en)
             entry = build_unit(unit, group_he, group_en, markers)
             if entry is None:
                 continue
@@ -714,6 +743,12 @@ def build_text(
                 fill_missing_pages(units[entry["he"]], entry, version)
             else:
                 units[entry["he"]] = entry
+    if (
+        len(chosen) > 1
+    ):  # parts were skipped where a version lacks them: some version must have each
+        absent = [part for part in missing_parts(schema, seen) if part not in spec.missing_parts]
+        if absent:
+            raise SystemExit(f"{title}: no chosen version has the parts {absent}")
     return list(units.values())
 
 

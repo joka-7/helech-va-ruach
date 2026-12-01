@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import logging
 import threading
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -19,6 +20,8 @@ from pathlib import Path
 from typing import Any
 
 from .corpus import Corpus, load_corpus
+
+logger = logging.getLogger(__name__)
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DEFAULT_BOOK = "kitzur-shulchan-arukh"
@@ -212,6 +215,7 @@ class BookLibrary:
         self._locks = {book_id: threading.Lock() for book_id in self._books}
         self._loaded: dict[str, Corpus] = {}
         self._headers: dict[str, dict[str, Any]] = {}
+        self._failed: dict[str, str] = {}
         self._background: threading.Thread | None = None
         self._background_lock = threading.Lock()
 
@@ -277,9 +281,19 @@ class BookLibrary:
             return not thread.is_alive()
         return True
 
+    def failed(self) -> list[str]:
+        """The books the background loading could not load, in the order tried."""
+        return list(self._failed)
+
     def _load_all(self) -> None:
         for book_id in self._books:
-            self.corpus(book_id)
+            if book_id in self._failed:
+                continue
+            try:
+                self.corpus(book_id)
+            except Exception as exc:  # one bad book must not stop the rest: recorded and logged
+                self._failed[book_id] = repr(exc)
+                logger.exception("loading book %s failed", book_id)
 
     def is_loaded(self, book_id: str) -> bool:
         return book_id in self._loaded

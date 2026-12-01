@@ -1855,13 +1855,28 @@
   var readerNote = document.getElementById("reader-note");
   var readerSavedList = document.getElementById("reader-saved-list");
 
+  // The saved pages from storage, each entry checked: one that is not a well-formed page is dropped, so
+  // damaged or foreign data cannot break the reader.
   function readSaved() {
+    var clean = {};
     try {
       var stored = JSON.parse(localStorage.getItem(SAVED_KEY));
-      return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+      if (!stored || typeof stored !== "object" || Array.isArray(stored)) return clean;
+      Object.keys(stored).forEach(function (key) {
+        var item = stored[key];
+        if (item && typeof item === "object" && typeof item.book === "string" && typeof item.unit === "string" &&
+            typeof item.page === "number" && typeof item.title === "string") {
+          clean[key] = {
+            book: item.book, unit: item.unit, page: item.page, title: item.title,
+            note: typeof item.note === "string" ? item.note : "",
+            at: typeof item.at === "string" ? item.at : "",
+          };
+        }
+      });
     } catch (err) {
-      return {};
+      /* nothing saved that can be read */
     }
+    return clean;
   }
 
   function writeSaved(all) {
@@ -1985,6 +2000,7 @@
 
   // Search inside the book on screen (GET /api/read/search); a result opens its page, at its section.
   var READ_SEARCH_STEP = 30;
+  var readerSearchSeq = 0; // a newer search makes an older one's answer stale: it is dropped
 
   function renderReaderHit(book, hit) {
     var item = el("li", "reader-search-hit");
@@ -2007,6 +2023,7 @@
 
   function runReaderSearch(query, offset, list) {
     var book = readerPosition.book;
+    var seq = ++readerSearchSeq;
     var params = new URLSearchParams({ book: book, q: query, limit: String(READ_SEARCH_STEP), offset: String(offset) });
     readerSearchResults.setAttribute("aria-busy", "true");
     return apiFetch("/api/read/search?" + params.toString())
@@ -2017,6 +2034,7 @@
         });
       })
       .then(function (body) {
+        if (seq !== readerSearchSeq) return;
         if (!list && !body.results.length) {
           readerSearchResults.textContent = "";
           readerSearchResults.appendChild(el("p", "reader-search-none", t(locale, "reader.searchNone")));
@@ -2038,15 +2056,17 @@
         }
       })
       .catch(function (err) {
+        if (seq !== readerSearchSeq) return;
         readerSearchResults.textContent = "";
         readerSearchResults.appendChild(notice(t(locale, "error.title"), err.message, "error"));
       })
-      .then(function () { readerSearchResults.setAttribute("aria-busy", "false"); });
+      .then(function () { if (seq === readerSearchSeq) readerSearchResults.setAttribute("aria-busy", "false"); });
   }
 
   // Search in every book that is loaded (GET /api/search/all): the books with matches, most first. The
   // server never waits for a book to load, so some may still be pending; searching again finds them.
   function runAllBooksSearch(query) {
+    var seq = ++readerSearchSeq;
     readerSearchResults.setAttribute("aria-busy", "true");
     return apiFetch("/api/search/all?" + new URLSearchParams({ q: query }).toString())
       .then(function (r) {
@@ -2056,6 +2076,7 @@
         });
       })
       .then(function (body) {
+        if (seq !== readerSearchSeq) return;
         readerSearchResults.textContent = "";
         if (!body.books.length) readerSearchResults.appendChild(el("p", "reader-search-none", t(locale, "reader.searchNone")));
         body.books.forEach(function (book) {
@@ -2067,7 +2088,7 @@
           readerSearchResults.appendChild(group);
         });
         if (body.pending) {
-          readerSearchResults.appendChild(el("p", "reader-search-none", t(locale, "reader.searchPending", { pending: body.pending })));
+          readerSearchResults.appendChild(el("p", "reader-search-none", plural(locale, "reader.searchPending", body.pending)));
           var again = el("button", "copy reader-search-more", t(locale, "reader.searchAgain"));
           again.type = "button";
           again.addEventListener("click", function () { runAllBooksSearch(query); });
@@ -2075,10 +2096,11 @@
         }
       })
       .catch(function (err) {
+        if (seq !== readerSearchSeq) return;
         readerSearchResults.textContent = "";
         readerSearchResults.appendChild(notice(t(locale, "error.title"), err.message, "error"));
       })
-      .then(function () { readerSearchResults.setAttribute("aria-busy", "false"); });
+      .then(function () { if (seq === readerSearchSeq) readerSearchResults.setAttribute("aria-busy", "false"); });
   }
 
   readerSearchForm.addEventListener("submit", function (event) {
@@ -2094,12 +2116,14 @@
       readerGroup = button.getAttribute("data-group");
       populateReaderBooks();
       var first = readerBooks.filter(function (book) { return readerGroupOf(book) === readerGroup; })[0];
+      readerSearchSeq++;
       readerSearchResults.textContent = "";
       if (first) openReaderPage({ book: first.id, unit: "", page: 1 });
     });
   });
 
   readerBookSelect.addEventListener("change", function () {
+    readerSearchSeq++;
     readerSearchResults.textContent = "";
     openReaderPage({ book: readerBookSelect.value, unit: "", page: 1 });
   });
@@ -2311,13 +2335,19 @@
     /* the Gregorian month */
   }
 
+  // The learned days from storage: only keys of the form "cycle|YYYY-MM-DD" with a time as the value.
   function readLearned() {
+    var clean = {};
     try {
       var stored = JSON.parse(localStorage.getItem(LEARNED_KEY));
-      return stored && typeof stored === "object" ? stored : {};
+      if (!stored || typeof stored !== "object" || Array.isArray(stored)) return clean;
+      Object.keys(stored).forEach(function (key) {
+        if (/^[\w-]+\|\d{4}-\d{2}-\d{2}$/.test(key) && typeof stored[key] === "string") clean[key] = stored[key];
+      });
     } catch (err) {
-      return {};
+      /* nothing marked that can be read */
     }
+    return clean;
   }
 
   function isLearned(cycle, date) {
@@ -2551,7 +2581,7 @@
     var streak = 0;
     while (marked[day]) { streak++; day = shiftIso(day, -1); }
     el_.textContent = dates.length
-      ? t(locale, "daily.stats", { days: dates.length, streak: streak, best: best })
+      ? t(locale, "daily.stats", { days: plural(locale, "daily.learnedDays", dates.length), streak: streak, best: best })
       : "";
   }
 

@@ -33,7 +33,7 @@ class TestCycleCalendar:
 
     def test_covers_the_cycle_from_the_first_day_to_its_last_reading(self, study):
         days = build_calendar.cycle_calendar(study, "dirshu-daf-halacha")
-        assert min(days) == study.first_day.isoformat() or min(days) > study.first_day.isoformat()
+        assert min(days) >= study.first_day.isoformat()
         assert max(days) == study.last_reading_day("dirshu-daf-halacha").isoformat()
 
     def test_an_unknown_cycle_is_refused(self, study):

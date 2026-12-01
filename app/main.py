@@ -12,6 +12,7 @@ the CORS allowlist a cross-origin caller has to pass.
 
 from __future__ import annotations
 
+import logging
 import os
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -51,6 +52,8 @@ from .search import (
 from .search import (
     Query as SearchQuery,
 )
+
+logger = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -556,7 +559,8 @@ def search_all_endpoint(
     """Search every enabled book that is loaded, and start loading the others.
 
     Loading a book takes seconds to a minute, so a request never waits for one: ``pending``
-    counts the books not searched yet, and asking again finds them as they load.
+    counts the books not searched yet, and asking again finds them as they load. ``failed``
+    names the books that could not be loaded or whose hits cannot be opened in the reader.
     """
     try:
         query = SearchQuery.parse(q)
@@ -565,39 +569,54 @@ def search_all_endpoint(
             status_code=400, detail=error("invalid_query", "יש להזין טקסט באותיות עבריות")
         ) from None
     books = library.books()
+    failed = library.failed()
     loaded = [book for book in books if library.is_loaded(book.id)]
-    if len(loaded) < len(books):
+    if len(loaded) + len(failed) < len(books):
         library.load_in_background()
     found = []
     for book in loaded:
         group = search_one(
             library.corpus(book.id), query, DEFAULT_CONTEXT, DEFAULT_CONTEXT, per_book
         )
-        if group["total"]:
-            found.append((book, group))
-    found.sort(key=lambda pair: -pair[1]["total"])
+        if not group["total"]:
+            continue
+        try:
+            results = [_all_books_hit(book.id, hit) for hit in group["results"]]
+        except LookupError:  # no reading archive, or a unit the reader does not have
+            logger.exception("hits of book %s cannot be placed in the reader", book.id)
+            failed = [*failed, book.id]
+            continue
+        found.append((book, group["total"], results))
+    found.sort(key=lambda entry: -entry[1])
     return {
         "query": query.raw,
         "searched": len(loaded),
-        "pending": len(books) - len(loaded),
+        "pending": len(books) - len(loaded) - len(library.failed()),
+        "failed": failed,
         "books": [
             {
                 "id": book.id,
                 "he": book.he,
                 "en": book.en,
                 "group": book.group,
-                "total": group["total"],
-                "results": [_all_books_hit(book.id, hit) for hit in group["results"]],
+                "total": total,
+                "results": results,
             }
-            for book, group in found
+            for book, total, results in found
         ],
     }
 
 
 def _all_books_hit(book_id: str, hit: dict[str, Any]) -> dict[str, Any]:
-    """A match of the corpus search, with the page of the reader it is on."""
+    """A match of the corpus search, with the page of the reader it is on.
+
+    Raises:
+        LookupError: If the book has no reading archive or the archive lacks the hit's unit.
+    """
     units = read_store.book(book_id).units
-    unit = next(candidate for candidate in units if candidate.he == hit["unit"]["he"])
+    unit = next((candidate for candidate in units if candidate.he == hit["unit"]["he"]), None)
+    if unit is None:
+        raise LookupError(f"{book_id}: no unit {hit['unit']['he']!r} in the reading archive")
     return {
         "unit": hit["unit"],
         "page": page_of(unit, hit["ref"]),

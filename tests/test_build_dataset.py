@@ -142,6 +142,16 @@ class TestSchemaUnits:
             list(build_dataset.schema_units(SCHEMA, ["x"], [], []))
 
 
+class TestMissingParts:
+    def test_names_the_schema_leaves_no_unit_was_built_for(self):
+        built = ["Tur, Orach Chayim, Introduction"]
+        assert build_dataset.missing_parts(SCHEMA, built) == ["Tur, Orach Chayim"]
+
+    def test_a_leaf_built_counts_whatever_its_title_starts_like(self):
+        built = ["Tur, Orach Chayim, Introduction", "Tur, Orach Chayim"]
+        assert build_dataset.missing_parts(SCHEMA, built) == []
+
+
 class TestSplitDeep:
     # volume > gate > section > paragraph
     DEEP: ClassVar[list[object]] = [[[["א", "ב"], ["ג"]]], [], [[["ד"]], [["ה"]]]]
@@ -163,6 +173,14 @@ class TestSplitDeep:
         unit = build_dataset.Unit("ספר", "B", self.DEEP)
         found = build_dataset.split_deep(unit, ["Volume", "Gate", "Section", "Paragraph"])
         assert [u.sefaria for u in found] == ["B.1.1", "B.3.1", "B.3.2"]
+
+    def test_a_schema_leafs_parts_remember_the_leaf(self):
+        node = {
+            "heTitle": "ספר",
+            "enTitle": "B",
+            "sectionNames": ["Volume", "Gate", "Section", "Paragraph"],
+        }
+        assert {u.leaf for u in build_dataset.schema_units(node, self.DEEP, [], [])} == {"B"}
 
     def test_a_level_it_has_no_hebrew_name_for_is_an_error(self):
         unit = build_dataset.Unit("ספר", "B", self.DEEP)
@@ -605,6 +623,10 @@ class TestSpecFromEntry:
 
     def test_reads_the_seif_tag_flag(self):
         assert build_dataset.spec_from_entry({**self.ENTRY, "seifTags": True}).seif_tags is True
+
+    def test_reads_the_parts_a_work_may_lack(self):
+        spec = build_dataset.spec_from_entry({**self.ENTRY, "missingParts": ["B, Gifting"]})
+        assert spec.missing_parts == ("B, Gifting",)
 
     def test_reads_the_whole_chapter_flag(self):
         spec = build_dataset.spec_from_entry({**self.ENTRY, "wholeChapter": True})

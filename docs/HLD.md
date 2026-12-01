@@ -29,7 +29,7 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel Avraham, Biur Halacha, Beur HaGra). Each is a book
   of its own too.
 - A reader can **search inside the book it has open** (any of the readable books, not only the thirty-four searchable ones): the server scans that book's pages from its archive, so no extra memory is held, and a result opens its page at the section.
-- The reader's search box can search **every searchable book** at once (`/api/search/all`): the books that are loaded answer at once, and the rest load in the background, so a first search after a restart is partial and says how many books are pending.
+- The reader's search box can search **every searchable book** at once (`/api/search/all`): the books that are loaded answer at once, and the rest load in the background, so a first search after a restart is partial and says how many books are pending. The first such search starts loading all the searchable books, so the process then holds them all (about 440 MB expected on Render).
 - A page can be **saved with a note**, and the view of daily study counts the days learned and their streak; both live in the browser's storage only.
 - The month calendar of each daily cycle is **shipped with the page** (`static/calendar/<cycle>.json`, built by `scripts/build_calendar.py` and checked by a test), so a month opens at once and offline; `/api/daily/month` is the fallback.
 - A **daily-study** view maps eight worldwide cycles (Daily Rambam, Kitzur
