@@ -118,6 +118,8 @@ class BookSpec:
     # Other names the book picker finds it by: its author, a nickname, the usual abbreviation, a
     # transliteration.
     aliases: tuple[str, ...] = ()
+    # Who wrote it, as ``(Hebrew name, English name)``; none where the author is not known.
+    author: tuple[str, str] | None = None
     # Schema leaves that no pinned version has text for, so a build with several versions may lack
     # them without failing (English titles, as the build prints them).
     missing_parts: tuple[str, ...] = ()
@@ -144,7 +146,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
         "id", "he", "en", "group", "textSource", "licensePreference", "license",
         "searchable", "texts", "category", "skipCategories", "versions", "work",
         "commentaryOn", "marker", "commentsOn", "seifTags", "wholeChapter", "missingParts",
-        "period", "core", "aliases",
+        "period", "core", "aliases", "author",
     }  # fmt: skip
     unknown = set(entry) - known
     if unknown:
@@ -171,6 +173,7 @@ def spec_from_entry(entry: Mapping[str, Any]) -> BookSpec:
             period=entry.get("period"),
             core=entry.get("core"),
             aliases=tuple(entry.get("aliases", ())),
+            author=(entry["author"]["he"], entry["author"]["en"]) if "author" in entry else None,
             missing_parts=tuple(entry.get("missingParts", ())),
             whole_chapter=entry.get("wholeChapter", False),
         )

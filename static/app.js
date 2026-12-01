@@ -1735,6 +1735,36 @@
     return result;
   }
 
+  // The same books, by author: one shelf to an author, the authors by name, and the books of an author
+  // by name; the books whose author is not known come last.
+  var readerBookView = "topic"; // "topic" (central books, then periods) or "author"
+
+  function authorSortKey(author) {
+    return localizedName(author.he, author.en).replace(/^(רבי|הרב|רבינו|רבנו) /, "");
+  }
+
+  function readerShelvesByAuthor() {
+    var byAuthor = {};
+    var unknown = [];
+    readerBooks.filter(function (book) { return readerGroupOf(book) === readerGroup; }).forEach(function (book) {
+      if (!book.author) {
+        unknown.push(book);
+        return;
+      }
+      (byAuthor[book.author.en] = byAuthor[book.author.en] || { author: book.author, books: [] }).books.push(book);
+    });
+    var byName = function (a, b) {
+      return localizedName(a.he, a.en).localeCompare(localizedName(b.he, b.en), locale);
+    };
+    var shelves = Object.keys(byAuthor).map(function (key) { return byAuthor[key]; }).sort(function (a, b) {
+      return authorSortKey(a.author).localeCompare(authorSortKey(b.author), locale);
+    }).map(function (entry) {
+      return { label: localizedName(entry.author.he, entry.author.en), books: entry.books.sort(byName) };
+    });
+    if (unknown.length) shelves.push({ label: t(locale, "reader.authorUnknown"), books: unknown.sort(byName) });
+    return shelves;
+  }
+
   function populateReaderBooks() {
     readerBookSelect.textContent = "";
     markReaderGroup();
@@ -1774,9 +1804,10 @@
     var wanted = bookNameKey(readerBookFilter.value);
     readerBookList.textContent = "";
     var any = false;
-    readerShelves().forEach(function (shelf) {
+    (readerBookView === "author" ? readerShelvesByAuthor() : readerShelves()).forEach(function (shelf) {
       var found = shelf.books.filter(function (book) {
-        return !wanted || [book.he, book.en || ""].concat(book.aliases || []).some(function (name) {
+        var author = book.author ? [book.author.he, book.author.en] : [];
+        return !wanted || [book.he, book.en || ""].concat(book.aliases || [], author).some(function (name) {
           return bookNameKey(name).indexOf(wanted) !== -1;
         });
       });
@@ -1819,6 +1850,17 @@
   });
 
   readerBookFilter.addEventListener("input", renderBookPanel);
+
+  Array.prototype.forEach.call(document.querySelectorAll("#reader-book-view button"), function (button) {
+    button.addEventListener("click", function () {
+      readerBookView = button.getAttribute("data-view");
+      Array.prototype.forEach.call(document.querySelectorAll("#reader-book-view button"), function (other) {
+        other.setAttribute("aria-pressed", String(other === button));
+      });
+      renderBookPanel();
+      readerBookFilter.focus();
+    });
+  });
 
   readerBookFilter.addEventListener("keydown", function (event) {
     if (event.key === "Enter") {

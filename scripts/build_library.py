@@ -30,12 +30,14 @@ def library_data(
     periods: dict[str, str],
     core: dict[str, int],
     aliases: dict[str, list[str]],
+    authors: dict[str, dict[str, str]],
 ) -> dict[str, Any]:
     """The books in catalog order, each as ``/api/library`` gives it plus its ``unitList``.
 
     ``unitList`` is what ``/api/read/units`` answers for the book; ``core`` is the book's rank among
     the central books of its field (``None`` for the rest) and ``aliases`` the other names it is
-    looked for by, both from the catalog.
+    looked for by and ``author`` who wrote it (``None`` where that is not known), all from the
+    catalog.
     """
     books = []
     for book in store.books():
@@ -49,6 +51,7 @@ def library_data(
                 "period": periods.get(book.id),
                 "core": core.get(book.id),
                 "aliases": aliases.get(book.id, []),
+                "author": authors.get(book.id),
                 "license": book.license,
                 "otherLicenses": list(book.other_licenses),
                 "textSource": book.text_source,
@@ -80,8 +83,9 @@ def main() -> None:
     catalog = json.loads((ROOT / "scripts" / "catalog.json").read_text(encoding="utf-8"))
     core = {entry["id"]: entry["core"] for entry in catalog if "core" in entry}
     aliases = {entry["id"]: entry["aliases"] for entry in catalog if "aliases" in entry}
+    authors = {entry["id"]: entry["author"] for entry in catalog if "author" in entry}
     store = ReadStore(ROOT / "data" / "read", periods=periods)
-    OUT.write_text(render(library_data(store, periods, core, aliases)), encoding="utf-8")
+    OUT.write_text(render(library_data(store, periods, core, aliases, authors)), encoding="utf-8")
     print(f"Wrote {OUT}", file=sys.stderr)
 
 
