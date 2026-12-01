@@ -540,7 +540,7 @@ helech-va-ruach/
 │   │   └── package.json
 │   └── .package-lock.json
 ├── scripts/
-│   ├── build_calendar.py  # Write ``static/calendar/<cycle>.json``: each daily-study cycle's days, shipped with the page.
+│   ├── build_calendar.py  # Write ``static/calendar/<cycle>.json`` and ``cycles.json``: the cycles and their days.
 │   ├── build_daily.mjs
 │   ├── build_dataset.py   # Build the local datasets used by the app.
 │   ├── build_library.py   # Write ``static/library.json``: every readable book and its units, shipped with the page.
@@ -551,6 +551,7 @@ helech-va-ruach/
 │   ├── calendar/
 │   │   ├── arukh-hashulchan.json
 │   │   ├── chafetz-chaim.json
+│   │   ├── cycles.json
 │   │   ├── dirshu-daf-halacha.json
 │   │   ├── kitzur-shulchan-arukh.json
 │   │   ├── rambam-1.json

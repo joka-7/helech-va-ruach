@@ -2366,16 +2366,29 @@
       });
   }
 
+  // The cycles as shipped with the page (scripts/build_calendar.py), so the picker and the calendar
+  // appear with the server asleep; where the file is missing the server is asked.
+  function loadShippedCycles() {
+    return fetch("/calendar/cycles.json").then(function (r) {
+      if (!r.ok) throw new Error("cycles.json " + r.status);
+      return r.json();
+    });
+  }
+
+  function loadCyclesFromServer() {
+    return apiFetch("/api/daily/cycles").then(function (r) {
+      if (!r.ok) throw new Error("cycles " + r.status);
+      return r.json();
+    });
+  }
+
   // Opens the daily view at a cycle and date: those asked for, else the last cycle used, today.
   function openDaily(position, pushHash) {
     showView("daily", false);
     var ready = dailyCycles
       ? Promise.resolve()
-      : apiFetch("/api/daily/cycles")
-          .then(function (r) {
-            if (!r.ok) throw new Error("cycles " + r.status);
-            return r.json();
-          })
+      : loadShippedCycles()
+          .catch(loadCyclesFromServer)
           .then(function (data) {
             dailyCycles = data.cycles;
             populateDailyCycles();
