@@ -26,14 +26,14 @@ var I18N = (function () {
 
   var STRINGS = {
     he: {
-      "meta.description": "חיפוש בהלכה, במוסר ובמחשבת ישראל: מילים, ביטויים ומשפטים עם הקשר מתכוונן.",
-      "doc.title": "הלך ורוח — חיפוש בהלכה, מוסר ומחשבת ישראל",
+      "meta.description": "חיפוש ולימוד בהלכה, במוסר ובמחשבת ישראל: קריאת הטקסטים, ומילים, ביטויים ומשפטים עם הקשר מתכוונן.",
+      "doc.title": "הלך ורוח — חיפוש ולימוד בהלכה, מוסר ומחשבת ישראל",
 
       "header.title": "הלך ורוח",
       // A literal newline: .subtitle renders it with white-space: pre-line
       // to force the break here rather than wherever the viewport happens
       // to wrap the text.
-      "header.subtitle": "חיפוש בהלכה, במוסר ובמחשבת ישראל\nמילים, ביטויים ומשפטים — עם הקשר",
+      "header.subtitle": "חיפוש ולימוד בהלכה, במוסר ובמחשבת ישראל\nמילים, ביטויים ומשפטים — עם הקשר",
 
       "settings.button": "הגדרות",
       "settings.heading": "הגדרות",
@@ -258,11 +258,11 @@ var I18N = (function () {
     },
 
     en: {
-      "meta.description": "Search halakhah, mussar and Jewish thought: find words, names, and phrases with adjustable context.",
-      "doc.title": "Helech va-Ruach — Search Halakhah, Mussar & Jewish Thought",
+      "meta.description": "Search and study halakhah, mussar and Jewish thought: read the texts, and find words, names, and phrases with adjustable context.",
+      "doc.title": "Helech va-Ruach — Search & Study Halakhah, Mussar & Jewish Thought",
 
       "header.title": "Helech va-Ruach",
-      "header.subtitle": "Search halakhah, mussar and Jewish thought\nwords, names, and phrases — with context",
+      "header.subtitle": "Search and study halakhah, mussar and Jewish thought\nwords, names, and phrases — with context",
 
       "settings.button": "Settings",
       "settings.heading": "Settings",
@@ -487,11 +487,11 @@ var I18N = (function () {
     },
 
     fr: {
-      "meta.description": "Recherchez dans la halakha, le moussar et la pensée juive : mots, noms et expressions avec contexte ajustable.",
-      "doc.title": "Helech va-Ruach — Recherche en halakha, moussar et pensée juive",
+      "meta.description": "Recherchez et étudiez la halakha, le moussar et la pensée juive : lisez les textes, et trouvez mots, noms et expressions avec contexte ajustable.",
+      "doc.title": "Helech va-Ruach — Recherche et étude en halakha, moussar et pensée juive",
 
       "header.title": "Helech va-Ruach",
-      "header.subtitle": "Recherche en halakha, moussar et pensée juive\nmots, noms et expressions — avec contexte",
+      "header.subtitle": "Recherche et étude en halakha, moussar et pensée juive\nmots, noms et expressions — avec contexte",
 
       "settings.button": "Paramètres",
       "settings.heading": "Paramètres",

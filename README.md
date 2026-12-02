@@ -1,6 +1,6 @@
 <img src="static/icons/icon-192.png" alt="" width="88">
 
-# הלך ורוח (Helech va-Ruach) — search halakhah, mussar and Jewish thought
+# הלך ורוח (Helech va-Ruach) — search and study halakhah, mussar and Jewish thought
 
 A mobile-first Hebrew web app for searching books of **הלכה**, **מוסר** and
 **מחשבת ישראל** for a word, name, or phrase, and reading each match in

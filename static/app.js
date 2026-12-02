@@ -2244,7 +2244,7 @@
 
   var SAVED_LIMIT_KEY = "helech-va-ruach:saved-limit";
   var SAVED_LIMITS = [10, 20, 50, 100];
-  var DEFAULT_SAVED_LIMIT = 20;
+  var DEFAULT_SAVED_LIMIT = 10;
   var savedLimitSelect = document.getElementById("saved-limit");
 
   function savedLimit() {
