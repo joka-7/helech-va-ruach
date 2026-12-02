@@ -1395,3 +1395,22 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .book-picker-item:hover, .book-picker-item:focus-visible { background: var(--surface-2); }
 .book-picker-item[aria-current="true"] { color: var(--accent-text); background: var(--accent-soft); }
 .book-picker-empty { margin: .6rem; color: var(--text-faint); font-size: .9rem; }
+
+/* The tour of the app: a screenshot and a line at a time, in a dialog. */
+.tour {
+  width: min(24rem, calc(100vw - 1.5rem)); max-height: calc(100vh - 1.5rem); padding: 1rem; color: var(--text);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.tour::backdrop { background: rgb(0 0 0 / .55); }
+.tour-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.tour-head h2 { margin: 0; font-size: 1.1rem; }
+.tour-slide { margin: .6rem 0 0; display: grid; gap: .6rem; }
+.tour-slide img {
+  width: 100%; height: auto; max-height: 55vh; object-fit: contain; object-position: top;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+}
+.tour-slide figcaption { color: var(--text-soft); }
+.tour-nav { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .8rem; }
+.tour-nav span { color: var(--text-soft); font-size: .9rem; }
+.tour-nav .copy:disabled { opacity: .4; cursor: default; }
+.book-picker-view { margin-bottom: .4rem; }

@@ -14,7 +14,18 @@
    "Kitzur Shulchan Arukh"
   ],
   "period": "modern",
-  "core": 5
+  "core": 5,
+  "aliases": [
+   "קיצור שו״ע",
+   "קש״ע",
+   "גאנצפריד",
+   "Kitzur",
+   "Ganzfried"
+  ],
+  "author": {
+   "he": "רבי שלמה בן יוסף גאנצפריד",
+   "en": "Shlomo Ganzfried"
+  }
  },
  {
   "id": "shulchan-arukh",
@@ -40,7 +51,19 @@
    "Shulchan Arukh"
   ],
   "period": "achronim",
-  "core": 1
+  "core": 1,
+  "aliases": [
+   "שו״ע",
+   "השו״ע",
+   "מרן",
+   "יוסף קארו",
+   "Shulchan Aruch",
+   "Karo"
+  ],
+  "author": {
+   "he": "יוסף קארו",
+   "en": "Joseph Karo"
+  }
  },
  {
   "id": "mishneh-torah",
@@ -63,7 +86,20 @@
    "Commentary"
   ],
   "period": "rishonim",
-  "core": 2
+  "core": 2,
+  "aliases": [
+   "רמב״ם",
+   "הרמב״ם",
+   "Rambam",
+   "Maimonides",
+   "יד החזקה",
+   "היד החזקה",
+   "Yad Hachazakah"
+  ],
+  "author": {
+   "he": "רמב\"ם",
+   "en": "Moses ben Maimon (Rambam)"
+  }
  },
  {
   "id": "tur",
@@ -89,7 +125,18 @@
    ]
   },
   "period": "rishonim",
-  "core": 3
+  "core": 3,
+  "aliases": [
+   "הטור",
+   "ארבעה טורים",
+   "בעל הטורים",
+   "Arba'ah Turim",
+   "Four Rows"
+  ],
+  "author": {
+   "he": "יעקב בן אשר",
+   "en": "Jacob ben Asher"
+  }
  },
  {
   "id": "arukh-hashulchan",
@@ -114,7 +161,18 @@
    ]
   },
   "period": "modern",
-  "core": 6
+  "core": 6,
+  "aliases": [
+   "ערוה״ש",
+   "ערוך השלחן",
+   "אפשטיין",
+   "Aruch Hashulchan",
+   "Epstein"
+  ],
+  "author": {
+   "he": "הרב יחיאל מיכל הלוי אפשטין",
+   "en": "Yechiel Michel Epstein"
+  }
  },
  {
   "id": "mishnah-berurah",
@@ -146,7 +204,19 @@
    "Mishnah Berurah": "Shulchan Arukh, Orach Chayim"
   },
   "period": "modern",
-  "core": 4
+  "core": 4,
+  "aliases": [
+   "מ״ב",
+   "משנ״ב",
+   "החפץ חיים",
+   "חפץ חיים",
+   "Mishna Berura",
+   "Chofetz Chaim"
+  ],
+  "author": {
+   "he": "רבי ישראל מאיר הכהן",
+   "en": "Israel Meir Kagan (Chafetz Chaim)"
+  }
  },
  {
   "id": "chayei-adam",
@@ -170,7 +240,11 @@
    ]
   },
   "period": "achronim",
-  "core": 9
+  "core": 9,
+  "author": {
+   "he": "אברהם דנציג",
+   "en": "Abraham Danzig"
+  }
  },
  {
   "id": "chokhmat-adam",
@@ -188,7 +262,11 @@
   "texts": [
    "Chokhmat Adam"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אברהם דנציג",
+   "en": "Abraham Danzig"
+  }
  },
  {
   "id": "chafetz-chaim",
@@ -207,7 +285,17 @@
    "Chafetz Chaim"
   ],
   "period": "modern",
-  "core": 7
+  "core": 7,
+  "aliases": [
+   "החפץ חיים",
+   "Chofetz Chaim",
+   "Chafetz Chaim",
+   "ישראל מאיר הכהן"
+  ],
+  "author": {
+   "he": "רבי ישראל מאיר הכהן",
+   "en": "Israel Meir Kagan (Chafetz Chaim)"
+  }
  },
  {
   "id": "sefer-hamitzvot",
@@ -226,7 +314,17 @@
    "Sefer HaMitzvot"
   ],
   "period": "rishonim",
-  "core": 11
+  "core": 11,
+  "aliases": [
+   "רמב״ם",
+   "הרמב״ם",
+   "Rambam",
+   "Maimonides"
+  ],
+  "author": {
+   "he": "רמב\"ם",
+   "en": "Moses ben Maimon (Rambam)"
+  }
  },
  {
   "id": "sefer-hachinukh",
@@ -246,7 +344,16 @@
    "Sefer HaChinukh"
   ],
   "period": "rishonim",
-  "core": 8
+  "core": 8,
+  "aliases": [
+   "החינוך",
+   "Chinuch",
+   "Sefer HaChinuch"
+  ],
+  "author": {
+   "he": "אהרן הלוי",
+   "en": "Aharon HaLevi (Ra'ah)"
+  }
  },
  {
   "id": "mesillat-yesharim",
@@ -263,7 +370,20 @@
    "Mesillat Yesharim"
   ],
   "period": "achronim",
-  "core": 1
+  "core": 1,
+  "aliases": [
+   "רמח״ל",
+   "מס״י",
+   "לוצאטו",
+   "Ramchal",
+   "Path of the Just",
+   "Mesilat Yesharim",
+   "Messilat Yesharim"
+  ],
+  "author": {
+   "he": "משה חיים לוצאטו",
+   "en": "Moses Chaim Luzzatto (Ramchal)"
+  }
  },
  {
   "id": "ahavat-david",
@@ -281,7 +401,11 @@
   "texts": [
    "Ahavat David"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "חיים דוד אזולאי",
+   "en": "Hayyim Joseph David Azulai (Chida)"
+  }
  },
  {
   "id": "ahavat-yisrael",
@@ -299,7 +423,11 @@
   "texts": [
    "Ahavat Yisrael"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "רבי ישראל מאיר הכהן",
+   "en": "Israel Meir Kagan (Chafetz Chaim)"
+  }
  },
  {
   "id": "bechinat-olam",
@@ -317,7 +445,11 @@
   "texts": [
    "Bechinat Olam"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "ידעיה הפניני",
+   "en": "Yedayah HaPenini"
+  }
  },
  {
   "id": "cheshbon-hanefesh",
@@ -336,7 +468,16 @@
    "Cheshbon HaNefesh"
   ],
   "period": "modern",
-  "core": 6
+  "core": 6,
+  "aliases": [
+   "לפין",
+   "Lefin",
+   "Accounting of the Soul"
+  ],
+  "author": {
+   "he": "מנחם מנדל לפין",
+   "en": "Menachem Mendel Lefin"
+  }
  },
  {
   "id": "davar-beitto",
@@ -354,7 +495,11 @@
   "texts": [
    "Davar BeItto"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "רבי ישראל מאיר הכהן",
+   "en": "Israel Meir Kagan (Chafetz Chaim)"
+  }
  },
  {
   "id": "iggeret-hagra",
@@ -372,7 +517,11 @@
   "texts": [
    "Iggeret HaGra"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אליהו בן שלמה זלמן מווילנה",
+   "en": "Vilna Gaon"
+  }
  },
  {
   "id": "iggeret-haramban",
@@ -390,7 +539,16 @@
   "texts": [
    "Iggeret HaRamban"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "aliases": [
+   "רמב״ן",
+   "Ramban",
+   "Nachmanides"
+  ],
+  "author": {
+   "he": "רמב״ן",
+   "en": "Moses ben Nachman (Ramban)"
+  }
  },
  {
   "id": "kad-hakemach",
@@ -408,7 +566,11 @@
   "texts": [
    "Kad HaKemach"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "בחיי בן אשר",
+   "en": "Bachya ben Asher"
+  }
  },
  {
   "id": "kav-hayashar",
@@ -426,7 +588,11 @@
   "texts": [
    "Kav HaYashar"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "צבי הירש קאיידנובר",
+   "en": "Tzvi Hirsch Kaidanover"
+  }
  },
  {
   "id": "kuntres-chovat-hashemirah",
@@ -444,7 +610,11 @@
   "texts": [
    "Kuntres Chovat HaShemirah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "רבי ישראל מאיר הכהן",
+   "en": "Israel Meir Kagan (Chafetz Chaim)"
+  }
  },
  {
   "id": "kuntres-sefat-tamim",
@@ -462,7 +632,11 @@
   "texts": [
    "Kuntres Sefat Tamim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "רבי ישראל מאיר הכהן",
+   "en": "Israel Meir Kagan (Chafetz Chaim)"
+  }
  },
  {
   "id": "letter-from-ramban-to-his-son",
@@ -480,7 +654,16 @@
   "texts": [
    "Letter from Ramban to his Son"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "aliases": [
+   "רמב״ן",
+   "Ramban",
+   "Nachmanides"
+  ],
+  "author": {
+   "he": "רמב״ן",
+   "en": "Moses ben Nachman (Ramban)"
+  }
  },
  {
   "id": "ma-alot-hamiddot",
@@ -498,7 +681,11 @@
   "texts": [
    "Ma'alot HaMiddot"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רבי יחיאל בן יקותיאל הרופא",
+   "en": "Yechiel ben Yekutiel"
+  }
  },
  {
   "id": "ma-amar-torat-habayit",
@@ -516,7 +703,11 @@
   "texts": [
    "Ma'amar Torat HaBayit"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "רבי ישראל מאיר הכהן",
+   "en": "Israel Meir Kagan (Chafetz Chaim)"
+  }
  },
  {
   "id": "ma-amar-tzipita-leyeshuah",
@@ -534,7 +725,11 @@
   "texts": [
    "Ma'amar Tzipita LeYeshuah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "רבי ישראל מאיר הכהן",
+   "en": "Israel Meir Kagan (Chafetz Chaim)"
+  }
  },
  {
   "id": "menorat-hamaor",
@@ -552,7 +747,11 @@
   "texts": [
    "Menorat HaMaor"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "ישראל בן יוסף אלנאקוה",
+   "en": "Yisrael ben Yosef Alnaqua"
+  }
  },
  {
   "id": "mivchar-hapeninim",
@@ -570,7 +769,11 @@
   "texts": [
    "Mivchar HaPeninim"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "שלמה בן יהודה אבן גבירול",
+   "en": "Solomon ibn Gabirol"
+  }
  },
  {
   "id": "orchot-chaim-l-harosh",
@@ -588,7 +791,11 @@
   "texts": [
    "Orchot Chaim L'HaRosh"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רא\"ש",
+   "en": "Rabbenu Asher ben Yechiel (Rosh)"
+  }
  },
  {
   "id": "orchot-tzadikim",
@@ -608,7 +815,11 @@
    "Orchot Tzadikim"
   ],
   "period": "rishonim",
-  "core": 3
+  "core": 3,
+  "aliases": [
+   "Orchos Tzaddikim",
+   "Ways of the Righteous"
+  ]
  },
  {
   "id": "pele-yoetz",
@@ -627,7 +838,16 @@
    "Pele Yoetz"
   ],
   "period": "modern",
-  "core": 5
+  "core": 5,
+  "aliases": [
+   "פאפו",
+   "Pele Yoez",
+   "Wonderful Counselor"
+  ],
+  "author": {
+   "he": "אליעזר פאפו",
+   "en": "Eliezer Papo"
+  }
  },
  {
   "id": "sefer-hachaim",
@@ -645,7 +865,11 @@
   "texts": [
    "Sefer HaChaim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "חיים בן בצלאל",
+   "en": "Chaim ben Betzalel of Friedberg"
+  }
  },
  {
   "id": "sefer-hayashar",
@@ -681,7 +905,11 @@
   "texts": [
    "Sefer HaYirah"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רבינו יונה",
+   "en": "Rabbeinu Yonah Gerondi"
+  }
  },
  {
   "id": "sha-ar-hagemul-of-the-ramban",
@@ -699,7 +927,16 @@
   "texts": [
    "Sha'ar HaGemul of the Ramban"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "aliases": [
+   "רמב״ן",
+   "Ramban",
+   "Nachmanides"
+  ],
+  "author": {
+   "he": "רמב״ן",
+   "en": "Moses ben Nachman (Ramban)"
+  }
  },
  {
   "id": "sha-arei-teshuvah",
@@ -718,7 +955,17 @@
    "Sha'arei Teshuvah"
   ],
   "period": "rishonim",
-  "core": 2
+  "core": 2,
+  "aliases": [
+   "רבינו יונה",
+   "רבנו יונה",
+   "Gates of Repentance",
+   "Rabbeinu Yonah"
+  ],
+  "author": {
+   "he": "רבינו יונה",
+   "en": "Rabbeinu Yonah Gerondi"
+  }
  },
  {
   "id": "shekel-hakodesh",
@@ -736,7 +983,11 @@
   "texts": [
    "Shekel HaKodesh"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "יוסף קמחי",
+   "en": "Joseph Kimchi"
+  }
  },
  {
   "id": "shemirat-halashon",
@@ -756,7 +1007,16 @@
    "Shemirat HaLashon"
   ],
   "period": "modern",
-  "core": 4
+  "core": 4,
+  "aliases": [
+   "חפץ חיים",
+   "החפץ חיים",
+   "Chofetz Chaim"
+  ],
+  "author": {
+   "he": "רבי ישראל מאיר הכהן",
+   "en": "Israel Meir Kagan (Chafetz Chaim)"
+  }
  },
  {
   "id": "shenei-luchot-haberit",
@@ -775,7 +1035,18 @@
    "Shenei Luchot HaBerit"
   ],
   "period": "achronim",
-  "core": 7
+  "core": 7,
+  "aliases": [
+   "של״ה",
+   "השל״ה",
+   "השלה הקדוש",
+   "Shelah",
+   "Shnei Luchot HaBrit"
+  ],
+  "author": {
+   "he": "ישעיהו הלוי הורוויץ",
+   "en": "Isaiah Horowitz (Shelah)"
+  }
  },
  {
   "id": "shevet-musar",
@@ -793,7 +1064,11 @@
   "texts": [
    "Shevet Musar"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אליהו הכהן האיתמרי",
+   "en": "Eliyahu HaKohen of Smyrna"
+  }
  },
  {
   "id": "tomer-devorah",
@@ -811,7 +1086,11 @@
   "texts": [
    "Tomer Devorah"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "משה קורדובירו",
+   "en": "Moses Cordovero (Ramak)"
+  }
  },
  {
   "id": "ya-arot-devash-i",
@@ -829,7 +1108,11 @@
   "texts": [
    "Ya'arot Devash I"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יהונתן אייבשיץ",
+   "en": "Jonathan Eybeschutz"
+  }
  },
  {
   "id": "ya-arot-devash-ii",
@@ -847,7 +1130,11 @@
   "texts": [
    "Ya'arot Devash II"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יהונתן אייבשיץ",
+   "en": "Jonathan Eybeschutz"
+  }
  },
  {
   "id": "yesod-hateshuvah",
@@ -865,7 +1152,11 @@
   "texts": [
    "Yesod HaTeshuvah"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רבינו יונה",
+   "en": "Rabbeinu Yonah Gerondi"
+  }
  },
  {
   "id": "yesod-hayirah",
@@ -901,7 +1192,11 @@
   "texts": [
    "Yesod VeShoresh HaAvodah"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אלכסנדר זיסקינד מהוראדנא, בעל יסוד ושורש העבודה",
+   "en": "Alexander Ziskind of Grodno"
+  }
  },
  {
   "id": "kuzari",
@@ -918,7 +1213,18 @@
    "Kuzari"
   ],
   "period": "rishonim",
-  "core": 1
+  "core": 1,
+  "aliases": [
+   "כוזרי",
+   "הריה״ל",
+   "יהודה הלוי",
+   "Cuzari",
+   "Judah Halevi"
+  ],
+  "author": {
+   "he": "יהודה הלוי",
+   "en": "Judah Halevi"
+  }
  },
  {
   "id": "akeidat-yitzchak",
@@ -936,7 +1242,11 @@
   "texts": [
    "Akeidat Yitzchak"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "יצחק בן משה עראמה",
+   "en": "Isaac Arama"
+  }
  },
  {
   "id": "be-er-hagolah",
@@ -954,7 +1264,16 @@
   "texts": [
    "Be'er HaGolah"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "מהר״ל",
+   "המהר״ל",
+   "Maharal"
+  ],
+  "author": {
+   "he": "מהר\"ל",
+   "en": "Judah Loew of Prague (Maharal)"
+  }
  },
  {
   "id": "beit-elohim",
@@ -972,7 +1291,11 @@
   "texts": [
    "Beit Elohim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "משה מטראני",
+   "en": "Moshe ben Yosef di Trani"
+  }
  },
  {
   "id": "derashat-shabbat-hagadol",
@@ -990,7 +1313,11 @@
   "texts": [
    "Derashat Shabbat HaGadol"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "מהר\"ל",
+   "en": "Judah Loew of Prague (Maharal)"
+  }
  },
  {
   "id": "derashot-haran",
@@ -1008,7 +1335,11 @@
   "texts": [
    "Derashot HaRan"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "ר\"ן",
+   "en": "Nissim of Gerona (Ran)"
+  }
  },
  {
   "id": "derekh-hashem",
@@ -1027,7 +1358,17 @@
    "Derekh Hashem"
   ],
   "period": "achronim",
-  "core": 6
+  "core": 6,
+  "aliases": [
+   "רמח״ל",
+   "לוצאטו",
+   "Ramchal",
+   "Way of God"
+  ],
+  "author": {
+   "he": "משה חיים לוצאטו",
+   "en": "Moses Chaim Luzzatto (Ramchal)"
+  }
  },
  {
   "id": "derush-al-hatorah",
@@ -1045,7 +1386,11 @@
   "texts": [
    "Derush al HaTorah"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "מהר\"ל",
+   "en": "Judah Loew of Prague (Maharal)"
+  }
  },
  {
   "id": "drashot-maharal",
@@ -1063,7 +1408,11 @@
   "texts": [
    "Drashot Maharal"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "מהר\"ל",
+   "en": "Judah Loew of Prague (Maharal)"
+  }
  },
  {
   "id": "duties-of-the-heart",
@@ -1083,7 +1432,17 @@
    "Duties of the Heart"
   ],
   "period": "rishonim",
-  "core": 2
+  "core": 2,
+  "aliases": [
+   "חובת הלבבות",
+   "רבנו בחיי",
+   "Chovot Halevavot",
+   "Bachya"
+  ],
+  "author": {
+   "he": "בחיי אבן פקודה",
+   "en": "Bachya ibn Pekudah"
+  }
  },
  {
   "id": "eight-chapters",
@@ -1101,7 +1460,17 @@
   "texts": [
    "Eight Chapters"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "aliases": [
+   "רמב״ם",
+   "הרמב״ם",
+   "Rambam",
+   "Maimonides"
+  ],
+  "author": {
+   "he": "רמב\"ם",
+   "en": "Moses ben Maimon (Rambam)"
+  }
  },
  {
   "id": "essay-on-fundamentals",
@@ -1119,7 +1488,11 @@
   "texts": [
    "Essay on Fundamentals"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "משה חיים לוצאטו",
+   "en": "Moses Chaim Luzzatto (Ramchal)"
+  }
  },
  {
   "id": "gevurot-hashem",
@@ -1138,7 +1511,16 @@
   "texts": [
    "Gevurot Hashem"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "מהר״ל",
+   "המהר״ל",
+   "Maharal"
+  ],
+  "author": {
+   "he": "מהר\"ל",
+   "en": "Judah Loew of Prague (Maharal)"
+  }
  },
  {
   "id": "guide-for-the-perplexed",
@@ -1158,7 +1540,19 @@
    "Guide for the Perplexed"
   ],
   "period": "rishonim",
-  "core": 3
+  "core": 3,
+  "aliases": [
+   "רמב״ם",
+   "הרמב״ם",
+   "Rambam",
+   "Maimonides",
+   "המורה",
+   "Guide"
+  ],
+  "author": {
+   "he": "רמב\"ם",
+   "en": "Moses ben Maimon (Rambam)"
+  }
  },
  {
   "id": "haemunot-vehadeot",
@@ -1176,7 +1570,11 @@
   "texts": [
    "HaEmunot veHaDeot"
   ],
-  "period": "geonim"
+  "period": "geonim",
+  "author": {
+   "he": "סעדיה גאון",
+   "en": "Saadia Gaon"
+  }
  },
  {
   "id": "horeb",
@@ -1195,7 +1593,11 @@
   "texts": [
    "Horeb"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "שמשון רפאל הירש",
+   "en": "Samson Raphael Hirsch"
+  }
  },
  {
   "id": "imrei-binah",
@@ -1213,7 +1615,11 @@
   "texts": [
    "Imrei Binah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "יוסף חיים",
+   "en": "Yosef Hayyim"
+  }
  },
  {
   "id": "kol-hator",
@@ -1231,7 +1637,11 @@
   "texts": [
    "Kol HaTor"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "הלל ריבלין",
+   "en": "Hillel Rivlin"
+  }
  },
  {
   "id": "letter-to-the-ten-lost-tribes-of-israel",
@@ -1249,7 +1659,11 @@
   "texts": [
    "Letter to the Ten Lost Tribes of Israel"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "ישראל משקלוב",
+   "en": "Yisrael ben Shmuel of Shklov"
+  }
  },
  {
   "id": "matteh-dan",
@@ -1267,7 +1681,11 @@
   "texts": [
    "Matteh Dan"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "דוד ניטו",
+   "en": "David Nieto"
+  }
  },
  {
   "id": "midrash-haittamari",
@@ -1285,7 +1703,11 @@
   "texts": [
    "Midrash HaIttamari"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אליהו הכהן האיתמרי",
+   "en": "Eliyahu HaKohen of Smyrna"
+  }
  },
  {
   "id": "minchat-kenaot",
@@ -1303,7 +1725,11 @@
   "texts": [
    "Minchat Kenaot"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "אבא מארי ב\"ר משה מלוניל",
+   "en": "Abba Mari of Lunel"
+  }
  },
  {
   "id": "nefesh-hachayim",
@@ -1323,7 +1749,17 @@
    "Nefesh HaChayim"
   ],
   "period": "achronim",
-  "core": 5
+  "core": 5,
+  "aliases": [
+   "רבי חיים מוולוז׳ין",
+   "וולוז׳ין",
+   "Volozhin",
+   "Nefesh HaChaim"
+  ],
+  "author": {
+   "he": "חיים איצקוביץ",
+   "en": "Chaim of Volozhin"
+  }
  },
  {
   "id": "ner-mitzvah",
@@ -1341,7 +1777,11 @@
   "texts": [
    "Ner Mitzvah"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "מהר\"ל",
+   "en": "Judah Loew of Prague (Maharal)"
+  }
  },
  {
   "id": "netivot-olam",
@@ -1361,7 +1801,16 @@
    "Netivot Olam"
   ],
   "period": "achronim",
-  "core": 7
+  "core": 7,
+  "aliases": [
+   "מהר״ל",
+   "המהר״ל",
+   "Maharal"
+  ],
+  "author": {
+   "he": "מהר\"ל",
+   "en": "Judah Loew of Prague (Maharal)"
+  }
  },
  {
   "id": "netzach-yisrael",
@@ -1379,7 +1828,16 @@
   "texts": [
    "Netzach Yisrael"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "מהר״ל",
+   "המהר״ל",
+   "Maharal"
+  ],
+  "author": {
+   "he": "מהר\"ל",
+   "en": "Judah Loew of Prague (Maharal)"
+  }
  },
  {
   "id": "nineteen-letters",
@@ -1397,7 +1855,11 @@
   "texts": [
    "Nineteen Letters"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "שמשון רפאל הירש",
+   "en": "Samson Raphael Hirsch"
+  }
  },
  {
   "id": "ohr-hashem",
@@ -1415,7 +1877,11 @@
   "texts": [
    "Ohr Hashem"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "חסדאי בן אברהם קרשקש",
+   "en": "Hasdai Crescas"
+  }
  },
  {
   "id": "parashat-derakhim",
@@ -1433,7 +1899,11 @@
   "texts": [
    "Parashat Derakhim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יהודה רוזאניס",
+   "en": "Judah Rosanes"
+  }
  },
  {
   "id": "sefer-haikkarim",
@@ -1453,7 +1923,18 @@
    "Sefer HaIkkarim"
   ],
   "period": "rishonim",
-  "core": 4
+  "core": 4,
+  "aliases": [
+   "העיקרים",
+   "עיקרים",
+   "אלבו",
+   "Albo",
+   "Ikkarim"
+  ],
+  "author": {
+   "he": "יוסף אלבו",
+   "en": "Joseph Albo"
+  }
  },
  {
   "id": "sefer-hamelitzah",
@@ -1471,7 +1952,11 @@
   "texts": [
    "Sefer HaMelitzah"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "משה חיים לוצאטו",
+   "en": "Moses Chaim Luzzatto (Ramchal)"
+  }
  },
  {
   "id": "the-wars-of-the-lord",
@@ -1489,7 +1974,11 @@
   "texts": [
    "The Wars of the Lord"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רלב\"ג",
+   "en": "Ralbag"
+  }
  },
  {
   "id": "tiferet-yisrael",
@@ -1507,7 +1996,16 @@
   "texts": [
    "Tiferet Yisrael"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "מהר״ל",
+   "המהר״ל",
+   "Maharal"
+  ],
+  "author": {
+   "he": "מהר\"ל",
+   "en": "Judah Loew of Prague (Maharal)"
+  }
  },
  {
   "id": "torat-haolah",
@@ -1525,7 +2023,11 @@
   "texts": [
    "Torat HaOlah"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "משה בן ישראל איסרלישׂ",
+   "en": "Moses Isserles (Rema)"
+  }
  },
  {
   "id": "yesod-mora-vesod-hatorah",
@@ -1543,7 +2045,11 @@
   "texts": [
    "Yesod Mora VeSod HaTorah"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "אבן עזרא",
+   "en": "Abraham ibn Ezra"
+  }
  },
  {
   "id": "maggid-mishneh",
@@ -1565,7 +2071,14 @@
    "Commentary",
    "Maggid Mishneh"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "aliases": [
+   "מ״מ"
+  ],
+  "author": {
+   "he": "וידאל מטולוסה",
+   "en": "Vidal of Tolosa"
+  }
  },
  {
   "id": "kessef-mishneh",
@@ -1587,7 +2100,14 @@
    "Commentary",
    "Kessef Mishneh"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "כס״מ"
+  ],
+  "author": {
+   "he": "יוסף קארו",
+   "en": "Joseph Karo"
+  }
  },
  {
   "id": "hasagot-haraavad",
@@ -1609,7 +2129,16 @@
    "Commentary",
    "Hasagot HaRa'avad"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "aliases": [
+   "ראב״ד",
+   "השגות",
+   "Raavad"
+  ],
+  "author": {
+   "he": "ראב\"ד",
+   "en": "Ra'avad"
+  }
  },
  {
   "id": "lechem-mishneh",
@@ -1631,7 +2160,14 @@
    "Commentary",
    "Lechem Mishneh"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "ל״מ"
+  ],
+  "author": {
+   "he": "אברהם די בוטון",
+   "en": "Abraham di Boton"
+  }
  },
  {
   "id": "migdal-oz",
@@ -1653,7 +2189,11 @@
    "Commentary",
    "Migdal Oz"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "שם טוב אבן גאון",
+   "en": "Shem Tov ibn Gaon"
+  }
  },
  {
   "id": "mishneh-lamelech",
@@ -1675,7 +2215,14 @@
    "Commentary",
    "Mishneh LaMelech"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "מל״מ"
+  ],
+  "author": {
+   "he": "יהודה רוזאניס",
+   "en": "Judah Rosanes"
+  }
  },
  {
   "id": "ohr-sameach",
@@ -1697,7 +2244,11 @@
    "Commentary",
    "Ohr Sameach"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "מאיר שמחה מדווינסק",
+   "en": "Meir Simcha of Dvinsk"
+  }
  },
  {
   "id": "kiryat-sefer",
@@ -1719,7 +2270,11 @@
    "Commentary",
    "Kiryat Sefer"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "משה מטראני",
+   "en": "Moshe ben Yosef di Trani"
+  }
  },
  {
   "id": "magen-avraham",
@@ -1745,7 +2300,15 @@
   "commentsOn": {
    "Magen Avraham": "Shulchan Arukh, Orach Chayim"
   },
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "מג״א",
+   "Magen Avraham"
+  ],
+  "author": {
+   "he": "אברהם גומבינר",
+   "en": "Abraham Gombiner"
+  }
  },
  {
   "id": "turei-zahav",
@@ -1768,7 +2331,16 @@
    "Turei Zahav on Shulchan Arukh, Even HaEzer",
    "Turei Zahav on Shulchan Arukh, Choshen Mishpat"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "ט״ז",
+   "טז",
+   "Taz"
+  ],
+  "author": {
+   "he": "דוד הלוי סגל",
+   "en": "David HaLevi Segal"
+  }
  },
  {
   "id": "beer-hagolah",
@@ -1791,7 +2363,11 @@
    "Be'er HaGolah"
   ],
   "marker": "Be'er HaGolah",
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "משה ריבקש",
+   "en": "Moses Rivkes"
+  }
  },
  {
   "id": "baer-hetev",
@@ -1814,7 +2390,14 @@
    "Ba'er Hetev"
   ],
   "marker": "Ba'er Hetev",
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "באה״ט"
+  ],
+  "author": {
+   "he": "יהודה אשכנזי",
+   "en": "Judah Ashkenazi"
+  }
  },
  {
   "id": "shaarei-teshuvah-sa",
@@ -1837,7 +2420,11 @@
    "Sha'arei Teshuvah"
   ],
   "marker": "Sha'arei Teshuvah",
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "חיים מרדכי מרגליות",
+   "en": "Chaim Mordechai Margaliyot"
+  }
  },
  {
   "id": "ateret-zekenim",
@@ -1883,7 +2470,11 @@
    "Chok Yaakov"
   ],
   "marker": "Chok Yaakov",
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יעקב ריישר",
+   "en": "Jacob Reischer"
+  }
  },
  {
   "id": "eshel-avraham",
@@ -1928,7 +2519,15 @@
   "commentsOn": {
    "Biur Halacha": "Shulchan Arukh, Orach Chayim"
   },
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "Beur Halacha",
+   "Biur Halakha"
+  ],
+  "author": {
+   "he": "רבי ישראל מאיר הכהן",
+   "en": "Israel Meir Kagan (Chafetz Chaim)"
+  }
  },
  {
   "id": "beur-hagra",
@@ -1950,7 +2549,18 @@
    "Commentary",
    "Beur HaGra"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "גר״א",
+   "הגר״א",
+   "הגאון מווילנה",
+   "Vilna Gaon",
+   "Gra"
+  ],
+  "author": {
+   "he": "אליהו בן שלמה זלמן מווילנה",
+   "en": "Vilna Gaon"
+  }
  },
  {
   "id": "orot",
@@ -1970,7 +2580,18 @@
    "Orot"
   ],
   "period": "modern",
-  "core": 8
+  "core": 8,
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "ראי״ה",
+   "Rav Kook",
+   "Kook"
+  ],
+  "author": {
+   "he": "הרב אברהם יצחק הכהן קוק",
+   "en": "Abraham Isaac HaCohen Kook"
+  }
  },
  {
   "id": "orot-hakodesh",
@@ -1989,7 +2610,17 @@
   "texts": [
    "Orot HaKodesh"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ],
+  "author": {
+   "he": "הרב אברהם יצחק הכהן קוק",
+   "en": "Abraham Isaac HaCohen Kook"
+  }
  },
  {
   "id": "orot-hateshuvah",
@@ -2008,7 +2639,17 @@
   "texts": [
    "Orot HaTeshuvah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ],
+  "author": {
+   "he": "הרב אברהם יצחק הכהן קוק",
+   "en": "Abraham Isaac HaCohen Kook"
+  }
  },
  {
   "id": "orot-hatorah",
@@ -2027,7 +2668,17 @@
   "texts": [
    "Orot HaTorah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ],
+  "author": {
+   "he": "הרב אברהם יצחק הכהן קוק",
+   "en": "Abraham Isaac HaCohen Kook"
+  }
  },
  {
   "id": "olat-reiyah",
@@ -2051,7 +2702,17 @@
     "Rav Kook public files"
    ]
   },
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ],
+  "author": {
+   "he": "הרב אברהם יצחק הכהן קוק",
+   "en": "Abraham Isaac HaCohen Kook"
+  }
  },
  {
   "id": "shemonah-kevatzim",
@@ -2070,7 +2731,17 @@
   "texts": [
    "Shemonah Kevatzim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ],
+  "author": {
+   "he": "הרב אברהם יצחק הכהן קוק",
+   "en": "Abraham Isaac HaCohen Kook"
+  }
  },
  {
   "id": "middot-haraayah",
@@ -2089,7 +2760,17 @@
   "texts": [
    "Middot HaRa'ayah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ],
+  "author": {
+   "he": "הרב אברהם יצחק הכהן קוק",
+   "en": "Abraham Isaac HaCohen Kook"
+  }
  },
  {
   "id": "musar-avikha",
@@ -2108,7 +2789,17 @@
   "texts": [
    "Musar Avikha"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ],
+  "author": {
+   "he": "הרב אברהם יצחק הכהן קוק",
+   "en": "Abraham Isaac HaCohen Kook"
+  }
  },
  {
   "id": "midbar-shur",
@@ -2127,7 +2818,17 @@
   "texts": [
    "Midbar Shur"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ],
+  "author": {
+   "he": "הרב אברהם יצחק הכהן קוק",
+   "en": "Abraham Isaac HaCohen Kook"
+  }
  },
  {
   "id": "maamar-hador",
@@ -2146,7 +2847,17 @@
   "texts": [
    "Ma'amar Hador"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ],
+  "author": {
+   "he": "הרב אברהם יצחק הכהן קוק",
+   "en": "Abraham Isaac HaCohen Kook"
+  }
  },
  {
   "id": "lenevukhei-hador",
@@ -2165,7 +2876,17 @@
   "texts": [
    "For the Perplexed of the Generation"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "הרב קוק",
+   "הראי״ה",
+   "Rav Kook",
+   "Kook"
+  ],
+  "author": {
+   "he": "הרב אברהם יצחק הכהן קוק",
+   "en": "Abraham Isaac HaCohen Kook"
+  }
  },
  {
   "id": "kaf-hachayim",
@@ -2188,7 +2909,14 @@
    "Kaf HaChayim"
   ],
   "seifTags": true,
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "כה״ח"
+  ],
+  "author": {
+   "he": "יעקב חיים סופר",
+   "en": "Yaakov Chaim Sofer"
+  }
  },
  {
   "id": "beit-yosef",
@@ -2222,7 +2950,11 @@
    "Beit Yosef, Choshen Mishpat": "Tur, Choshen Mishpat"
   },
   "wholeChapter": true,
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יוסף קארו",
+   "en": "Joseph Karo"
+  }
  },
  {
   "id": "darkhei-moshe",
@@ -2256,7 +2988,11 @@
    "Darkhei Moshe, Choshen Mishpat": "Tur, Choshen Mishpat"
   },
   "wholeChapter": true,
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "משה בן ישראל איסרלישׂ",
+   "en": "Moses Isserles (Rema)"
+  }
  },
  {
   "id": "bach",
@@ -2290,7 +3026,15 @@
    "Bach, Choshen Mishpat": "Tur, Choshen Mishpat"
   },
   "wholeChapter": true,
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "ב״ח",
+   "בית חדש"
+  ],
+  "author": {
+   "he": "יואל בן שמואל סירקיש",
+   "en": "Yoel ben Shmuel Sirkes"
+  }
  },
  {
   "id": "drisha",
@@ -2324,7 +3068,11 @@
    "Drisha, Choshen Mishpat": "Tur, Choshen Mishpat"
   },
   "wholeChapter": true,
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יהושע פלק בן אלכסנדר הכהן",
+   "en": "Joshua Falk"
+  }
  },
  {
   "id": "prisha",
@@ -2358,7 +3106,11 @@
    "Prisha, Choshen Mishpat": "Tur, Choshen Mishpat"
   },
   "wholeChapter": true,
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יהושע פלק בן אלכסנדר הכהן",
+   "en": "Joshua Falk"
+  }
  },
  {
   "id": "shakh",
@@ -2379,7 +3131,15 @@
    "Siftei Kohen on Shulchan Arukh, Choshen Mishpat"
   ],
   "marker": "Siftei Kohen",
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "ש״ך",
+   "Shach"
+  ],
+  "author": {
+   "he": "שבתי בן מאיר הכהן",
+   "en": "Shabbetai ben Meir Hakohen"
+  }
  },
  {
   "id": "pitchei-teshuva",
@@ -2401,7 +3161,14 @@
    "Pitchei Teshuva on Shulchan Arukh, Choshen Mishpat"
   ],
   "marker": "Pithei Teshuva",
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "פת״ש"
+  ],
+  "author": {
+   "he": "אברהם צבי הירש בן יעקב אייזנשטאט",
+   "en": "Tzvi Hirsh Eisenstadt"
+  }
  },
  {
   "id": "meirat-einayim",
@@ -2421,7 +3188,11 @@
    "Me'irat Einayim on Shulchan Arukh, Choshen Mishpat"
   ],
   "marker": "Me'irat Einayim",
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יהושע פלק בן אלכסנדר הכהן",
+   "en": "Joshua Falk"
+  }
  },
  {
   "id": "urim",
@@ -2444,7 +3215,11 @@
   "commentsOn": {
    "Urim VeTumim, Urim": "Shulchan Arukh, Choshen Mishpat"
   },
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יהונתן אייבשיץ",
+   "en": "Jonathan Eybeschutz"
+  }
  },
  {
   "id": "tumim",
@@ -2467,7 +3242,11 @@
   "commentsOn": {
    "Urim VeTumim, Tumim": "Shulchan Arukh, Choshen Mishpat"
   },
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יהונתן אייבשיץ",
+   "en": "Jonathan Eybeschutz"
+  }
  },
  {
   "id": "netivot-hidushim",
@@ -2487,7 +3266,11 @@
    "Netivot HaMishpat, Hidushim on Shulchan Arukh, Choshen Mishpat"
   ],
   "marker": "Netivot HaMishpat, Hidushim",
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יעקב בן יעקב משה מליסא",
+   "en": "Yaakov Lorberbaum"
+  }
  },
  {
   "id": "netivot-beurim",
@@ -2507,7 +3290,11 @@
    "Netivot HaMishpat, Beurim on Shulchan Arukh, Choshen Mishpat"
   ],
   "marker": "Netivot HaMishpat, Beurim",
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יעקב בן יעקב משה מליסא",
+   "en": "Yaakov Lorberbaum"
+  }
  },
  {
   "id": "beit-shmuel",
@@ -2530,7 +3317,11 @@
   "commentsOn": {
    "Beit Shmuel": "Shulchan Arukh, Even HaEzer"
   },
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "שמואל בן ר' אורי שרגא פייבוש",
+   "en": "Samuel ben Uri Shraga Phoebus"
+  }
  },
  {
   "id": "chelkat-mechokek",
@@ -2553,7 +3344,11 @@
   "commentsOn": {
    "Chelkat Mechokek": "Shulchan Arukh, Even HaEzer"
   },
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "משה בן יצחק יהודה",
+   "en": "Moses ben Isaac Judah Lima"
+  }
  },
  {
   "id": "kereti",
@@ -2573,7 +3368,11 @@
    "Kereti on Shulchan Arukh, Yoreh De'ah"
   ],
   "marker": "Kereti",
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יהונתן אייבשיץ",
+   "en": "Jonathan Eybeschutz"
+  }
  },
  {
   "id": "peleti",
@@ -2593,7 +3392,11 @@
    "Peleti on Shulchan Arukh, Yoreh De'ah"
   ],
   "marker": "Peleti",
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יהונתן אייבשיץ",
+   "en": "Jonathan Eybeschutz"
+  }
  },
  {
   "id": "torat-hashlamim",
@@ -2613,7 +3416,11 @@
    "Torat HaShlamim on Shulchan Arukh, Yoreh De'ah"
   ],
   "marker": "Torat HaShlamim",
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יעקב ריישר",
+   "en": "Jacob Reischer"
+  }
  },
  {
   "id": "ketzot-hachoshen",
@@ -2633,7 +3440,11 @@
    "Ketzot HaChoshen on Shulchan Arukh, Choshen Mishpat"
   ],
   "marker": "Ketzot HaChoshen",
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אריה לייב בן יוסף הכהן הלר",
+   "en": "Aryeh Leib Heller"
+  }
  },
  {
   "id": "rabbi-akiva-eiger-sa",
@@ -2655,7 +3466,16 @@
    "Rabbi Akiva Eiger on Shulchan Arukh, Even HaEzer",
    "Rabbi Akiva Eiger on Shulchan Arukh, Choshen Mishpat"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "רע״א",
+   "עקיבא איגר",
+   "Akiva Eiger"
+  ],
+  "author": {
+   "he": "עֲקִיבָא אֵיגֶר",
+   "en": "Akiva Eiger"
+  }
  },
  {
   "id": "chatam-sofer-sa",
@@ -2675,7 +3495,15 @@
    "Chatam Sofer on Shulchan Arukh, Orach Chayim",
    "Chatam Sofer on Shulchan Arukh, Choshen Mishpat"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "חת״ס",
+   "Chatam Sofer"
+  ],
+  "author": {
+   "he": "משה סופר",
+   "en": "Moses Sofer (Chatam Sofer)"
+  }
  },
  {
   "id": "chokhmat-shlomo-sa",
@@ -2696,7 +3524,11 @@
    "Chokhmat Shlomo on Shulchan Arukh, Even HaEzer",
    "Chokhmat Shlomo on Shulchan Arukh, Choshen Mishpat"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "שלמה קלוגר",
+   "en": "Shlomo Kluger"
+  }
  },
  {
   "id": "eliyah-rabbah",
@@ -2715,7 +3547,11 @@
   "texts": [
    "Eliyah Rabbah on Shulchan Arukh, Orach Chayim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אליהו שפירא",
+   "en": "Eliyahu Spira"
+  }
  },
  {
   "id": "dagul-merevava",
@@ -2734,7 +3570,11 @@
   "texts": [
    "Dagul MeRevava on Shulchan Arukh, Orach Chayim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יחזקאל לנדא",
+   "en": "Yechezkel Landau (Noda BiYehudah)"
+  }
  },
  {
   "id": "levushei-serad",
@@ -2753,7 +3593,11 @@
   "texts": [
    "Levushei Serad on Shulchan Arukh, Orach Chayim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "דוד שלמה אייבשיץ",
+   "en": "David Solomon Eibeschutz"
+  }
  },
  {
   "id": "netiv-chayim",
@@ -2772,7 +3616,11 @@
   "texts": [
    "Netiv Chayim on Shulchan Arukh, Orach Chayim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "נתנאל וייל",
+   "en": "Nathaniel Weil"
+  }
  },
  {
   "id": "yad-ephraim",
@@ -2792,7 +3640,11 @@
    "Yad Ephraim on Shulchan Arukh, Orach Chayim",
    "Yad Ephraim on Shulchan Arukh, Yoreh De'ah"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אפרים זלמן מרגליות",
+   "en": "Ephraim Zalman Margoliot"
+  }
  },
  {
   "id": "yad-avraham",
@@ -2814,7 +3666,11 @@
   "commentsOn": {
    "Yad Avraham on Shulchan Arukh, Yoreh Deah": "Shulchan Arukh, Yoreh De'ah"
   },
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "אברהם משכיל לאיתן",
+   "en": "Avraham Maskil LeEitan"
+  }
  },
  {
   "id": "tiferet-yisrael-yd",
@@ -2833,7 +3689,11 @@
   "texts": [
    "Tiferet Yisrael on Shulchan Arukh, Yoreh De'ah"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יהונתן אייבשיץ",
+   "en": "Jonathan Eybeschutz"
+  }
  },
  {
   "id": "mateh-yehonatan",
@@ -2852,7 +3712,11 @@
   "texts": [
    "Mateh Yehonatan on Shulchan Arukh, Yoreh De'ah"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יהונתן אייבשיץ",
+   "en": "Jonathan Eybeschutz"
+  }
  },
  {
   "id": "beit-meir",
@@ -2871,7 +3735,11 @@
   "texts": [
    "Beit Meir on Shulchan Arukh, Even HaEzer"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "מאיר פוזנר",
+   "en": "Meir Posner"
+  }
  },
  {
   "id": "ezer-mikodesh",
@@ -2890,7 +3758,11 @@
   "texts": [
    "Ezer MiKodesh on Shulchan Arukh, Even HaEzer"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אברהם דוד וואהרמן",
+   "en": "Abraham David Wahrmann"
+  }
  },
  {
   "id": "haggahot-imrei-barukh",
@@ -2909,7 +3781,11 @@
   "texts": [
    "Haggahot Imrei Barukh on Shulchan Arukh, Choshen Mishpat"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "ברוך תאומים-פרנקל",
+   "en": "Barukh Frankel-Teomim"
+  }
  },
  {
   "id": "kessef-hakodashim",
@@ -2928,7 +3804,11 @@
   "texts": [
    "Kessef HaKodashim on Shulchan Arukh, Choshen Mishpat"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אברהם דוד וואהרמן",
+   "en": "Abraham David Wahrmann"
+  }
  },
  {
   "id": "ben-porat-yosef",
@@ -2946,7 +3826,11 @@
   "texts": [
    "Ben Porat Yosef"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יעקב יוסף מפולנאה",
+   "en": "Jacob Joseph of Polonne"
+  }
  },
  {
   "id": "kedushat-levi",
@@ -2965,7 +3849,17 @@
    "Kedushat Levi"
   ],
   "period": "achronim",
-  "core": 3
+  "core": 3,
+  "aliases": [
+   "ברדיצ׳ב",
+   "לוי יצחק",
+   "Berditchev",
+   "Levi Yitzchak"
+  ],
+  "author": {
+   "he": "לוי יצחק מברדיצ'ב",
+   "en": "Levi Yitzchak of Berditchev"
+  }
  },
  {
   "id": "maggid-devarav-leyaakov",
@@ -2983,7 +3877,11 @@
   "texts": [
    "Maggid Devarav leYaakov"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "דב בער ממזריטש",
+   "en": "Dov Baer of Mezeritch [Maggid of Mezeritch]"
+  }
  },
  {
   "id": "meor-einayim",
@@ -3001,7 +3899,11 @@
   "texts": [
    "Me'or Einayim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "מנחם נחום מטשרנובל",
+   "en": "Menachem Nachum of  Chernobyl"
+  }
  },
  {
   "id": "noam-elimelekh",
@@ -3020,7 +3922,17 @@
    "Noam Elimelekh"
   ],
   "period": "achronim",
-  "core": 4
+  "core": 4,
+  "aliases": [
+   "ליז׳נסק",
+   "אלימלך",
+   "Lizhensk",
+   "Elimelech"
+  ],
+  "author": {
+   "he": "אלימלך וייסבלום מלִיזֶ'נְסְק",
+   "en": "Elimelekh of Lizhensk"
+  }
  },
  {
   "id": "peri-haaretz",
@@ -3038,7 +3950,11 @@
   "texts": [
    "Peri HaAretz"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "מנחם מנדל מוויטבסק",
+   "en": "Menachem Mendel of Vitebsk"
+  }
  },
  {
   "id": "toldot-yaakov-yosef",
@@ -3056,7 +3972,11 @@
   "texts": [
    "Toldot Yaakov Yosef"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יעקב יוסף מפולנאה",
+   "en": "Jacob Joseph of Polonne"
+  }
  },
  {
   "id": "tzavaat-harivash",
@@ -3074,7 +3994,11 @@
   "texts": [
    "Tzava'at HaRivash"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "ישעיה מיאנוב",
+   "en": "Yeshaya M'Yanov"
+  }
  },
  {
   "id": "tzofnat-paneach",
@@ -3092,7 +4016,11 @@
   "texts": [
    "Tzofnat Paneach"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יעקב יוסף מפולנאה",
+   "en": "Jacob Joseph of Polonne"
+  }
  },
  {
   "id": "chayei-moharan",
@@ -3110,7 +4038,17 @@
   "texts": [
    "Chayei Moharan"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "ברסלב",
+   "רבי נחמן",
+   "Breslov",
+   "Rebbe Nachman"
+  ],
+  "author": {
+   "he": "נתן שטרנהרץ",
+   "en": "Nathan Sternhartz"
+  }
  },
  {
   "id": "likkutei-etzot",
@@ -3129,7 +4067,18 @@
    "Likkutei Etzot"
   ],
   "period": "achronim",
-  "core": 9
+  "core": 9,
+  "aliases": [
+   "ברסלב",
+   "רבי נחמן",
+   "ר׳ נחמן",
+   "Breslov",
+   "Rebbe Nachman"
+  ],
+  "author": {
+   "he": "נחמן מברסלב",
+   "en": "Nachman of Breslov"
+  }
  },
  {
   "id": "likutei-moharan",
@@ -3148,7 +4097,18 @@
    "Likutei Moharan"
   ],
   "period": "modern",
-  "core": 2
+  "core": 2,
+  "aliases": [
+   "ברסלב",
+   "רבי נחמן",
+   "ר׳ נחמן",
+   "Breslov",
+   "Rebbe Nachman"
+  ],
+  "author": {
+   "he": "נחמן מברסלב",
+   "en": "Nachman of Breslov"
+  }
  },
  {
   "id": "sefer-hamiddot",
@@ -3166,7 +4126,17 @@
   "texts": [
    "Sefer HaMiddot"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "ברסלב",
+   "רבי נחמן",
+   "Breslov",
+   "Rebbe Nachman"
+  ],
+  "author": {
+   "he": "נחמן מברסלב",
+   "en": "Nachman of Breslov"
+  }
  },
  {
   "id": "shivchei-haran",
@@ -3184,7 +4154,17 @@
   "texts": [
    "Shivchei HaRan"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "ברסלב",
+   "רבי נחמן",
+   "Breslov",
+   "Rebbe Nachman"
+  ],
+  "author": {
+   "he": "נתן שטרנהרץ",
+   "en": "Nathan Sternhartz"
+  }
  },
  {
   "id": "sichot-haran",
@@ -3202,7 +4182,17 @@
   "texts": [
    "Sichot HaRan"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "ברסלב",
+   "רבי נחמן",
+   "Breslov",
+   "Rebbe Nachman"
+  ],
+  "author": {
+   "he": "נחמן מברסלב",
+   "en": "Nachman of Breslov"
+  }
  },
  {
   "id": "sippurei-maasiyot",
@@ -3220,7 +4210,17 @@
   "texts": [
    "Sippurei Maasiyot"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "ברסלב",
+   "רבי נחמן",
+   "Breslov",
+   "Rebbe Nachman"
+  ],
+  "author": {
+   "he": "נתן שטרנהרץ",
+   "en": "Nathan Sternhartz"
+  }
  },
  {
   "id": "derekh-mitzvotekha",
@@ -3238,7 +4238,16 @@
   "texts": [
    "Derekh Mitzvotekha"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "חב״ד",
+   "Chabad",
+   "Lubavitch"
+  ],
+  "author": {
+   "he": "מנחם מנדל שניאורסון",
+   "en": "Menachem Mendel Schneersohn (Third Lubavitcher Rebbe)"
+  }
  },
  {
   "id": "likkutei-torah",
@@ -3256,7 +4265,16 @@
   "texts": [
    "Likkutei Torah"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "aliases": [
+   "חב״ד",
+   "Chabad",
+   "Lubavitch"
+  ],
+  "author": {
+   "he": "שניאור זלמן מליאדי",
+   "en": "Shneur Zalman of Liadi"
+  }
  },
  {
   "id": "tanya",
@@ -3276,7 +4294,20 @@
    "Tanya"
   ],
   "period": "achronim",
-  "core": 1
+  "core": 1,
+  "aliases": [
+   "בעל התניא",
+   "אדמו״ר הזקן",
+   "חב״ד",
+   "ליקוטי אמרים",
+   "Chabad",
+   "Lubavitch",
+   "Likutei Amarim"
+  ],
+  "author": {
+   "he": "שניאור זלמן מליאדי",
+   "en": "Shneur Zalman of Liadi"
+  }
  },
  {
   "id": "torah-ohr",
@@ -3294,7 +4325,16 @@
   "texts": [
    "Torah Ohr"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "חב״ד",
+   "Chabad",
+   "Lubavitch"
+  ],
+  "author": {
+   "he": "שניאור זלמן מליאדי",
+   "en": "Shneur Zalman of Liadi"
+  }
  },
  {
   "id": "mei-hashiloach",
@@ -3313,7 +4353,19 @@
    "Mei HaShiloach"
   ],
   "period": "modern",
-  "core": 7
+  "core": 7,
+  "aliases": [
+   "איזביצא",
+   "איזבצא",
+   "ליינר",
+   "Izbica",
+   "Izhbitz",
+   "Leiner"
+  ],
+  "author": {
+   "he": "מרדכי ליינר",
+   "en": "Mordechai Leiner"
+  }
  },
  {
   "id": "sod-yesharim",
@@ -3331,7 +4383,11 @@
   "texts": [
    "Sod Yesharim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "גרשון חנוך העניך ליינר",
+   "en": "Gershon Chanokh Leiner of Radzin"
+  }
  },
  {
   "id": "divrei-chalomot",
@@ -3349,7 +4405,18 @@
   "texts": [
    "Divrei Chalomot"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "רבי צדוק",
+   "צדוק הכהן",
+   "לובלין",
+   "Tzadok",
+   "Lublin"
+  ],
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "divrei-soferim",
@@ -3367,7 +4434,11 @@
   "texts": [
    "Divrei Soferim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "dover-tzedek",
@@ -3385,7 +4456,18 @@
   "texts": [
    "Dover Tzedek"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "רבי צדוק",
+   "צדוק הכהן",
+   "לובלין",
+   "Tzadok",
+   "Lublin"
+  ],
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "et-haochel",
@@ -3403,7 +4485,11 @@
   "texts": [
    "Et HaOchel"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "kometz-haminchah",
@@ -3421,7 +4507,11 @@
   "texts": [
    "Kometz HaMinchah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "likkutei-maamarim",
@@ -3439,7 +4529,11 @@
   "texts": [
    "Likkutei Maamarim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "machshavot-charutz",
@@ -3457,7 +4551,11 @@
   "texts": [
    "Machshavot Charutz"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "meshiv-hataanah",
@@ -3475,7 +4573,11 @@
   "texts": [
    "Meshiv HaTa'anah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "meshiv-tzedek",
@@ -3493,7 +4595,11 @@
   "texts": [
    "Meshiv Tzedek"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "ohr-zarua-latzadik",
@@ -3511,7 +4617,18 @@
   "texts": [
    "Ohr Zarua LaTzadik"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "רבי צדוק",
+   "צדוק הכהן",
+   "לובלין",
+   "Tzadok",
+   "Lublin"
+  ],
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "peri-tzadik",
@@ -3530,7 +4647,18 @@
    "Peri Tzadik"
   ],
   "period": "modern",
-  "core": 8
+  "core": 8,
+  "aliases": [
+   "רבי צדוק",
+   "צדוק הכהן",
+   "לובלין",
+   "Tzadok",
+   "Lublin"
+  ],
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "poked-akarim",
@@ -3548,7 +4676,18 @@
   "texts": [
    "Poked Akarim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "רבי צדוק",
+   "צדוק הכהן",
+   "לובלין",
+   "Tzadok",
+   "Lublin"
+  ],
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "resisei-layla",
@@ -3566,7 +4705,18 @@
   "texts": [
    "Resisei Layla"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "רבי צדוק",
+   "צדוק הכהן",
+   "לובלין",
+   "Tzadok",
+   "Lublin"
+  ],
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "sichat-malakhei-hasharet",
@@ -3584,7 +4734,11 @@
   "texts": [
    "Sichat Malakhei HaSharet"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "sichat-shedim",
@@ -3602,7 +4756,11 @@
   "texts": [
    "Sichat Shedim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "takanat-hashavin",
@@ -3620,7 +4778,11 @@
   "texts": [
    "Takanat HaShavin"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "tzidkat-hatzadik",
@@ -3638,7 +4800,18 @@
   "texts": [
    "Tzidkat HaTzadik"
   ],
-  "period": "modern"
+  "period": "modern",
+  "aliases": [
+   "רבי צדוק",
+   "צדוק הכהן",
+   "לובלין",
+   "Tzadok",
+   "Lublin"
+  ],
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "yisrael-kedoshim",
@@ -3656,7 +4829,11 @@
   "texts": [
    "Yisrael Kedoshim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "צדוק הכהן רבינוביץ",
+   "en": "Tzadok HaKohen of Lublin"
+  }
  },
  {
   "id": "bnei-machshava-tova",
@@ -3674,7 +4851,11 @@
   "texts": [
    "Bnei Machshava Tova"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "קלונימוס קלמן שפירא",
+   "en": "Kalonymus Kalman Shapira"
+  }
  },
  {
   "id": "hakhsharat-haavrekhim",
@@ -3692,7 +4873,11 @@
   "texts": [
    "Hakhsharat HaAvrekhim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "קלונימוס קלמן שפירא",
+   "en": "Kalonymus Kalman Shapira"
+  }
  },
  {
   "id": "mevo-hashearim",
@@ -3710,7 +4895,11 @@
   "texts": [
    "Mevo HaShearim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "קלונימוס קלמן שפירא",
+   "en": "Kalonymus Kalman Shapira"
+  }
  },
  {
   "id": "tzav-vezeruz",
@@ -3728,7 +4917,11 @@
   "texts": [
    "Tzav VeZeruz"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "קלונימוס קלמן שפירא",
+   "en": "Kalonymus Kalman Shapira"
+  }
  },
  {
   "id": "agra-dekala",
@@ -3746,7 +4939,11 @@
   "texts": [
    "Agra DeKala"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "צבי אלימלך שפירא מדינוב",
+   "en": "Tzvi Elimelekh Shapira of Dinov"
+  }
  },
  {
   "id": "arvei-nachal",
@@ -3764,7 +4961,11 @@
   "texts": [
    "Arvei Nachal"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "דוד שלמה אייבשיץ",
+   "en": "David Solomon Eibeschutz"
+  }
  },
  {
   "id": "avodat-yisrael",
@@ -3782,7 +4983,11 @@
   "texts": [
    "Avodat Yisrael"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "ישראל הופשטיין מקוז'ניץ",
+   "en": "Israel Hopstein of Kozhnitz"
+  }
  },
  {
   "id": "baal-shem-tov",
@@ -3800,7 +5005,11 @@
   "texts": [
    "Ba'al Shem Tov"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "בעל שם טוב",
+   "en": "Ba'al Shem Tov"
+  }
  },
  {
   "id": "bat-ayin",
@@ -3818,7 +5027,11 @@
   "texts": [
    "Bat Ayin"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אברהם דב מאבריטש",
+   "en": "Avraham Dov Baer of Ovruch"
+  }
  },
  {
   "id": "bepardes-hachasidut-vehakabbalah",
@@ -3836,7 +5049,11 @@
   "texts": [
    "BePardes HaChasidut VeHakabbalah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "הלל צייטלין",
+   "en": "Hillel Zeitlin"
+  }
  },
  {
   "id": "beit-aharon",
@@ -3854,7 +5071,11 @@
   "texts": [
    "Beit Aharon"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "אהרן פרלוב מקרלין",
+   "en": "Aaron Ben Asher Perlow of Karlin"
+  }
  },
  {
   "id": "beit-yisrael-ruzhin",
@@ -3890,7 +5111,11 @@
   "texts": [
    "Bnei Yissaschar"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "צבי אלימלך שפירא מדינוב",
+   "en": "Tzvi Elimelekh Shapira of Dinov"
+  }
  },
  {
   "id": "chanah-ariel",
@@ -3908,7 +5133,11 @@
   "texts": [
    "Chanah Ariel"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "יצחק אייזיק אפשטיין",
+   "en": "Yitzchak Eizik Epstein"
+  }
  },
  {
   "id": "chayyim-vachesed",
@@ -3926,7 +5155,11 @@
   "texts": [
    "Chayyim VaChesed"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "חיים חייקל מאמדור",
+   "en": "Chaim Chaykl Levin of Amdur"
+  }
  },
  {
   "id": "chiddushei-harim-on-torah",
@@ -3944,7 +5177,11 @@
   "texts": [
    "Chiddushei HaRim on Torah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "יצחק מאיר רוטנברג (אלתר)",
+   "en": "Yitzchak Meir Rotenberg-Alter"
+  }
  },
  {
   "id": "darkhei-yesharim",
@@ -3962,7 +5199,11 @@
   "texts": [
    "Darkhei Yesharim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "מנחם מנדל מפרמישלן",
+   "en": "Menachem Mendel of Premishlan"
+  }
  },
  {
   "id": "degel-machaneh-ephraim",
@@ -3980,7 +5221,11 @@
   "texts": [
    "Degel Machaneh Ephraim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "משה חיים אפרים מסדילקוב",
+   "en": "Moshe Chaim Ephraim of Sudilkov"
+  }
  },
  {
   "id": "divrei-emet",
@@ -3998,7 +5243,11 @@
   "texts": [
    "Divrei Emet"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יעקב יצחק הורוביץ",
+   "en": "Jacob Isaac Horowitz"
+  }
  },
  {
   "id": "imrei-shefer",
@@ -4016,7 +5265,11 @@
   "texts": [
    "Imrei Shefer"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "נפתלי צבי הורוביץ",
+   "en": "Naftali Tzvi Horowitz"
+  }
  },
  {
   "id": "irin-kadishin",
@@ -4034,7 +5287,11 @@
   "texts": [
    "Irin Kadishin"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "ישראל פרידמן מרוז׳ין",
+   "en": "Yisrael Friedman"
+  }
  },
  {
   "id": "irin-kadishin-tinyana",
@@ -4052,7 +5309,11 @@
   "texts": [
    "Irin Kadishin Tinyana"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "ישראל פרידמן מרוז׳ין",
+   "en": "Yisrael Friedman"
+  }
  },
  {
   "id": "irin-kadishin-tlitaa",
@@ -4070,7 +5331,11 @@
   "texts": [
    "Irin Kadishin Tlita'a"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "ישראל פרידמן מרוז׳ין",
+   "en": "Yisrael Friedman"
+  }
  },
  {
   "id": "keter-shem-tov",
@@ -4088,7 +5353,11 @@
   "texts": [
    "Keter Shem Tov"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "בעל שם טוב",
+   "en": "Ba'al Shem Tov"
+  }
  },
  {
   "id": "maor-vashemesh",
@@ -4106,7 +5375,11 @@
   "texts": [
    "Maor VaShemesh"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "קלונימוס קלמן אפשטיין",
+   "en": "Kalonymus Kalman Epstein"
+  }
  },
  {
   "id": "mekor-mayim-chayim-on-baal-shem-tov",
@@ -4142,7 +5415,11 @@
   "texts": [
    "Midrash Pinchas"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "פינחס בן אברהם אבא שפירא",
+   "en": "Pinchas Shapiro"
+  }
  },
  {
   "id": "ohev-yisrael",
@@ -4160,7 +5437,11 @@
   "texts": [
    "Ohev Yisrael"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אברהם יהושע השיל",
+   "en": "Avraham Yehoshua Heschel"
+  }
  },
  {
   "id": "ohr-hameir",
@@ -4178,7 +5459,11 @@
   "texts": [
    "Ohr HaMeir"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "זאב וולף מז'יטומיר",
+   "en": "Zev Wolf of Zhitomyr"
+  }
  },
  {
   "id": "ohr-lashamayim",
@@ -4196,7 +5481,11 @@
   "texts": [
    "Ohr LaShamayim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "מאיר הלוי רוטנברג מאפטא",
+   "en": "Meir Halevi Rotenberg"
+  }
  },
  {
   "id": "sefat-emet",
@@ -4216,7 +5505,17 @@
    "Sefat Emet"
   ],
   "period": "modern",
-  "core": 5
+  "core": 5,
+  "aliases": [
+   "גור",
+   "אלתר",
+   "Gur",
+   "Ger"
+  ],
+  "author": {
+   "he": "יהודה אריה ליב אלתר",
+   "en": "Yehudah Aryeh Leib Alter"
+  }
  },
  {
   "id": "shaarei-avodah",
@@ -4234,7 +5533,11 @@
   "texts": [
    "Sha'arei Avodah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "אהרון הלוי הורוביץ",
+   "en": "Aaron HaLevi Horowitz"
+  }
  },
  {
   "id": "shaarei-hayichud-veemunah",
@@ -4252,7 +5555,11 @@
   "texts": [
    "Sha'arei HaYichud VeEmunah"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "אהרון הלוי הורוביץ",
+   "en": "Aaron HaLevi Horowitz"
+  }
  },
  {
   "id": "shem-mishmuel",
@@ -4271,7 +5578,18 @@
    "Shem MiShmuel"
   ],
   "period": "modern",
-  "core": 6
+  "core": 6,
+  "aliases": [
+   "סוכטשוב",
+   "סוחצ׳וב",
+   "בורנשטיין",
+   "Sochatchov",
+   "Bornsztain"
+  ],
+  "author": {
+   "he": "שמואל בורנשטיין מסוכטשוב",
+   "en": "Shmuel Bornsztain of Sochatchov"
+  }
  },
  {
   "id": "shivchei-habesht",
@@ -4289,7 +5607,11 @@
   "texts": [
    "Shivchei HaBesht"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "דוב בער בן שמואל מלינץ",
+   "en": "Dov Baer ben Samuel"
+  }
  },
  {
   "id": "sidduro-shel-shabbat",
@@ -4307,7 +5629,11 @@
   "texts": [
    "Sidduro Shel Shabbat"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "חיים בן שלמה טירר מטשטרנוביץ",
+   "en": "Chaim Tyrer of Czernowitz"
+  }
  },
  {
   "id": "tiferet-shlomo",
@@ -4325,7 +5651,11 @@
   "texts": [
    "Tiferet Shlomo"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "שלמה הכהן רבינוביץ",
+   "en": "Shlomo Hakohen Rabinowicz"
+  }
  },
  {
   "id": "yakar-mipaz",
@@ -4343,7 +5673,11 @@
   "texts": [
    "Yakar MiPaz"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "ישראל הופשטיין מקוז'ניץ",
+   "en": "Israel Hopstein of Kozhnitz"
+  }
  },
  {
   "id": "yismach-moshe",
@@ -4361,7 +5695,11 @@
   "texts": [
    "Yismach Moshe"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "משה טייטלבוים מאוהעל",
+   "en": "Moshe Teitelbaum of Ujhel"
+  }
  },
  {
   "id": "yosher-divrei-emet",
@@ -4379,7 +5717,11 @@
   "texts": [
    "Yosher Divrei Emet"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "משולם פייבוש הלר",
+   "en": "Meshullam Feivush Heller"
+  }
  },
  {
   "id": "zera-kodesh",
@@ -4397,7 +5739,11 @@
   "texts": [
    "Zera Kodesh"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "נפתלי צבי הורוביץ",
+   "en": "Naftali Tzvi Horowitz"
+  }
  },
  {
   "id": "kitzur-sefer-haredim-of-rabbi-elazar-azcari",
@@ -4415,7 +5761,11 @@
   "texts": [
    "Kitzur Sefer Haredim of Rabbi Elazar Azcari"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אברהם דנציג",
+   "en": "Abraham Danzig"
+  }
  },
  {
   "id": "minchat-chinukh",
@@ -4433,7 +5783,11 @@
   "texts": [
    "Minchat Chinukh"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "יוסף בן משה באב\"ד",
+   "en": "Joseph Babad"
+  }
  },
  {
   "id": "hasagot-haramban-on-sefer-hamitzvot",
@@ -4451,7 +5805,16 @@
   "texts": [
    "Hasagot HaRamban on Sefer HaMitzvot"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "aliases": [
+   "רמב״ן",
+   "Ramban",
+   "Nachmanides"
+  ],
+  "author": {
+   "he": "רמב״ן",
+   "en": "Moses ben Nachman (Ramban)"
+  }
  },
  {
   "id": "megillat-esther-on-sefer-hamitzvot",
@@ -4469,7 +5832,11 @@
   "texts": [
    "Megillat Esther on Sefer HaMitzvot"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יצחק ליאון אבן צור",
+   "en": "Isaac Leon ibn Tzur"
+  }
  },
  {
   "id": "marganita-tava-on-sefer-hamitzvot",
@@ -4487,7 +5854,11 @@
   "texts": [
    "Marganita Tava on Sefer HaMitzvot"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "אריה ליב זיטל סגל הורוביץ",
+   "en": "Aryeh Leib Zitel Segal Horowitz"
+  }
  },
  {
   "id": "kinaat-sofrim-on-sefer-hamitzvot",
@@ -4505,7 +5876,11 @@
   "texts": [
    "Kinaat Sofrim on Sefer HaMitzvot"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "חנניה קזיס",
+   "en": "Chananya Kazis"
+  }
  },
  {
   "id": "lev-sameach",
@@ -4523,7 +5898,11 @@
   "texts": [
    "Lev Sameach"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אברהם אליגרי",
+   "en": "Abraham Allegri"
+  }
  },
  {
   "id": "sefer-hamitzvot-of-rasag",
@@ -4541,7 +5920,11 @@
   "texts": [
    "Sefer Hamitzvot of Rasag"
   ],
-  "period": "geonim"
+  "period": "geonim",
+  "author": {
+   "he": "סעדיה גאון",
+   "en": "Saadia Gaon"
+  }
  },
  {
   "id": "sefer-mitzvot-gadol",
@@ -4559,7 +5942,11 @@
   "texts": [
    "Sefer Mitzvot Gadol"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "משה בן יעקב מקוצי",
+   "en": "Moses of Coucy"
+  }
  },
  {
   "id": "sefer-mitzvot-katan",
@@ -4577,7 +5964,11 @@
   "texts": [
    "Sefer Mitzvot Katan"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "יצחק בן יוסף מקורביל",
+   "en": "Isaac of Corbeil"
+  }
  },
  {
   "id": "sefer-yereim",
@@ -4595,7 +5986,11 @@
   "texts": [
    "Sefer Yereim"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "אליעזר ממיץ",
+   "en": "Eliezer of Metz"
+  }
  },
  {
   "id": "abudarham",
@@ -4613,7 +6008,11 @@
   "texts": [
    "Abudarham"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "אבודרהם",
+   "en": "David Abudarham"
+  }
  },
  {
   "id": "avodat-hakodesh",
@@ -4631,7 +6030,11 @@
   "texts": [
    "Avodat HaKodesh"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רשב\"א",
+   "en": "Shlomo ibn Adret (Rashba)"
+  }
  },
  {
   "id": "baalei-hanefesh",
@@ -4649,7 +6052,11 @@
   "texts": [
    "Ba'alei HaNefesh"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "ראב\"ד",
+   "en": "Ra'avad"
+  }
  },
  {
   "id": "bedikat-hasakin",
@@ -4667,7 +6074,11 @@
   "texts": [
    "Bedikat HaSakin"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רבינו יונה",
+   "en": "Rabbeinu Yonah Gerondi"
+  }
  },
  {
   "id": "haagur",
@@ -4685,7 +6096,11 @@
   "texts": [
    "HaAgur"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "יעקב לנדא (האגור)",
+   "en": "Jacob Landau"
+  }
  },
  {
   "id": "issur-vheter-lrabbeinu-yerucham",
@@ -4703,7 +6118,11 @@
   "texts": [
    "Issur V'Heter L'Rabbeinu Yerucham"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רבנו ירוחם",
+   "en": "Rabbenu Yeruham"
+  }
  },
  {
   "id": "issur-veheter-haarokh",
@@ -4739,7 +6158,11 @@
   "texts": [
    "Issur VeHeter LeRashi"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רש״י",
+   "en": "Rashi"
+  }
  },
  {
   "id": "kol-bo",
@@ -4793,7 +6216,11 @@
   "texts": [
    "Likkutei HaPardes"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רש״י",
+   "en": "Rashi"
+  }
  },
  {
   "id": "machzor-vitry",
@@ -4811,7 +6238,11 @@
   "texts": [
    "Machzor Vitry"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "שמחה בן שמואל מויטרי",
+   "en": "Simchah of Vitry"
+  }
  },
  {
   "id": "ohr-zarua",
@@ -4829,7 +6260,11 @@
   "texts": [
    "Ohr Zarua"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "יצחק בן משה מווינה",
+   "en": "Yitzchak ben Moshe of Vienna"
+  }
  },
  {
   "id": "seder-troyes",
@@ -4865,7 +6300,11 @@
   "texts": [
    "Sefer Chasidim"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רבי יהודה בן שמואל החסיד",
+   "en": "Yehuda HeChasid"
+  }
  },
  {
   "id": "sefer-haitim",
@@ -4883,7 +6322,11 @@
   "texts": [
    "Sefer HaItim"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רבי יהודה בן ברזילי הברצלוני",
+   "en": "Yehuda ben Barzillai"
+  }
  },
  {
   "id": "sefer-hamachkim",
@@ -4901,7 +6344,11 @@
   "texts": [
    "Sefer HaMachkim"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "נתן בן יהודה",
+   "en": "Natan ben Yehuda"
+  }
  },
  {
   "id": "sefer-hamakhria",
@@ -4919,7 +6366,11 @@
   "texts": [
    "Sefer HaMakhria"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "ישעיה דטראני",
+   "en": "Isaiah d'Trani"
+  }
  },
  {
   "id": "sefer-haorah",
@@ -4937,7 +6388,11 @@
   "texts": [
    "Sefer HaOrah"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רש״י",
+   "en": "Rashi"
+  }
  },
  {
   "id": "sefer-haparnas",
@@ -4973,7 +6428,11 @@
   "texts": [
    "Sefer HaTerumah"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "ברוך בן יצחק מוורמיזא",
+   "en": "Barukh ben Isaac of Worms"
+  }
  },
  {
   "id": "sela-hamachlakot-on-baalei-hanefesh",
@@ -4991,7 +6450,11 @@
   "texts": [
    "Sela HaMachlakot on Ba'alei HaNefesh"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "זרחיה הלוי",
+   "en": "Zerachiah HaLevi of Gerona"
+  }
  },
  {
   "id": "shaar-hamayim-haaroch",
@@ -5009,7 +6472,11 @@
   "texts": [
    "Sha'ar HaMayim HaAroch"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רשב\"א",
+   "en": "Shlomo ibn Adret (Rashba)"
+  }
  },
  {
   "id": "shaar-hamayim-hakatzar",
@@ -5027,7 +6494,11 @@
   "texts": [
    "Sha'ar HaMayim HaKatzar"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רשב\"א",
+   "en": "Shlomo ibn Adret (Rashba)"
+  }
  },
  {
   "id": "sheiltot-drav-achai-gaon",
@@ -5045,7 +6516,11 @@
   "texts": [
    "Sheiltot d'Rav Achai Gaon"
   ],
-  "period": "geonim"
+  "period": "geonim",
+  "author": {
+   "he": "אחאי גאון",
+   "en": "Achai Gaon"
+  }
  },
  {
   "id": "shibbolei-haleket",
@@ -5063,7 +6538,11 @@
   "texts": [
    "Shibbolei HaLeket"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "ר' צדקיה בן ר' אברהם הרופא",
+   "en": "Zedekiah ben Abraham HaRofei"
+  }
  },
  {
   "id": "shulchan-shel-arba",
@@ -5081,7 +6560,11 @@
   "texts": [
    "Shulchan Shel Arba"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "בחיי בן אשר",
+   "en": "Bachya ben Asher"
+  }
  },
  {
   "id": "siddur-rashi",
@@ -5099,7 +6582,11 @@
   "texts": [
    "Siddur Rashi"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רש״י",
+   "en": "Rashi"
+  }
  },
  {
   "id": "tashbetz-katan",
@@ -5117,7 +6604,11 @@
   "texts": [
    "Tashbetz Katan"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "שמשון בן צדוק",
+   "en": "Shimshon ben Tzadok"
+  }
  },
  {
   "id": "the-sabbath-epistle",
@@ -5135,7 +6626,11 @@
   "texts": [
    "The Sabbath Epistle"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "אבן עזרא",
+   "en": "Abraham ibn Ezra"
+  }
  },
  {
   "id": "torat-habayit-haaroch",
@@ -5153,7 +6648,11 @@
   "texts": [
    "Torat HaBayit HaAroch"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רשב\"א",
+   "en": "Shlomo ibn Adret (Rashba)"
+  }
  },
  {
   "id": "torat-habayit-hakatzar",
@@ -5171,7 +6670,11 @@
   "texts": [
    "Torat HaBayit HaKatzar"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רשב\"א",
+   "en": "Shlomo ibn Adret (Rashba)"
+  }
  },
  {
   "id": "ahavat-chesed",
@@ -5189,7 +6692,11 @@
   "texts": [
    "Ahavat Chesed"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "רבי ישראל מאיר הכהן",
+   "en": "Israel Meir Kagan (Chafetz Chaim)"
+  }
  },
  {
   "id": "moreh-beetzba",
@@ -5207,7 +6714,11 @@
   "texts": [
    "Moreh BeEtzba"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "חיים דוד אזולאי",
+   "en": "Hayyim Joseph David Azulai (Chida)"
+  }
  },
  {
   "id": "tziporen-shamir",
@@ -5225,7 +6736,11 @@
   "texts": [
    "Tziporen Shamir"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "חיים דוד אזולאי",
+   "en": "Hayyim Joseph David Azulai (Chida)"
+  }
  },
  {
   "id": "kesher-gudal",
@@ -5243,7 +6758,11 @@
   "texts": [
    "Kesher Gudal"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "חיים דוד אזולאי",
+   "en": "Hayyim Joseph David Azulai (Chida)"
+  }
  },
  {
   "id": "kaf-achat",
@@ -5261,7 +6780,11 @@
   "texts": [
    "Kaf Achat"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "חיים דוד אזולאי",
+   "en": "Hayyim Joseph David Azulai (Chida)"
+  }
  },
  {
   "id": "yosef-beseder",
@@ -5279,7 +6802,11 @@
   "texts": [
    "Yosef BeSeder"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "חיים דוד אזולאי",
+   "en": "Hayyim Joseph David Azulai (Chida)"
+  }
  },
  {
   "id": "sansan-leyair",
@@ -5297,7 +6824,11 @@
   "texts": [
    "Sansan LeYair"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "חיים דוד אזולאי",
+   "en": "Hayyim Joseph David Azulai (Chida)"
+  }
  },
  {
   "id": "shomer-yisrael",
@@ -5315,7 +6846,11 @@
   "texts": [
    "Shomer Yisrael"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "חיים דוד אזולאי",
+   "en": "Hayyim Joseph David Azulai (Chida)"
+  }
  },
  {
   "id": "geder-olam",
@@ -5333,7 +6868,11 @@
   "texts": [
    "Geder Olam"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "רבי ישראל מאיר הכהן",
+   "en": "Israel Meir Kagan (Chafetz Chaim)"
+  }
  },
  {
   "id": "gevurat-anashim",
@@ -5351,7 +6890,11 @@
   "texts": [
    "Gevurat Anashim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "שבתי בן מאיר הכהן",
+   "en": "Shabbetai ben Meir Hakohen"
+  }
  },
  {
   "id": "keset-hasofer",
@@ -5369,7 +6912,11 @@
   "texts": [
    "Keset HaSofer"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "רבי שלמה בן יוסף גאנצפריד",
+   "en": "Shlomo Ganzfried"
+  }
  },
  {
   "id": "maaseh-rav",
@@ -5387,7 +6934,11 @@
   "texts": [
    "Maaseh Rav"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "סעדיה בן נתן נטע",
+   "en": "Sa'adiah ben Natan Neta"
+  }
  },
  {
   "id": "mateh-efrayim",
@@ -5405,7 +6956,11 @@
   "texts": [
    "Mateh Efrayim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אפרים זלמן מרגליות",
+   "en": "Ephraim Zalman Margoliot"
+  }
  },
  {
   "id": "nehar-misrayim",
@@ -5423,7 +6978,11 @@
   "texts": [
    "Nehar Misrayim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "רפאל אהרן בן שמעון",
+   "en": "Raphael Aharon ben Shimon"
+  }
  },
  {
   "id": "od-yosef-chai-halakhot",
@@ -5441,7 +7000,11 @@
   "texts": [
    "Od Yosef Chai; Halakhot"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "יוסף חיים",
+   "en": "Yosef Hayyim"
+  }
  },
  {
   "id": "seder-hayom",
@@ -5459,7 +7022,11 @@
   "texts": [
    "Seder HaYom"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "משה בן מכיר",
+   "en": "Moshe ben Machir"
+  }
  },
  {
   "id": "shaarei-ephraim",
@@ -5477,7 +7044,11 @@
   "texts": [
    "Sha'arei Ephraim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אפרים זלמן מרגליות",
+   "en": "Ephraim Zalman Margoliot"
+  }
  },
  {
   "id": "shabbat-haaretz",
@@ -5495,7 +7066,11 @@
   "texts": [
    "Shabbat HaAretz"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "הרב אברהם יצחק הכהן קוק",
+   "en": "Abraham Isaac HaCohen Kook"
+  }
  },
  {
   "id": "shev-shmateta",
@@ -5513,7 +7088,11 @@
   "texts": [
    "Shev Shmateta"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אריה לייב בן יוסף הכהן הלר",
+   "en": "Aryeh Leib Heller"
+  }
  },
  {
   "id": "simlah-chadashah",
@@ -5531,7 +7110,11 @@
   "texts": [
    "Simlah Chadashah"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אלכסנדר סנדר שור",
+   "en": "Alexander Sender Schorr"
+  }
  },
  {
   "id": "taamei-haminhagim",
@@ -5549,7 +7132,11 @@
   "texts": [
    "Ta'amei HaMinhagim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "אברהם יצחק שפרלינג",
+   "en": "Avraham Yitzchak Sperling"
+  }
  },
  {
   "id": "hahalakhah-kochah-vetafkidah",
@@ -5567,7 +7154,11 @@
   "texts": [
    "HaHalakhah; Kochah VeTafkidah"
   ],
-  "period": "contemporary"
+  "period": "contemporary",
+  "author": {
+   "he": "אליעזר ברקוביץ",
+   "en": "Eliezer Berkovits"
+  }
  },
  {
   "id": "nishmat-adam",
@@ -5585,7 +7176,11 @@
   "texts": [
    "Nishmat Adam"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "אברהם דנציג",
+   "en": "Abraham Danzig"
+  }
  },
  {
   "id": "beer-mayim-chaim-on-chafetz-chaim",
@@ -5603,7 +7198,11 @@
   "texts": [
    "Be'er Mayim Chaim on Chafetz Chaim"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "רבי ישראל מאיר הכהן",
+   "en": "Israel Meir Kagan (Chafetz Chaim)"
+  }
  },
  {
   "id": "bedek-habayit-on-torat-habayit-haarokh",
@@ -5621,7 +7220,11 @@
   "texts": [
    "Bedek HaBayit on Torat HaBayit HaArokh"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "אהרן הלוי",
+   "en": "Aharon HaLevi (Ra'ah)"
+  }
  },
  {
   "id": "binat-adam",
@@ -5639,7 +7242,11 @@
   "texts": [
    "Binat Adam"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "אברהם דנציג",
+   "en": "Abraham Danzig"
+  }
  },
  {
   "id": "brit-moshe",
@@ -5657,7 +7264,11 @@
   "texts": [
    "Brit Moshe"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "משה אהרן בן אברהם חיים וייס",
+   "en": "Moshe Aaron Weisz"
+  }
  },
  {
   "id": "brit-olam-on-sefer-chasidim",
@@ -5675,7 +7286,11 @@
   "texts": [
    "Brit Olam on Sefer Chasidim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "חיים דוד אזולאי",
+   "en": "Hayyim Joseph David Azulai (Chida)"
+  }
  },
  {
   "id": "commentary-on-sefer-hamitzvot-of-rasag",
@@ -5693,7 +7308,11 @@
   "texts": [
    "Commentary on Sefer Hamitzvot of Rasag"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "ירוחם פישל פרלא",
+   "en": "Yerucham Fishel Perla"
+  }
  },
  {
   "id": "haamek-sheilah-on-sheiltot-drav-achai-gaon",
@@ -5711,7 +7330,11 @@
   "texts": [
    "Haamek Sheilah on Sheiltot d'Rav Achai Gaon"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "נפתלי צבי יהודה ברלין",
+   "en": "Naphtali Tzvi Yehudah Berlin (Netziv)"
+  }
  },
  {
   "id": "haggahot-chadashot-on-sefer-mitzvot-katan",
@@ -5729,7 +7352,11 @@
   "texts": [
    "Haggahot Chadashot on Sefer Mitzvot Katan"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "יהושע צייטלין",
+   "en": "Yehoshua Tzeitlin"
+  }
  },
  {
   "id": "haggahot-rabbeinu-peretz-on-sefer-mitzvot-katan",
@@ -5747,7 +7374,11 @@
   "texts": [
    "Haggahot Rabbeinu Peretz on Sefer Mitzvot Katan"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "פרץ בן אליהו מקורביל",
+   "en": "Peretz ben Elijah of Corbeil"
+  }
  },
  {
   "id": "haggahot-of-radal-on-sefer-haparnas",
@@ -5765,7 +7396,11 @@
   "texts": [
    "Haggahot of Radal on Sefer HaParnas"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "דוד לוריא",
+   "en": "David Luria"
+  }
  },
  {
   "id": "mishmeret-habayit-on-torat-habayit-haaroch",
@@ -5783,7 +7418,11 @@
   "texts": [
    "Mishmeret HaBayit on Torat HaBayit HaAroch"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "רשב\"א",
+   "en": "Shlomo ibn Adret (Rashba)"
+  }
  },
  {
   "id": "netiv-chesed-on-ahavat-chesed",
@@ -5801,7 +7440,11 @@
   "texts": [
    "Netiv Chesed on Ahavat Chesed"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "רבי ישראל מאיר הכהן",
+   "en": "Israel Meir Kagan (Chafetz Chaim)"
+  }
  },
  {
   "id": "perush-kadmon-on-sefer-chasidim",
@@ -5819,7 +7462,11 @@
   "texts": [
    "Perush Kadmon on Sefer Chasidim"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "דוד גרינהוט",
+   "en": "David Greenhut"
+  }
  },
  {
   "id": "publishers-haggahot-on-sefer-haparnas",
@@ -5837,7 +7484,11 @@
   "texts": [
    "Publisher's Haggahot on Sefer HaParnas"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "משה שמואל הורוויץ",
+   "en": "Moses Samuel Horowitz"
+  }
  },
  {
   "id": "sheilat-shalom-on-sheiltot-drav-achai-gaon",
@@ -5855,7 +7506,11 @@
   "texts": [
    "Sheilat Shalom on Sheiltot d'Rav Achai Gaon"
   ],
-  "period": "achronim"
+  "period": "achronim",
+  "author": {
+   "he": "ישעיה פיק ברלין",
+   "en": "Isaiah Berlin"
+  }
  },
  {
   "id": "toafot-reem",
@@ -5873,7 +7528,11 @@
   "texts": [
    "Toafot Re'em"
   ],
-  "period": "modern"
+  "period": "modern",
+  "author": {
+   "he": "אברהם אבא שיף ממינסק",
+   "en": "Abraham Abba Schiff"
+  }
  },
  {
   "id": "zohar-harakia",
@@ -5891,7 +7550,11 @@
   "texts": [
    "Zohar HaRakia"
   ],
-  "period": "rishonim"
+  "period": "rishonim",
+  "author": {
+   "he": "שמעון בן צמח דוראן",
+   "en": "Shimon ben Tzemach Duran"
+  }
  },
  {
   "id": "peninei-halakhah",
@@ -5929,6 +7592,17 @@
    "Peninei Halakhah, Zemanim"
   ],
   "period": "contemporary",
-  "core": 10
+  "core": 10,
+  "aliases": [
+   "הרב מלמד",
+   "אליעזר מלמד",
+   "הר ברכה",
+   "Melamed",
+   "Peninei Halacha"
+  ],
+  "author": {
+   "he": "אליעזר מלמד",
+   "en": "Eliezer Melamed"
+  }
  }
 ]

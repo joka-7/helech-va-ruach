@@ -1735,6 +1735,36 @@
     return result;
   }
 
+  // The same books, by author: one shelf to an author, the authors by name, and the books of an author
+  // by name; the books whose author is not known come last.
+  var readerBookView = "topic"; // "topic" (central books, then periods) or "author"
+
+  function authorSortKey(author) {
+    return localizedName(author.he, author.en).replace(/^(רבי|הרב|רבינו|רבנו) /, "");
+  }
+
+  function readerShelvesByAuthor() {
+    var byAuthor = {};
+    var unknown = [];
+    readerBooks.filter(function (book) { return readerGroupOf(book) === readerGroup; }).forEach(function (book) {
+      if (!book.author) {
+        unknown.push(book);
+        return;
+      }
+      (byAuthor[book.author.en] = byAuthor[book.author.en] || { author: book.author, books: [] }).books.push(book);
+    });
+    var byName = function (a, b) {
+      return localizedName(a.he, a.en).localeCompare(localizedName(b.he, b.en), locale);
+    };
+    var shelves = Object.keys(byAuthor).map(function (key) { return byAuthor[key]; }).sort(function (a, b) {
+      return authorSortKey(a.author).localeCompare(authorSortKey(b.author), locale);
+    }).map(function (entry) {
+      return { label: localizedName(entry.author.he, entry.author.en), books: entry.books.sort(byName) };
+    });
+    if (unknown.length) shelves.push({ label: t(locale, "reader.authorUnknown"), books: unknown.sort(byName) });
+    return shelves;
+  }
+
   function populateReaderBooks() {
     readerBookSelect.textContent = "";
     markReaderGroup();
@@ -1774,9 +1804,12 @@
     var wanted = bookNameKey(readerBookFilter.value);
     readerBookList.textContent = "";
     var any = false;
-    readerShelves().forEach(function (shelf) {
+    (readerBookView === "author" ? readerShelvesByAuthor() : readerShelves()).forEach(function (shelf) {
       var found = shelf.books.filter(function (book) {
-        return !wanted || bookNameKey(book.he).indexOf(wanted) !== -1 || bookNameKey(book.en || "").indexOf(wanted) !== -1;
+        var author = book.author ? [book.author.he, book.author.en] : [];
+        return !wanted || [book.he, book.en || ""].concat(book.aliases || [], author).some(function (name) {
+          return bookNameKey(name).indexOf(wanted) !== -1;
+        });
       });
       if (!found.length) return;
       any = true;
@@ -1817,6 +1850,17 @@
   });
 
   readerBookFilter.addEventListener("input", renderBookPanel);
+
+  Array.prototype.forEach.call(document.querySelectorAll("#reader-book-view button"), function (button) {
+    button.addEventListener("click", function () {
+      readerBookView = button.getAttribute("data-view");
+      Array.prototype.forEach.call(document.querySelectorAll("#reader-book-view button"), function (other) {
+        other.setAttribute("aria-pressed", String(other === button));
+      });
+      renderBookPanel();
+      readerBookFilter.focus();
+    });
+  });
 
   readerBookFilter.addEventListener("keydown", function (event) {
     if (event.key === "Enter") {
@@ -3461,6 +3505,70 @@
     .then(onBooksLoaded)
     .catch(function () { /* no picker; the default book keeps working */ })
     .then(disarmBooksWaking);
+
+  // --- The tour of the app: four screens, once on the first visit and again from the settings ----------
+
+  var TOUR_SEEN_KEY = "helech-va-ruach:tour-seen";
+  var TOUR_SLIDES = 4;
+  var tourDialog = document.getElementById("tour-dialog");
+  var tourImage = document.getElementById("tour-image");
+  var tourIndex = 0;
+
+  function showTourSlide() {
+    tourImage.src = "/tour/" + (tourIndex + 1) + ".webp";
+    document.getElementById("tour-caption").textContent = t(locale, "tour.slide" + (tourIndex + 1));
+    document.getElementById("tour-step").textContent = t(locale, "tour.step", { n: tourIndex + 1, total: TOUR_SLIDES });
+    document.getElementById("tour-prev").disabled = tourIndex === 0;
+    document.getElementById("tour-next").disabled = tourIndex === TOUR_SLIDES - 1;
+  }
+
+  function stepTour(delta) {
+    tourIndex = Math.min(TOUR_SLIDES - 1, Math.max(0, tourIndex + delta));
+    showTourSlide();
+  }
+
+  function openTour() {
+    tourIndex = 0;
+    showTourSlide();
+    tourDialog.showModal();
+  }
+
+  document.getElementById("tour-prev").addEventListener("click", function () { stepTour(-1); });
+  document.getElementById("tour-next").addEventListener("click", function () { stepTour(1); });
+  document.getElementById("tour-close").addEventListener("click", function () { tourDialog.close(); });
+  tourDialog.addEventListener("click", function (event) {
+    if (event.target === tourDialog) tourDialog.close();
+  });
+  tourDialog.addEventListener("keydown", function (event) {
+    var forward = DIR[locale] === "rtl" ? "ArrowLeft" : "ArrowRight";
+    if (event.key === forward) stepTour(1);
+    else if (event.key === (forward === "ArrowLeft" ? "ArrowRight" : "ArrowLeft")) stepTour(-1);
+  });
+  // Seen is remembered when it closes, however it was closed, so it does not come back by itself.
+  tourDialog.addEventListener("close", function () {
+    try {
+      localStorage.setItem(TOUR_SEEN_KEY, "1");
+    } catch (err) {
+      /* shown again next time: nothing can be remembered */
+    }
+  });
+  document.getElementById("settings-tour").addEventListener("click", function () {
+    aiDialog.close();
+    openTour();
+  });
+
+  // On the first visit, unless the visitor came to a place (a link to a page, or back from Az Kavanu).
+  function offerTourOnFirstVisit() {
+    try {
+      if (localStorage.getItem(TOUR_SEEN_KEY)) return;
+    } catch (err) {
+      return;
+    }
+    if ((location.hash && location.hash !== "#") || location.search) return;
+    setTimeout(openTour, 1200);
+  }
+
+  offerTourOnFirstVisit();
 
   applyStaticTranslations();
 

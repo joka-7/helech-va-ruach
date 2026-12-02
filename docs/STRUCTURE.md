@@ -828,6 +828,11 @@ helech-va-ruach/
 │   │   ├── apple-touch-icon.png
 │   │   ├── icon-192.png
 │   │   └── icon-512.png
+│   ├── tour/
+│   │   ├── 1.webp
+│   │   ├── 2.webp
+│   │   ├── 3.webp
+│   │   └── 4.webp
 │   ├── vendor/
 │   │   └── model-picker/
 │   │       ├── browser-ai.js
