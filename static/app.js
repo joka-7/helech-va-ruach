@@ -1933,6 +1933,32 @@
     button.disabled = !target;
   }
 
+  // Sites and apps that go further with the same texts, shown folded under the page. External addresses,
+  // fixed here: nothing in a link or a response chooses where these go.
+  var STUDY_LINKS = [
+    ["sefariaApp", "https://www.sefaria.org/app"],
+    ["hebrewBooks", "https://hebrewbooks.org"],
+    ["wikisource", "https://he.wikisource.org"],
+  ];
+
+  function appendStudyLinks() {
+    var fold = el("details", "study-links");
+    fold.appendChild(el("summary", null, t(locale, "reader.moreStudy")));
+    var list = el("ul", "settings-apps");
+    STUDY_LINKS.forEach(function (link) {
+      var item = el("li");
+      var anchor = el("a");
+      anchor.href = link[1];
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
+      anchor.appendChild(el("span", "settings-app-name", t(locale, "studyLink." + link[0])));
+      item.appendChild(anchor);
+      list.appendChild(item);
+    });
+    fold.appendChild(list);
+    readerText.appendChild(fold);
+  }
+
   function renderReaderPage(data) {
     readerData = data;
     readerNavigation = { prev: data.prev, next: data.next };
@@ -1969,6 +1995,7 @@
       link.rel = "noopener noreferrer";
       readerText.appendChild(link);
     }
+    appendStudyLinks();
     readerPrev.forEach(function (button) { setReaderNav(button, data.prev); });
     readerNext.forEach(function (button) { setReaderNav(button, data.next); });
     readerText.setAttribute("aria-busy", "false");
