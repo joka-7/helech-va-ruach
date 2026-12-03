@@ -2319,6 +2319,24 @@
 
   // The saved pages, then the ones read lately, in a panel under the list icon, newest first; the count
   // on the icon is of the saved ones.
+  // Only the newest rows of a list show; the rest wait behind a button, so a long list stays short.
+  var SAVED_SHOWN = 10;
+  var savedExpanded = {};
+
+  function appendLimited(panel, rows, key, rerender) {
+    var expanded = !!savedExpanded[key];
+    rows.slice(0, expanded ? rows.length : SAVED_SHOWN).forEach(function (row) { panel.appendChild(row); });
+    if (rows.length <= SAVED_SHOWN) return;
+    var more = el("button", "copy saved-more", t(locale, expanded ? "reader.savedLess" : "reader.savedMore", { n: rows.length - SAVED_SHOWN }));
+    more.type = "button";
+    more.setAttribute("aria-expanded", expanded ? "true" : "false");
+    more.addEventListener("click", function () {
+      savedExpanded[key] = !expanded;
+      rerender();
+    });
+    panel.appendChild(more);
+  }
+
   function renderSavedList() {
     savedAll().then(function (items) {
       items = items.filter(function (item) { return !item.ahead; });
@@ -2332,8 +2350,8 @@
         .forEach(function (group) {
           if (!group[1].length) return;
           readerSavedPanel.appendChild(el("p", "reader-saved-heading", t(locale, group[0])));
-          group[1].sort(function (a, b) { return b.savedAt - a.savedAt; })
-            .forEach(function (item) { readerSavedPanel.appendChild(savedRow(item)); });
+          var rows = group[1].sort(function (a, b) { return b.savedAt - a.savedAt; }).map(savedRow);
+          appendLimited(readerSavedPanel, rows, group[0], renderSavedList);
         });
       if (!items.length) readerSavedPanel.appendChild(el("p", "reader-saved-heading", t(locale, "reader.noSaved")));
       appendNotesToSavedPanel(readerSavedPanel);
@@ -2657,7 +2675,7 @@
     var keys = Object.keys(notes).sort(function (a, b) { return notes[b].at - notes[a].at; });
     if (!keys.length) return;
     panel.appendChild(el("p", "reader-saved-heading", t(locale, "reader.notesHeading")));
-    keys.forEach(function (key) {
+    var rows = keys.map(function (key) {
       var note = notes[key];
       var first = note.items[0].text;
       var row = el("div", "reader-saved-row");
@@ -2683,8 +2701,9 @@
       });
       row.appendChild(open);
       row.appendChild(remove);
-      panel.appendChild(row);
+      return row;
     });
+    appendLimited(panel, rows, "notes", renderSavedList);
   }
 
   // A note used to belong to a saved page (and only a saved page could have one): each moves to the notes

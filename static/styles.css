@@ -1330,6 +1330,7 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .note-add { font-size: .85rem; }
 .reader-note-excerpt { display: block; font-size: .8rem; color: var(--text-faint); font-weight: 400; }
 .reader-saved-heading { margin: .4rem .6rem .1rem; font-size: .8rem; font-weight: 700; color: var(--text-faint); }
+.saved-more { margin: .2rem .6rem; }
 .reader-saved-row { display: flex; align-items: center; gap: .25rem; }
 .reader-saved-open {
   flex: 1 1 auto;
