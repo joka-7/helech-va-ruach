@@ -185,6 +185,7 @@ var I18N = (function () {
       "install.genericStep2": "בחרו ״התקנת אפליקציה״ או ״הוספה למסך הבית״",
 
       "waking.message": "מעיר את השרת… בפעם הראשונה אחרי זמן מנוחה זה עלול לקחת כדקה.",
+      "busy.message": "השרת עמוס כרגע… מנסה שוב אוטומטית.",
 
       "result.empty.title": 'לא נמצאו תוצאות עבור "{query}"',
       "result.empty.body": "נסו מילה אחרת, או בדקו את האיות.",
@@ -244,6 +245,7 @@ var I18N = (function () {
 
       "error.title": "שגיאה",
       "error.generic": "החיפוש נכשל",
+      "error.code.memory": "השרת עמוס כרגע, נסו שוב בעוד כמה שניות",
       "error.code.empty": "יש להזין מילה, שם או ביטוי לחיפוש",
       "error.code.too_many": "אפשר לחפש עד 5 מונחים בבת אחת",
       "error.code.invalid_query": "יש להזין טקסט באותיות עבריות",
@@ -418,6 +420,7 @@ var I18N = (function () {
       "install.genericStep2": "Choose \"Install app\" or \"Add to Home Screen\"",
 
       "waking.message": "Waking up the server… the first request after a while can take up to a minute.",
+      "busy.message": "The server is busy right now… retrying automatically.",
 
       "result.empty.title": 'No results found for "{query}"',
       "result.empty.body": "Try a different word, or check the spelling.",
@@ -477,6 +480,7 @@ var I18N = (function () {
 
       "error.title": "Error",
       "error.generic": "Search failed",
+      "error.code.memory": "The server is busy right now, please try again in a few seconds",
       "error.code.empty": "Enter a word, name, or phrase to search",
       "error.code.too_many": "You can search for up to 5 terms at once",
       "error.code.invalid_query": "Enter text using Hebrew letters",
@@ -651,6 +655,7 @@ var I18N = (function () {
       "install.genericStep2": "Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil »",
 
       "waking.message": "Réveil du serveur… la première requête après une pause peut prendre jusqu'à une minute.",
+      "busy.message": "Le serveur est occupé… nouvelle tentative automatique.",
 
       "result.empty.title": 'Aucun résultat trouvé pour « {query} »',
       "result.empty.body": "Essayez un autre mot, ou vérifiez l'orthographe.",
@@ -710,6 +715,7 @@ var I18N = (function () {
 
       "error.title": "Erreur",
       "error.generic": "La recherche a échoué",
+      "error.code.memory": "Le serveur est occupé, réessayez dans quelques secondes",
       "error.code.empty": "Saisissez un mot, un nom ou une expression à rechercher",
       "error.code.too_many": "Vous pouvez rechercher jusqu'à 5 termes à la fois",
       "error.code.invalid_query": "Saisissez un texte en lettres hébraïques",

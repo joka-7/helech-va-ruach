@@ -22,8 +22,11 @@ helech-va-ruach/
 │   ├── citation.py        # Where a passage sits in its book, and how that location is cited.
 │   ├── corpus.py          # Loading and indexing the Talmud corpus.
 │   ├── daily.py           # Daily study: what the worldwide cycles reach on a date, mapped onto this app's books.
+│   ├── health.py          # The memory report behind ``/api/health/memory``: what is resident and how the cache has fared.
 │   ├── hebrew.py          # Hebrew/Aramaic text normalization primitives.
+│   ├── lru.py             # A small thread-safe LRU cache with a size bound, pinned keys and counters.
 │   ├── main.py            # FastAPI application.
+│   ├── memory_guard.py    # Keep the process under a memory budget by dropping cached data before loading more.
 │   ├── process_memory.py  # How much memory the server process is using, read from Linux's /proc.
 │   ├── read_search.py     # Searching inside one readable book, by scanning its pages.
 │   ├── read_store.py      # The reading archives: every book, one zip each, read a page at a time.
@@ -873,13 +876,16 @@ helech-va-ruach/
 │   ├── test_daily.py               # Tests for app/daily.py, against the committed archives and the exported cycles.
 │   ├── test_fetch_periods.py       # Tests for scripts/fetch_periods.py: the period each book was written in.
 │   ├── test_hebrew.py              # Tests for the Hebrew/Aramaic normalization primitives.
+│   ├── test_lru.py                 # Tests for app/lru.py: the bounded LRU cache.
 │   ├── test_main.py                # Tests for the reading routes in app/main.py, against the committed archives.
 │   ├── test_manifest.py            # Tests for static/manifest.json: what the installed app is allowed to do.
+│   ├── test_memory_guard.py        # Tests for app/memory_guard.py: the RSS watchdog that evicts before a load.
 │   ├── test_process_memory.py      # Tests for app/process_memory.py.
 │   ├── test_read_search.py         # Tests for app/read_search.py, against archives written by scripts/build_dataset.py.
 │   ├── test_read_store.py          # Tests for app/read_store.py, against archives written by scripts/build_dataset.py.
 │   ├── test_reader.py              # Tests for app/reader.py: shaping a page for reading.
 │   └── test_search.py              # Tests for the corpus, matching logic, and API -- against the real committed corpus rather than a fixture, the same way פסוק לשם's tests do.
+├── .env.example
 ├── .gitignore
 ├── .gitmodules
 ├── AGENTS.md

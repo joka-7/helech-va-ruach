@@ -194,6 +194,30 @@
   var WAKE_RETRY_BUDGET_MS = 90000;
   var WAKE_RETRY_STEPS_MS = [1000, 2000, 3000, 5000, 5000, 8000];
   var GATEWAY_STATUSES = [502, 503, 504];
+  // A 503 with code "memory" means the server is awake but short of memory: a
+  // couple of short retries (the server already waited for room itself), then
+  // the caller shows the "busy" message with the chance to try again.
+  var BUSY_RETRY_STEPS_MS = [3000, 6000];
+
+  // The translated text for an API error's code, or undefined if there is none.
+  function codeMessage(body) {
+    var key = body && body.code ? "error.code." + body.code : null;
+    var text = key && t(locale, key);
+    return text && text !== key ? text : undefined;
+  }
+
+  function setWakingMessage(key) {
+    var node = wakingEl.querySelector("[data-i18n]");
+    node.setAttribute("data-i18n", key);
+    node.textContent = t(locale, key);
+  }
+
+  function isBusyResponse(response) {
+    if (response.status !== 503) return Promise.resolve(false);
+    return response.clone().json().then(function (body) {
+      return body.code === "memory";
+    }, function () { return false; });
+  }
 
   function apiFetch(path, options) {
     options = options || {};
@@ -212,12 +236,32 @@
     function attempt(n) {
       return fetch(window.API_BASE + path, options).then(function (response) {
         if (GATEWAY_STATUSES.indexOf(response.status) === -1) return response;
-        return retryOr(n, response, null);
+        return isBusyResponse(response).then(function (busy) {
+          return busy ? retryBusy(0, response) : retryOr(n, response, null);
+        });
       }, function (error) {
         // The caller aborted (a superseded search) -- not a failure to retry.
         if (error && error.name === "AbortError") throw error;
         return retryOr(n, null, error);
       });
+    }
+
+    function retryBusy(n, response) {
+      if (n >= BUSY_RETRY_STEPS_MS.length || (options.method || "GET").toUpperCase() !== "GET") {
+        setWakingMessage("waking.message");
+        return response;
+      }
+      if (options.signal && options.signal.aborted) throw new Error("aborted");
+      setWakingMessage("busy.message");
+      return new Promise(function (resolve) { setTimeout(resolve, BUSY_RETRY_STEPS_MS[n]); })
+        .then(function () { return fetch(window.API_BASE + path, options); })
+        .then(function (next) {
+          return isBusyResponse(next).then(function (busy) {
+            if (busy) return retryBusy(n + 1, next);
+            setWakingMessage("waking.message");
+            return next;
+          });
+        });
     }
 
     function retryOr(n, response, error) {
@@ -1657,7 +1701,7 @@
     return apiFetch("/api/read/commentary?" + params.toString())
       .then(function (r) {
         return r.json().then(function (body) {
-          if (!r.ok) throw new Error(body.error || t(locale, "error.generic"));
+          if (!r.ok) throw new Error(codeMessage(body) || body.error || t(locale, "error.generic"));
           return body;
         });
       })
@@ -2052,7 +2096,7 @@
     var fromServer = function () {
       return apiFetch("/api/read?" + params.toString()).then(function (r) {
         return r.json().then(function (body) {
-          if (!r.ok) throw new Error(body.error || t(locale, "error.generic"));
+          if (!r.ok) throw new Error(codeMessage(body) || body.error || t(locale, "error.generic"));
           return body;
         });
       });

@@ -77,7 +77,10 @@ uvicorn app.main:app --reload
 Open <http://127.0.0.1:8000>. The datasets are already in `data/`, and running
 the app needs no Node. `ENABLED_BOOKS` (comma-separated ids, see `render.yaml`)
 chooses which books are served; unset means only the default,
-`kitzur-shulchan-arukh`.
+`kitzur-shulchan-arukh`. Memory is bounded for a 512MB container: loaded books sit in an LRU
+behind a memory guard (`MEMORY_SOFT_LIMIT_MB`, `MEMORY_HARD_LIMIT_MB`, `MAX_CACHED_BOOKS`, see
+`.env.example`), `GET /api/health/memory` reports it, and a load that cannot fit is a 503
+(`code: "memory"`) rather than a killed server.
 
 ```bash
 pip install -r requirements-dev.txt ruff mypy pytest-cov
@@ -248,6 +251,7 @@ helech-va-ruach/
 ├── scripts/
 ├── static/
 ├── tests/
+├── .env.example
 ├── .gitignore
 ├── .gitmodules
 ├── AGENTS.md

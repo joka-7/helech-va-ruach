@@ -31,6 +31,8 @@ from . import ai
 from .books import DEFAULT_BOOK, GROUPS, BookLibrary, UnknownBookError
 from .corpus import Corpus
 from .daily import DailyStudy, NoReadingError, Portion, UnknownCycleError
+from .health import memory_report
+from .memory_guard import MemoryGuard, MemoryPressureError
 from .process_memory import current_memory
 from .read_search import DEFAULT_LIMIT as READ_DEFAULT_LIMIT
 from .read_search import MAX_LIMIT as READ_MAX_LIMIT
@@ -67,7 +69,8 @@ MAX_QUERIES = 5
 
 # Built at import, so a bad ENABLED_BOOKS or a missing data file stops the
 # server at startup rather than failing a visitor's request.
-library = BookLibrary.from_environ(os.environ)
+memory_guard = MemoryGuard.from_environ(os.environ)
+library = BookLibrary.from_environ(os.environ, memory_guard)
 read_store = ReadStore(
     DATA_DIR / "read",
     periods=json.loads((DATA_DIR / "periods.json").read_text(encoding="utf-8")),
@@ -208,6 +211,15 @@ def health() -> dict[str, Any]:
         "commit": os.environ.get("RENDER_GIT_COMMIT", "dev")[:7],
         "memory": current_memory(),
     }
+
+
+@app.get("/api/health/memory")
+def health_memory() -> dict[str, Any]:
+    """Process memory against its limits, which books are loaded, and cache counters.
+
+    Unlike ``/api/health`` this loads nothing, so it is safe to poll on a small container.
+    """
+    return memory_report(memory_guard, library)
 
 
 @app.get("/api/books")
@@ -735,6 +747,16 @@ def analyze_prompt_endpoint(body: AnalyzeBody) -> dict[str, Any]:
         [turn.model_dump() for turn in body.history],
     )
     return {"system": prompt.system, "messages": prompt.messages}
+
+
+@app.exception_handler(MemoryPressureError)
+def memory_pressure_handler(request: Request, exc: MemoryPressureError) -> JSONResponse:
+    """Refuse the one request whose data cannot fit, rather than let the container be killed."""
+    return JSONResponse(
+        status_code=503,
+        headers={"Retry-After": "30"},
+        content={"error": "The server is short of memory; try again shortly.", "code": "memory"},
+    )
 
 
 @app.exception_handler(HTTPException)

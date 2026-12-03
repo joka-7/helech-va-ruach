@@ -66,6 +66,20 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   words): all thirty-one read **440 MB (440 MB peak)** on Render (commit `1464a85`, 2026-12-01) after a search in
   each (407 MB locally), which leaves about 70 MB of the 512 MB plan. Reading adds nothing measurable: two reads of
   large books after loading left it at 377 MB.
+  Nothing bounded that figure, so the book cache is now an LRU (`MAX_CACHED_BOOKS`, 12; the default
+  book is never dropped) behind a memory guard (`app/memory_guard.py`): above
+  `MEMORY_SOFT_LIMIT_MB` (420) the least recently used book is dropped before another loads, and
+  above `MEMORY_HARD_LIMIT_MB` (480) the load is refused with a 503 (`code: "memory"`,
+  `Retry-After: 30`) rather than the container being killed. The searched-across set was cut to
+  the heavy books plus Sefer HaChinukh and the two Maharal books with a search dataset
+  (`ENABLED_BOOKS` in `render.yaml`; Tur left out); every other book is still read, and searched
+  inside the reader. Measured locally with that set, after a search across all ten: 334 MB resident, 84 MB
+  with only the default book, no evictions, no refusals; not yet read on Render.
+  Each book's load cost (`Book.expected_mb`) was measured one book at a time (locally; the thirty-one sum to
+  about 520 MB there against 440 MB on Render, so treat them as an upper bound). Adding the five
+  Maharal books that have only a reading archive (Be'er HaGolah, Netzach Yisrael, Tiferet Yisrael,
+  Ner Mitzvah, Drashot HaMaharal; 741 thousand words) would add roughly 30-65 MB, by the 40-90 MB
+  per million words of the existing books; that is an estimate, not a measurement, and no datasets were built.
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.
 
