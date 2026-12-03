@@ -2107,7 +2107,8 @@
   }
 
   // Shows a page. Where the place named is not a real one, the book's first page opens.
-  function openReaderPage(position, pushHash, highlight) {
+  // `stayPut` is for the controls at the top of the reader: the page does not scroll to its start.
+  function openReaderPage(position, pushHash, highlight, stayPut) {
     readerHighlight = highlight || null;
     readerText.setAttribute("aria-busy", "true");
     var disarm = armWaking();
@@ -2131,7 +2132,7 @@
             readerHighlight = null;
             if (pushHash !== false && location.hash !== readerHash(place)) history.pushState(null, "", readerHash(place));
             var hit = document.getElementById("reader-hit");
-            (hit || readerEl).scrollIntoView({ block: hit ? "center" : "start" });
+            if (hit || !stayPut) (hit || readerEl).scrollIntoView({ block: hit ? "center" : "start" });
           });
       })
       .catch(function (err) { showReaderError(err.message); })
@@ -2849,27 +2850,32 @@
     else if (readerPosition) runReaderSearch(query, 0, null);
   });
 
+  // The book a field of study opens on; one not named here opens on the first of its books.
+  var GROUP_DEFAULT_BOOKS = { chasidut: "tanya" };
+
   readerGroupButtons.forEach(function (button) {
     button.addEventListener("click", function () {
       readerGroup = button.getAttribute("data-group");
       populateReaderBooks();
-      var first = readerBooks.filter(function (book) { return readerGroupOf(book) === readerGroup; })[0];
+      var inGroup = readerBooks.filter(function (book) { return readerGroupOf(book) === readerGroup; });
+      var first = inGroup.filter(function (book) { return book.id === GROUP_DEFAULT_BOOKS[readerGroup]; })[0] || inGroup[0];
       readerSearchSeq++;
       readerSearchResults.textContent = "";
-      if (first) openReaderPage({ book: first.id, unit: "", page: 1 });
+      // The controls are where the visitor already is: the page does not scroll away from them.
+      if (first) openReaderPage({ book: first.id, unit: "", page: 1 }, undefined, undefined, true);
     });
   });
 
   readerBookSelect.addEventListener("change", function () {
     readerSearchSeq++;
     readerSearchResults.textContent = "";
-    openReaderPage({ book: readerBookSelect.value, unit: "", page: 1 });
+    openReaderPage({ book: readerBookSelect.value, unit: "", page: 1 }, undefined, undefined, true);
   });
   readerUnitSelect.addEventListener("change", function () {
-    openReaderPage({ book: readerPosition.book, unit: readerUnitSelect.value, page: 1 });
+    openReaderPage({ book: readerPosition.book, unit: readerUnitSelect.value, page: 1 }, undefined, undefined, true);
   });
   readerPick.addEventListener("change", function () {
-    openReaderPage({ book: readerPosition.book, unit: readerPosition.unit, page: Number(readerPick.value) });
+    openReaderPage({ book: readerPosition.book, unit: readerPosition.unit, page: Number(readerPick.value) }, undefined, undefined, true);
   });
   readerPrev.forEach(function (button) { button.addEventListener("click", function () { stepReader("prev"); }); });
   readerNext.forEach(function (button) { button.addEventListener("click", function () { stepReader("next"); }); });
