@@ -14,7 +14,8 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   paragraph on demand.
 - A query matches three ways: exact, with an attached Hebrew prefix on the
   matched word, and exact phrase (with the same prefix allowance on the
-  phrase's first word only).
+  phrase's first word only). A word typed with niqqud finds only that
+  vocalization; a word the book prints without niqqud agrees with any.
 - Every result carries a citation in the book's own numbering and a Sefaria
   deep link. A proximity search finds two words within N tokens.
 - Books are grouped (הלכה, מוסר, מחשבת ישראל, חסידות) and may be split into units
