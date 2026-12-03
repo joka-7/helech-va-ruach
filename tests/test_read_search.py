@@ -80,6 +80,28 @@ class TestFindInText:
         hits = find_in_text(text, Query.parse(query).words_norm, before=1, after=1)
         assert [(kind, match) for kind, _, match, _ in hits] == found
 
+    @pytest.mark.parametrize(
+        ("query", "found"),
+        [
+            ("אָמַר", [("exact", "אָמַר"), ("withPrefix", "וְאָמַר")]),
+            ("אֲמַר", []),
+            ("אָמַר רִבִּי", [("exact", "אָמַר רִבִּי"), ("withPrefix", "וְאָמַר רִבִּי")]),
+            ("אָמַר רִבֵּי", []),
+            ("אמר רִבִּי עקיבא", [("exact", "אָמַר רִבִּי עֲקִיבָא")]),
+            ("וְאָמַר", [("exact", "וְאָמַר")]),
+        ],
+    )
+    def test_a_pointed_word_finds_only_that_vocalization(self, query, found):
+        text = "אָמַר רִבִּי עֲקִיבָא וְאָמַר רִבִּי יִשְׁמָעֵאל"
+        q = Query.parse(query)
+        hits = find_in_text(text, q.words_norm, before=0, after=0, pointed=q.pointed)
+        assert [(kind, match) for kind, _, match, _ in hits] == found
+
+    def test_a_word_printed_without_niqqud_agrees_with_any_vowels(self):
+        q = Query.parse("אָמַר")
+        hits = find_in_text("אמר רבי", q.words_norm, before=0, after=0, pointed=q.pointed)
+        assert [match for _, _, match, _ in hits] == ["אמר"]
+
     def test_gives_the_words_around_the_match(self):
         [(_, before, match, after)] = find_in_text(
             "אחד שניים שלושה ארבעה חמישה", Query.parse("שלושה").words_norm, before=2, after=1

@@ -81,6 +81,32 @@ class TestFindWithPrefix:
         assert "שבתות" not in found_words
 
 
+class TestPointedQuery:
+    """A word typed with niqqud finds only that vocalization; the rest find any."""
+
+    @pytest.mark.parametrize(
+        ("query", "total"),
+        [
+            ("שויתי", 1),  # no niqqud: any vocalization
+            ("שִׁוִיתִי", 1),  # the printed form
+            ("שֻׁוִיתִי", 0),  # a vowel the text never has
+            ("שִׁוִיתִי ה' לנגדי", 1),  # only some words pointed
+            ("שִׁוִיתִי ה' לֶנֶגְדִּי", 0),  # the last word pointed wrongly
+        ],
+    )
+    def test_total_depends_on_the_vowels_typed(self, corpus, query, total):
+        result = search(corpus, [Query.parse(query)])
+        assert result["groups"][0]["total"] == total
+
+    def test_vowel_order_on_a_letter_does_not_matter(self):
+        dagesh_first = Query.parse("בּ\u05b8")
+        vowel_first = Query.parse("ב\u05b8\u05bc")
+        assert dagesh_first.pointed == vowel_first.pointed
+
+    def test_unpointed_words_carry_no_pointing(self):
+        assert Query.parse("אמר רבי").pointed == (None, None)
+
+
 class TestFindPhrase:
     def test_exact_phrase_matches_consecutive_words_only(self, corpus):
         matches = find_phrase(corpus, ("בית", "הכנסת"))

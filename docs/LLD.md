@@ -42,6 +42,7 @@ the header lists those, and `/api/books` passes it on).
   mark; `normalized` drops niqqud and geresh/gershayim and folds final
   letters. A maqaf or any other non-letter splits words.
 - `words(text)`: the normalized words of a query, by the same rule.
+- `pointed_form(raw)`, `has_marks(text)`: a word's niqqud in canonical (NFC) order with finals folded, for comparing pointed words; whether a text has any mark.
 - Geresh (`׳`, `'`, `’`) and gershayim (`״`, `"`) between letters stay inside
   the word, and a trailing geresh belongs to it; a trailing double quote does
   not (`WORD_RUN`).
@@ -93,7 +94,7 @@ Errors: `BookError` ← `UnknownBookError`, `BookConfigError`.
 
 ## `app/search.py` — matching, proximity, KWIC
 
-`Query.parse` turns text into normalized words. `find_exact_word`,
+`Query.parse` turns text into normalized words (`words_norm`) and, per word, the niqqud the user typed (`pointed`, `None` for an unpointed word). The `find_*` functions and `read_search.find_in_text` take that `pointed` tuple and keep a candidate only if each pointed word equals the printed word's `pointed_form` (the first word of a prefix match: ends with it); a printed word with no niqqud agrees with any. `find_exact_word`,
 `find_with_prefix`, `find_phrase`, `find_phrase_with_prefix` return `Match`
 objects; `find_proximity` returns pairs within N tokens in one unit. `search`
 runs a list of queries and shapes each match as KWIC with the full paragraph,

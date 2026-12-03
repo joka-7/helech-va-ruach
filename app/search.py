@@ -24,11 +24,12 @@ equivalent tradition for.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
 from .corpus import Corpus, Unit
-from .hebrew import has_hebrew, words
+from .hebrew import has_hebrew, has_marks, pointed_form, tokenize
 
 DEFAULT_LIMIT = 50
 MAX_LIMIT = 200
@@ -44,16 +45,23 @@ class Query:
 
     raw: str
     words_norm: tuple[str, ...]
+    # Per word: its niqqud in canonical form when the user typed any, else None.
+    # A pointed word finds only that vocalization; an unpointed one finds any.
+    pointed: tuple[str | None, ...] = ()
 
     @classmethod
     def parse(cls, raw: str) -> Query:
         text = raw.strip()
         if not has_hebrew(text):
             raise ValueError(f"'{raw}' does not contain Hebrew letters")
-        normalized = tuple(words(text))
-        if not normalized:
+        tokens = tokenize(text)
+        if not tokens:
             raise ValueError(f"'{raw}' does not contain Hebrew letters")
-        return cls(raw=text, words_norm=normalized)
+        return cls(
+            raw=text,
+            words_norm=tuple(normalized for _, normalized in tokens),
+            pointed=tuple(pointed_form(word) if has_marks(word) else None for word, _ in tokens),
+        )
 
     @property
     def is_phrase(self) -> bool:
@@ -73,15 +81,44 @@ class Match:
 # --- Finding matches ---------------------------------------------------------
 
 
-def find_exact_word(corpus: Corpus, word_norm: str) -> list[Match]:
+def _pointing_agrees(
+    unit: Unit, start: int, pointed: Sequence[str | None], first_is_exact: bool
+) -> bool:
+    """Whether the words at ``start`` carry the vocalization the query typed.
+
+    Only words the user pointed are checked; the rest match any vocalization.
+    A first word that is allowed an attached prefix is matched at its end. A word
+    the book prints without niqqud agrees with every vocalization, since many books
+    are unpointed and could otherwise never be found with pointed words.
+    """
+    for offset, wanted in enumerate(pointed):
+        if wanted is None:
+            continue
+        printed = pointed_form(unit.tokens_raw[start + offset])
+        if not has_marks(printed):
+            continue
+        if offset == 0 and not first_is_exact:
+            if not printed.endswith(wanted):
+                return False
+        elif printed != wanted:
+            return False
+    return True
+
+
+def find_exact_word(
+    corpus: Corpus, word_norm: str, pointed: Sequence[str | None] = ()
+) -> list[Match]:
     return [
         Match(unit=tr, start=pos, length=1, kind="exact")
         for tr in corpus.units
         for pos in tr.by_word.get(word_norm, [])
+        if _pointing_agrees(tr, pos, pointed, first_is_exact=True)
     ]
 
 
-def find_with_prefix(corpus: Corpus, word_norm: str) -> list[Match]:
+def find_with_prefix(
+    corpus: Corpus, word_norm: str, pointed: Sequence[str | None] = ()
+) -> list[Match]:
     """Words that end with the query but aren't the query outright.
 
     A linear scan over each unit's distinct vocabulary (tens of thousands
@@ -91,11 +128,17 @@ def find_with_prefix(corpus: Corpus, word_norm: str) -> list[Match]:
     matches: list[Match] = []
     for tr in corpus.units:
         for _, positions in tr.by_word.suffix_matches(word_norm):
-            matches.extend(Match(unit=tr, start=p, length=1, kind="withPrefix") for p in positions)
+            matches.extend(
+                Match(unit=tr, start=p, length=1, kind="withPrefix")
+                for p in positions
+                if _pointing_agrees(tr, p, pointed, first_is_exact=False)
+            )
     return matches
 
 
-def find_phrase(corpus: Corpus, words_norm: tuple[str, ...]) -> list[Match]:
+def find_phrase(
+    corpus: Corpus, words_norm: tuple[str, ...], pointed: Sequence[str | None] = ()
+) -> list[Match]:
     """Consecutive-word matches for a multi-word query, first word exact."""
     first, rest = words_norm[0], words_norm[1:]
     matches = []
@@ -106,12 +149,14 @@ def find_phrase(corpus: Corpus, words_norm: tuple[str, ...]) -> list[Match]:
                 continue
             if all(
                 tr.tokens[pos + offset] == rest[offset - 1] for offset in range(1, len(words_norm))
-            ):
+            ) and _pointing_agrees(tr, pos, pointed, first_is_exact=True):
                 matches.append(Match(unit=tr, start=pos, length=len(words_norm), kind="exact"))
     return matches
 
 
-def find_phrase_with_prefix(corpus: Corpus, words_norm: tuple[str, ...]) -> list[Match]:
+def find_phrase_with_prefix(
+    corpus: Corpus, words_norm: tuple[str, ...], pointed: Sequence[str | None] = ()
+) -> list[Match]:
     """Phrase matches where the *first* word carries an attached prefix.
 
     Same "ends with" clitic rule as :func:`find_with_prefix`, applied only
@@ -132,7 +177,7 @@ def find_phrase_with_prefix(corpus: Corpus, words_norm: tuple[str, ...]) -> list
                 if all(
                     tr.tokens[pos + offset] == rest[offset - 1]
                     for offset in range(1, len(words_norm))
-                ):
+                ) and _pointing_agrees(tr, pos, pointed, first_is_exact=False):
                     matches.append(
                         Match(unit=tr, start=pos, length=len(words_norm), kind="withPrefix")
                     )
@@ -213,12 +258,14 @@ def search_one(
     result.
     """
     if query.is_phrase:
-        matches = find_phrase(corpus, query.words_norm) + find_phrase_with_prefix(
-            corpus, query.words_norm
+        matches = find_phrase(corpus, query.words_norm, query.pointed) + find_phrase_with_prefix(
+            corpus, query.words_norm, query.pointed
         )
     else:
         word = query.words_norm[0]
-        matches = find_exact_word(corpus, word) + find_with_prefix(corpus, word)
+        matches = find_exact_word(corpus, word, query.pointed) + find_with_prefix(
+            corpus, word, query.pointed
+        )
 
     if unit_filter:
         matches = [m for m in matches if m.unit.he == unit_filter]
