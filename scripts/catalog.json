@@ -6037,28 +6037,6 @@
   }
  },
  {
-  "id": "baalei-hanefesh",
-  "he": "בעלי הנפש",
-  "en": "Ba'alei HaNefesh",
-  "group": "halakha",
-  "licensePreference": [
-   "Public Domain",
-   "CC0",
-   "CC-BY",
-   "CC-BY-SA",
-   "CC-BY-NC",
-   "unknown"
-  ],
-  "texts": [
-   "Ba'alei HaNefesh"
-  ],
-  "period": "rishonim",
-  "author": {
-   "he": "ראב\"ד",
-   "en": "Ra'avad"
-  }
- },
- {
   "id": "bedikat-hasakin",
   "he": "משפטי בדיקת הסכין לרבי' יונה זצ\"ל",
   "en": "Bedikat HaSakin",
@@ -6432,28 +6410,6 @@
   "author": {
    "he": "ברוך בן יצחק מוורמיזא",
    "en": "Barukh ben Isaac of Worms"
-  }
- },
- {
-  "id": "sela-hamachlakot-on-baalei-hanefesh",
-  "he": "סלע המחלקות על בעלי הנפש",
-  "en": "Sela HaMachlakot on Ba'alei HaNefesh",
-  "group": "halakha",
-  "licensePreference": [
-   "Public Domain",
-   "CC0",
-   "CC-BY",
-   "CC-BY-SA",
-   "CC-BY-NC",
-   "unknown"
-  ],
-  "texts": [
-   "Sela HaMachlakot on Ba'alei HaNefesh"
-  ],
-  "period": "rishonim",
-  "author": {
-   "he": "זרחיה הלוי",
-   "en": "Zerachiah HaLevi of Gerona"
   }
  },
  {
@@ -7575,7 +7531,6 @@
    "Peninei Halakhah, Days of Awe",
    "Peninei Halakhah, Emunah Umitzvoteha",
    "Peninei Halakhah, Family",
-   "Peninei Halakhah, Family Purity",
    "Peninei Halakhah, Festivals",
    "Peninei Halakhah, Giyur",
    "Peninei Halakhah, Kashrut",
@@ -7585,7 +7540,6 @@
    "Peninei Halakhah, Prayer",
    "Peninei Halakhah, Shabbat",
    "Peninei Halakhah, Shemitah and Yovel",
-   "Peninei Halakhah, Simchat Habayit U'Virkhato",
    "Peninei Halakhah, Sukkot",
    "Peninei Halakhah, The Nation and the Land",
    "Peninei Halakhah, Women's Prayer",

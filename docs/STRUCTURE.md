@@ -46,7 +46,6 @@ helech-va-ruach/
 │   │   ├── avodat-hakodesh.zip
 │   │   ├── avodat-yisrael.zip
 │   │   ├── baal-shem-tov.zip
-│   │   ├── baalei-hanefesh.zip
 │   │   ├── bach.zip
 │   │   ├── baer-hetev.zip
 │   │   ├── bat-ayin.zip
@@ -269,7 +268,6 @@ helech-va-ruach/
 │   │   ├── sefer-mitzvot-gadol.zip
 │   │   ├── sefer-mitzvot-katan.zip
 │   │   ├── sefer-yereim.zip
-│   │   ├── sela-hamachlakot-on-baalei-hanefesh.zip
 │   │   ├── sha-ar-hagemul-of-the-ramban.zip
 │   │   ├── sha-arei-teshuvah.zip
 │   │   ├── shaar-hamayim-haaroch.zip
@@ -547,7 +545,6 @@ helech-va-ruach/
 │   │   ├── avodat-hakodesh.json
 │   │   ├── avodat-yisrael.json
 │   │   ├── baal-shem-tov.json
-│   │   ├── baalei-hanefesh.json
 │   │   ├── bach.json
 │   │   ├── baer-hetev.json
 │   │   ├── bat-ayin.json
@@ -765,7 +762,6 @@ helech-va-ruach/
 │   │   ├── sefer-mitzvot-gadol.json
 │   │   ├── sefer-mitzvot-katan.json
 │   │   ├── sefer-yereim.json
-│   │   ├── sela-hamachlakot-on-baalei-hanefesh.json
 │   │   ├── shaar-hamayim-haaroch.json
 │   │   ├── shaar-hamayim-hakatzar.json
 │   │   ├── shaarei-avodah.json
