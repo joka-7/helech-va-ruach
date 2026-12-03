@@ -2027,43 +2027,10 @@
 
   // A page read lately is kept in this browser, so it opens at once with the server asleep. Few pages and
   // oldest out first: a page is a few kilobytes, and the browser's storage is small.
-  var PAGE_CACHE_KEY = "helech-va-ruach:page-cache";
-  var PAGE_CACHE_SIZE = 12;
-
-  function readPageCache() {
-    try {
-      var cache = JSON.parse(localStorage.getItem(PAGE_CACHE_KEY));
-      return Array.isArray(cache) ? cache : [];
-    } catch (err) {
-      return [];
-    }
-  }
-
-  function pageCacheKey(place) {
-    return place.book + "|" + place.unit + "|" + place.page;
-  }
-
-  function cachedReaderPage(place) {
-    var key = pageCacheKey(place);
-    var hit = readPageCache().filter(function (entry) { return entry.key === key; })[0];
-    return hit ? hit.data : null;
-  }
-
-  function rememberReaderPage(place, data) {
-    var key = pageCacheKey(place);
-    var kept = readPageCache().filter(function (entry) { return entry.key !== key; });
-    kept.push({ key: key, data: data });
-    while (kept.length > PAGE_CACHE_SIZE) kept.shift();
-    try {
-      localStorage.setItem(PAGE_CACHE_KEY, JSON.stringify(kept));
-    } catch (err) {
-      /* full or unavailable: the page is simply not kept */
-    }
-  }
-
-  // The page itself: the copy saved on this device, else one read lately, else (for a book's first page)
-  // the file shipped with the page (scripts/build_first_pages.py), else the server. A saved page opens with
-  // no connection, and with the commentaries kept beside it.
+  // The page itself: the copy kept on this device (saved, read lately, or readied for the days ahead), else
+  // (for a book's first page) the file shipped with the page (scripts/build_first_pages.py), else the
+  // server. A page kept on this device opens with no connection, and a saved one with the commentaries
+  // kept beside it.
   function loadReaderPageData(place, params) {
     return savedGet(savedKey(place)).catch(function () { return null; }).then(function (saved) {
       if (saved && saved.data) {
@@ -2073,15 +2040,13 @@
         return saved.data;
       }
       return loadPageFromNetwork(place, params).then(function (data) {
-        if (saved) savedPut(Object.assign({}, saved, { data: data })).catch(function () { /* kept as it was */ });
+        rememberRecent(place, data);
         return data;
       });
     });
   }
 
   function loadPageFromNetwork(place, params) {
-    var cached = cachedReaderPage(place);
-    if (cached) return Promise.resolve(cached);
     var first = ((readerUnits[place.book] || {}).units || [])[0];
     var isFirstPage = first && first.he === place.unit && first.pages[0] === place.page;
     var fromServer = function () {
@@ -2100,20 +2065,26 @@
           })
           .catch(fromServer)
       : fromServer();
-    return ready.then(function (data) {
-      rememberReaderPage(place, data);
-      return data;
-    });
+    return ready;
   }
 
   // Shows a page. Where the place named is not a real one, the book's first page opens.
-  function openReaderPage(position, pushHash, highlight) {
+  // `stayPut` is for the controls at the top of the reader: the page does not scroll to its start.
+  function openReaderPage(position, pushHash, highlight, stayPut) {
     readerHighlight = highlight || null;
     readerText.setAttribute("aria-busy", "true");
     var disarm = armWaking();
-    // With no connection the list of units may be missing: a saved page still opens, as asked for.
-    return fetchUnits(position.book)
+    // With no connection the list of units may be missing: a page kept on this device still opens, as asked
+    // for. It does not wait for the list either: the pickers are filled in when the list arrives.
+    return savedGet(savedKey(position))
       .catch(function () { return null; })
+      .then(function (copy) {
+        if (!(copy && copy.data) || readerUnits[position.book]) return fetchUnits(position.book).catch(function () { return null; });
+        fetchUnits(position.book).then(function () {
+          if (readerPosition && readerPosition.book === position.book) syncReaderPickers(readerPosition);
+        }).catch(function () { /* the pickers stay as they are */ });
+        return null;
+      })
       .then(function () {
         if (!readerUnits[position.book]) return position;
         var unit = readerUnitInfo(position.book, position.unit) || readerUnits[position.book].units[0];
@@ -2131,7 +2102,7 @@
             readerHighlight = null;
             if (pushHash !== false && location.hash !== readerHash(place)) history.pushState(null, "", readerHash(place));
             var hit = document.getElementById("reader-hit");
-            (hit || readerEl).scrollIntoView({ block: hit ? "center" : "start" });
+            if (hit || !stayPut) (hit || readerEl).scrollIntoView({ block: hit ? "center" : "start" });
           });
       })
       .catch(function (err) { showReaderError(err.message); })
@@ -2242,36 +2213,88 @@
     });
   }
 
-  var SAVED_LIMIT_KEY = "helech-va-ruach:saved-limit";
-  var SAVED_LIMITS = [10, 20, 50, 100];
-  var DEFAULT_SAVED_LIMIT = 10;
-  var savedLimitSelect = document.getElementById("saved-limit");
+  var RECENT_LIMIT_KEY = "helech-va-ruach:recent-limit";
+  var RECENT_LIMITS = [5, 10, 20, 50];
+  var DEFAULT_RECENT_LIMIT = 10;
+  var AHEAD_LIMIT = 40; // pages readied for the days ahead
+  var recentLimitSelect = document.getElementById("recent-limit");
 
-  function savedLimit() {
+  // How many of the pages read lately are kept (and listed under "נקראו לאחרונה"); a page the visitor
+  // saved is never counted or dropped.
+  function recentLimit() {
     try {
-      var stored = Number(localStorage.getItem(SAVED_LIMIT_KEY));
-      return SAVED_LIMITS.indexOf(stored) === -1 ? DEFAULT_SAVED_LIMIT : stored;
+      var stored = Number(localStorage.getItem(RECENT_LIMIT_KEY));
+      return RECENT_LIMITS.indexOf(stored) === -1 ? DEFAULT_RECENT_LIMIT : stored;
     } catch (err) {
-      return DEFAULT_SAVED_LIMIT;
+      return DEFAULT_RECENT_LIMIT;
     }
   }
 
-  // Keeps the newest pages up to the limit; the oldest are dropped.
-  function trimSaved() {
+  // A page saved before pages read lately were kept has no `kept` field, and counts as saved.
+  function isKept(item) {
+    return item.kept !== false;
+  }
+
+  // Forgets the oldest of the pages merely read lately, past the limit.
+  function pruneRecent() {
     return savedAll().then(function (items) {
-      items.sort(function (a, b) { return b.savedAt - a.savedAt; });
-      return Promise.all(items.slice(savedLimit()).map(function (item) { return savedDelete(item.id); }));
+      var recent = items.filter(function (item) { return !isKept(item) && !item.ahead; });
+      recent.sort(function (a, b) { return b.savedAt - a.savedAt; });
+      return Promise.all(recent.slice(recentLimit()).map(function (item) { return savedDelete(item.id); }));
     });
   }
 
-  savedLimitSelect.value = String(savedLimit());
-  savedLimitSelect.addEventListener("change", function () {
+  function recentItem(place, data) {
+    return {
+      id: savedKey(place), book: place.book, unit: place.unit, page: place.page,
+      title: data.citation, titleEn: data.citationEn, kept: false, savedAt: Date.now(),
+      data: data, commentaries: {},
+    };
+  }
+
+  // The page just read is remembered, so it opens again with no connection. A page saved keeps its
+  // state, its date and its commentaries; one readied for the days ahead becomes an ordinary recent page.
+  function rememberRecent(place, data) {
+    savedRequest("readwrite", function (store) {
+      var read = store.get(savedKey(place));
+      read.onsuccess = function () {
+        var existing = read.result;
+        store.put(existing && isKept(existing)
+          ? Object.assign({}, existing, { data: data })
+          : recentItem(place, data));
+      };
+      return read;
+    }).then(pruneRecent).then(renderSavedList).catch(function () { /* nothing is remembered; reading is unaffected */ });
+  }
+
+  // A page readied for the days ahead (`ahead`) is kept only if the visitor has no copy of it; reading it
+  // makes it an ordinary recent page (see rememberRecent). It is not listed and not counted by the limit.
+  function keepAhead(place, data) {
+    return savedRequest("readwrite", function (store) {
+      var read = store.get(savedKey(place));
+      read.onsuccess = function () {
+        if (!read.result) store.put(Object.assign(recentItem(place, data), { ahead: true }));
+      };
+      return read;
+    });
+  }
+
+  function dropStaleAhead(wantedKeys) {
+    return savedAll().then(function (items) {
+      return Promise.all(items
+        .filter(function (item) { return item.ahead && wantedKeys.indexOf(item.id) === -1; })
+        .map(function (item) { return savedDelete(item.id); }));
+    });
+  }
+
+  recentLimitSelect.value = String(recentLimit());
+  recentLimitSelect.addEventListener("change", function () {
     try {
-      localStorage.setItem(SAVED_LIMIT_KEY, savedLimitSelect.value);
+      localStorage.setItem(RECENT_LIMIT_KEY, recentLimitSelect.value);
     } catch (err) {
       /* the limit holds until the page is reloaded */
     }
-    trimSaved().then(syncSaveUI).catch(function () { /* nothing saved to trim */ });
+    pruneRecent().then(syncSaveUI).catch(function () { /* nothing to forget */ });
   });
 
   // Asks the browser once to keep this site's data (saved pages, learned days) rather than clear it
@@ -2294,21 +2317,43 @@
     button.title = label;
   }
 
-  // The saved pages in a panel under the list icon, newest first, with a count on the icon.
+  // The saved pages, then the ones read lately, in a panel under the list icon, newest first; the count
+  // on the icon is of the saved ones.
+  // Only the newest rows of a list show; the rest wait behind a button, so a long list stays short.
+  var SAVED_SHOWN = 10;
+  var savedExpanded = {};
+
+  function appendLimited(panel, rows, key, rerender) {
+    var expanded = !!savedExpanded[key];
+    rows.slice(0, expanded ? rows.length : SAVED_SHOWN).forEach(function (row) { panel.appendChild(row); });
+    if (rows.length <= SAVED_SHOWN) return;
+    var more = el("button", "copy saved-more", t(locale, expanded ? "reader.savedLess" : "reader.savedMore", { n: rows.length - SAVED_SHOWN }));
+    more.type = "button";
+    more.setAttribute("aria-expanded", expanded ? "true" : "false");
+    more.addEventListener("click", function () {
+      savedExpanded[key] = !expanded;
+      rerender();
+    });
+    panel.appendChild(more);
+  }
+
   function renderSavedList() {
     savedAll().then(function (items) {
-      items.sort(function (a, b) { return b.savedAt - a.savedAt; });
+      items = items.filter(function (item) { return !item.ahead; });
+      var saved = items.filter(isKept);
       var badge = readerSavedEl.querySelector(".badge");
-      badge.textContent = String(items.length);
-      badge.hidden = items.length === 0;
+      badge.textContent = String(saved.length);
+      badge.hidden = saved.length === 0;
       setToolLabel(readerSavedEl.querySelector("summary"), "reader.savedList");
       readerSavedPanel.textContent = "";
-      readerSavedPanel.appendChild(el("p", "reader-saved-heading",
-        t(locale, "reader.savedCount", { count: items.length, limit: savedLimit() })));
-      if (!items.length) {
-        readerSavedPanel.appendChild(el("p", "reader-saved-heading", t(locale, "reader.noSaved")));
-      }
-      items.forEach(function (item) { readerSavedPanel.appendChild(savedRow(item)); });
+      [["reader.savedHeading", saved], ["reader.recentHeading", items.filter(function (item) { return !isKept(item); })]]
+        .forEach(function (group) {
+          if (!group[1].length) return;
+          readerSavedPanel.appendChild(el("p", "reader-saved-heading", t(locale, group[0])));
+          var rows = group[1].sort(function (a, b) { return b.savedAt - a.savedAt; }).map(savedRow);
+          appendLimited(readerSavedPanel, rows, group[0], renderSavedList);
+        });
+      if (!items.length) readerSavedPanel.appendChild(el("p", "reader-saved-heading", t(locale, "reader.noSaved")));
       appendNotesToSavedPanel(readerSavedPanel);
     }).catch(function () { /* the list stays as it was */ });
   }
@@ -2345,7 +2390,8 @@
       readerSaveBtn.disabled = !readerPosition;
       readerSaveBtn.setAttribute("aria-label", t(locale, "reader.save"));
       return readerPosition ? savedGet(savedKey(readerPosition)) : null;
-    }).then(function (saved) {
+    }).then(function (item) {
+      var saved = !!item && isKept(item);
       readerSaveBtn.setAttribute("aria-pressed", saved ? "true" : "false");
       readerSaveBtn.title = t(locale, saved ? "reader.saved" : "reader.save");
       renderSavedList();
@@ -2453,7 +2499,7 @@
       pairs.filter(Boolean).forEach(function (pair) { commentaries[pair[0]] = pair[1]; });
       return {
         id: savedKey(position), book: position.book, unit: position.unit, page: position.page,
-        title: data.citation, titleEn: data.citationEn, savedAt: Date.now(),
+        title: data.citation, titleEn: data.citationEn, kept: true, savedAt: Date.now(),
         data: data, commentaries: commentaries,
       };
     });
@@ -2465,8 +2511,8 @@
     var position = readerPosition;
     var data = readerData;
     var step = savedGet(savedKey(position)).then(function (saved) {
-      if (saved) return savedDelete(saved.id);
-      return savedItemFor(position, data).then(savedPut).then(trimSaved).then(askToKeepStorage);
+      if (saved && isKept(saved)) return savedPut(Object.assign({}, saved, { kept: false })).then(pruneRecent);
+      return savedItemFor(position, data).then(savedPut).then(askToKeepStorage);
     });
     step.catch(function () { toast(t(locale, "reader.saveFailed")); })
       .then(function () {
@@ -2629,7 +2675,7 @@
     var keys = Object.keys(notes).sort(function (a, b) { return notes[b].at - notes[a].at; });
     if (!keys.length) return;
     panel.appendChild(el("p", "reader-saved-heading", t(locale, "reader.notesHeading")));
-    keys.forEach(function (key) {
+    var rows = keys.map(function (key) {
       var note = notes[key];
       var first = note.items[0].text;
       var row = el("div", "reader-saved-row");
@@ -2655,8 +2701,9 @@
       });
       row.appendChild(open);
       row.appendChild(remove);
-      panel.appendChild(row);
+      return row;
     });
+    appendLimited(panel, rows, "notes", renderSavedList);
   }
 
   // A note used to belong to a saved page (and only a saved page could have one): each moves to the notes
@@ -2849,27 +2896,32 @@
     else if (readerPosition) runReaderSearch(query, 0, null);
   });
 
+  // The book a field of study opens on; one not named here opens on the first of its books.
+  var GROUP_DEFAULT_BOOKS = { chasidut: "tanya" };
+
   readerGroupButtons.forEach(function (button) {
     button.addEventListener("click", function () {
       readerGroup = button.getAttribute("data-group");
       populateReaderBooks();
-      var first = readerBooks.filter(function (book) { return readerGroupOf(book) === readerGroup; })[0];
+      var inGroup = readerBooks.filter(function (book) { return readerGroupOf(book) === readerGroup; });
+      var first = inGroup.filter(function (book) { return book.id === GROUP_DEFAULT_BOOKS[readerGroup]; })[0] || inGroup[0];
       readerSearchSeq++;
       readerSearchResults.textContent = "";
-      if (first) openReaderPage({ book: first.id, unit: "", page: 1 });
+      // The controls are where the visitor already is: the page does not scroll away from them.
+      if (first) openReaderPage({ book: first.id, unit: "", page: 1 }, undefined, undefined, true);
     });
   });
 
   readerBookSelect.addEventListener("change", function () {
     readerSearchSeq++;
     readerSearchResults.textContent = "";
-    openReaderPage({ book: readerBookSelect.value, unit: "", page: 1 });
+    openReaderPage({ book: readerBookSelect.value, unit: "", page: 1 }, undefined, undefined, true);
   });
   readerUnitSelect.addEventListener("change", function () {
-    openReaderPage({ book: readerPosition.book, unit: readerUnitSelect.value, page: 1 });
+    openReaderPage({ book: readerPosition.book, unit: readerUnitSelect.value, page: 1 }, undefined, undefined, true);
   });
   readerPick.addEventListener("change", function () {
-    openReaderPage({ book: readerPosition.book, unit: readerPosition.unit, page: Number(readerPick.value) });
+    openReaderPage({ book: readerPosition.book, unit: readerPosition.unit, page: Number(readerPick.value) }, undefined, undefined, true);
   });
   readerPrev.forEach(function (button) { button.addEventListener("click", function () { stepReader("prev"); }); });
   readerNext.forEach(function (button) { button.addEventListener("click", function () { stepReader("next"); }); });
@@ -2974,6 +3026,12 @@
         openReader({ book: portion.book, unit: portion.unit, page: portion.page }, true);
       });
       item.appendChild(open);
+      // A page on this device opens at once, with no connection: the button says so while the rest loads.
+      savedGet(savedKey(portion)).then(function (copy) {
+        if (!(copy && copy.data)) return;
+        item.classList.add("ready");
+        item.appendChild(el("span", "daily-ready", t(locale, "daily.ready")));
+      }).catch(function () { /* no copy is shown as ready */ });
     } else if (portion.book && /^https:\/\//.test(portion.sefariaUrl || "")) {
       item.appendChild(el("p", "daily-note", t(locale, "daily.unavailable")));
       var link = el("a", "copy", t(locale, "daily.sefaria"));
@@ -3012,11 +3070,15 @@
     refreshCalendar();
     var disarm = armWaking();
     var params = new URLSearchParams({ cycle: position.cycle, date: position.date });
-    return apiFetch("/api/daily?" + params.toString())
-      .then(function (r) {
-        return r.json().then(function (body) {
-          if (r.ok) return renderDaily(position, body, null);
-          renderDaily(position, null, body.code === "no_reading" ? t(locale, "daily.none") : body.error);
+    return loadDailyWindow(position.cycle)
+      .then(function (shipped) {
+        var day = shipped && shipped.days[position.date];
+        if (day) return renderDaily(position, day, null);
+        return apiFetch("/api/daily?" + params.toString()).then(function (r) {
+          return r.json().then(function (body) {
+            if (r.ok) return renderDaily(position, body, null);
+            renderDaily(position, null, body.code === "no_reading" ? t(locale, "daily.none") : body.error);
+          });
         });
       })
       .catch(function (err) { renderDaily(position, null, err.message); })
@@ -3028,6 +3090,93 @@
 
   // The cycles as shipped with the page (scripts/build_calendar.py), so the picker and the calendar
   // appear with the server asleep; where the file is missing the server is asked.
+  // The next weeks of a cycle, with their pages, shipped with the page (scripts/build_daily_window.py): the
+  // daily view and the pages of the days ahead need no server. `null` when there is no file for the cycle.
+  var dailyWindows = {};
+
+  function loadDailyWindow(cycle) {
+    if (!dailyWindows[cycle]) {
+      dailyWindows[cycle] = fetch("/daily/" + encodeURIComponent(cycle) + ".json")
+        .then(function (r) {
+          if (!r.ok) throw new Error("daily window " + r.status);
+          return r.json();
+        })
+        .catch(function () { return null; });
+    }
+    return dailyWindows[cycle];
+  }
+
+  // The pages of this week's days in the cycle the visitor follows are fetched in the background, one at a
+  // time, and kept as `ahead` pages: from the shipped window when it has them, else from the server. The
+  // run is tried again while the page stays open if the server is still waking.
+  var AHEAD_DAYS = 7;
+  var AHEAD_RETRY_MS = [15000, 30000, 60000, 60000, 120000, 120000];
+
+  function aheadPortions(cycle, dates) {
+    return loadDailyWindow(cycle).then(function (shipped) {
+      return dates.reduce(function (done, date) {
+        return done.then(function (found) {
+          var day = shipped && shipped.days[date];
+          if (day) return found.concat(day.portions);
+          return apiFetch("/api/daily?" + new URLSearchParams({ cycle: cycle, date: date }).toString())
+            .then(function (r) { return r.ok ? r.json() : { portions: [] }; })
+            .then(function (body) { return found.concat(body.portions); });
+        });
+      }, Promise.resolve([])).then(function (portions) { return { shipped: shipped, portions: portions }; });
+    });
+  }
+
+  function fetchAheadPage(shipped, place) {
+    var kept = shipped && shipped.pages[savedKey(place)];
+    if (kept) return Promise.resolve(kept);
+    var params = new URLSearchParams({ book: place.book, unit: place.unit, page: String(place.page) });
+    return apiFetch("/api/read?" + params.toString()).then(function (r) {
+      if (!r.ok) throw new Error("page " + r.status);
+      return r.json();
+    });
+  }
+
+  function prepareAheadPages() {
+    if (navigator.connection && navigator.connection.saveData) return Promise.resolve();
+    var dates = [];
+    for (var offset = 0; offset < AHEAD_DAYS; offset++) dates.push(isoDate(addDays(new Date(), offset)));
+    return savedDb().then(function () { return loadShippedCycles().catch(loadCyclesFromServer); }).then(function (data) {
+      var ids = data.cycles.map(function (c) { return c.id; });
+      var cycle = ids.indexOf(loadDailyCycle()) === -1 ? ids[0] : loadDailyCycle();
+      return Promise.all([aheadPortions(cycle, dates), savedAll()]);
+    }).then(function (loaded) {
+      var seen = {};
+      var wanted = loaded[0].portions.filter(function (portion) {
+        if (!(portion.book && portion.available) || seen[savedKey(portion)]) return false;
+        seen[savedKey(portion)] = true;
+        return true;
+      }).slice(0, AHEAD_LIMIT);
+      var held = {};
+      loaded[1].forEach(function (item) { held[item.id] = true; });
+      var missing = wanted.filter(function (portion) { return !held[savedKey(portion)]; });
+      return dropStaleAhead(wanted.map(savedKey)).then(function () {
+        // One at a time: the server may be waking, and the visitor's own request should not queue behind many.
+        return missing.reduce(function (done, portion) {
+          var place = { book: portion.book, unit: portion.unit, page: portion.page };
+          return done.then(function () {
+            return fetchAheadPage(loaded[0].shipped, place).then(function (data) { return keepAhead(place, data); });
+          });
+        }, Promise.resolve()).then(function () { if (missing.length) askToKeepStorage(); });
+      });
+    });
+  }
+
+  function keepAheadReady(attempt) {
+    prepareAheadPages().then(function () {
+      // The day on screen shows its buttons as ready once their pages are on the device.
+      if (!dailyEl.hidden && dailyPosition) openDailyDay(dailyPosition, false);
+    }).catch(function (error) {
+      if (error && error.message === "no indexedDB") return; // nothing can be kept here: do not try again
+      var wait = AHEAD_RETRY_MS[attempt];
+      if (wait !== undefined) setTimeout(function () { keepAheadReady(attempt + 1); }, wait);
+    });
+  }
+
   function loadShippedCycles() {
     return fetch("/calendar/cycles.json").then(function (r) {
       if (!r.ok) throw new Error("cycles.json " + r.status);
@@ -3700,10 +3849,15 @@
     .catch(function () {})
     .then(disarmHealthWaking);
 
+  // Once the page has settled, keep the days ahead ready on the device.
+  setTimeout(function () { keepAheadReady(0); }, 3000);
+
   var initialPosition = readerPositionFromHash();
   var initialDay = dailyPositionFromHash();
   var initial = fromHash();
   if (initialPosition) openReader(initialPosition, false);
   else if (initialDay) openDaily(initialDay, false);
   else if (initial) runSearch(initial, false);
+  // No link and no search: open where the visitor left off, from the copy on this device.
+  else if (loadReaderPosition()) openReader(null, false);
 })();

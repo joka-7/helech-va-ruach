@@ -1330,6 +1330,7 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .note-add { font-size: .85rem; }
 .reader-note-excerpt { display: block; font-size: .8rem; color: var(--text-faint); font-weight: 400; }
 .reader-saved-heading { margin: .4rem .6rem .1rem; font-size: .8rem; font-weight: 700; color: var(--text-faint); }
+.saved-more { margin: .2rem .6rem; }
 .reader-saved-row { display: flex; align-items: center; gap: .25rem; }
 .reader-saved-open {
   flex: 1 1 auto;
@@ -1435,3 +1436,8 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .study-links { margin-top: 1rem; }
 .study-links > summary { cursor: pointer; color: var(--text-soft); font-size: .9rem; }
 .study-links .settings-apps { margin-top: .6rem; }
+
+/* A day's page that is already on the device: its button is filled in and says it opens with no connection. */
+.daily-item.ready .copy { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); font-weight: 700; }
+.daily-ready { display: inline-block; margin-inline-start: .5rem; font-size: .8rem; font-weight: 600; color: var(--accent-text); }
+
