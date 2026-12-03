@@ -60,6 +60,8 @@
   var locale = loadLocale();
   var currentView = "search"; // "search", "read" or "daily"
   var lastSearchData = null;
+  var lastSearchQuery = ""; // the query that produced lastSearchData
+  var searchShareBtn = document.getElementById("search-share");
   var searchAnswer = null; // the AI answer shown for the results on screen: {text, groups}
   var lastSnapshot = null;
   var lastUnits = null;
@@ -343,6 +345,49 @@
     });
 
     return button;
+  }
+
+  // Hands the address of what is on screen to the OS share sheet, or copies it. The
+  // address already holds the page or the search (#/daf/..., #q=...), so opening it
+  // shows the same thing.
+  function shareLink(url, title) {
+    function copied() {
+      toast(t(locale, "share.linkCopied"));
+    }
+    function copy() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(copied, function () {
+          toast(t(locale, "copy.toastFailed"));
+        });
+        return;
+      }
+      var area = document.createElement("textarea");
+      area.value = url;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy");
+        copied();
+      } catch (err) {
+        toast(t(locale, "copy.toastFailed"));
+      }
+      document.body.removeChild(area);
+    }
+    if (navigator.share) {
+      navigator.share({ title: title, url: url }).catch(function (err) {
+        if (err && err.name === "AbortError") return; // the visitor cancelled the share sheet
+        copy();
+      });
+    } else {
+      copy();
+    }
+  }
+
+  function pageUrl(hash) {
+    return location.origin + location.pathname + hash;
   }
 
   /*
@@ -1404,6 +1449,7 @@
     input.value = "";
     autosizeInput();
     lastSearchData = null;
+    searchShareBtn.hidden = true;
     lastSnapshot = null;
     searchAnswer = null;
     results.innerHTML = "";
@@ -1427,12 +1473,14 @@
   // vocalization. The server puts the marks on a letter in one order, so a dagesh
   // typed before or after a vowel finds the same words.
 
-  // [mark, key suffix of its `niqqud.name.*` label in i18n.js]
+  // [text to insert, key suffix of its `niqqud.name.*` label in i18n.js, true if it is a letter with its mark]
   var NIQQUD_KEYS = [
     ["\u05B0", "B0"], ["\u05B1", "B1"], ["\u05B2", "B2"], ["\u05B3", "B3"],
     ["\u05B4", "B4"], ["\u05B5", "B5"], ["\u05B6", "B6"], ["\u05B7", "B7"],
     ["\u05B8", "B8"], ["\u05B9", "B9"], ["\u05BB", "BB"], ["\u05BC", "BC"],
     ["\u05C1", "C1"], ["\u05C2", "C2"],
+    // A vav with its mark: the shuruk and the full holam are no mark of their own.
+    ["\u05D5\u05BC", "SH", true], ["\u05D5\u05B9", "HM", true],
   ];
   var DOTTED_CIRCLE = "\u25CC";
   var niqqudToggle = document.getElementById("niqqud-toggle");
@@ -1443,7 +1491,7 @@
     var button = el("button", "niqqud-key");
     button.type = "button";
     button.dataset.mark = key[0];
-    button.appendChild(el("span", "niqqud-glyph", DOTTED_CIRCLE + key[0]));
+    button.appendChild(el("span", "niqqud-glyph", key[2] ? key[0] : DOTTED_CIRCLE + key[0]));
     var name = el("span", "niqqud-name");
     button.appendChild(name);
     niqqudNames.push([button, name, key[1]]);
@@ -1554,6 +1602,8 @@
       })
       .then(function (data) {
         lastSearchData = data;
+        lastSearchQuery = query;
+        searchShareBtn.hidden = false;
         lastSnapshot = snapshot;
         render(data, snapshot);
         results.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1561,6 +1611,7 @@
       .catch(function (error) {
         if (error.name === "AbortError") return;
         lastSearchData = null;
+        searchShareBtn.hidden = true;
         results.innerHTML = "";
         results.appendChild(notice(t(locale, "error.title"), error.message, "error"));
       })
@@ -2236,6 +2287,7 @@
   var SAVED_STORE = "pages";
   var readerSaveBtn = document.getElementById("reader-save");
   var readerDownloadBtn = document.getElementById("reader-download");
+  var readerShareBtn = document.getElementById("reader-share");
   var readerSavedEl = document.getElementById("reader-saved");
   var readerSavedPanel = document.getElementById("reader-saved-panel");
   var readerDoneBtn = document.getElementById("reader-done");
@@ -2497,6 +2549,7 @@
 
   function syncSaveUI() {
     readerDownloadBtn.disabled = !readerData;
+    readerShareBtn.disabled = !readerData;
     setToolLabel(readerDownloadBtn, "reader.download");
     syncDoneButton();
     syncNoteBox();
@@ -2602,6 +2655,12 @@
   }
 
   readerDownloadBtn.addEventListener("click", downloadReaderPage);
+  searchShareBtn.addEventListener("click", function () {
+    if (lastSearchQuery) shareLink(pageUrl("#q=" + encodeURIComponent(lastSearchQuery)), lastSearchQuery);
+  });
+  readerShareBtn.addEventListener("click", function () {
+    if (readerPosition) shareLink(pageUrl(readerHash(readerPosition)), readerCitation.textContent);
+  });
 
   // The page on screen as one saved item, with the commentaries ticked for it.
   function savedItemFor(position, data) {
