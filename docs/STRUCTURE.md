@@ -502,19 +502,29 @@ helech-va-ruach/
 │   │   └── package.json
 │   └── .package-lock.json
 ├── scripts/
-│   ├── build_calendar.py     # Write ``static/calendar/<cycle>.json`` and ``cycles.json``: the cycles and their days.
+│   ├── build_calendar.py      # Write ``static/calendar/<cycle>.json`` and ``cycles.json``: the cycles and their days.
 │   ├── build_daily.mjs
-│   ├── build_dataset.py      # Build the local datasets used by the app.
-│   ├── build_first_pages.py  # Write ``static/first-pages/<book>.json``: the first page of every book, shipped with the page.
-│   ├── build_library.py      # Write ``static/library.json``: every readable book and its units, shipped with the page.
+│   ├── build_daily_window.py  # Write ``static/daily/<cycle>.json``: the next weeks of each daily cycle, with their pages.
+│   ├── build_dataset.py       # Build the local datasets used by the app.
+│   ├── build_first_pages.py   # Write ``static/first-pages/<book>.json``: the first page of every book, shipped with the page.
+│   ├── build_library.py       # Write ``static/library.json``: every readable book and its units, shipped with the page.
 │   ├── catalog.json
-│   ├── fetch_periods.py      # Give each catalog book the period it was written in, for the library's grouping by time.
-│   └── gen_tree.py           # Generate or check the annotated repository tree used in the docs.
+│   ├── fetch_periods.py       # Give each catalog book the period it was written in, for the library's grouping by time.
+│   └── gen_tree.py            # Generate or check the annotated repository tree used in the docs.
 ├── static/
 │   ├── calendar/
 │   │   ├── arukh-hashulchan.json
 │   │   ├── chafetz-chaim.json
 │   │   ├── cycles.json
+│   │   ├── dirshu-daf-halacha.json
+│   │   ├── kitzur-shulchan-arukh.json
+│   │   ├── rambam-1.json
+│   │   ├── rambam-3.json
+│   │   ├── sefer-hamitzvot.json
+│   │   └── shemirat-halashon.json
+│   ├── daily/
+│   │   ├── arukh-hashulchan.json
+│   │   ├── chafetz-chaim.json
 │   │   ├── dirshu-daf-halacha.json
 │   │   ├── kitzur-shulchan-arukh.json
 │   │   ├── rambam-1.json
@@ -850,25 +860,26 @@ helech-va-ruach/
 │   ├── styles.css
 │   └── sw.js
 ├── tests/
-│   ├── conftest.py                # Test configuration: every book is enabled, so the API tests can reach them.
-│   ├── test_ai.py                 # Tests for app/ai.py and POST /api/analyze/prompt -- the optional AI feature.
-│   ├── test_books.py              # Tests for app/books.py: the book registry, configuration, and lazy loading.
-│   ├── test_build_calendar.py     # Tests for scripts/build_calendar.py: the calendar months shipped with the page.
-│   ├── test_build_dataset.py      # Tests for scripts/build_dataset.py: the pure helpers, not the network fetches.
-│   ├── test_build_first_pages.py  # Tests for scripts/build_first_pages.py: the first page of each book, shipped with the page.
-│   ├── test_build_library.py      # Tests for scripts/build_library.py: the book list shipped with the page.
-│   ├── test_citation.py           # Tests for app/citation.py: ref packing and the folio citation scheme.
-│   ├── test_corpus.py             # Tests for app/corpus.py: the compact word index.
-│   ├── test_daily.py              # Tests for app/daily.py, against the committed archives and the exported cycles.
-│   ├── test_fetch_periods.py      # Tests for scripts/fetch_periods.py: the period each book was written in.
-│   ├── test_hebrew.py             # Tests for the Hebrew/Aramaic normalization primitives.
-│   ├── test_main.py               # Tests for the reading routes in app/main.py, against the committed archives.
-│   ├── test_manifest.py           # Tests for static/manifest.json: what the installed app is allowed to do.
-│   ├── test_process_memory.py     # Tests for app/process_memory.py.
-│   ├── test_read_search.py        # Tests for app/read_search.py, against archives written by scripts/build_dataset.py.
-│   ├── test_read_store.py         # Tests for app/read_store.py, against archives written by scripts/build_dataset.py.
-│   ├── test_reader.py             # Tests for app/reader.py: shaping a page for reading.
-│   └── test_search.py             # Tests for the corpus, matching logic, and API -- against the real committed corpus rather than a fixture, the same way פסוק לשם's tests do.
+│   ├── conftest.py                 # Test configuration: every book is enabled, so the API tests can reach them.
+│   ├── test_ai.py                  # Tests for app/ai.py and POST /api/analyze/prompt -- the optional AI feature.
+│   ├── test_books.py               # Tests for app/books.py: the book registry, configuration, and lazy loading.
+│   ├── test_build_calendar.py      # Tests for scripts/build_calendar.py: the calendar months shipped with the page.
+│   ├── test_build_daily_window.py  # Tests for scripts/build_daily_window.py: the daily cycles' next weeks, shipped with the page.
+│   ├── test_build_dataset.py       # Tests for scripts/build_dataset.py: the pure helpers, not the network fetches.
+│   ├── test_build_first_pages.py   # Tests for scripts/build_first_pages.py: the first page of each book, shipped with the page.
+│   ├── test_build_library.py       # Tests for scripts/build_library.py: the book list shipped with the page.
+│   ├── test_citation.py            # Tests for app/citation.py: ref packing and the folio citation scheme.
+│   ├── test_corpus.py              # Tests for app/corpus.py: the compact word index.
+│   ├── test_daily.py               # Tests for app/daily.py, against the committed archives and the exported cycles.
+│   ├── test_fetch_periods.py       # Tests for scripts/fetch_periods.py: the period each book was written in.
+│   ├── test_hebrew.py              # Tests for the Hebrew/Aramaic normalization primitives.
+│   ├── test_main.py                # Tests for the reading routes in app/main.py, against the committed archives.
+│   ├── test_manifest.py            # Tests for static/manifest.json: what the installed app is allowed to do.
+│   ├── test_process_memory.py      # Tests for app/process_memory.py.
+│   ├── test_read_search.py         # Tests for app/read_search.py, against archives written by scripts/build_dataset.py.
+│   ├── test_read_store.py          # Tests for app/read_store.py, against archives written by scripts/build_dataset.py.
+│   ├── test_reader.py              # Tests for app/reader.py: shaping a page for reading.
+│   └── test_search.py              # Tests for the corpus, matching logic, and API -- against the real committed corpus rather than a fixture, the same way פסוק לשם's tests do.
 ├── .gitignore
 ├── .gitmodules
 ├── AGENTS.md
@@ -876,7 +887,7 @@ helech-va-ruach/
 ├── Dockerfile
 ├── GEMINI.md
 ├── LICENSE
-├── README.md             # הלך ורוח (Helech va-Ruach) — search halakhah, mussar and Jewish thought
+├── README.md             # הלך ורוח (Helech va-Ruach) — search and study halakhah, mussar and Jewish thought
 ├── SECURITY.md
 ├── ai-config.toml
 ├── pyproject.toml

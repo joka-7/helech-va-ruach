@@ -1435,3 +1435,8 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .study-links { margin-top: 1rem; }
 .study-links > summary { cursor: pointer; color: var(--text-soft); font-size: .9rem; }
 .study-links .settings-apps { margin-top: .6rem; }
+
+/* A day's page that is already on the device: its button is filled in and says it opens with no connection. */
+.daily-item.ready .copy { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); font-weight: 700; }
+.daily-ready { display: inline-block; margin-inline-start: .5rem; font-size: .8rem; font-weight: 600; color: var(--accent-text); }
+

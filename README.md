@@ -255,7 +255,7 @@ helech-va-ruach/
 ├── Dockerfile
 ├── GEMINI.md
 ├── LICENSE
-├── README.md             # הלך ורוח (Helech va-Ruach) — search halakhah, mussar and Jewish thought
+├── README.md             # הלך ורוח (Helech va-Ruach) — search and study halakhah, mussar and Jewish thought
 ├── SECURITY.md
 ├── ai-config.toml
 ├── pyproject.toml

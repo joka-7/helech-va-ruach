@@ -2267,6 +2267,26 @@
     }).then(pruneRecent).then(renderSavedList).catch(function () { /* nothing is remembered; reading is unaffected */ });
   }
 
+  // A page readied for the days ahead (`ahead`) is kept only if the visitor has no copy of it; reading it
+  // makes it an ordinary recent page (see rememberRecent). It is not listed and not counted by the limit.
+  function keepAhead(place, data) {
+    return savedRequest("readwrite", function (store) {
+      var read = store.get(savedKey(place));
+      read.onsuccess = function () {
+        if (!read.result) store.put(Object.assign(recentItem(place, data), { ahead: true }));
+      };
+      return read;
+    });
+  }
+
+  function dropStaleAhead(wantedKeys) {
+    return savedAll().then(function (items) {
+      return Promise.all(items
+        .filter(function (item) { return item.ahead && wantedKeys.indexOf(item.id) === -1; })
+        .map(function (item) { return savedDelete(item.id); }));
+    });
+  }
+
   recentLimitSelect.value = String(recentLimit());
   recentLimitSelect.addEventListener("change", function () {
     try {
@@ -2987,6 +3007,12 @@
         openReader({ book: portion.book, unit: portion.unit, page: portion.page }, true);
       });
       item.appendChild(open);
+      // A page on this device opens at once, with no connection: the button says so while the rest loads.
+      savedGet(savedKey(portion)).then(function (copy) {
+        if (!(copy && copy.data)) return;
+        item.classList.add("ready");
+        item.appendChild(el("span", "daily-ready", t(locale, "daily.ready")));
+      }).catch(function () { /* no copy is shown as ready */ });
     } else if (portion.book && /^https:\/\//.test(portion.sefariaUrl || "")) {
       item.appendChild(el("p", "daily-note", t(locale, "daily.unavailable")));
       var link = el("a", "copy", t(locale, "daily.sefaria"));
@@ -3025,11 +3051,15 @@
     refreshCalendar();
     var disarm = armWaking();
     var params = new URLSearchParams({ cycle: position.cycle, date: position.date });
-    return apiFetch("/api/daily?" + params.toString())
-      .then(function (r) {
-        return r.json().then(function (body) {
-          if (r.ok) return renderDaily(position, body, null);
-          renderDaily(position, null, body.code === "no_reading" ? t(locale, "daily.none") : body.error);
+    return loadDailyWindow(position.cycle)
+      .then(function (shipped) {
+        var day = shipped && shipped.days[position.date];
+        if (day) return renderDaily(position, day, null);
+        return apiFetch("/api/daily?" + params.toString()).then(function (r) {
+          return r.json().then(function (body) {
+            if (r.ok) return renderDaily(position, body, null);
+            renderDaily(position, null, body.code === "no_reading" ? t(locale, "daily.none") : body.error);
+          });
         });
       })
       .catch(function (err) { renderDaily(position, null, err.message); })
@@ -3041,6 +3071,93 @@
 
   // The cycles as shipped with the page (scripts/build_calendar.py), so the picker and the calendar
   // appear with the server asleep; where the file is missing the server is asked.
+  // The next weeks of a cycle, with their pages, shipped with the page (scripts/build_daily_window.py): the
+  // daily view and the pages of the days ahead need no server. `null` when there is no file for the cycle.
+  var dailyWindows = {};
+
+  function loadDailyWindow(cycle) {
+    if (!dailyWindows[cycle]) {
+      dailyWindows[cycle] = fetch("/daily/" + encodeURIComponent(cycle) + ".json")
+        .then(function (r) {
+          if (!r.ok) throw new Error("daily window " + r.status);
+          return r.json();
+        })
+        .catch(function () { return null; });
+    }
+    return dailyWindows[cycle];
+  }
+
+  // The pages of this week's days in the cycle the visitor follows are fetched in the background, one at a
+  // time, and kept as `ahead` pages: from the shipped window when it has them, else from the server. The
+  // run is tried again while the page stays open if the server is still waking.
+  var AHEAD_DAYS = 7;
+  var AHEAD_RETRY_MS = [15000, 30000, 60000, 60000, 120000, 120000];
+
+  function aheadPortions(cycle, dates) {
+    return loadDailyWindow(cycle).then(function (shipped) {
+      return dates.reduce(function (done, date) {
+        return done.then(function (found) {
+          var day = shipped && shipped.days[date];
+          if (day) return found.concat(day.portions);
+          return apiFetch("/api/daily?" + new URLSearchParams({ cycle: cycle, date: date }).toString())
+            .then(function (r) { return r.ok ? r.json() : { portions: [] }; })
+            .then(function (body) { return found.concat(body.portions); });
+        });
+      }, Promise.resolve([])).then(function (portions) { return { shipped: shipped, portions: portions }; });
+    });
+  }
+
+  function fetchAheadPage(shipped, place) {
+    var kept = shipped && shipped.pages[savedKey(place)];
+    if (kept) return Promise.resolve(kept);
+    var params = new URLSearchParams({ book: place.book, unit: place.unit, page: String(place.page) });
+    return apiFetch("/api/read?" + params.toString()).then(function (r) {
+      if (!r.ok) throw new Error("page " + r.status);
+      return r.json();
+    });
+  }
+
+  function prepareAheadPages() {
+    if (navigator.connection && navigator.connection.saveData) return Promise.resolve();
+    var dates = [];
+    for (var offset = 0; offset < AHEAD_DAYS; offset++) dates.push(isoDate(addDays(new Date(), offset)));
+    return savedDb().then(function () { return loadShippedCycles().catch(loadCyclesFromServer); }).then(function (data) {
+      var ids = data.cycles.map(function (c) { return c.id; });
+      var cycle = ids.indexOf(loadDailyCycle()) === -1 ? ids[0] : loadDailyCycle();
+      return Promise.all([aheadPortions(cycle, dates), savedAll()]);
+    }).then(function (loaded) {
+      var seen = {};
+      var wanted = loaded[0].portions.filter(function (portion) {
+        if (!(portion.book && portion.available) || seen[savedKey(portion)]) return false;
+        seen[savedKey(portion)] = true;
+        return true;
+      }).slice(0, AHEAD_LIMIT);
+      var held = {};
+      loaded[1].forEach(function (item) { held[item.id] = true; });
+      var missing = wanted.filter(function (portion) { return !held[savedKey(portion)]; });
+      return dropStaleAhead(wanted.map(savedKey)).then(function () {
+        // One at a time: the server may be waking, and the visitor's own request should not queue behind many.
+        return missing.reduce(function (done, portion) {
+          var place = { book: portion.book, unit: portion.unit, page: portion.page };
+          return done.then(function () {
+            return fetchAheadPage(loaded[0].shipped, place).then(function (data) { return keepAhead(place, data); });
+          });
+        }, Promise.resolve()).then(function () { if (missing.length) askToKeepStorage(); });
+      });
+    });
+  }
+
+  function keepAheadReady(attempt) {
+    prepareAheadPages().then(function () {
+      // The day on screen shows its buttons as ready once their pages are on the device.
+      if (!dailyEl.hidden && dailyPosition) openDailyDay(dailyPosition, false);
+    }).catch(function (error) {
+      if (error && error.message === "no indexedDB") return; // nothing can be kept here: do not try again
+      var wait = AHEAD_RETRY_MS[attempt];
+      if (wait !== undefined) setTimeout(function () { keepAheadReady(attempt + 1); }, wait);
+    });
+  }
+
   function loadShippedCycles() {
     return fetch("/calendar/cycles.json").then(function (r) {
       if (!r.ok) throw new Error("cycles.json " + r.status);
@@ -3712,6 +3829,9 @@
   apiFetch("/api/health")
     .catch(function () {})
     .then(disarmHealthWaking);
+
+  // Once the page has settled, keep the days ahead ready on the device.
+  setTimeout(function () { keepAheadReady(0); }, 3000);
 
   var initialPosition = readerPositionFromHash();
   var initialDay = dailyPositionFromHash();
