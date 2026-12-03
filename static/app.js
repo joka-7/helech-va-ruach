@@ -495,6 +495,22 @@
     return api;
   }
 
+  // A link from a search result to its place in the reader, at its section. A unit
+  // numbered by one running number is read SECTIONS_PER_BLOCK sections to a page.
+  var SECTIONS_PER_BLOCK = 50;
+
+  function readerLink(result) {
+    var page = result.chapter != null ? result.chapter : Math.floor((result.section - 1) / SECTIONS_PER_BLOCK) + 1;
+    var position = { book: result.book, unit: result.unit.he, page: page };
+    var link = el("a", "copy", t(locale, "reader.openInReader"));
+    link.href = readerHash(position);
+    link.addEventListener("click", function (event) {
+      event.preventDefault();
+      openReader(position, true, result.ref);
+    });
+    return link;
+  }
+
   function resultCard(result, query, selection) {
     var card = el("article", "card");
 
@@ -527,6 +543,7 @@
     var foot = el("div", "card-foot");
     foot.appendChild(copyButton(result));
     foot.appendChild(shareButton(result));
+    foot.appendChild(readerLink(result));
     var link = document.createElement("a");
     link.href = result.sefariaUrl;
     link.target = "_blank";
@@ -2051,6 +2068,14 @@
     if (!readerBookPanel.hidden && !document.getElementById("reader-book-picker").contains(event.target)) closeBookPanel();
   });
 
+  // The list is already grouped under the work's name, so an option drops it: what is
+  // left is what tells the units apart, and fits the narrow select.
+  function unitLabel(unit) {
+    var prefix = unit.workHe + ", ";
+    if (unit.he === unit.workHe) return localizedName(unit.workHe, unit.workEn);
+    return unit.he.indexOf(prefix) === 0 ? unit.he.slice(prefix.length) : unit.he;
+  }
+
   // The unit picker appears only for a book with more than one unit.
   function populateReaderUnits(book) {
     var units = readerUnits[book].units;
@@ -2065,10 +2090,13 @@
       }
       var option = document.createElement("option");
       option.value = unit.he;
-      option.textContent = unit.he;
+      option.textContent = unitLabel(unit);
+      option.title = unit.he;
       byWork[key].appendChild(option);
     });
     readerUnitSelect.hidden = units.length < 2;
+    // A name too long for half a row gets a row of its own, so it is read in full.
+    readerUnitSelect.classList.toggle("reader-unit-wide", units.some(function (unit) { return unitLabel(unit).length > 16; }));
   }
 
   function populateReaderPages(book, unitHe) {
@@ -2092,6 +2120,7 @@
     syncBookButton();
     populateReaderUnits(position.book);
     readerUnitSelect.value = position.unit;
+    readerUnitSelect.title = position.unit;
     populateReaderPages(position.book, position.unit);
     readerPick.value = String(position.page);
   }
@@ -2509,9 +2538,6 @@
     savedAll().then(function (items) {
       items = items.filter(function (item) { return !item.ahead; });
       var saved = items.filter(isKept);
-      var badge = readerSavedEl.querySelector(".badge");
-      badge.textContent = String(saved.length);
-      badge.hidden = saved.length === 0;
       setToolLabel(readerSavedEl.querySelector("summary"), "reader.savedList");
       readerSavedPanel.textContent = "";
       [["reader.savedHeading", saved], ["reader.recentHeading", items.filter(function (item) { return !isKept(item); })]]
@@ -2685,11 +2711,14 @@
     savingNow = true;
     var position = readerPosition;
     var data = readerData;
+    var nowSaved = false;
     var step = savedGet(savedKey(position)).then(function (saved) {
       if (saved && isKept(saved)) return savedPut(Object.assign({}, saved, { kept: false })).then(pruneRecent);
+      nowSaved = true;
       return savedItemFor(position, data).then(savedPut).then(askToKeepStorage);
     });
-    step.catch(function () { toast(t(locale, "reader.saveFailed")); })
+    step.then(function () { toast(t(locale, nowSaved ? "reader.toastSaved" : "reader.toastUnsaved")); })
+      .catch(function () { toast(t(locale, "reader.saveFailed")); })
       .then(function () {
         savingNow = false;
         syncSaveUI();
@@ -2942,13 +2971,13 @@
   }
 
   // Opens the reader at a place: the one asked for, else the last read, else the first book.
-  function openReader(position, pushHash) {
+  function openReader(position, pushHash, highlight) {
     showView("read", false);
     return ensureReaderLibrary()
       .then(function () {
         var place = position || readerPosition || loadReaderPosition();
         if (!place || !readerBookInfo(place.book)) place = { book: readerBooks[0].id, unit: "", page: 1 };
-        return openReaderPage(place, pushHash);
+        return openReaderPage(place, pushHash, highlight);
       })
       .catch(function (err) { showReaderError(err.message); });
   }
