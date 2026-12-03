@@ -108,6 +108,20 @@ missing or malformed. `current_memory(path)` reads `/proc/self/status` and retur
 `None` where it does not exist. `/api/health` reports it, so the figure can be read
 from a script without the Render dashboard.
 
+## `app/lru.py`, `app/memory_guard.py`, `app/health.py` — bounded memory
+
+`BoundedLRU(max_entries, pinned)` is a thread-safe LRU: `get` (marks recent), `peek`, `put`
+(returns the value held), `evict_oldest` (skips pinned keys), `keys`, `stats` (entries, hits,
+misses, evictions). `MemoryGuard` reads RSS (`/proc/self/statm`); `ensure_headroom` and
+`loading(expected_mb)` make room by calling the registered evictors (`BookLibrary.evict_oldest`)
+and `malloc_trim` until the load fits the soft limit, count loads in flight as reserved memory,
+wait up to `MEMORY_WAIT_SECONDS` for room, and raise `MemoryPressureError` past the hard limit;
+`main.py` turns it into a 503 with `code: "memory"`. `BookLibrary.corpus` loads under
+`guard.loading(book.expected_mb)`. `memory_report` (`GET /api/health/memory`) gives RSS, limits,
+`forcedEvictions`, `refusedLoads`, `loadedBooks` and the cache counters, and loads nothing.
+Config keys: `MEMORY_SOFT_LIMIT_MB`, `MEMORY_HARD_LIMIT_MB`, `MEMORY_WAIT_SECONDS`,
+`MAX_CACHED_BOOKS` (see `.env.example`).
+
 ## `app/read_store.py` — the reading archives
 
 One zip per book in `data/read/`, written by `scripts/build_dataset.py:

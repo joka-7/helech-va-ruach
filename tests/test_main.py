@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.hebrew import words
 from app.main import app, library
+from app.memory_guard import MemoryPressureError
 
 client = TestClient(app)
 KITZUR = {"book": "kitzur-shulchan-arukh", "unit": "קיצור שלחן ערוך"}
@@ -465,3 +466,26 @@ class TestLibraryPeriods:
 
         assert {book["period"] for book in books} <= set(PERIODS)
         assert next(b for b in books if b["id"] == "kuzari")["period"] == "rishonim"
+
+
+class TestMemoryHealth:
+    def test_reports_resident_memory_limits_and_loaded_books_without_loading_any(self):
+        before = library.loaded_ids()
+
+        body = client.get("/api/health/memory").json()
+
+        assert body["hardLimitMb"] > body["softLimitMb"] > 0
+        assert set(body) >= {"rssMb", "loadedBooks", "cache", "refusedLoads", "forcedEvictions"}
+        assert library.loaded_ids() == before
+
+    def test_a_load_the_guard_refuses_is_a_503_with_a_retry_hint(self, monkeypatch):
+        def refuse(book_id):
+            raise MemoryPressureError("no room")
+
+        monkeypatch.setattr(library, "corpus", refuse)
+
+        response = client.get("/api/search", params={"q": "זהירות", "book": "kuzari"})
+
+        assert response.status_code == 503
+        assert response.headers["Retry-After"] == "30"
+        assert response.json()["code"] == "memory"

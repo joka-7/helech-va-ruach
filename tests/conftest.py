@@ -11,3 +11,9 @@ os.environ["ENABLED_BOOKS"] = (
     "orot-hakodesh,orot-hateshuvah,orot-hatorah,musar-avikha,middot-haraayah,maamar-hador,"
     "peninei-halakhah"
 )
+
+# All thirty-one books at once pass the production memory limits; these tests are about the
+# API, and the guard has its own tests (test_memory_guard.py, test_books.py).
+os.environ["MAX_CACHED_BOOKS"] = "40"
+os.environ["MEMORY_SOFT_LIMIT_MB"] = "100000"
+os.environ["MEMORY_HARD_LIMIT_MB"] = "200000"

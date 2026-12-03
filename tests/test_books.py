@@ -17,8 +17,11 @@ from app.books import (
     read_header,
 )
 from app.main import library
+from app.memory_guard import MemoryConfig, MemoryGuard, MemoryPressureError
 
 KITZUR = KNOWN_BOOKS[0]
+KUZARI = next(book for book in KNOWN_BOOKS if book.id == "kuzari")
+TANYA = next(book for book in KNOWN_BOOKS if book.id == "tanya")
 MISSING_FILE = Book("ghost", "רוח", "Ghost", "does-not-exist.json.gz", "mussar")
 
 
@@ -142,6 +145,59 @@ class TestBookLibraryLoading:
 
         assert len(calls) == 1
         assert len({id(corpus) for corpus in seen}) == 1
+
+
+class TestBookLibraryMemory:
+    @pytest.fixture(autouse=True)
+    def fake_corpus(self, monkeypatch):
+        monkeypatch.setattr(books_module, "load_corpus", lambda path: object())
+
+    def test_the_least_recently_used_book_goes_first_and_the_default_stays(self):
+        library = BookLibrary([KITZUR, KUZARI, TANYA], max_cached_books=2)
+
+        library.corpus("kitzur-shulchan-arukh")
+        library.corpus("kuzari")
+        library.corpus("tanya")
+
+        assert sorted(library.loaded_ids()) == ["kitzur-shulchan-arukh", "tanya"]
+        assert library.cache_stats().evictions == 1
+
+    def test_a_book_used_again_is_kept_over_an_older_one(self):
+        library = BookLibrary([KITZUR, KUZARI, TANYA], max_cached_books=3)
+        for book in (KUZARI, TANYA, KITZUR):
+            library.corpus(book.id)
+        library.corpus("kuzari")
+
+        library.evict_oldest()
+
+        assert library.loaded_ids() == ["kitzur-shulchan-arukh", "kuzari"]
+
+    def test_a_load_that_cannot_fit_is_refused_and_leaves_the_book_unloaded(self):
+        guard = MemoryGuard(MemoryConfig(400, 480, wait_seconds=0), lambda: 478.0, lambda: None)
+        library = BookLibrary([KITZUR, KUZARI], guard=guard)
+
+        with pytest.raises(MemoryPressureError):
+            library.corpus("kuzari")
+
+        assert not library.is_loaded("kuzari")
+
+    def test_the_guard_drops_a_cached_book_to_make_room(self):
+        books_loaded = []
+        guard = MemoryGuard(
+            MemoryConfig(400, 480, wait_seconds=0),
+            lambda: 330.0 + 60.0 * len(books_loaded),
+            lambda: None,
+        )
+        library = BookLibrary([KITZUR, KUZARI, TANYA], guard=guard)
+        books_loaded.extend(["kitzur-shulchan-arukh"])
+        library.corpus("kitzur-shulchan-arukh")
+        library.corpus("kuzari")
+        books_loaded[:] = library.loaded_ids()
+
+        library.corpus("tanya")
+
+        assert "kuzari" not in library.loaded_ids()
+        assert guard.snapshot()["forcedEvictions"] == 1
 
 
 class TestDatasets:
