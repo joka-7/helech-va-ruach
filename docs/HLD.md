@@ -20,7 +20,7 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   deep link. A proximity search finds two words within N tokens.
 - Books are grouped (הלכה, מוסר, מחשבת ישראל, חסידות) and may be split into units
   that can be filtered by name.
-- Every book can be **read** a chapter at a time (295 books and 53 commentaries), with the chapter on
+- Every book can be **read** a chapter at a time (256 books and 52 commentaries), with the chapter on
   either side one step away and the reading continuing into the next unit. Only
   thirty-one books are also searchable.
 - Eight commentaries on the Mishneh Torah can be shown **under each halacha** of the page being

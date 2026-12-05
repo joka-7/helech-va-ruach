@@ -16,7 +16,7 @@ bundled locally so the running app never touches the network for search.
 
 ## Status
 
-**Reading:** 295 books (111 of הלכה, among them the Rishonim, the Acharonim, books of mitzvot and Peninei Halakhah; 38 of מוסר; 51 of מחשבת ישראל, among them ten of Rav Kook's; and 95 of חסידות: Breslov, Chabad, Izhbitz, Tzadok HaKohen, the Piaseczno Rebbe and the early works), and 53 commentaries, read a chapter at a
+**Reading:** 256 books (93 of הלכה, among them the Rishonim, the Acharonim, books of mitzvot and Peninei Halakhah; 36 of מוסר; 46 of מחשבת ישראל, among them ten of Rav Kook's; and 81 of חסידות: Breslov, Chabad, Izhbitz, Tzadok HaKohen, the Piaseczno Rebbe and the early works), and 52 commentaries, read a chapter at a
 time, with eight commentaries on the Mishneh Torah (Maggid Mishneh, Kessef Mishneh, Hasagot
 HaRa'avad, Lechem Mishneh, Migdal Oz, Mishneh LaMelech, Ohr Sameach, Kiryat Sefer) shown under
 each halacha, five commentaries on the Tur (Beit Yosef, Darkhei Moshe, Bach, Drisha, Prisha) shown under each siman, and forty-one on the Shulchan Arukh shown under each seif, by part (Mishnah Berurah, Kaf HaChayim, Magen Avraham,
@@ -58,7 +58,7 @@ the books (below).
 | מחשבת ישראל | Musar Avikha (`musar-avikha`) | chapter:section | Public Domain | 14,636 |
 | מחשבת ישראל | Middot HaRa'ayah (`middot-haraayah`) | section | Public Domain | 8,968 |
 | מחשבת ישראל | Ma'amar Hador (`maamar-hador`) | section | CC-BY-SA | 3,393 |
-| הלכה | Peninei Halakhah (`peninei-halakhah`), 19 volumes | chapter:section | CC-BY-NC (non-commercial) | 1,201,174 |
+| הלכה | Peninei Halakhah (`peninei-halakhah`), 17 volumes | chapter:section | CC-BY-NC (non-commercial) | 1,119,428 |
 
 The texts come from [Sefaria's public export](https://github.com/Sefaria/Sefaria-Export).
 The other 264 books are readable only, from `scripts/catalog.json`; `/api/library` lists all of
