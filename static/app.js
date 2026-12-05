@@ -2594,14 +2594,14 @@
   // The saved pages, then the ones read lately, in a panel under the list icon, newest first; the count
   // on the icon is of the saved ones.
   // Only the newest rows of a list show; the rest wait behind a button, so a long list stays short.
-  var SAVED_SHOWN = 10;
+  function savedShown() { return recentLimit(); } // the same number as the settings' "recent pages" choice
   var savedExpanded = {};
 
   function appendLimited(panel, rows, key, rerender) {
     var expanded = !!savedExpanded[key];
-    rows.slice(0, expanded ? rows.length : SAVED_SHOWN).forEach(function (row) { panel.appendChild(row); });
-    if (rows.length <= SAVED_SHOWN) return;
-    var more = el("button", "copy saved-more", t(locale, expanded ? "reader.savedLess" : "reader.savedMore", { n: rows.length - SAVED_SHOWN }));
+    rows.slice(0, expanded ? rows.length : savedShown()).forEach(function (row) { panel.appendChild(row); });
+    if (rows.length <= savedShown()) return;
+    var more = el("button", "copy saved-more", t(locale, expanded ? "reader.savedLess" : "reader.savedMore", { n: rows.length - savedShown() }));
     more.type = "button";
     more.setAttribute("aria-expanded", expanded ? "true" : "false");
     more.addEventListener("click", function () {
