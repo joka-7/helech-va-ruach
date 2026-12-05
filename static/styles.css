@@ -124,6 +124,10 @@ body {
   object-fit: cover;
   background: rgba(255, 255, 255, .18);
 }
+/* On a laptop the logo is big enough to read its name. */
+@media (min-width: 900px) {
+  .app-icon { width: 7rem; height: 7rem; border-radius: 20px; }
+}
 .settings-btn {
   position: absolute;
   inset-inline-end: 0;
@@ -1466,3 +1470,35 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .daily-item.ready .copy { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); font-weight: 700; }
 .daily-ready { display: inline-block; margin-inline-start: .5rem; font-size: .8rem; font-weight: 600; color: var(--accent-text); }
 
+
+/* --- App switcher: a menu of the other apps, opposite the settings button --- */
+.apps-btn { inset-inline-end: auto; inset-inline-start: 0; }
+.apps-menu {
+  position: absolute;
+  top: calc(100% + .4rem);
+  inset-inline-start: 0;
+  z-index: 20;
+  width: min(20rem, 92vw);
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: .5rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  text-align: start; /* the header centres its text; the menu reads from the start */
+}
+.apps-menu[hidden] { display: none; }
+.apps-menu a { display: flex; align-items: center; gap: .7rem; }
+.apps-menu-icon { flex: 0 0 auto; width: 2.5rem; height: 2.5rem; border-radius: 10px; object-fit: cover; }
+.apps-menu-text { min-width: 0; }
+.apps-menu-text > span { display: block; }
+.apps-menu-text > .settings-app-name { font-weight: 700; color: var(--text); }
+.apps-menu-text > .settings-app-desc { font-size: .85rem; color: var(--text-soft); }
+
+/* Links that carry the current search to another study app: one labelled line. */
+.cross-app-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0 0 .75rem; }
+.cross-app-row:empty { display: none; }
+.cross-app-label { font-size: .85rem; color: var(--text-soft); }
+.cross-app { text-decoration: none; }
+.cross-app::after { content: " \2197"; }
