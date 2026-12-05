@@ -113,6 +113,12 @@
   var lastSearchData = null;
   var lastSearchQuery = ""; // the query that produced lastSearchData
   var searchShareBtn = document.getElementById("search-share");
+  var searchToolsEl = document.getElementById("search-tools");
+  var searchSaveBtn = document.getElementById("search-save");
+  var searchDownloadBtn = document.getElementById("search-download");
+  var searchSavedEl = document.getElementById("search-saved");
+  var searchSavedPanel = document.getElementById("search-saved-panel");
+  var searchTitleEl = document.getElementById("search-title");
   var searchAnswer = null; // the AI answer shown for the results on screen: {text, groups}
   var lastSnapshot = null;
   var lastUnits = null;
@@ -626,10 +632,14 @@
     section.appendChild(head);
     section.appendChild(searchLinks(group.query));
 
+    var prefixTag = null;
     if (group.prefixTotal > 0) {
       var breakdown = el("p", "group-breakdown");
       var exactSpan = el("span", "tag-exact", t(locale, "matchKind.exactTag", { n: I18N.formatNumber(locale, group.exactTotal) }));
-      var prefixSpan = el("span", "tag-prefix", t(locale, "matchKind.withPrefixTag", { n: I18N.formatNumber(locale, group.prefixTotal) }));
+      var prefixSpan = el("button", "tag-prefix tag-link", t(locale, "matchKind.withPrefixTag", { n: I18N.formatNumber(locale, group.prefixTotal) }));
+      prefixSpan.type = "button";
+      prefixSpan.addEventListener("click", openPrefixResults);
+      prefixTag = prefixSpan;
       breakdown.appendChild(exactSpan);
       breakdown.appendChild(document.createTextNode(" · "));
       breakdown.appendChild(prefixSpan);
@@ -646,20 +656,84 @@
     var kindSoFar = { last: null };
     appendResults(list, group.results, kindSoFar, group.query, selection);
 
-    var shownCount = group.results.length;
+    var shownCount = group.results.length; // in the main list
+    var prefixShown = 0; // in the with-a-prefix list that its tag opens
+    var scope = { limit: group.total }; // how far the main list may run
+    var prefixSection = null;
+    var moreWrap = null;
 
     function updateCountLabel() {
-      countLabel.textContent = shownCount < group.total
-        ? t(locale, "result.showingOf", { shown: I18N.formatNumber(locale, shownCount), totalPhrase: plural(locale, "result.total", group.total) })
+      var shown = shownCount + prefixShown;
+      countLabel.textContent = shown < group.total
+        ? t(locale, "result.showingOf", { shown: I18N.formatNumber(locale, shown), totalPhrase: plural(locale, "result.total", group.total) })
         : plural(locale, "result.total", group.total);
     }
     updateCountLabel();
 
     if (shownCount < group.total) {
-      section.appendChild(moreButton(group, snapshot, list, kindSoFar, selection, {
+      moreWrap = moreButton(group, snapshot, list, kindSoFar, selection, {
         get shownCount() { return shownCount; },
+        get limit() { return scope.limit; },
         addShown: function (n) { shownCount += n; updateCountLabel(); },
-      }));
+      });
+      section.appendChild(moreWrap);
+    }
+
+    // The tag of the matches with a prefix letter jumps to them. They come after every exact match,
+    // which can be thousands of cards away, so they open as a list of their own below, from where
+    // they start, and the main list stops short of them.
+    function openPrefixResults() {
+      var existing = prefixSection || list.querySelector(".group-subheading");
+      if (existing) {
+        existing.scrollIntoView({ block: "start", behavior: "smooth" });
+        return;
+      }
+      prefixTag.disabled = true;
+      loadPage(group, snapshot, group.exactTotal, PAGE_SIZE).then(function (page) {
+        scope.limit = group.exactTotal;
+        if (moreWrap) moreWrap.refresh();
+        prefixSection = el("div", "group-prefix");
+        prefixSection.appendChild(el("h4", "group-subheading", t(locale, "matchKind.withPrefix")));
+        var prefixList = el("div", "group-results");
+        prefixSection.appendChild(prefixList);
+        appendResults(prefixList, page.results, { last: "withPrefix" }, group.query, selection);
+        prefixShown += page.results.length;
+        updateCountLabel();
+        if (prefixShown < group.prefixTotal) prefixSection.appendChild(prefixMoreButton(prefixList));
+        section.appendChild(prefixSection);
+        prefixSection.scrollIntoView({ block: "start", behavior: "smooth" });
+      }).catch(function () {
+        prefixTag.disabled = false;
+        toast(t(locale, "more.error"));
+      });
+    }
+
+    function prefixMoreButton(prefixList) {
+      var wrap = el("div", "more-wrap");
+      var button = el("button", "more");
+      button.type = "button";
+      wrap.appendChild(button);
+      function remaining() { return group.prefixTotal - prefixShown; }
+      function setLabel() {
+        button.disabled = false;
+        button.textContent = t(locale, "more.button", { n: I18N.formatNumber(locale, Math.min(PAGE_SIZE, remaining())) });
+      }
+      setLabel();
+      button.addEventListener("click", function () {
+        button.disabled = true;
+        button.textContent = t(locale, "more.loading");
+        loadPage(group, snapshot, group.exactTotal + prefixShown, Math.min(PAGE_SIZE, remaining())).then(function (page) {
+          appendResults(prefixList, page.results, { last: "withPrefix" }, group.query, selection);
+          prefixShown += page.results.length;
+          updateCountLabel();
+          if (remaining() <= 0) wrap.remove();
+          else setLabel();
+        }).catch(function () {
+          button.disabled = false;
+          button.textContent = t(locale, "more.error");
+        });
+      });
+      return wrap;
     }
 
     return section;
@@ -687,6 +761,22 @@
   // growing `offset` and appends the next page, rather than being stuck
   // with whatever the original search's `limit` capped at -- a common word
   // like אביי or רבא has thousands of hits, far past any first page.
+  // One page of a single term's matches from `offset`, as the group the server answers with.
+  function loadPage(group, snapshot, offset, limit) {
+    var params = new URLSearchParams({
+      q: group.query,
+      before: String(snapshot.before),
+      after: String(snapshot.after),
+      offset: String(offset),
+      limit: String(limit),
+    });
+    if (snapshot.unit) params.set("unit", snapshot.unit);
+    if (snapshot.book) params.set("book", snapshot.book);
+    return apiFetch("/api/search?" + params.toString())
+      .then(function (response) { return response.json(); })
+      .then(function (data) { return data.groups[0]; });
+  }
+
   function moreButton(group, snapshot, list, kindSoFar, selection, state) {
     var wrap = el("div", "more-wrap");
     var button = el("button", "more");
@@ -694,7 +784,7 @@
     wrap.appendChild(button);
 
     function remaining() {
-      return group.total - state.shownCount;
+      return state.limit - state.shownCount;
     }
     function setLabel() {
       button.disabled = false;
@@ -702,31 +792,20 @@
     }
     setLabel();
 
+    // After the main list has been cut short (the matches with a prefix opened below it).
+    wrap.refresh = function () {
+      if (remaining() <= 0) wrap.remove();
+      else setLabel();
+    };
+
     button.addEventListener("click", function () {
       button.disabled = true;
       button.textContent = t(locale, "more.loading");
-
-      var params = new URLSearchParams({
-        q: group.query,
-        before: String(snapshot.before),
-        after: String(snapshot.after),
-        offset: String(state.shownCount),
-        limit: String(PAGE_SIZE),
-      });
-      if (snapshot.unit) params.set("unit", snapshot.unit);
-      if (snapshot.book) params.set("book", snapshot.book);
-
-      apiFetch("/api/search?" + params.toString())
-        .then(function (response) { return response.json(); })
-        .then(function (data) {
-          var page = data.groups[0];
+      loadPage(group, snapshot, state.shownCount, Math.min(PAGE_SIZE, remaining()))
+        .then(function (page) {
           appendResults(list, page.results, kindSoFar, group.query, selection);
           state.addShown(page.results.length);
-          if (remaining() <= 0) {
-            wrap.remove();
-          } else {
-            setLabel();
-          }
+          wrap.refresh();
         })
         .catch(function () {
           button.disabled = false;
@@ -1526,8 +1605,9 @@
     input.value = "";
     autosizeInput();
     lastSearchData = null;
-    searchShareBtn.hidden = true;
     lastSnapshot = null;
+    lastSearchQuery = "";
+    syncSearchSaveButton();
     searchAnswer = null;
     results.innerHTML = "";
     results.setAttribute("aria-busy", "false");
@@ -1680,15 +1760,16 @@
       .then(function (data) {
         lastSearchData = data;
         lastSearchQuery = query;
-        searchShareBtn.hidden = false;
         lastSnapshot = snapshot;
         render(data, snapshot);
+        rememberRecentSearch();
+        syncSearchSaveButton();
         results.scrollIntoView({ behavior: "smooth", block: "start" });
       })
       .catch(function (error) {
         if (error.name === "AbortError") return;
         lastSearchData = null;
-        searchShareBtn.hidden = true;
+        syncSearchSaveButton();
         results.innerHTML = "";
         results.appendChild(notice(t(locale, "error.title"), error.message, "error"));
       })
@@ -2483,9 +2564,16 @@
   // Forgets the oldest of the pages merely read lately, past the limit.
   function pruneRecent() {
     return savedAll().then(function (items) {
-      var recent = items.filter(function (item) { return !isKept(item) && !item.ahead; });
-      recent.sort(function (a, b) { return b.savedAt - a.savedAt; });
-      return Promise.all(recent.slice(recentLimit()).map(function (item) { return savedDelete(item.id); }));
+      // Pages and searches each keep their own number of recent ones.
+      var doomed = [];
+      [false, true].forEach(function (searches) {
+        var recent = items.filter(function (item) {
+          return (item.kind === "search") === searches && !isKept(item) && !item.ahead;
+        });
+        recent.sort(function (a, b) { return b.savedAt - a.savedAt; });
+        doomed = doomed.concat(recent.slice(recentLimit()));
+      });
+      return Promise.all(doomed.map(function (item) { return savedDelete(item.id); }));
     });
   }
 
@@ -2584,7 +2672,7 @@
 
   function renderSavedList() {
     savedAll().then(function (items) {
-      items = items.filter(function (item) { return !item.ahead; });
+      items = items.filter(function (item) { return !item.ahead && item.kind !== "search"; });
       var saved = items.filter(isKept);
       var badge = readerSavedEl.querySelector(".badge");
       badge.textContent = String(saved.length);
@@ -2641,10 +2729,14 @@
       readerSaveBtn.setAttribute("aria-pressed", saved ? "true" : "false");
       readerSaveBtn.title = t(locale, saved ? "reader.saved" : "reader.save");
       renderSavedList();
+      renderSearchSavedList();
+      syncSearchSaveButton();
     }).catch(function () {
       // No IndexedDB (a private window, say): downloading and marking still work, saving does not.
       readerSaveBtn.hidden = true;
       readerSavedEl.hidden = true;
+      searchSaveBtn.hidden = true;
+      searchSavedEl.hidden = true;
     });
   }
 
@@ -2738,6 +2830,197 @@
   readerShareBtn.addEventListener("click", function () {
     if (readerPosition) shareLink(pageUrl(readerHash(readerPosition)), readerCitation.textContent);
   });
+
+  // --- Saved searches ----------------------------------------------------------------------------
+  //
+  // The results on screen, with the AI answer if one was asked for, can be saved, are remembered as
+  // recent, and download as a file. A search is kept as the response it got, so it shows again with no
+  // connection ("show more" still needs one). They share the pages' store, told apart by `kind`.
+
+  var savingSearch = false; // a save or un-save of the results is in progress
+
+  function searchItem(kept) {
+    return {
+      id: "search|" + lastSearchQuery + "|" + JSON.stringify(lastSnapshot),
+      kind: "search",
+      kept: kept,
+      title: lastSearchQuery,
+      titleEn: lastSearchQuery,
+      savedAt: Date.now(),
+      query: lastSearchQuery,
+      data: lastSearchData,
+      snapshot: lastSnapshot,
+      answer: searchAnswer,
+    };
+  }
+
+  // The results just shown, as a recent search; a saved one keeps its saved state and date (an AI
+  // answer belongs to the results it was asked about, so a new run has none).
+  function rememberRecentSearch() {
+    if (!lastSearchData) return;
+    var fresh = searchItem(false);
+    savedRequest("readwrite", function (store) {
+      var read = store.get(fresh.id);
+      read.onsuccess = function () {
+        var existing = read.result;
+        if (existing) {
+          fresh.kept = existing.kept;
+          if (existing.kept) fresh.savedAt = existing.savedAt;
+        }
+        store.put(fresh);
+      };
+      return read;
+    }).then(pruneRecent).then(renderSearchSavedList).catch(function () { /* nothing is remembered */ });
+  }
+
+  function searchRow(item) {
+    var row = el("div", "reader-saved-row");
+    var open = hebrewSpan("button", "reader-saved-open", item.title);
+    open.type = "button";
+    open.addEventListener("click", function () { openSavedSearch(item); });
+    var remove = el("button", "reader-saved-remove", "✕");
+    remove.type = "button";
+    remove.setAttribute("aria-label", t(locale, "reader.delete"));
+    remove.addEventListener("click", function () {
+      savedDelete(item.id).then(function () {
+        renderSearchSavedList();
+        syncSearchSaveButton();
+      }).catch(function () {
+        remove.textContent = "!"; // the row is still there: the delete did not happen
+      });
+    });
+    row.appendChild(open);
+    row.appendChild(remove);
+    return row;
+  }
+
+  function renderSearchSavedList() {
+    savedAll().then(function (items) {
+      items = items.filter(function (item) { return item.kind === "search"; });
+      var saved = items.filter(isKept);
+      var badge = searchSavedEl.querySelector(".badge");
+      badge.textContent = String(saved.length);
+      badge.hidden = saved.length === 0;
+      searchSavedPanel.textContent = "";
+      [["reader.savedHeading", saved], ["reader.recentHeading", items.filter(function (item) { return !isKept(item); })]]
+        .forEach(function (group) {
+          if (!group[1].length) return;
+          searchSavedPanel.appendChild(el("p", "reader-saved-heading", t(locale, group[0])));
+          var rows = group[1].sort(function (a, b) { return b.savedAt - a.savedAt; }).map(searchRow);
+          appendLimited(searchSavedPanel, rows, "search." + group[0], renderSearchSavedList);
+        });
+      if (!items.length) searchSavedPanel.appendChild(el("p", "reader-saved-heading", t(locale, "reader.noSaved")));
+    }).catch(function () { /* the list stays as it was */ });
+  }
+
+  function syncSearchSaveButton() {
+    searchTitleEl.textContent = lastSearchQuery;
+    searchTitleEl.hidden = !lastSearchQuery;
+    searchSaveBtn.disabled = !lastSearchData;
+    searchDownloadBtn.disabled = !lastSearchData;
+    searchShareBtn.disabled = !lastSearchData;
+    setToolLabel(searchDownloadBtn, "reader.download");
+    setToolLabel(searchShareBtn, "share.link");
+    setToolLabel(searchSavedEl.querySelector("summary"), "reader.savedList");
+    searchSaveBtn.setAttribute("aria-label", t(locale, "reader.save"));
+    if (!lastSearchData) {
+      searchSaveBtn.setAttribute("aria-pressed", "false");
+      searchSaveBtn.title = t(locale, "reader.save");
+      return;
+    }
+    var id = searchItem(false).id;
+    savedAll().then(function (items) {
+      var saved = items.some(function (item) { return item.id === id && item.kept; });
+      searchSaveBtn.setAttribute("aria-pressed", saved ? "true" : "false");
+      searchSaveBtn.title = t(locale, saved ? "reader.saved" : "reader.save");
+    }).catch(function () {});
+  }
+
+  // Save, or un-save, the results on screen. Whether it is saved already is read in the same
+  // transaction as the write, not taken from the button, which may not have caught up.
+  function toggleSavedSearch() {
+    if (!lastSearchData || inFlight || savingSearch) return;
+    savingSearch = true;
+    var fresh = searchItem(true);
+    savedRequest("readwrite", function (store) {
+      var read = store.get(fresh.id);
+      read.onsuccess = function () {
+        fresh.kept = !(read.result && read.result.kept);
+        store.put(fresh);
+      };
+      return read;
+    }).then(pruneRecent).then(function () {
+      askToKeepStorage();
+      syncSearchSaveButton();
+      renderSearchSavedList();
+    }).catch(function () {
+      toast(t(locale, "reader.saveFailed"));
+    }).then(function () { savingSearch = false; });
+  }
+
+  // Show kept results from the device, whether or not there is a connection.
+  function openSavedSearch(item) {
+    if (inFlight) inFlight.abort();
+    showView("search");
+    input.value = item.query;
+    autosizeInput();
+    lastSearchData = item.data;
+    lastSnapshot = item.snapshot;
+    lastSearchQuery = item.query;
+    searchAnswer = item.answer || null;
+    render(item.data, item.snapshot);
+    results.setAttribute("aria-busy", "false");
+    // No "#q=": back, forward or a reload would run that search live and replace the saved copy.
+    history.pushState(null, "", location.pathname + location.search);
+    searchSavedEl.open = false;
+    syncSearchSaveButton();
+    syncClearButton();
+    results.scrollIntoView({ block: "start" });
+  }
+
+  function downloadSearch() {
+    if (!lastSearchData || inFlight) return;
+    var now = new Date();
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    var stamp = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "_" + pad(now.getHours()) + pad(now.getMinutes());
+    var title = lastSearchQuery;
+    fetch("/styles.css").then(function (response) {
+      if (!response.ok) throw new Error("css " + response.status);
+      return response.text();
+    }).catch(function () { return DOWNLOAD_FALLBACK_CSS; }).then(function (css) {
+      var doc = document.implementation.createHTMLDocument(title);
+      doc.documentElement.lang = locale;
+      doc.documentElement.dir = DIR[locale];
+      doc.head.appendChild(doc.createElement("meta")).setAttribute("charset", "utf-8");
+      doc.head.appendChild(doc.createElement("style")).textContent = css;
+      var page = results.cloneNode(true);
+      page.removeAttribute("id");
+      page.querySelectorAll("button, input").forEach(function (control) { control.remove(); });
+      page.querySelectorAll("details").forEach(function (details) { details.setAttribute("open", ""); });
+      var card = doc.createElement("div");
+      card.className = "reader-card";
+      var heading = doc.createElement("h2");
+      heading.className = "reader-citation";
+      heading.textContent = title;
+      card.appendChild(heading);
+      card.appendChild(page);
+      doc.body.appendChild(card);
+      downloadFile("search_" + stamp + ".html", "<!doctype html>\n" + doc.documentElement.outerHTML);
+    }).catch(function () {
+      toast(t(locale, "reader.downloadFailed"));
+    });
+  }
+
+  searchSaveBtn.addEventListener("click", toggleSavedSearch);
+  searchDownloadBtn.addEventListener("click", downloadSearch);
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest("#search-saved")) searchSavedEl.open = false;
+  });
+  savedDb().then(function () {
+    searchToolsEl.hidden = false;
+    renderSearchSavedList();
+    syncSearchSaveButton();
+  }).catch(function () { searchToolsEl.hidden = true; });
 
   // The page on screen as one saved item, with the commentaries ticked for it.
   function savedItemFor(position, data) {
