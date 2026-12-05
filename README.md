@@ -81,6 +81,7 @@ chooses which books are served; unset means only the default,
 behind a memory guard (`MEMORY_SOFT_LIMIT_MB`, `MEMORY_HARD_LIMIT_MB`, `MAX_CACHED_BOOKS`, see
 `.env.example`), `GET /api/health/memory` reports it, and a load that cannot fit is a 503
 (`code: "memory"`) rather than a killed server.
+A grid button in the header opens a menu of the author's other apps, copied from the settings dialog's list each time it opens. Above a search's results, "Search the Talmud too" and "Search the Tanakh too" open Shas Radar (`#q=<term>`) and Ot va-Ot (`#t=<term>`) in a new tab, which run the search on arrival (`SHAS_RADAR_BASE`, `OT_VA_OT_BASE` in `static/config.js`); only the first of several comma-separated terms is carried over.
 
 ```bash
 pip install -r requirements-dev.txt ruff mypy pytest-cov
