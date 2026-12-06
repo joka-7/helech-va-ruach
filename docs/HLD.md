@@ -83,6 +83,7 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
   per million words of the existing books; that is an estimate, not a measurement, and no datasets were built.
 - *Privacy.* The server never calls an AI model and holds no key; a visitor's
   key stays in their browser.
+- *Sync without a server.* `static/drive-sync.js` copies what the visitor saved to the app's hidden Google Drive folder (scope `drive.appdata`) straight from the browser, when they connect it in the settings; `static/config.js`'s `GOOGLE_CLIENT_ID` turns it on. Nothing else is synced and no server of ours is involved.
 
 **Not built yet:** the Peri Megadim, Machatzit HaShekel and Nekudot HaKesef (they comment on the Magen Avraham, Turei Zahav and Shakh, not on the seifim), and search across all the books at once. Orot HaKodesh has no text of its second volume in Sefaria.
 
