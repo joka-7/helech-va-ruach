@@ -1446,7 +1446,6 @@
   }
 
   function applyStaticTranslations() {
-    if (drive) renderDrive(drive.state());
     renderOtherApps();
     document.documentElement.lang = locale;
     document.documentElement.dir = DIR[locale];
@@ -1501,6 +1500,7 @@
       buttons[k].classList.toggle("active", isActive);
       buttons[k].setAttribute("aria-pressed", isActive ? "true" : "false");
     }
+    if (drive) renderDrive(drive.state());
   }
 
 
@@ -2774,6 +2774,10 @@
   };
 
   function renderDrive(state) {
+    var settingsButton = document.getElementById("settings-btn");
+    var attention = state.phase === "needsSignIn";
+    settingsButton.classList.toggle("needs-attention", attention);
+    settingsButton.setAttribute("aria-label", t(locale, "settings.button") + (attention ? " — " + t(locale, "drive.statusNeedsSignIn") : ""));
     if (!driveStatusEl) return;
     var key = "drive.status" + state.phase.charAt(0).toUpperCase() + state.phase.slice(1);
     if (state.phase === "error") key = state.detail === "network" ? "drive.statusNetwork" : "drive.statusError";
