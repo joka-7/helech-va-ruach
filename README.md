@@ -194,6 +194,7 @@ GET  /api/daily?cycle=rambam-1&date=2026-11-30   -- what a cycle reaches that da
 GET  /api/search?q=שבת,ברכה&book=kitzur-shulchan-arukh&unit=...&before=5&after=5&limit=50&offset=0
 GET  /api/proximity?a=שבת&b=מלאכה&within=6&book=...
 POST /api/analyze/prompt                 -- the AI prompt, for the browser to send with the visitor's own key
+POST /api/chat/prompt                    -- the prompt for a free chat about the open page (the chat button in the header); the browser sends it with the visitor's own key
 ```
 
 Errors come back as `{"error": "…", "code": "…"}` (`empty`, `too_many`,
