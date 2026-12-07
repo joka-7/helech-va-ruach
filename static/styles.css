@@ -1384,7 +1384,6 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .reader-actions .reader-note-box { margin: 0; align-self: center; }
 .reader-actions .reader-note-box[open] { flex: 1 1 100%; order: 9; }
 .reader-actions .reader-note-box > summary { min-height: 40px; }
-.reader-actions .reader-icons { margin-inline-start: auto; }
 .abtn {
   display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: 0 .9rem;
   font: inherit; font-size: .9rem; font-weight: 600; color: var(--text-soft); cursor: pointer;
@@ -1522,3 +1521,26 @@ button.tag-link:disabled { cursor: progress; opacity: .7; }
   background: #e5484d;
   border: 2px solid #fff;
 }
+
+/* A note on one paragraph: its pencil shows only while the note box is open, and is coloured on a
+   paragraph that has a note. It is drawn by CSS, so copying the text never copies the pencil. */
+.seg-note { display: none; }
+.notes-open .seg-note {
+  display: inline-block;
+  margin-inline-end: .35rem;
+  padding: .2rem .3rem;
+  border: 0;
+  background: none;
+  color: var(--text-faint);
+  font: inherit;
+  font-size: .85rem;
+  line-height: 1;
+  vertical-align: .1em;
+  cursor: pointer;
+  opacity: .7;
+}
+.seg-note::before { content: "\270E"; }
+.has-seg-note .seg-note { color: var(--accent); opacity: 1; }
+.note-item:has(.note-part) { flex-wrap: wrap; }
+.note-part { flex: 1 1 100%; font-size: .8rem; color: var(--text-soft); }
+.note-item:has(.note-part) textarea { flex: 1 1 0; }
