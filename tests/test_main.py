@@ -40,6 +40,30 @@ class TestReadUnits:
         assert (response.status_code, response.json()["code"]) == (400, "unknown_book")
 
 
+class TestReadTranslation:
+    @pytest.mark.parametrize(
+        ("params", "translated"),
+        [
+            ({**KITZUR, "page": 5}, True),  # Kitzur Shulchan Arukh has an English translation
+            ({"book": "mesillat-yesharim", "unit": "מסילת ישרים", "page": 1}, True),
+            ({"book": "tur", "unit": "טור, אורח חיים", "page": 1}, False),  # a book without one
+        ],
+    )
+    def test_gives_a_pages_english_sections_by_ref_or_none(self, params, translated):
+        body = client.get("/api/read/translation", params=params).json()
+        assert bool(body["sections"]) is translated
+        if translated:
+            assert body["license"]
+            assert body["sections"][0]["ref"][0] == params["page"]
+
+    def test_an_unknown_book_or_unit_is_a_400_with_a_stable_code(self):
+        unit = {"book": "kitzur-shulchan-arukh", "unit": "nope", "page": 1}
+        unknown_book = {"book": "nope", "unit": "x", "page": 1}
+        for params, code in [(unknown_book, "unknown_book"), (unit, "unknown_unit")]:
+            response = client.get("/api/read/translation", params=params)
+            assert (response.status_code, response.json()["code"]) == (400, code)
+
+
 class TestRead:
     def test_gives_a_page_with_its_citation_and_neighbours(self):
         body = client.get("/api/read", params={**KITZUR, "page": 5}).json()

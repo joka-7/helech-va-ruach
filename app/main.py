@@ -55,6 +55,7 @@ from .search import (
 from .search import (
     Query as SearchQuery,
 )
+from .translation_store import TranslationStore
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +76,7 @@ read_store = ReadStore(
     DATA_DIR / "read",
     periods=json.loads((DATA_DIR / "periods.json").read_text(encoding="utf-8")),
 )
+translation_store = TranslationStore(DATA_DIR / "read-en")
 daily_study = DailyStudy(read_store)
 
 
@@ -350,6 +352,32 @@ def read_endpoint(
     info = read_store.book(book)
     commentaries = read_store.commentaries_for(book, info.units[index].en)
     return page_json(info, index, page, content, commentaries)
+
+
+@app.get("/api/read/translation")
+def read_translation_endpoint(
+    book: str = Query(..., description="Book id; see /api/library"),
+    unit: str = Query(..., description="The unit, by Hebrew name; see /api/read/units"),
+    page: int = Query(..., ge=1, le=65535, description="Chapter, or block of an introduction"),
+) -> dict[str, Any]:
+    """The English translation of one page: its sections by ref, empty where there is none."""
+    try:
+        index = read_store.unit_index(book, unit)
+    except UnknownReadBookError:
+        raise HTTPException(
+            status_code=400, detail=error("unknown_book", "הספר המבוקש אינו קיים")
+        ) from None
+    except UnitNotFoundError:
+        raise HTTPException(
+            status_code=400, detail=error("unknown_unit", "החלק המבוקש אינו קיים")
+        ) from None
+    found = translation_store.page(book, index, page)
+    if found is None:
+        return {"license": None, "sections": []}
+    return {
+        "license": found.license,
+        "sections": [{"ref": list(ref), "text": text} for ref, text in found.sections.items()],
+    }
 
 
 @app.get("/api/read/search")
