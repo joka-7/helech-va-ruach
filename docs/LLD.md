@@ -221,6 +221,7 @@ Wiring: the library is built at import (a bad `ENABLED_BOOKS` stops startup);
 | `GET /api/search` | `q`, `book`, `unit`, `before`, `after`, `limit`, `offset` |
 | `GET /api/proximity` | `a`, `b`, `within`, `book` |
 | `POST /api/analyze/prompt` | the AI prompt for the browser to send |
+| `POST /api/chat/prompt` | the prompt for a free chat: the open page and any selected passage as background, `SEARCH:` lines for suggested searches (`ChatBody`; unknown fields → 422); no model call |
 
 Error contract: HTTP 400 with `{"error": <Hebrew message>, "code": <stable>}`
 for `empty`, `too_many`, `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`, `no_reading`, `unknown_commentary`; 422 for a malformed body or `invalid_date`; for a malformed
@@ -233,7 +234,7 @@ analyze body. `http_exception_handler` is the single place that shapes it.
 - One Drive file per saved item in `appDataFolder`, named `item-<first 40 hex of SHA-256(id)>`; appProperties `sa` (the item's `savedAt`) and `del` (`"1"` for a tombstone, an empty file kept for 90 days).
 - `reconcile(local, remote, ledger, now)` is pure: per item the newer `savedAt` wins; an item present only on Drive is pulled unless the ledger (what this device last synced) shows it was deleted here, which writes a tombstone.
 - Downloaded content is untrusted: `validate` failing leaves the item untouched and counts it in `state().skipped`.
-- The access token lives in memory and `sessionStorage` (`<prefix>:drive-token`), never `localStorage`. Google's script loads on `preload()` (settings opened) or `resume()` (already connected).
+- The access token lives in `localStorage` (`<prefix>:drive-token`) with its expiry, so a visit within its hour stays connected; it is never uploaded and opens only this app's hidden Drive folder. Past the hour a browser offers no silent renewal, so the status turns `needsSignIn` and a tap on the status cloud signs in. Google's script loads on `preload()` (settings opened) or `resume()` (already connected).
 - Errors are `SyncError` with `code` `auth`, `network` or `drive`; the status phase is `off`, `signedOut`, `syncing`, `synced`, `needsSignIn` or `error`.
 
 ## `scripts/build_dataset.py` — corpus build
