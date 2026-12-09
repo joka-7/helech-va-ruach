@@ -301,6 +301,7 @@ var I18N = (function () {
       "error.code.too_many": "אפשר לחפש עד 5 מונחים בבת אחת",
       "error.code.invalid_query": "יש להזין טקסט באותיות עבריות",
       "error.code.unknown_book": "הספר המבוקש אינו קיים",
+      "footer.creditsTitle": "זכויות",
       "footer.attributionHtml":
         "הטקסטים מתוך <a href=\"https://github.com/Sefaria/Sefaria-Export\" rel=\"noopener noreferrer\" target=\"_blank\">Sefaria</a>; הרישיון של כל ספר מצוין לצידו.",
       "footer.otherLicenses": "חלקים מסוימים ברישיון: {licenses}",
@@ -587,6 +588,7 @@ var I18N = (function () {
       "error.code.too_many": "You can search for up to 5 terms at once",
       "error.code.invalid_query": "Enter text using Hebrew letters",
       "error.code.unknown_book": "That book isn't available",
+      "footer.creditsTitle": "Credits",
       "footer.attributionHtml":
         "Texts from <a href=\"https://github.com/Sefaria/Sefaria-Export\" rel=\"noopener noreferrer\" target=\"_blank\">Sefaria</a>; each book's license is shown with it.",
       "footer.otherLicenses": "some parts under: {licenses}",
@@ -873,6 +875,7 @@ var I18N = (function () {
       "error.code.too_many": "Vous pouvez rechercher jusqu'à 5 termes à la fois",
       "error.code.invalid_query": "Saisissez un texte en lettres hébraïques",
       "error.code.unknown_book": "Ce livre n'est pas disponible",
+      "footer.creditsTitle": "Crédits",
       "footer.attributionHtml":
         "Textes provenant de <a href=\"https://github.com/Sefaria/Sefaria-Export\" rel=\"noopener noreferrer\" target=\"_blank\">Sefaria</a> ; la licence de chaque livre est indiquée avec lui.",
       "footer.otherLicenses": "certaines parties sous licence : {licenses}",
