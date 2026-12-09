@@ -107,7 +107,7 @@ strips Sefaria's markup and footnotes, and writes two things:
   translation covers at least half of its Hebrew sections (52 of the 308 books are). The versions
   allowed are Public Domain, CC0, CC-BY, CC-BY-SA and CC-BY-NC, and the page shows the license.
   When the page is not in Hebrew the reader lays the translation over each section it has the same
-  ref for (`showReaderTranslation` in `static/app.js`); the rest stays Hebrew. Search stays Hebrew.
+  ref for (`showReaderTranslation` in `static/app.js`); the rest stays Hebrew. A **Hebrew | English** switch above the text picks the language, and a search result in English shows the matching section's English under the Hebrew (`resultTranslation`). The search itself still matches Hebrew only.
 
 ```bash
 python scripts/build_dataset.py --book kuzari tur        # from Sefaria

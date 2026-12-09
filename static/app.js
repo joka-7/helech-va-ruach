@@ -583,6 +583,26 @@
     return link;
   }
 
+  // Outside Hebrew, the English of the section a match is in, under the match, taken from its
+  // page's translation by ref; a page without one leaves the card as it was.
+  function resultTranslation(result) {
+    if (textLang() !== "en") return null;
+    var node = el("p", "card-translation");
+    node.lang = "en";
+    node.setAttribute("dir", "ltr");
+    node.hidden = true;
+    var page = result.chapter != null ? result.chapter : Math.floor((result.section - 1) / SECTIONS_PER_BLOCK) + 1;
+    var ref = result.ref.join(".");
+    pageTranslation(result.book, result.unit.he, page).then(function (loaded) {
+      var found = loaded.sections.find(function (section) { return section.ref.join(".") === ref; });
+      if (!found) return;
+      node.textContent = found.text;
+      node.appendChild(el("span", "card-translation-credit", t(locale, "result.translationBy", { license: loaded.license || "" })));
+      node.hidden = false;
+    }).catch(function () { /* the Hebrew stands alone */ });
+    return node;
+  }
+
   function resultCard(result, query, selection) {
     var card = el("article", "card");
 
@@ -603,6 +623,9 @@
     kwic.appendChild(el("span", "match", result.match));
     if (result.after) kwic.appendChild(el("span", "context", " " + result.after));
     card.appendChild(kwic);
+
+    var translation = resultTranslation(result);
+    if (translation) card.appendChild(translation);
 
     var details = document.createElement("details");
     details.className = "paragraph";
@@ -1642,6 +1665,7 @@
     if (!I18N.isSupported(next) || next === locale) return;
     locale = next;
     saveLocale(locale);
+    forgetTextLang();
     applyStaticTranslations();
     syncSaveUI();
     // Redraw the current results in the new language without a network
@@ -2452,23 +2476,75 @@
 
   var readerTranslationCache = {};
 
-  // Outside Hebrew, the English translation replaces the Hebrew in each section it has the same
-  // ref for; a book or page without one stays in Hebrew.
-  function showReaderTranslation(data) {
-    if (locale === "he") return;
-    var key = data.book.id + "|" + data.unit.he + "|" + data.page;
-    var params = new URLSearchParams({ book: data.book.id, unit: data.unit.he, page: String(data.page) });
-    var request = readerTranslationCache[key]
-      ? Promise.resolve(readerTranslationCache[key])
-      : apiFetch("/api/read/translation?" + params.toString()).then(function (r) {
+  // Which language the text is read in, where there is a translation: the one the page is in, until
+  // the visitor picks the other, which holds until the page language changes.
+  var TEXT_LANG_KEY = "helech-va-ruach:text-lang";
+
+  function textLang() {
+    try {
+      var stored = localStorage.getItem(TEXT_LANG_KEY);
+      if (stored === "he" || stored === "en") return stored;
+    } catch (err) { /* storage blocked: the default stands */ }
+    return locale === "he" ? "he" : "en";
+  }
+
+  function setTextLang(lang) {
+    try {
+      localStorage.setItem(TEXT_LANG_KEY, lang);
+    } catch (err) { /* not remembered */ }
+  }
+
+  function forgetTextLang() {
+    try {
+      localStorage.removeItem(TEXT_LANG_KEY);
+    } catch (err) { /* nothing to forget */ }
+  }
+
+  // Hebrew | English, shown over a page that has both.
+  function textLangSwitch(onChange) {
+    var group = el("div", "text-lang-switch");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", t(locale, "reader.textLanguage"));
+    [["he", "עברית"], ["en", "English"]].forEach(function (option) {
+      var button = el("button", "text-lang-btn", option[1]);
+      button.type = "button";
+      var active = textLang() === option[0];
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+      button.addEventListener("click", function () {
+        if (textLang() === option[0]) return;
+        setTextLang(option[0]);
+        onChange();
+      });
+      group.appendChild(button);
+    });
+    return group;
+  }
+
+  // One page's English, fetched once: the reader and the result cards ask for the same pages.
+  function pageTranslation(book, unit, page) {
+    var key = book + "|" + unit + "|" + page;
+    if (!readerTranslationCache[key]) {
+      var params = new URLSearchParams({ book: book, unit: unit, page: String(page) });
+      readerTranslationCache[key] = apiFetch("/api/read/translation?" + params.toString()).then(function (r) {
         if (!r.ok) throw new Error("translation " + r.status);
         return r.json();
-      }).then(function (loaded) {
-        readerTranslationCache[key] = loaded;
-        return loaded;
+      }).catch(function (err) {
+        delete readerTranslationCache[key];
+        throw err;
       });
-    request.then(function (loaded) {
+    }
+    return readerTranslationCache[key];
+  }
+
+  // Where the page has an English translation, a switch between it and the Hebrew; the English
+  // replaces each section it has the same ref for while it is chosen. A page without one stays in
+  // Hebrew.
+  function showReaderTranslation(data) {
+    pageTranslation(data.book.id, data.unit.he, data.page).then(function (loaded) {
       if (readerData !== data || !loaded.sections.length) return;
+      readerText.insertBefore(textLangSwitch(function () { renderReaderPage(data); }), readerText.firstChild);
+      if (textLang() !== "en") return;
       loaded.sections.forEach(function (section) {
         var words = readerText.querySelector('.reader-segment[data-ref="' + section.ref.join(".") + '"] .reader-words');
         if (!words) return;
