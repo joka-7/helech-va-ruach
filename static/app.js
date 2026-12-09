@@ -2441,6 +2441,36 @@
     readerText.appendChild(fold);
   }
 
+  var readerTranslationCache = {};
+
+  // Outside Hebrew, the English translation replaces the Hebrew in each section it has the same
+  // ref for; a book or page without one stays in Hebrew.
+  function showReaderTranslation(data) {
+    if (locale === "he") return;
+    var key = data.book.id + "|" + data.unit.he + "|" + data.page;
+    var params = new URLSearchParams({ book: data.book.id, unit: data.unit.he, page: String(data.page) });
+    var request = readerTranslationCache[key]
+      ? Promise.resolve(readerTranslationCache[key])
+      : apiFetch("/api/read/translation?" + params.toString()).then(function (r) {
+        if (!r.ok) throw new Error("translation " + r.status);
+        return r.json();
+      }).then(function (loaded) {
+        readerTranslationCache[key] = loaded;
+        return loaded;
+      });
+    request.then(function (loaded) {
+      if (readerData !== data || !loaded.sections.length) return;
+      loaded.sections.forEach(function (section) {
+        var words = readerText.querySelector('.reader-segment[data-ref="' + section.ref.join(".") + '"] .reader-words');
+        if (!words) return;
+        words.textContent = section.text;
+        words.lang = "en";
+        words.dir = "ltr";
+      });
+      readerText.appendChild(el("p", "attribution", t(locale, "reader.translationCredit", { license: loaded.license || "" })));
+    }).catch(function () { /* the Hebrew stays, as it came with the page */ });
+  }
+
   function renderReaderPage(data) {
     readerData = data;
     readerNavigation = { prev: data.prev, next: data.next };
@@ -2460,6 +2490,7 @@
       paragraph.appendChild(el("span", "reader-label", section.label));
       paragraph.appendChild(document.createTextNode(" "));
       paragraph.appendChild(el("span", "reader-words", section.text));
+      paragraph.dataset.ref = section.ref.join(".");
       readerText.appendChild(paragraph);
       // A section is the second number of its ref (chapter, section); comments name it too.
       var key = section.ref.length > 1 ? String(section.ref[1]) : null;
@@ -2478,6 +2509,7 @@
       readerText.appendChild(link);
     }
     appendStudyLinks();
+    showReaderTranslation(data);
     readerPrev.forEach(function (button) { setReaderNav(button, data.prev); });
     readerNext.forEach(function (button) { setReaderNav(button, data.next); });
     readerText.setAttribute("aria-busy", "false");

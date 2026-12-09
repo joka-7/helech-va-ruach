@@ -218,6 +218,7 @@ Wiring: the library is built at import (a bad `ENABLED_BOOKS` stops startup);
 | `GET /api/daily/month` | `cycle`, `month` (YYYY-MM): `days`, each `date`, `labelHe`, `labelEn` (the day's first portion); days without a reading are left out |
 | `GET /api/daily` | `cycle`, `date` (YYYY-MM-DD): the day's portions as `labelHe`, `labelEn`, `book`, `unit`, `page`, `available`, `sefariaUrl` (null `book` for a note) |
 | `GET /api/read` | `book`, `unit` (Hebrew name), `page`: one page as `page_json` shapes it |
+| `GET /api/read/translation` | `book`, `unit`, `page`: `license` and `sections[]` of `ref` and `text`, the page's English from `data/read-en/<book>.zip` (`app/translation_store.py`); empty where the book has none; 400 `unknown_book` / `unknown_unit` |
 | `GET /api/search` | `q`, `book`, `unit`, `before`, `after`, `limit`, `offset` |
 | `GET /api/proximity` | `a`, `b`, `within`, `book` |
 | `POST /api/analyze/prompt` | the AI prompt for the browser to send |

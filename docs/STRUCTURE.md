@@ -17,21 +17,22 @@ helech-va-ruach/
 │   ├── copilot-instructions.md
 │   └── dependabot.yml
 ├── app/
-│   ├── ai.py              # AI-assisted analysis: the prompt for finding connections across search results.
-│   ├── books.py           # The books the app can search, which are enabled, and which are loaded.
-│   ├── citation.py        # Where a passage sits in its book, and how that location is cited.
-│   ├── corpus.py          # Loading and indexing the Talmud corpus.
-│   ├── daily.py           # Daily study: what the worldwide cycles reach on a date, mapped onto this app's books.
-│   ├── health.py          # The memory report behind ``/api/health/memory``: what is resident and how the cache has fared.
-│   ├── hebrew.py          # Hebrew/Aramaic text normalization primitives.
-│   ├── lru.py             # A small thread-safe LRU cache with a size bound, pinned keys and counters.
-│   ├── main.py            # FastAPI application.
-│   ├── memory_guard.py    # Keep the process under a memory budget by dropping cached data before loading more.
-│   ├── process_memory.py  # How much memory the server process is using, read from Linux's /proc.
-│   ├── read_search.py     # Searching inside one readable book, by scanning its pages.
-│   ├── read_store.py      # The reading archives: every book, one zip each, read a page at a time.
-│   ├── reader.py          # Shaping one page of a book for reading: its text, its citation and where to go next.
-│   └── search.py          # Talmud search: exact word, attached-prefix, exact phrase, and KWIC context.
+│   ├── ai.py                 # AI-assisted analysis: the prompt for finding connections across search results.
+│   ├── books.py              # The books the app can search, which are enabled, and which are loaded.
+│   ├── citation.py           # Where a passage sits in its book, and how that location is cited.
+│   ├── corpus.py             # Loading and indexing the Talmud corpus.
+│   ├── daily.py              # Daily study: what the worldwide cycles reach on a date, mapped onto this app's books.
+│   ├── health.py             # The memory report behind ``/api/health/memory``: what is resident and how the cache has fared.
+│   ├── hebrew.py             # Hebrew/Aramaic text normalization primitives.
+│   ├── lru.py                # A small thread-safe LRU cache with a size bound, pinned keys and counters.
+│   ├── main.py               # FastAPI application.
+│   ├── memory_guard.py       # Keep the process under a memory budget by dropping cached data before loading more.
+│   ├── process_memory.py     # How much memory the server process is using, read from Linux's /proc.
+│   ├── read_search.py        # Searching inside one readable book, by scanning its pages.
+│   ├── read_store.py         # The reading archives: every book, one zip each, read a page at a time.
+│   ├── reader.py             # Shaping one page of a book for reading: its text, its citation and where to go next.
+│   ├── search.py             # Talmud search: exact word, attached-prefix, exact phrase, and KWIC context.
+│   └── translation_store.py  # The English translations of the reading archives, read a page at a time.
 ├── data/
 │   ├── read/
 │   │   ├── abudarham.zip
@@ -342,6 +343,59 @@ helech-va-ruach/
 │   │   ├── yosher-divrei-emet.zip
 │   │   ├── zera-kodesh.zip
 │   │   └── zohar-harakia.zip
+│   ├── read-en/
+│   │   ├── akeidat-yitzchak.zip
+│   │   ├── bnei-machshava-tova.zip
+│   │   ├── chafetz-chaim.zip
+│   │   ├── derashot-haran.zip
+│   │   ├── derekh-hashem.zip
+│   │   ├── duties-of-the-heart.zip
+│   │   ├── eight-chapters.zip
+│   │   ├── essay-on-fundamentals.zip
+│   │   ├── guide-for-the-perplexed.zip
+│   │   ├── hakhsharat-haavrekhim.zip
+│   │   ├── iggeret-hagra.zip
+│   │   ├── iggeret-haramban.zip
+│   │   ├── kav-hayashar.zip
+│   │   ├── kedushat-levi.zip
+│   │   ├── kitzur-shulchan-arukh.zip
+│   │   ├── kol-hator.zip
+│   │   ├── kuzari.zip
+│   │   ├── lenevukhei-hador.zip
+│   │   ├── letter-from-ramban-to-his-son.zip
+│   │   ├── letter-to-the-ten-lost-tribes-of-israel.zip
+│   │   ├── likkutei-etzot.zip
+│   │   ├── likutei-moharan.zip
+│   │   ├── ma-amar-tzipita-leyeshuah.zip
+│   │   ├── maamar-hador.zip
+│   │   ├── mesillat-yesharim.zip
+│   │   ├── mevo-hashearim.zip
+│   │   ├── mishneh-torah.zip
+│   │   ├── mivchar-hapeninim.zip
+│   │   ├── musar-avikha.zip
+│   │   ├── nefesh-hachayim.zip
+│   │   ├── nineteen-letters.zip
+│   │   ├── orchot-chaim-l-harosh.zip
+│   │   ├── orchot-tzadikim.zip
+│   │   ├── orot-hateshuvah.zip
+│   │   ├── sefer-hachinukh.zip
+│   │   ├── sefer-haikkarim.zip
+│   │   ├── sefer-hamiddot.zip
+│   │   ├── sefer-hayashar.zip
+│   │   ├── sefer-hayirah.zip
+│   │   ├── sha-arei-teshuvah.zip
+│   │   ├── shekel-hakodesh.zip
+│   │   ├── shemirat-halashon.zip
+│   │   ├── shivchei-haran.zip
+│   │   ├── shulchan-shel-arba.zip
+│   │   ├── sichot-haran.zip
+│   │   ├── sippurei-maasiyot.zip
+│   │   ├── the-sabbath-epistle.zip
+│   │   ├── tomer-devorah.zip
+│   │   ├── tzav-vezeruz.zip
+│   │   ├── tzavaat-harivash.zip
+│   │   ├── yesod-hayirah.zip
+│   │   └── yesod-mora-vesod-hatorah.zip
 │   ├── daily-hebcal.json.gz
 │   ├── duties-of-the-heart.json.gz
 │   ├── gevurot-hashem.json.gz
@@ -507,6 +561,7 @@ helech-va-ruach/
 │   ├── build_daily.mjs
 │   ├── build_daily_window.py  # Write ``static/daily/<cycle>.json``: the next weeks of each daily cycle, with their pages.
 │   ├── build_dataset.py       # Build the local datasets used by the app.
+│   ├── build_english.py       # Build the English translations the reader lays over a book's Hebrew.
 │   ├── build_first_pages.py   # Write ``static/first-pages/<book>.json``: the first page of every book, shipped with the page.
 │   ├── build_library.py       # Write ``static/library.json``: every readable book and its units, shipped with the page.
 │   ├── catalog.json
@@ -866,6 +921,7 @@ helech-va-ruach/
 │   ├── test_build_calendar.py      # Tests for scripts/build_calendar.py: the calendar months shipped with the page.
 │   ├── test_build_daily_window.py  # Tests for scripts/build_daily_window.py: the daily cycles' next weeks, shipped with the page.
 │   ├── test_build_dataset.py       # Tests for scripts/build_dataset.py: the pure helpers, not the network fetches.
+│   ├── test_build_english.py       # Tests for scripts/build_english.py, on synthetic data (no network).
 │   ├── test_build_first_pages.py   # Tests for scripts/build_first_pages.py: the first page of each book, shipped with the page.
 │   ├── test_build_library.py       # Tests for scripts/build_library.py: the book list shipped with the page.
 │   ├── test_citation.py            # Tests for app/citation.py: ref packing and the folio citation scheme.
@@ -881,7 +937,8 @@ helech-va-ruach/
 │   ├── test_read_search.py         # Tests for app/read_search.py, against archives written by scripts/build_dataset.py.
 │   ├── test_read_store.py          # Tests for app/read_store.py, against archives written by scripts/build_dataset.py.
 │   ├── test_reader.py              # Tests for app/reader.py: shaping a page for reading.
-│   └── test_search.py              # Tests for the corpus, matching logic, and API -- against the real committed corpus rather than a fixture, the same way פסוק לשם's tests do.
+│   ├── test_search.py              # Tests for the corpus, matching logic, and API -- against the real committed corpus rather than a fixture, the same way פסוק לשם's tests do.
+│   └── test_translation_store.py   # Tests for app/translation_store.py, on archives written as scripts/build_english.py does.
 ├── .env.example
 ├── .gitignore
 ├── .gitmodules

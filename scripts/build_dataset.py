@@ -767,17 +767,27 @@ def build_text(
     return list(units.values())
 
 
-def build_book(spec: BookSpec) -> dict[str, Any]:
-    """Download a book's texts, check their licenses, and shape them as a dataset."""
-    print(f"Fetching {spec.id}…", file=sys.stderr)
-    toc = fetch_json(f"{EXPORT}/table_of_contents.json")
+def book_targets(
+    spec: BookSpec, toc: Sequence[dict[str, Any]]
+) -> list[tuple[dict[str, Any], tuple[str, str] | None]]:
+    """The texts a book is made of, each with the ``(Hebrew, English)`` title its units go under.
+
+    Args:
+        spec: The book.
+        toc: Sefaria's table of contents.
+    """
     if spec.category:
-        targets = [
+        return [
             (leaf, (he, en) if he and en and not spec.work else spec.work)
             for leaf, he, en in category_leaves(toc, spec.category, spec.skip_categories)
         ]
-    else:
-        targets = [(find_leaf(toc, title), spec.work) for title in spec.texts]
+    return [(find_leaf(toc, title), spec.work) for title in spec.texts]
+
+
+def build_book(spec: BookSpec) -> dict[str, Any]:
+    """Download a book's texts, check their licenses, and shape them as a dataset."""
+    print(f"Fetching {spec.id}…", file=sys.stderr)
+    targets = book_targets(spec, fetch_json(f"{EXPORT}/table_of_contents.json"))
 
     # The commentaries on this book whose comments are marked in its text.
     markers = {

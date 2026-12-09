@@ -101,6 +101,13 @@ strips Sefaria's markup and footnotes, and writes two things:
   page without loading the book, so reading costs almost no memory.
 - `data/<book>.json.gz`, for **search**, only for books the catalog marks
   `searchable`. These are read whole, indexed and held in memory (see "Memory").
+- `data/read-en/<book>.zip`, the **English translation** where Sefaria has one that lines up with the
+  Hebrew: `python -m scripts.build_english --book kuzari` (or `all`). It is laid out like the reading
+  archive, a page matched to the Hebrew page by its ref, and a book is written only when the
+  translation covers at least half of its Hebrew sections (52 of the 308 books are). The versions
+  allowed are Public Domain, CC0, CC-BY, CC-BY-SA and CC-BY-NC, and the page shows the license.
+  When the page is not in Hebrew the reader lays the translation over each section it has the same
+  ref for (`showReaderTranslation` in `static/app.js`); the rest stays Hebrew. Search stays Hebrew.
 
 ```bash
 python scripts/build_dataset.py --book kuzari tur        # from Sefaria
@@ -183,6 +190,7 @@ GET  /api/books                          -- enabled books, their group, license 
 GET  /api/units?book=kuzari              -- a searchable book's units, for the filter picker
 GET  /api/library                        -- every readable book, its group, license, and whether it is searchable
 GET  /api/read/units?book=tur            -- a readable book's units and the pages each has
+GET  /api/read/translation?book=kuzari&unit=...&page=1 -- the page's English translation by ref (empty where the book has none)
 GET  /api/read?book=tur&unit=...&page=4  -- one chapter, with its citation, Sefaria link and the pages either side
 GET  /api/search/all?q=...               -- a word or phrase in every searchable book that is loaded, with the number still loading
 GET  /api/read/search?book=tur&q=...        -- a word or phrase inside one readable book, in reading order (limit, offset, unit)
