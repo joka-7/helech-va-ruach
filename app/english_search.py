@@ -10,6 +10,7 @@ changes.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
@@ -105,10 +106,10 @@ class EnglishSearchIndex:
 
     def _build(self, book: str) -> None:
         path = self._path(book)
-        path.parent.mkdir(parents=True, exist_ok=True)
         partial = path.with_suffix(f".{os.getpid()}.part")
-        partial.unlink(missing_ok=True)
         try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            partial.unlink(missing_ok=True)
             with sqlite3.connect(partial) as db:
                 db.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
                 db.execute(
@@ -130,7 +131,8 @@ class EnglishSearchIndex:
                 db.execute("INSERT INTO meta VALUES ('stamp', ?)", (self._stamp(book),))
             os.replace(partial, path)
         except (OSError, sqlite3.Error, zipfile.BadZipFile, KeyError, ValueError) as exc:
-            partial.unlink(missing_ok=True)
+            with contextlib.suppress(OSError):
+                partial.unlink(missing_ok=True)
             raise EnglishSearchError(f"{book}: {exc!r}") from exc
 
     def _ensure(self, book: str) -> None:
