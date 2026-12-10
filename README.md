@@ -148,6 +148,10 @@ deep the numbering is). A book is a list of texts or a whole category (Mishneh T
 versions the catalog lists, in priority order, when no one version covers all of it (the
 Tur and Arukh HaShulchan). See [`docs/LLD.md`](docs/LLD.md).
 
+## Position line
+
+Under the title of an open page the reader shows a quiet line (`positionNote` in `static/app.js`, `.reader-position`): the page's place among its unit's pages ("3 of 221", from `/api/read/units`) and the words on the page. Outside Hebrew the header title and logo are set smaller on a narrow screen (`html:not([lang="he"])` rules in `static/styles.css`) so they keep clear of the buttons on both sides.
+
 ## Daily study
 
 The **Daily study** tab shows what a worldwide cycle reaches on a date and opens it in the
