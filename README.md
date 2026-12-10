@@ -203,6 +203,7 @@ GET  /api/search?q=שבת,ברכה&book=kitzur-shulchan-arukh&unit=...&before=5&
 GET  /api/proximity?a=שבת&b=מלאכה&within=6&book=...
 POST /api/analyze/prompt                 -- the AI prompt, for the browser to send with the visitor's own key
 POST /api/chat/prompt                    -- the prompt for a free chat about the open page (the chat button in the header); the browser sends it with the visitor's own key
+                                              (the chat dialog's "שמירת השיחה" keeps a conversation in the browser's IndexedDB `saved` store as a `chat` item, synced to Drive like the rest; nothing is stored server-side)
 ```
 
 Errors come back as `{"error": "…", "code": "…"}` (`empty`, `too_many`,
