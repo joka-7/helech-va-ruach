@@ -2714,6 +2714,19 @@
     }).catch(function () { /* the Hebrew stays, as it came with the page */ });
   }
 
+  // Where the open page sits among its unit's pages and how much there is to read, as a quiet line.
+  function positionNote(data) {
+    var unit = readerUnitInfo(data.book.id, data.unit.he);
+    var parts = [];
+    var at = unit ? unit.pages.indexOf(data.page) : -1;
+    if (at !== -1) parts.push(t(locale, "reader.position.of", { n: at + 1, total: unit.pages.length }));
+    var words = data.sections.reduce(function (sum, section) {
+      return sum + section.text.split(/\s+/).filter(Boolean).length;
+    }, 0);
+    if (words) parts.push(t(locale, "reader.position.words", { n: words }));
+    return parts.length ? el("p", "reader-position", parts.join(" · ")) : null;
+  }
+
   function renderReaderPage(data) {
     readerData = data;
     readerNavigation = { prev: data.prev, next: data.next };
@@ -2721,6 +2734,8 @@
     readerCitation.lang = locale === "he" ? "he" : "en";
     readerCitation.dir = locale === "he" ? "rtl" : "ltr";
     readerText.textContent = "";
+    var position = positionNote(data);
+    if (position) readerText.appendChild(position);
     readerNotes = {};
     readerUnaligned = el("div", "reader-unaligned");
     readerText.appendChild(readerUnaligned);
