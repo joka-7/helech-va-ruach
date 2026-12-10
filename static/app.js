@@ -92,6 +92,21 @@
       if (event.key === "Escape" && !menu.hidden) { close(); button.focus(); }
     });
   })();
+
+  // The other apps, again at the foot of the page: the header menu is out of sight once the page is
+  // scrolled. Copied from the settings list so the apps and their translated names stay in one place;
+  // a phone with one of them installed opens it from the link instead of the browser tab.
+  (function wireFooterApps() {
+    var list = document.querySelector("#footer-apps ul");
+    if (!list) return;
+    document.querySelectorAll("#settings-apps li").forEach(function (item) {
+      if (item.querySelector('a[href*="kach-mispar"]')) return; // not a study app
+      var entry = item.cloneNode(true);
+      var description = entry.querySelector(".settings-app-desc");
+      if (description) description.remove();
+      list.appendChild(entry);
+    });
+  })();
   var aiDialog = document.getElementById("ai-settings-dialog");
 
   var before = 5;
@@ -130,6 +145,11 @@
   var lastBooks = null;
   var bookDefault = "";
   var selectedBook = loadStoredBook();
+  var SEARCH_LANG_KEY = "helech-va-ruach:search-lang";
+  var searchLangSwitch = document.getElementById("search-lang-switch");
+  var searchLangField = document.getElementById("search-lang-field");
+  var niqqudBox = document.getElementById("niqqud");
+  var examplesBox = document.getElementById("examples");
   var unitsBook = null;
 
   function loadLocale() {
@@ -568,6 +588,26 @@
     return link;
   }
 
+  // Outside Hebrew, the English of the section a match is in, under the match, taken from its
+  // page's translation by ref; a page without one leaves the card as it was.
+  function resultTranslation(result) {
+    if (result.lang === "en" || textLang() !== "en") return null;
+    var node = el("p", "card-translation");
+    node.lang = "en";
+    node.setAttribute("dir", "ltr");
+    node.hidden = true;
+    var page = result.chapter != null ? result.chapter : Math.floor((result.section - 1) / SECTIONS_PER_BLOCK) + 1;
+    var ref = result.ref.join(".");
+    pageTranslation(result.book, result.unit.he, page).then(function (loaded) {
+      var found = loaded.sections.find(function (section) { return section.ref.join(".") === ref; });
+      if (!found) return;
+      node.textContent = found.text;
+      node.appendChild(el("span", "card-translation-credit", t(locale, "result.translationBy", { license: loaded.license || "" })));
+      node.hidden = false;
+    }).catch(function () { /* the Hebrew stands alone */ });
+    return node;
+  }
+
   function resultCard(result, query, selection) {
     var card = el("article", "card");
 
@@ -579,15 +619,19 @@
     head.appendChild(el("span", "badge badge-unit", localizedName(result.unit.he, result.unit.en)));
     head.appendChild(hebrewSpan("span", "badge", result.citation));
     var kindLabel = t(locale, result.kind === "exact" ? "matchKind.exact" : "matchKind.withPrefix");
-    head.appendChild(el("span", "badge", kindLabel));
+    if (result.lang !== "en") head.appendChild(el("span", "badge", kindLabel));
     card.appendChild(head);
 
     var kwic = el("p", "kwic");
-    kwic.setAttribute("dir", "rtl");
+    kwic.setAttribute("dir", result.lang === "en" ? "ltr" : "rtl");
+    if (result.lang === "en") kwic.lang = "en";
     if (result.before) kwic.appendChild(el("span", "context", result.before + " "));
     kwic.appendChild(el("span", "match", result.match));
     if (result.after) kwic.appendChild(el("span", "context", " " + result.after));
     card.appendChild(kwic);
+
+    var translation = resultTranslation(result);
+    if (translation) card.appendChild(translation);
 
     var details = document.createElement("details");
     details.className = "paragraph";
@@ -601,13 +645,6 @@
     foot.appendChild(copyButton(result));
     foot.appendChild(shareButton(result));
     foot.appendChild(readerLink(result));
-    var link = document.createElement("a");
-    link.href = httpsUrl(result.sefariaUrl);
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.className = "copy";
-    link.textContent = t(locale, "openInSefaria");
-    foot.appendChild(link);
     // Same row, same size, as copy/Sefaria above -- a third pill-shaped
     // control rather than a separate label sitting above the card, which
     // read as unrelated to this card's own actions.
@@ -789,6 +826,7 @@
     });
     if (snapshot.unit) params.set("unit", snapshot.unit);
     if (snapshot.book) params.set("book", snapshot.book);
+    if (snapshot.lang === "en") params.set("lang", "en");
     return apiFetch("/api/search?" + params.toString())
       .then(function (response) { return response.json(); })
       .then(function (data) { return data.groups[0]; });
@@ -1594,7 +1632,7 @@
 
     labelNiqqudKeys();
 
-    input.placeholder = t(locale, "search.placeholder", { example: I18N.PLACEHOLDER_EXAMPLE });
+    syncSearchLang();
 
     renderFooterAttribution();
 
@@ -1634,6 +1672,8 @@
     if (!I18N.isSupported(next) || next === locale) return;
     locale = next;
     saveLocale(locale);
+    forgetTextLang();
+    forgetSearchLang();
     applyStaticTranslations();
     syncSaveUI();
     // Redraw the current results in the new language without a network
@@ -1641,6 +1681,7 @@
     // "show more" pages loaded before the switch reset to the first page,
     // the same simplification פסוק לשם makes for its own "show more".
     if (lastSearchData) render(lastSearchData, lastSnapshot);
+    renderSavedList();
   }
 
   langSwitch.addEventListener("click", function (event) {
@@ -1854,6 +1895,60 @@
     autosizeTextarea(input);
   }
 
+  // Outside Hebrew, a search can look in a book's English translation instead of the Hebrew text
+  // (`lang=en` on /api/search), for a book that has one. Hebrew | English is chosen above the
+  // unit filter.
+  function searchLangAvailable() {
+    var book = bookById(selectedBook || bookDefault);
+    return locale !== "he" && !!(book && book.hasEnglish);
+  }
+
+  function searchLang() {
+    if (!searchLangAvailable()) return "he";
+    try {
+      var stored = localStorage.getItem(SEARCH_LANG_KEY);
+      if (stored === "he" || stored === "en") return stored;
+    } catch (err) { /* storage blocked: the default stands */ }
+    return "en";
+  }
+
+  function forgetSearchLang() {
+    try {
+      localStorage.removeItem(SEARCH_LANG_KEY);
+    } catch (err) { /* nothing to forget */ }
+  }
+
+  function syncSearchLang() {
+    searchLangField.hidden = !searchLangAvailable();
+    var lang = searchLang();
+    searchLangSwitch.textContent = "";
+    if (searchLangAvailable()) {
+      var group = el("div", "text-lang-switch");
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", t(locale, "searchLang.label"));
+      [["he", "עברית"], ["en", "English"]].forEach(function (option) {
+        var button = el("button", "text-lang-btn", option[1]);
+        button.type = "button";
+        button.classList.toggle("active", lang === option[0]);
+        button.setAttribute("aria-pressed", lang === option[0] ? "true" : "false");
+        button.addEventListener("click", function () {
+          if (searchLang() === option[0]) return;
+          try { localStorage.setItem(SEARCH_LANG_KEY, option[0]); } catch (err) { /* not remembered */ }
+          syncSearchLang();
+        });
+        group.appendChild(button);
+      });
+      searchLangSwitch.appendChild(group);
+    }
+    var english = lang === "en";
+    input.setAttribute("dir", english ? "ltr" : "rtl");
+    input.placeholder = english
+      ? t(locale, "search.placeholderEn")
+      : t(locale, "search.placeholder", { example: I18N.PLACEHOLDER_EXAMPLE });
+    niqqudBox.hidden = english;
+    examplesBox.hidden = english;
+  }
+
   function runSearch(query, pushHash) {
     query = (query || "").trim();
     if (!query) {
@@ -1881,7 +1976,7 @@
     // Snapshotted so a later "show more" click on this render keeps
     // requesting with the same context/filter, even if the steppers or the
     // unit filter change in the meantime for the *next* search.
-    var snapshot = { before: before, after: after, unit: unitSelect.value, book: selectedBook };
+    var snapshot = { before: before, after: after, unit: unitSelect.value, book: selectedBook, lang: searchLang() };
 
     var params = new URLSearchParams({
       q: query,
@@ -1891,6 +1986,7 @@
     });
     if (snapshot.unit) params.set("unit", snapshot.unit);
     if (snapshot.book) params.set("book", snapshot.book);
+    if (snapshot.lang === "en") params.set("lang", "en");
 
     apiFetch("/api/search?" + params.toString(), { signal: controller.signal })
       .then(function (response) {
@@ -2443,23 +2539,75 @@
 
   var readerTranslationCache = {};
 
-  // Outside Hebrew, the English translation replaces the Hebrew in each section it has the same
-  // ref for; a book or page without one stays in Hebrew.
-  function showReaderTranslation(data) {
-    if (locale === "he") return;
-    var key = data.book.id + "|" + data.unit.he + "|" + data.page;
-    var params = new URLSearchParams({ book: data.book.id, unit: data.unit.he, page: String(data.page) });
-    var request = readerTranslationCache[key]
-      ? Promise.resolve(readerTranslationCache[key])
-      : apiFetch("/api/read/translation?" + params.toString()).then(function (r) {
+  // Which language the text is read in, where there is a translation: the one the page is in, until
+  // the visitor picks the other, which holds until the page language changes.
+  var TEXT_LANG_KEY = "helech-va-ruach:text-lang";
+
+  function textLang() {
+    try {
+      var stored = localStorage.getItem(TEXT_LANG_KEY);
+      if (stored === "he" || stored === "en") return stored;
+    } catch (err) { /* storage blocked: the default stands */ }
+    return locale === "he" ? "he" : "en";
+  }
+
+  function setTextLang(lang) {
+    try {
+      localStorage.setItem(TEXT_LANG_KEY, lang);
+    } catch (err) { /* not remembered */ }
+  }
+
+  function forgetTextLang() {
+    try {
+      localStorage.removeItem(TEXT_LANG_KEY);
+    } catch (err) { /* nothing to forget */ }
+  }
+
+  // Hebrew | English, shown over a page that has both.
+  function textLangSwitch(onChange) {
+    var group = el("div", "text-lang-switch");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", t(locale, "reader.textLanguage"));
+    [["he", "עברית"], ["en", "English"]].forEach(function (option) {
+      var button = el("button", "text-lang-btn", option[1]);
+      button.type = "button";
+      var active = textLang() === option[0];
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+      button.addEventListener("click", function () {
+        if (textLang() === option[0]) return;
+        setTextLang(option[0]);
+        onChange();
+      });
+      group.appendChild(button);
+    });
+    return group;
+  }
+
+  // One page's English, fetched once: the reader and the result cards ask for the same pages.
+  function pageTranslation(book, unit, page) {
+    var key = book + "|" + unit + "|" + page;
+    if (!readerTranslationCache[key]) {
+      var params = new URLSearchParams({ book: book, unit: unit, page: String(page) });
+      readerTranslationCache[key] = apiFetch("/api/read/translation?" + params.toString()).then(function (r) {
         if (!r.ok) throw new Error("translation " + r.status);
         return r.json();
-      }).then(function (loaded) {
-        readerTranslationCache[key] = loaded;
-        return loaded;
+      }).catch(function (err) {
+        delete readerTranslationCache[key];
+        throw err;
       });
-    request.then(function (loaded) {
+    }
+    return readerTranslationCache[key];
+  }
+
+  // Where the page has an English translation, a switch between it and the Hebrew; the English
+  // replaces each section it has the same ref for while it is chosen. A page without one stays in
+  // Hebrew.
+  function showReaderTranslation(data) {
+    pageTranslation(data.book.id, data.unit.he, data.page).then(function (loaded) {
       if (readerData !== data || !loaded.sections.length) return;
+      readerText.insertBefore(textLangSwitch(function () { renderReaderPage(data); }), readerText.firstChild);
+      if (textLang() !== "en") return;
       loaded.sections.forEach(function (section) {
         var words = readerText.querySelector('.reader-segment[data-ref="' + section.ref.join(".") + '"] .reader-words');
         if (!words) return;
@@ -4712,6 +4860,7 @@
     bookDefault = data.default;
     if (!bookById(selectedBook)) selectedBook = bookDefault;
     populateBookSelect();
+    syncSearchLang();
     // The unit list was requested before the book list was known; refetch
     // it if the stored choice turned out to be a different (or no longer
     // available) book.
@@ -4738,6 +4887,7 @@
     saveBook(selectedBook);
     unitSelect.value = "";
     populateUnitSelect({ units: [] });
+    syncSearchLang();
     renderFooterAttribution();
     loadUnits();
   });

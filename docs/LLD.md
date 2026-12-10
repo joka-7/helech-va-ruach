@@ -207,7 +207,7 @@ Wiring: the library is built at import (a bad `ENABLED_BOOKS` stops startup);
 | Route | Purpose |
 | --- | --- |
 | `GET /api/health` | status, default book's size, enabled and loaded books, commit, `memory` (`residentMb`, `peakMb`, or null off Linux) |
-| `GET /api/books` | each book: names, group, scheme, unit count, source, license, loaded |
+| `GET /api/books` | each book: names, group, scheme, unit count, source, license, loaded, `hasEnglish` |
 | `GET /api/units?book=` | a searchable book's units with `workHe`, `workEn` and word counts |
 | `GET /api/library` | every readable book: names, group, unit count, license, `otherLicenses`, source, `searchable` |
 | `GET /api/search/all` | `q`, `per_book` (≤ 10): `books` (each with `id`, names, `group`, `total` and up to `per_book` `results` carrying `unit`, `page`, `ref`, `citation`, `before`, `match`, `after`), `searched`, `pending` and `failed` (books that could not be loaded, or whose hits the reader cannot open). Books not loaded yet are not waited for: `BookLibrary.load_in_background` loads them one after another, logs and records one that fails (`BookLibrary.failed`) without stopping the rest, and a later request finds them |
@@ -219,7 +219,7 @@ Wiring: the library is built at import (a bad `ENABLED_BOOKS` stops startup);
 | `GET /api/daily` | `cycle`, `date` (YYYY-MM-DD): the day's portions as `labelHe`, `labelEn`, `book`, `unit`, `page`, `available`, `sefariaUrl` (null `book` for a note) |
 | `GET /api/read` | `book`, `unit` (Hebrew name), `page`: one page as `page_json` shapes it |
 | `GET /api/read/translation` | `book`, `unit`, `page`: `license` and `sections[]` of `ref` and `text`, the page's English from `data/read-en/<book>.zip` (`app/translation_store.py`); empty where the book has none; 400 `unknown_book` / `unknown_unit` |
-| `GET /api/search` | `q`, `book`, `unit`, `before`, `after`, `limit`, `offset` |
+| `GET /api/search` | `q`, `book`, `unit`, `before`, `after`, `limit`, `offset`, `lang` (`en` searches the book's English, `app/english_search.py`: results carry `lang: "en"`; 400 `invalid_query` for a query with no English words; 503 if the index cannot be built; a book without a translation finds nothing) |
 | `GET /api/proximity` | `a`, `b`, `within`, `book` |
 | `POST /api/analyze/prompt` | the AI prompt for the browser to send |
 | `POST /api/chat/prompt` | the prompt for a free chat: the open page and any selected passage as background, `SEARCH:` lines for suggested searches (`ChatBody`; unknown fields → 422); no model call |
