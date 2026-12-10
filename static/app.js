@@ -2637,11 +2637,12 @@
   var TEXT_LANG_KEY = "helech-va-ruach:text-lang";
 
   function textLang() {
+    if (locale === "he") return "he";
     try {
       var stored = localStorage.getItem(TEXT_LANG_KEY);
       if (stored === "he" || stored === "en") return stored;
     } catch (err) { /* storage blocked: the default stands */ }
-    return locale === "he" ? "he" : "en";
+    return "en";
   }
 
   function setTextLang(lang) {
@@ -2697,6 +2698,7 @@
   // replaces each section it has the same ref for while it is chosen. A page without one stays in
   // Hebrew.
   function showReaderTranslation(data) {
+    if (locale === "he") return;
     pageTranslation(data.book.id, data.unit.he, data.page).then(function (loaded) {
       if (readerData !== data || !loaded.sections.length) return;
       readerText.insertBefore(textLangSwitch(function () { renderReaderPage(data); }), readerText.firstChild);
