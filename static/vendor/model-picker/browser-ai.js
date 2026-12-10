@@ -1,7 +1,7 @@
 var A = Object.defineProperty;
 var E = (t, e, o) => e in t ? A(t, e, { enumerable: !0, configurable: !0, writable: !0, value: o }) : t[e] = o;
 var m = (t, e, o) => E(t, typeof e != "symbol" ? e + "" : e, o);
-import { i as O, l as v } from "./chunk-config.js";
+import { i as O, l as v } from "./chunk-currentConfig.js";
 const h = 6e4, y = 600;
 function _(t, e = h) {
   const o = AbortSignal.timeout(e);
@@ -49,7 +49,7 @@ function $(t, e) {
   var o;
   return e ?? ((o = t.find((n) => n.role === "system")) == null ? void 0 : o.content);
 }
-function k(t, e, o, n) {
+function C(t, e, o, n) {
   const r = $(e, o.systemInstruction);
   return {
     model: t.model,
@@ -58,7 +58,7 @@ function k(t, e, o, n) {
     messages: x(e)
   };
 }
-function C(t) {
+function k(t) {
   return {
     "Content-Type": "application/json",
     "x-api-key": t.apiKey,
@@ -68,7 +68,7 @@ function C(t) {
 }
 async function I(t, e, o = {}) {
   var a, s;
-  const n = await u(j, { method: "POST", headers: C(t), body: JSON.stringify(k(t, e, o)) }, o.signal);
+  const n = await u(j, { method: "POST", headers: k(t), body: JSON.stringify(C(t, e, o)) }, o.signal);
   if (!n.ok)
     throw new Error(await p(n));
   return ((s = (a = (await n.json()).content) == null ? void 0 : a[0]) == null ? void 0 : s.text) ?? "";
@@ -248,7 +248,7 @@ function rt(t) {
     }
   };
 }
-const T = rt(() => v(void 0, Z));
+const T = rt(() => v(Z));
 function it() {
   return T.hasOwnKey();
 }
