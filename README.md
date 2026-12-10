@@ -1,4 +1,4 @@
-<img src="static/icons/icon-192.png" alt="" width="88">
+<img src="static/icons/ic If every provider fails because its model has been retired, the browser asks the vendor's own model list (with the visitor's key; `frontend/src/modelDiscovery.ts`), picks its newest fast model, saves it and retries once, so the saved model does not go stale.on-192.png" alt="" width="88">
 
 # הלך ורוח (Helech va-Ruach) — search and study halakhah, mussar and Jewish thought
 

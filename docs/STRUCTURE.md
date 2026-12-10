@@ -438,7 +438,8 @@ helech-va-ruach/
 │   ├── src/
 │   │   ├── browserAi.ts
 │   │   ├── currentConfig.ts
-│   │   └── main.tsx
+│   │   ├── main.tsx
+│   │   └── modelDiscovery.ts
 │   ├── .gitignore
 │   ├── .prettierrc
 │   ├── README.md          # frontend/
