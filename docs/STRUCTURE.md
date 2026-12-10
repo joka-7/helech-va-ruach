@@ -22,6 +22,7 @@ helech-va-ruach/
 │   ├── citation.py           # Where a passage sits in its book, and how that location is cited.
 │   ├── corpus.py             # Loading and indexing the Talmud corpus.
 │   ├── daily.py              # Daily study: what the worldwide cycles reach on a date, mapped onto this app's books.
+│   ├── english_search.py     # Search in the English translations of the books, through an index kept in a file on disk.
 │   ├── health.py             # The memory report behind ``/api/health/memory``: what is resident and how the cache has fared.
 │   ├── hebrew.py             # Hebrew/Aramaic text normalization primitives.
 │   ├── lru.py                # A small thread-safe LRU cache with a size bound, pinned keys and counters.
@@ -927,6 +928,7 @@ helech-va-ruach/
 │   ├── test_citation.py            # Tests for app/citation.py: ref packing and the folio citation scheme.
 │   ├── test_corpus.py              # Tests for app/corpus.py: the compact word index.
 │   ├── test_daily.py               # Tests for app/daily.py, against the committed archives and the exported cycles.
+│   ├── test_english_search.py      # Tests for app/english_search.py and /api/search?lang=en, on a small archive and the real ones.
 │   ├── test_fetch_periods.py       # Tests for scripts/fetch_periods.py: the period each book was written in.
 │   ├── test_hebrew.py              # Tests for the Hebrew/Aramaic normalization primitives.
 │   ├── test_lru.py                 # Tests for app/lru.py: the bounded LRU cache.

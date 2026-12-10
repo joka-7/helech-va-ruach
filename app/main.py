@@ -31,6 +31,13 @@ from . import ai
 from .books import DEFAULT_BOOK, GROUPS, BookLibrary, UnknownBookError
 from .corpus import Corpus
 from .daily import DailyStudy, NoReadingError, Portion, UnknownCycleError
+from .english_search import (
+    EnglishSearchError,
+    EnglishSearchIndex,
+    empty_group,
+    english_group,
+    query_words,
+)
 from .health import memory_report
 from .memory_guard import MemoryGuard, MemoryPressureError
 from .process_memory import current_memory
@@ -47,7 +54,9 @@ from .reader import align_commentary, hit_json, page_json, page_of
 from .search import (
     DEFAULT_CONTEXT,
     DEFAULT_LIMIT,
+    MAX_CONTEXT,
     MAX_LIMIT,
+    MIN_CONTEXT,
     find_proximity,
     search,
     search_one,
@@ -77,6 +86,7 @@ read_store = ReadStore(
     periods=json.loads((DATA_DIR / "periods.json").read_text(encoding="utf-8")),
 )
 translation_store = TranslationStore(DATA_DIR / "read-en")
+english_index = EnglishSearchIndex(DATA_DIR / "read-en")
 daily_study = DailyStudy(read_store)
 
 
@@ -169,7 +179,8 @@ def corpus_for(book: str) -> Corpus:
         ) from None
 
 
-def parse_queries(raw: str) -> list[SearchQuery]:
+def split_terms(raw: str) -> list[str]:
+    """The independent terms of a search box's text; a 400 if there are none or too many."""
     for separator in SEPARATORS[1:]:
         raw = raw.replace(separator, SEPARATORS[0])
     parts = [part.strip() for part in raw.split(SEPARATORS[0]) if part.strip()]
@@ -183,7 +194,11 @@ def parse_queries(raw: str) -> list[SearchQuery]:
             status_code=400,
             detail=error("too_many", f"אפשר לחפש עד {MAX_QUERIES} מונחים בבת אחת"),
         )
+    return parts
 
+
+def parse_queries(raw: str) -> list[SearchQuery]:
+    parts = split_terms(raw)
     try:
         return [SearchQuery.parse(part) for part in parts]
     except ValueError:
@@ -247,6 +262,7 @@ def books_endpoint() -> dict[str, Any]:
                 "license": header["license"],
                 "otherLicenses": header.get("otherLicenses", []),
                 "loaded": library.is_loaded(book.id),
+                "hasEnglish": english_index.available(book.id),
             }
         )
     return {"default": library.default, "books": books}
@@ -560,6 +576,49 @@ def daily_endpoint(
     }
 
 
+def english_search(
+    raw: str, book: str, unit: str | None, before: int, after: int, limit: int, offset: int
+) -> dict[str, Any]:
+    """A search in the English of a book; a book without a translation finds nothing."""
+    parts = split_terms(raw)
+    if not all(query_words(part) for part in parts):
+        raise HTTPException(
+            status_code=400, detail=error("invalid_query", "Enter words in English letters")
+        )
+    corpus = corpus_for(book)
+    before = max(MIN_CONTEXT, min(before, MAX_CONTEXT))
+    after = max(MIN_CONTEXT, min(after, MAX_CONTEXT))
+    limit = max(1, min(limit, MAX_LIMIT))
+    offset = max(0, offset)
+    if not english_index.available(corpus.book):
+        return {"before": before, "after": after, "groups": [empty_group(p) for p in parts]}
+    try:
+        info = read_store.book(corpus.book)
+        unit_filter = read_store.unit_index(corpus.book, unit) if unit else None
+        groups = [
+            english_group(
+                english_index,
+                corpus,
+                lambda index: info.units[index].he,
+                part,
+                unit_filter,
+                before,
+                after,
+                limit,
+                offset,
+            )
+            for part in parts
+        ]
+    except (UnknownReadBookError, UnitNotFoundError):
+        return {"before": before, "after": after, "groups": [empty_group(p) for p in parts]}
+    except EnglishSearchError:
+        raise HTTPException(
+            status_code=503,
+            detail=error("english_search_unavailable", "חיפוש באנגלית אינו זמין כעת"),
+        ) from None
+    return {"before": before, "after": after, "groups": groups}
+
+
 @app.get("/api/search")
 def search_endpoint(
     q: str = Query(..., description="One term, or several separated by a comma"),
@@ -582,7 +641,12 @@ def search_endpoint(
             "Skip this many matches per group, for a group's own 'show more'; clamped to >= 0"
         ),
     ),
+    lang: Literal["he", "en"] = Query(
+        "he", description="'en' searches the English translation of the book instead"
+    ),
 ) -> dict[str, Any]:
+    if lang == "en":
+        return english_search(q, book, unit, before, after, limit, offset)
     corpus = corpus_for(book)
     queries = parse_queries(q)
     return search(
