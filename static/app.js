@@ -2634,6 +2634,30 @@
 
   // Which language the text is read in, where there is a translation: the one the page is in, until
   // the visitor picks the other, which holds until the page language changes.
+  var SHOW_NUMBERS_KEY = "helech-va-ruach:show-numbers";
+
+  // The numbers under a page's title (place, size, reading time) can be switched off in the settings.
+  function showNumbers() {
+    try {
+      return localStorage.getItem(SHOW_NUMBERS_KEY) !== "0";
+    } catch (err) {
+      return true; // storage blocked: the default stands
+    }
+  }
+
+  function syncShowNumbers() {
+    document.body.classList.toggle("hide-numbers", !showNumbers());
+    document.getElementById("show-numbers").checked = showNumbers();
+  }
+
+  document.getElementById("show-numbers").addEventListener("change", function (event) {
+    try {
+      localStorage.setItem(SHOW_NUMBERS_KEY, event.target.checked ? "1" : "0");
+    } catch (err) { /* not remembered */ }
+    syncShowNumbers();
+  });
+  syncShowNumbers();
+
   var TEXT_LANG_KEY = "helech-va-ruach:text-lang";
 
   function textLang() {
@@ -2723,8 +2747,26 @@
     var words = data.sections.reduce(function (sum, section) {
       return sum + section.text.split(/\s+/).filter(Boolean).length;
     }, 0);
-    if (words) parts.push(t(locale, "reader.position.words", { n: words }));
+    if (words) {
+      parts.push(t(locale, "reader.position.words", { n: words }));
+      parts.push(t(locale, "reader.position.minutes", { n: Math.max(1, Math.round(words / 150)) })); // a careful pace
+    }
+    var learned = unit ? learnedInUnit(data.book.id, data.unit.he) : 0;
+    if (learned) parts.push(t(locale, "reader.position.learned", { n: learned, total: unit.pages.length }));
     return parts.length ? el("p", "reader-position", parts.join(" · ")) : null;
+  }
+
+  // How many pages of a unit are marked as learned; the keys are "book|unit|page".
+  function learnedInUnit(bookId, unitHe) {
+    var learned = readLearnedPages();
+    return Object.keys(learned).filter(function (key) { return learned[key] && key.indexOf(bookId + "|" + unitHe + "|") === 0; }).length;
+  }
+
+  // The "learned" count in the position line follows the button.
+  function refreshPositionNote() {
+    var current = readerText.querySelector(".reader-position");
+    var fresh = readerData && current ? positionNote(readerData) : null;
+    if (fresh) current.replaceWith(fresh);
   }
 
   function renderReaderPage(data) {
@@ -3398,6 +3440,7 @@
   }
 
   function syncDoneButton() {
+    refreshPositionNote();
     var learned = readerPosition ? Boolean(readLearnedPages()[savedKey(readerPosition)]) : false;
     readerDoneBtn.disabled = !readerPosition;
     readerDoneBtn.setAttribute("aria-pressed", String(learned));
