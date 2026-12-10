@@ -437,6 +437,7 @@ helech-va-ruach/
 ├── frontend/
 │   ├── src/
 │   │   ├── browserAi.ts
+│   │   ├── currentConfig.ts
 │   │   └── main.tsx
 │   ├── .gitignore
 │   ├── .prettierrc
@@ -902,7 +903,7 @@ helech-va-ruach/
 │   ├── vendor/
 │   │   └── model-picker/
 │   │       ├── browser-ai.js
-│   │       ├── chunk-config.js
+│   │       ├── chunk-currentConfig.js
 │   │       ├── main.css
 │   │       └── main.js
 │   ├── app.js
