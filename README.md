@@ -150,7 +150,7 @@ Tur and Arukh HaShulchan). See [`docs/LLD.md`](docs/LLD.md).
 
 ## Position line
 
-Under the title of an open page the reader shows a quiet line (`positionNote` in `static/app.js`, `.reader-position`): the page's place among its unit's pages ("3 of 221", from `/api/read/units`) and the words on the page, a reading time (words / 150 a minute) and, once any page of the unit is marked learned, "n of N learned". The "הצג מספרים" checkbox in the settings (`helech-va-ruach:show-numbers`, on by default) hides it. Outside Hebrew the header title and logo are set smaller on a narrow screen (`html:not([lang="he"])` rules in `static/styles.css`) so they keep clear of the buttons on both sides.
+Under the title of an open page the reader shows a quiet line (`positionNote` in `static/app.js`, `.reader-position`): the page's place among its unit's pages ("3 of 221", from `/api/read/units`) and the words on the page, a reading time (words / 150 a minute) and, once any page of the unit is marked learned, "n of N learned". The "הצג מספרים" checkbox in the settings (`helech-va-ruach:show-numbers`, off by default) shows it. Outside Hebrew the header title and logo are set smaller on a narrow screen (`html:not([lang="he"])` rules in `static/styles.css`) so they keep clear of the buttons on both sides.
 
 ## Daily study
 
