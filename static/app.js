@@ -2353,6 +2353,54 @@
     return ((readerUnits[book] || {}).units || []).filter(function (unit) { return unit.he === he; })[0] || null;
   }
 
+  // What is on screen, in numbers: the open book and unit, then the whole library by group.
+  // Everything comes from /api/library and /api/read/units, which the reader already holds.
+  var readerInfoDialog = document.getElementById("reader-info-dialog");
+  var readerInfoBody = document.getElementById("reader-info-body");
+
+  function infoLine(label, value) {
+    var line = el("p", "reader-info-line");
+    line.appendChild(el("strong", null, label + ": "));
+    line.appendChild(document.createTextNode(value));
+    return line;
+  }
+
+  function renderReaderInfo() {
+    readerInfoBody.textContent = "";
+    var book = readerData ? readerBookInfo(readerData.book.id) : null;
+    if (book) {
+      readerInfoBody.appendChild(el("h3", null, localizedName(book.he, book.en)));
+      readerInfoBody.appendChild(infoLine(t(locale, "info.group"), localizedName(book.group.he, book.group.en)));
+      readerInfoBody.appendChild(infoLine(t(locale, "info.period"), t(locale, "period." + book.period)));
+      var units = (readerUnits[book.id] || {}).units;
+      if (units) readerInfoBody.appendChild(infoLine(t(locale, "info.units"), String(units.length)));
+      var unit = readerUnitInfo(book.id, readerData.unit.he);
+      if (unit) readerInfoBody.appendChild(infoLine(t(locale, "info.pages"), String(unit.pages.length)));
+    }
+    if (!readerBooks) return;
+    readerInfoBody.appendChild(el("h3", null, t(locale, "info.library")));
+    readerInfoBody.appendChild(el("p", "reader-info-line", t(locale, "info.libraryTotal", { n: readerBooks.length })));
+    var groups = [];
+    readerBooks.forEach(function (item) {
+      var group = groups.filter(function (entry) { return entry.he === item.group.he; })[0];
+      if (!group) {
+        group = { he: item.group.he, en: item.group.en, count: 0 };
+        groups.push(group);
+      }
+      group.count += 1;
+    });
+    var list = el("ul", "reader-info-list");
+    groups.forEach(function (group) {
+      list.appendChild(el("li", null, localizedName(group.he, group.en) + " — " + t(locale, "info.booksCount", { n: group.count })));
+    });
+    readerInfoBody.appendChild(list);
+  }
+
+  document.getElementById("reader-info").addEventListener("click", function () {
+    renderReaderInfo();
+    readerInfoDialog.showModal();
+  });
+
   // The reader has three fields of study; the commentaries sit with הלכה, whose books they explain.
   var readerGroupButtons = Array.prototype.slice.call(document.querySelectorAll(".reader-group"));
   var readerGroup = "halakha";

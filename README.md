@@ -154,6 +154,8 @@ Under the title of an open page the reader shows a quiet line (`positionNote` in
 
 In the reader the left and right arrow keys (toward the button: with Hebrew, left is next) and a quick sideways swipe turn the page (`turnReaderPage` in `static/app.js`); keys are ignored in a field or while a dialog is open, and a swipe is ignored over a button, link or selected text.
 
+An ⓘ button in the reader (`#reader-info`, `renderReaderInfo` in `static/app.js`) opens a dialog with the numbers of what is on screen (the open book: group, period, parts, pages in the part) and of the library by group, from `/api/library` and `/api/read/units`.
+
 ## Daily study
 
 The **Daily study** tab shows what a worldwide cycle reaches on a date and opens it in the
