@@ -305,6 +305,7 @@ var I18N = (function () {
       "aiSettings.description": "\"מצא קשר בין התוצאות\" נעזר במודל שפה (AI) עם מפתח אישי משלכם — חינמי אצל כמה מהספקים. בלי מפתח אפשר לשאול AI חיצוני (ChatGPT, Claude ועוד) בלחיצה.",
       "aiSettings.trustNote": "מפתח שתוסיפו נשמר רק בדפדפן שלכם (localStorage), והדפדפן שולח אותו ישירות לספק שבחרתם — הוא לא נשלח לשרת של האפליקציה בכלל.",
       "aiSettings.localModels": "מודל מקומי (Ollama) עובד גם כאן — הדפדפן שלכם פונה אליו ישירות. צריך להפעיל את Ollama עם OLLAMA_ORIGINS שמתיר את האתר הזה.",
+      "aiSettings.localModels": "מודל מקומי (Ollama) עובד גם כאן — הדפדפן שלכם פונה אליו ישירות. צריך להפעיל את Ollama עם OLLAMA_ORIGINS שמתיר את האתר הזה.",
 
       "external.copiedToast": "השאלה הועתקה — הדביקו אותה בצ'אט שנפתח",
       "external.questionIntro": "הנה תוצאות חיפוש מתוך ספרי הלכה, מוסר ומחשבת ישראל. מה מחבר ביניהן?",
@@ -608,6 +609,7 @@ var I18N = (function () {
       "aiSettings.description": "\"Find connections between results\" uses a language model (AI) with your own key — free with a few providers. Without a key, you can ask an external AI (ChatGPT, Claude and more) in one click.",
       "aiSettings.trustNote": "A key you add is saved only in your own browser (localStorage), and your browser sends it straight to the provider you picked — it never goes to this app's server at all.",
       "aiSettings.localModels": "A local model (Ollama) works here too — your browser calls it directly. Start Ollama with OLLAMA_ORIGINS allowing this site.",
+      "aiSettings.localModels": "A local model (Ollama) works here too — your browser calls it directly. Start Ollama with OLLAMA_ORIGINS allowing this site.",
 
       "external.copiedToast": "Question copied — paste it into the chat that opens",
       "external.questionIntro": "Here are search results from halakhic, mussar and Jewish-thought texts. What connects them?",
@@ -910,6 +912,7 @@ var I18N = (function () {
       "aiSettings.close": "Fermer",
       "aiSettings.description": "« Trouver des liens entre les résultats » utilise un modèle de langage (IA) avec votre propre clé — gratuite chez plusieurs fournisseurs. Sans clé, vous pouvez interroger une IA externe (ChatGPT, Claude, etc.) en un clic.",
       "aiSettings.trustNote": "Une clé que vous ajoutez n'est enregistrée que dans votre propre navigateur (localStorage), et votre navigateur l'envoie directement au fournisseur choisi — elle n'est jamais envoyée au serveur de cette application.",
+      "aiSettings.localModels": "Un modèle local (Ollama) fonctionne aussi ici — votre navigateur l'appelle directement. Lancez Ollama avec OLLAMA_ORIGINS autorisant ce site.",
       "aiSettings.localModels": "Un modèle local (Ollama) fonctionne aussi ici — votre navigateur l'appelle directement. Lancez Ollama avec OLLAMA_ORIGINS autorisant ce site.",
 
       "external.copiedToast": "Question copiée — collez-la dans le chat qui s'ouvre",

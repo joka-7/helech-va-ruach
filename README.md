@@ -152,6 +152,8 @@ Tur and Arukh HaShulchan). See [`docs/LLD.md`](docs/LLD.md).
 
 Under the title of an open page the reader shows a quiet line (`positionNote` in `static/app.js`, `.reader-position`): the page's place among its unit's pages ("3 of 221", from `/api/read/units`) and the words on the page, a reading time (words / 150 a minute) and, once any page of the unit is marked learned, "n of N learned". The "הצג מספרים" checkbox in the settings (`helech-va-ruach:show-numbers`, off by default) shows it. Outside Hebrew the header title and logo are set smaller on a narrow screen (`html:not([lang="he"])` rules in `static/styles.css`) so they keep clear of the buttons on both sides. The line also shows a learning streak ("n-day streak", from the dates of the learned marks, once it is two days or more) and, while scrolling, the reading time left (`updateReaderProgress`); a thin bar at the top of the screen (`.reader-progress`) shows how far down the page the visitor has come. Both follow the same checkbox.
 
+In the reader the left and right arrow keys (toward the button: with Hebrew, left is next) and a quick sideways swipe turn the page (`turnReaderPage` in `static/app.js`); keys are ignored in a field or while a dialog is open, and a swipe is ignored over a button, link or selected text.
+
 ## Daily study
 
 The **Daily study** tab shows what a worldwide cycle reaches on a date and opens it in the
