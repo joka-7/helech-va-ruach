@@ -4149,6 +4149,45 @@
     if (target && readerPosition) openReaderPage({ book: readerPosition.book, unit: target.unit, page: target.page });
   }
 
+  function turnReaderPage(forward) {
+    if (readerEl.hidden) return;
+    stepReader(forward ? "next" : "prev");
+  }
+
+  function readerPagesLeftToRight() {
+    return document.documentElement.dir !== "rtl";
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+    if (document.querySelector("dialog[open]")) return;
+    if (event.target.closest && event.target.closest("input, select, textarea, [contenteditable]")) return;
+    // Arrow left is "next" when the layout runs right to left, "previous" when it runs left to right.
+    turnReaderPage((event.key === "ArrowLeft") === !readerPagesLeftToRight());
+  });
+
+  var readerSwipe = null;
+  readerEl.addEventListener("touchstart", function (event) {
+    var touch = event.touches[0];
+    var plain = !event.target.closest("select, input, textarea, button, summary, a, details[open] .reader-saved-panel");
+    readerSwipe = event.touches.length === 1 && touch && plain ? { x: touch.clientX, y: touch.clientY, at: Date.now() } : null;
+  }, { passive: true });
+  readerEl.addEventListener("touchend", function (event) {
+    var start = readerSwipe;
+    readerSwipe = null;
+    var touch = event.changedTouches[0];
+    if (!start || !touch) return;
+    var dx = touch.clientX - start.x;
+    var dy = touch.clientY - start.y;
+    var quick = Date.now() - start.at < 600;
+    var mostlySideways = Math.abs(dx) >= 70 && Math.abs(dx) >= Math.abs(dy) * 1.8;
+    if (!quick || !mostlySideways) return;
+    if (window.getSelection && String(window.getSelection())) return; // selecting text, not turning
+    // A swipe turns the page as a book does: with a right-to-left layout, dragging to the right goes on.
+    turnReaderPage((dx < 0) === readerPagesLeftToRight());
+  }, { passive: true });
+
   // Search inside the book on screen (GET /api/read/search); a result opens its page, at its section.
   var READ_SEARCH_STEP = 30;
   var readerSearchSeq = 0; // a newer search makes an older one's answer stale: it is dropped
