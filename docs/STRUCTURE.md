@@ -916,7 +916,8 @@ helech-va-ruach/
 │   ├── manifest.json
 │   ├── privacy.html
 │   ├── styles.css
-│   └── sw.js
+│   ├── sw.js
+│   └── theme.js
 ├── tests/
 │   ├── conftest.py                 # Test configuration: every book is enabled, so the API tests can reach them.
 │   ├── test_ai.py                  # Tests for app/ai.py and POST /api/analyze/prompt -- the optional AI feature.

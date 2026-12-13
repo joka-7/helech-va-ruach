@@ -152,7 +152,7 @@ Tur and Arukh HaShulchan). See [`docs/LLD.md`](docs/LLD.md).
 
 Under the title of an open page the reader shows a quiet line (`positionNote` in `static/app.js`, `.reader-position`): the page's place among its unit's pages ("3 of 221", from `/api/read/units`) and the words on the page and, once any page of the unit is marked learned, "n of N learned". The "הצג מספרים" checkbox in the settings (`helech-va-ruach:show-numbers`, off by default) shows it. Outside Hebrew the header title and logo are set smaller on a narrow screen (`html:not([lang="he"])` rules in `static/styles.css`) so they keep clear of the buttons on both sides. The line also shows a learning streak ("n-day streak", from the dates of the learned marks, once it is two days or more); a thin bar at the top of the screen (`.reader-progress`) shows how far down the page the visitor has come. It follows the same checkbox.
 
-The reader's search box (`#reader-search-form`) has a scope menu on the button beside it (`#reader-scope-button`): "this page" looks in the text on screen, ignoring niqqud and cantillation, marks every match and steps through them with the arrows that appear inside the box (`findOnScreen` in `static/app.js`; a match inside one text node only); "this book" and "all books" run the text search.
+The reader's search box (`#reader-search-form`) has a scope menu on the button beside it (`#reader-scope-button`): "this page" looks in the text on screen, ignoring niqqud and cantillation, marks every match and steps through them with the arrows that appear inside the box, in a search row that sticks to the top of the screen so the arrows stay where they were pressed, and the match stays marked when the page turns (`findOnScreen` in `static/app.js`; a match inside one text node only); "this book" and "all books" run the text search.
 
 In the reader the left and right arrow keys (toward the button: with Hebrew, left is next) and a quick sideways swipe turn the page (`turnReaderPage` in `static/app.js`); keys are ignored in a field or while a dialog is open, and a swipe is ignored over a button, link or selected text.
 
@@ -221,6 +221,10 @@ POST /api/chat/prompt                    -- the prompt for a free chat about the
 Errors come back as `{"error": "…", "code": "…"}` (`empty`, `too_many`,
 `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`,
 `no_reading`, `invalid_date`, `unknown_commentary`).
+
+## Appearance
+
+The settings dialog has a light / dark / device choice (`#theme-switch`; the device's own is the default). The choice is kept in `localStorage` (key `helech-va-ruach:theme`, set in `static/theme.js`, loaded in the `<head>` right after the stylesheet so the page is drawn once). The stylesheet's dark colours are `@media (prefers-color-scheme: dark)` rules: `theme.js` makes them always apply or never apply, and sets `color-scheme` for the browser's own controls and the `theme-color` meta tags; with no choice it touches nothing.
 
 ## AI connections (optional)
 
