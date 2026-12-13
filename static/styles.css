@@ -1615,3 +1615,7 @@ button.tag-link:disabled { cursor: progress; opacity: .7; }
   .reader-icons:not([hidden]) { gap: .2rem; }
   .reader-icons .ibtn { width: 34px; height: 34px; }
 }
+
+mark.find-hit { background: color-mix(in srgb, var(--accent) 28%, transparent); color: inherit; border-radius: 3px; }
+mark.find-hit.current { background: color-mix(in srgb, var(--accent) 60%, transparent); }
+.reader-find-status { margin: .3rem 0 0; font-size: .9rem; }

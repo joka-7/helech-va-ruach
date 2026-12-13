@@ -173,13 +173,15 @@
         <form class="reader-row reader-search" id="reader-search-form" role="search" autocomplete="off">
           <input class="input" id="reader-search-input" type="search" dir="rtl" required
             data-i18n-aria-label="reader.searchLabel" aria-label="חיפוש בספר"
-            data-i18n-placeholder="reader.searchPlaceholder" placeholder="חפשו בספר זה">
+            data-i18n-placeholder="reader.searchPlaceholder" placeholder="חפשו…">
           <select class="select reader-search-scope" id="reader-search-scope" data-i18n-aria-label="reader.scope" aria-label="היקף החיפוש">
+            <option value="page" data-i18n="reader.scopePage">בעמוד זה</option>
             <option value="book" data-i18n="reader.scopeBook">בספר זה</option>
             <option value="all" data-i18n="reader.scopeAll">בכל הספרים</option>
           </select>
           <button type="submit" class="copy" data-i18n="reader.searchButton">חיפוש</button>
         </form>
+        <p class="reader-find-status" id="reader-find-status" role="status" hidden></p>
         <div class="reader-search-results" id="reader-search-results" aria-live="polite"></div>
         <div class="reader-row">
           <select class="select reader-unit" id="reader-unit" data-i18n-aria-label="reader.unit" aria-label="חלק" hidden></select>
