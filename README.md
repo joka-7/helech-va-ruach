@@ -222,6 +222,10 @@ Errors come back as `{"error": "…", "code": "…"}` (`empty`, `too_many`,
 `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`,
 `no_reading`, `invalid_date`, `unknown_commentary`).
 
+## Appearance
+
+The settings dialog has a light / dark / device choice (`#theme-switch`; the device's own is the default). The choice is kept in `localStorage` (key `helech-va-ruach:theme`, set in `static/theme.js`, loaded in the `<head>` right after the stylesheet so the page is drawn once). The stylesheet's dark colours are `@media (prefers-color-scheme: dark)` rules: `theme.js` makes them always apply or never apply, and sets `color-scheme` for the browser's own controls and the `theme-color` meta tags; with no choice it touches nothing.
+
 ## AI connections (optional)
 
 "Find connections between results" builds a prompt from the results the visitor
