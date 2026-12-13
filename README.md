@@ -192,6 +192,8 @@ ignored when matching and kept when displaying. An abbreviation's geresh or
 gershayim stays inside the word, so `רמב״ם`, `רמב"ם` and `רמבם` find the same
 text. `GET /api/proximity` finds two words within N tokens of each other.
 
+Tapping a word in a result's text (`searchTappedWord` in `static/app.js`) searches for that word as printed, with its niqqud and without its cantillation, the same as in the Tanakh app.
+
 ## API
 
 ```http
