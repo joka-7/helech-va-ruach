@@ -2984,6 +2984,7 @@
     // How much of the page has come into view so far: its bottom edge on screen counts as read.
     var fraction = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / rect.height));
     readerProgressEl.style.setProperty("--p", fraction.toFixed(3));
+    citeBar.style.setProperty("--p", fraction.toFixed(3));
   }
 
   window.addEventListener(
@@ -2994,23 +2995,36 @@
     { passive: true }
   );
 
-  // Moving between the paragraphs of the open page: previous and next, and a list of them by their
-  // opening words. It is a small bar at the foot of the screen, shown only where a page has two or more.
+  // Moving between the paragraphs of the open page. A small round button at the foot of the screen,
+  // shown only where a page has two or more, opens a panel with big previous and next buttons and the
+  // list of paragraphs by their opening words. Whether the panel is open is remembered.
   var PARA_OFFSET = 90;
-  var paraBar = el("div", "reader-paras");
+  var PARAS_OPEN_KEY = "helech-va-ruach:paras-open";
+  var paraFab = el("button", "reader-paras-fab");
+  var paraPanel = el("div", "reader-paras");
   var paraPrev = el("button", "reader-paras-step", "▲");
-  var paraCount = el("button", "reader-paras-count");
+  var paraCount = el("span", "reader-paras-count");
   var paraNext = el("button", "reader-paras-step", "▼");
   var paraList = el("div", "reader-para-list");
-  [paraPrev, paraCount, paraNext].forEach(function (button) { button.type = "button"; });
-  paraList.hidden = true;
-  paraBar.hidden = true;
-  paraBar.appendChild(paraPrev);
-  paraBar.appendChild(paraCount);
-  paraBar.appendChild(paraNext);
-  paraBar.appendChild(paraList);
-  document.body.appendChild(paraBar);
+  var paraRow = el("div", "reader-paras-row");
+  [paraFab, paraPrev, paraNext].forEach(function (button) { button.type = "button"; });
+  paraRow.appendChild(paraPrev);
+  paraRow.appendChild(paraCount);
+  paraRow.appendChild(paraNext);
+  paraPanel.appendChild(paraRow);
+  paraPanel.appendChild(paraList);
+  paraFab.hidden = true;
+  paraPanel.hidden = true;
+  document.body.appendChild(paraPanel);
+  document.body.appendChild(paraFab);
   var paraFrame = 0;
+  var paraOpen = false;
+  var paraListFor = null;
+  try {
+    paraOpen = localStorage.getItem(PARAS_OPEN_KEY) === "1";
+  } catch (err) {
+    paraOpen = false;
+  }
 
   function readerSegments() {
     return Array.prototype.slice.call(readerText.querySelectorAll(".reader-segment"));
@@ -3044,35 +3058,41 @@
     paraTarget = index;
     updateParagraphBar();
     segments[index].scrollIntoView({ block: "start", behavior: "smooth" });
-    paraList.hidden = true;
   }
 
-  function updateParagraphBar() {
-    paraFrame = 0;
-    var segments = readerEl.hidden || !readerData ? [] : readerSegments();
-    paraBar.hidden = segments.length < 2;
-    if (paraBar.hidden) {
-      paraList.hidden = true;
-      return;
-    }
-    var at = effectiveParagraph(segments);
-    paraCount.textContent = t(locale, "reader.paras.count", { n: at + 1, total: segments.length });
-    paraPrev.disabled = at === 0;
-    paraNext.disabled = at === segments.length - 1;
-    paraPrev.setAttribute("aria-label", t(locale, "reader.paras.prev"));
-    paraNext.setAttribute("aria-label", t(locale, "reader.paras.next"));
-    paraCount.setAttribute("aria-label", t(locale, "reader.paras.list"));
-  }
-
-  function fillParagraphList() {
+  function fillParagraphList(segments) {
     paraList.textContent = "";
-    readerSegments().forEach(function (segment, index) {
+    segments.forEach(function (segment, index) {
       var words = segment.querySelector(".reader-words").textContent.split(/\s+/).filter(Boolean);
       var label = segment.querySelector(".reader-label").textContent;
       var item = el("button", "reader-para-item", (label ? label + " " : "") + words.slice(0, 6).join(" "));
       item.type = "button";
       item.addEventListener("click", function () { goToParagraph(index); });
       paraList.appendChild(item);
+    });
+    paraListFor = segments[0];
+  }
+
+  function updateParagraphBar() {
+    paraFrame = 0;
+    var segments = readerEl.hidden || !readerData ? [] : readerSegments();
+    var shown = segments.length >= 2;
+    paraFab.hidden = !shown;
+    paraPanel.hidden = !shown || !paraOpen;
+    if (!shown) return;
+    var at = effectiveParagraph(segments);
+    paraFab.textContent = "¶ " + (at + 1);
+    paraFab.setAttribute("aria-label", t(locale, "reader.paras.list"));
+    paraFab.setAttribute("aria-expanded", String(paraOpen));
+    if (paraPanel.hidden) return;
+    paraCount.textContent = t(locale, "reader.paras.count", { n: at + 1, total: segments.length });
+    paraPrev.disabled = at === 0;
+    paraNext.disabled = at === segments.length - 1;
+    paraPrev.setAttribute("aria-label", t(locale, "reader.paras.prev"));
+    paraNext.setAttribute("aria-label", t(locale, "reader.paras.next"));
+    if (paraListFor !== segments[0]) fillParagraphList(segments);
+    Array.prototype.forEach.call(paraList.children, function (item, index) {
+      item.classList.toggle("is-current", index === at);
     });
   }
 
@@ -3082,14 +3102,16 @@
   paraNext.addEventListener("click", function () {
     goToParagraph(effectiveParagraph(readerSegments()) + 1);
   });
-  paraCount.addEventListener("click", function () {
-    if (paraList.hidden) fillParagraphList();
-    paraList.hidden = !paraList.hidden;
+  paraFab.addEventListener("click", function () {
+    paraOpen = !paraOpen;
+    try {
+      localStorage.setItem(PARAS_OPEN_KEY, paraOpen ? "1" : "0");
+    } catch (err) {
+      /* it holds until the page is reloaded */
+    }
+    updateParagraphBar();
   });
-  document.addEventListener("click", function (event) {
-    if (!event.target.closest(".reader-paras")) paraList.hidden = true;
-  });
-  // A page drawn, or the reader shown or hidden, changes whether the bar is there.
+  // A page drawn, or the reader shown or hidden, changes whether the button is there.
   var paraObserver = new MutationObserver(function () {
     if (!paraFrame) paraFrame = window.requestAnimationFrame(updateParagraphBar);
   });
@@ -3115,6 +3137,12 @@
     var fresh = readerData && current ? positionNote(readerData) : null;
     if (fresh) current.replaceWith(fresh);
     updateReaderProgress();
+  }
+
+  // A section's label is a Hebrew letter ("ב"); it is shown as the number it stands for, taken from the ref.
+  function sectionNumber(section) {
+    var last = section.ref[section.ref.length - 1];
+    return /^[א-ת]{1,3}['׳]?$/.test(section.label) && Number.isInteger(last) ? String(last) : section.label;
   }
 
   // The Shulchan Arukh's seif has the Rema's glosses inside it, each opened by the word "הגה" and ended
@@ -3157,7 +3185,7 @@
         paragraph.className += " reader-hit";
         paragraph.id = "reader-hit";
       }
-      paragraph.appendChild(el("span", "reader-label", section.label));
+      paragraph.appendChild(el("span", "reader-label", sectionNumber(section)));
       paragraph.appendChild(document.createTextNode(" "));
       var words = el("span", "reader-words");
       if (data.book.id === "shulchan-arukh") appendWithGlosses(words, section.text);
