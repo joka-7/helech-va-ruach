@@ -91,7 +91,7 @@ body {
 }
 .header-wrap { display: flex; flex-direction: column; align-items: center; }
 .hide-numbers .reader-position, .hide-numbers .reader-progress, .hide-numbers #reader-info { display: none; }
-.reader-progress { position: fixed; top: 0; inset-inline-start: 0; width: calc(var(--p, 0) * 100%); height: 3px; background: var(--accent); z-index: 60; pointer-events: none; }
+.reader-progress { position: fixed; top: 0; inset-inline-start: 0; width: calc(var(--p, 0) * 100%); height: 6px; background: var(--accent); z-index: 60; pointer-events: none; }
 .settings-check { display: flex; gap: .6rem; align-items: center; cursor: pointer; }
 .settings-check input { width: 1.2rem; height: 1.2rem; flex: none; }
 .reader-position { margin: 0 0 .5rem; color: var(--text-soft); font-size: .85rem; }
@@ -1286,8 +1286,6 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 /* --- Reading ---------------------------------------------------------------- */
 .reader-pick { flex: 0 0 7rem; }
 .reader-unit { flex: 1 1 0; }
-.reader-controls .reader-row:has(.reader-unit-wide) { flex-wrap: wrap; }
-.reader-unit-wide { flex: 1 1 100%; }
 .reader-label { color: var(--accent); font-weight: 700; font-size: .85em; margin-inline-end: .15em; }
 
 /* --- Daily study ------------------------------------------------------------ */
@@ -1310,7 +1308,8 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 /* The reader's search: the box (the match count and the two arrows appear inside it once a search has
    found something), the button that picks the reach, and the search button, all in one row. */
 /* Sticky: stepping through the matches scrolls the page, and the arrows stay where they were pressed. */
-.reader-search { display: flex; flex-wrap: wrap; gap: .4rem; align-items: stretch; position: sticky; top: 0; z-index: 10; padding-block: .4rem; margin-block: -.4rem .2rem; background: var(--bg); }
+.reader-search { display: flex; flex-wrap: wrap; gap: .4rem; align-items: stretch; padding-block: .4rem; margin-block: -.4rem .2rem; background: var(--bg); }
+.reader-search.is-finding { position: sticky; top: var(--cite-h, 0px); z-index: 10; }
 .reader-search-box { flex: 1 1 8rem; min-width: 0; display: flex; align-items: center; gap: .3rem; padding-inline-end: .3rem; border: 1px solid var(--line); border-radius: var(--radius-sm, 10px); background: var(--surface, #fff); }
 .reader-search-box:focus-within { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: -1px; }
 .reader-search-box .input { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; outline: 0; box-shadow: none; }
@@ -1668,13 +1667,24 @@ button.tag-link:disabled { cursor: progress; opacity: .7; }
 }
 
 /* Moving between a page's paragraphs: a small bar at the foot of the screen, with a list above it. */
-.reader-paras { position: fixed; inset-inline: 0; margin-inline: auto; width: max-content; max-width: 92vw; bottom: calc(.8rem + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; align-items: center; gap: .2rem; padding: .2rem .4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; box-shadow: var(--shadow); }
-.reader-paras button { font: inherit; color: var(--text-soft); background: none; border: 0; cursor: pointer; padding: .35rem .7rem; border-radius: 99px; }
-.reader-paras button:disabled { opacity: .35; cursor: default; }
-.reader-paras-count { font-size: .9rem; }
-.reader-para-list { position: absolute; bottom: calc(100% + .4rem); left: 50%; transform: translateX(-50%); width: 20rem; max-width: 92vw; max-height: 50vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: .3rem; }
-.reader-para-item { display: block; width: 100%; text-align: start; font-size: .9rem; }
+.reader-paras-fab { position: fixed; left: 12px; bottom: calc(.9rem + env(safe-area-inset-bottom, 0px)); z-index: 41; min-width: 48px; height: 48px; padding: 0 .8rem; font: 700 1rem var(--font); color: var(--accent-text); background: var(--surface); border: 1px solid var(--line); border-radius: 99px; box-shadow: var(--shadow); cursor: pointer; }
+.reader-paras-fab[hidden], .reader-paras[hidden] { display: none; }
+.reader-paras { position: fixed; left: 68px; bottom: calc(.9rem + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; flex-direction: column-reverse; width: min(17rem, calc(100vw - 80px)); padding: .35rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.reader-paras-row { display: flex; align-items: center; gap: .5rem; }
+.reader-paras-step { flex: 1; height: 40px; font: inherit; font-size: 1.3rem; color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
+.reader-paras-step:disabled { opacity: .35; cursor: default; }
+.reader-paras-count { flex: 1.6; height: 40px; font: inherit; font-size: .85rem; font-weight: 700; white-space: nowrap; color: var(--text-soft); background: none; border: 0; cursor: pointer; }
+.reader-para-list[hidden] { display: none; }
+.reader-para-list { margin-bottom: .35rem; max-height: 26vh; overflow-y: auto; }
+.reader-para-item { display: block; width: 100%; padding: .4rem .5rem; font: inherit; font-size: .9rem; text-align: start; color: var(--text-soft); background: none; border: 0; border-top: 1px solid var(--line); cursor: pointer; }
+.reader-para-item.is-current { background: var(--accent-soft); color: var(--accent-text); }
 
 /* The Rema's glosses inside a seif of the Shulchan Arukh: a little smaller and in the accent colour. */
 .reader-rema { font-size: .92em; color: var(--accent-text); }
 .reader-rema-label { font-weight: 700; font-size: .8em; margin-inline-end: .1em; }
+
+/* The book and chapter, fixed at the top once the title has scrolled off; the find row sticks below it. */
+.reader-cite-bar { position: fixed; top: 0; inset-inline: 0; z-index: 45; display: block; width: 100%; padding: .45rem 1rem; font: inherit; font-size: .95rem; font-weight: 600; color: var(--accent-text); text-align: start; background: var(--bg); border: 0; border-bottom: 1px solid var(--line); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reader-cite-bar[hidden] { display: none; }
+.reader-cite-bar::after { content: ""; position: absolute; inset-inline-start: 0; bottom: 0; height: 4px; width: calc(var(--p, 0) * 100%); background: var(--accent); }
+.hide-numbers .reader-cite-bar::after { display: none; }

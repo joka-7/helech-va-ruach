@@ -2726,7 +2726,6 @@
     });
     readerUnitSelect.hidden = units.length < 2;
     // A name too long for half a row gets a row of its own, so it is read in full.
-    readerUnitSelect.classList.toggle("reader-unit-wide", units.some(function (unit) { return unitLabel(unit).length > 16; }));
   }
 
   function populateReaderPages(book, unitHe) {
@@ -2942,6 +2941,35 @@
 
   // A thin bar at the top of the screen showing how far down the open page the visitor is. It follows
   // the "show numbers" setting.
+  // The book and chapter stay in view at the top once the title has scrolled away; a tap goes back up.
+  var citeBar = el("button", "reader-cite-bar");
+  citeBar.type = "button";
+  citeBar.hidden = true;
+  document.body.appendChild(citeBar);
+  var citeFrame = 0;
+
+  function updateCiteBar() {
+    citeFrame = 0;
+    var title = document.getElementById("reader-citation");
+    var shown = !!title && title.offsetParent !== null && title.textContent !== "" && title.getBoundingClientRect().bottom < 0;
+    citeBar.hidden = !shown;
+    if (shown) {
+      citeBar.textContent = title.textContent;
+      citeBar.lang = title.lang;
+      citeBar.dir = title.dir;
+    }
+    document.documentElement.style.setProperty("--cite-h", shown ? citeBar.offsetHeight + "px" : "0px");
+  }
+
+  citeBar.addEventListener("click", function () {
+    document.getElementById("reader-citation").scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+  ["scroll", "resize"].forEach(function (name) {
+    window.addEventListener(name, function () {
+      if (!citeFrame) citeFrame = window.requestAnimationFrame(updateCiteBar);
+    }, { passive: true });
+  });
+
   var readerProgressEl = el("div", "reader-progress");
   readerProgressEl.hidden = true;
   document.body.appendChild(readerProgressEl);
@@ -2956,6 +2984,7 @@
     // How much of the page has come into view so far: its bottom edge on screen counts as read.
     var fraction = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / rect.height));
     readerProgressEl.style.setProperty("--p", fraction.toFixed(3));
+    citeBar.style.setProperty("--p", fraction.toFixed(3));
   }
 
   window.addEventListener(
@@ -2966,23 +2995,37 @@
     { passive: true }
   );
 
-  // Moving between the paragraphs of the open page: previous and next, and a list of them by their
-  // opening words. It is a small bar at the foot of the screen, shown only where a page has two or more.
+  // Moving between the paragraphs of the open page. A small round button at the foot of the screen,
+  // shown only where a page has two or more, opens a panel with big previous and next buttons and the
+  // list of paragraphs by their opening words. Whether the panel is open is remembered.
   var PARA_OFFSET = 90;
-  var paraBar = el("div", "reader-paras");
+  var PARAS_OPEN_KEY = "helech-va-ruach:paras-open";
+  var paraFab = el("button", "reader-paras-fab");
+  var paraPanel = el("div", "reader-paras");
   var paraPrev = el("button", "reader-paras-step", "▲");
   var paraCount = el("button", "reader-paras-count");
   var paraNext = el("button", "reader-paras-step", "▼");
   var paraList = el("div", "reader-para-list");
-  [paraPrev, paraCount, paraNext].forEach(function (button) { button.type = "button"; });
+  var paraRow = el("div", "reader-paras-row");
+  [paraFab, paraPrev, paraCount, paraNext].forEach(function (button) { button.type = "button"; });
+  paraRow.appendChild(paraPrev);
+  paraRow.appendChild(paraCount);
+  paraRow.appendChild(paraNext);
+  paraPanel.appendChild(paraRow);
+  paraPanel.appendChild(paraList);
+  paraFab.hidden = true;
+  paraPanel.hidden = true;
   paraList.hidden = true;
-  paraBar.hidden = true;
-  paraBar.appendChild(paraPrev);
-  paraBar.appendChild(paraCount);
-  paraBar.appendChild(paraNext);
-  paraBar.appendChild(paraList);
-  document.body.appendChild(paraBar);
+  document.body.appendChild(paraPanel);
+  document.body.appendChild(paraFab);
   var paraFrame = 0;
+  var paraOpen = false;
+  var paraListFor = null;
+  try {
+    paraOpen = localStorage.getItem(PARAS_OPEN_KEY) === "1";
+  } catch (err) {
+    paraOpen = false;
+  }
 
   function readerSegments() {
     return Array.prototype.slice.call(readerText.querySelectorAll(".reader-segment"));
@@ -3005,45 +3048,53 @@
   });
 
   function effectiveParagraph(segments) {
+    if (paraTarget !== null) return paraTarget;
     var atFoot = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-    if (atFoot) return paraTarget === null ? segments.length - 1 : paraTarget;
-    return currentParagraph(segments);
+    return atFoot ? segments.length - 1 : currentParagraph(segments);
   }
 
   function goToParagraph(index) {
     var segments = readerSegments();
     if (!segments[index]) return;
     paraTarget = index;
+    updateParagraphBar();
     segments[index].scrollIntoView({ block: "start", behavior: "smooth" });
-    paraList.hidden = true;
   }
 
-  function updateParagraphBar() {
-    paraFrame = 0;
-    var segments = readerEl.hidden || !readerData ? [] : readerSegments();
-    paraBar.hidden = segments.length < 2;
-    if (paraBar.hidden) {
-      paraList.hidden = true;
-      return;
-    }
-    var at = effectiveParagraph(segments);
-    paraCount.textContent = t(locale, "reader.paras.count", { n: at + 1, total: segments.length });
-    paraPrev.disabled = at === 0;
-    paraNext.disabled = at === segments.length - 1;
-    paraPrev.setAttribute("aria-label", t(locale, "reader.paras.prev"));
-    paraNext.setAttribute("aria-label", t(locale, "reader.paras.next"));
-    paraCount.setAttribute("aria-label", t(locale, "reader.paras.list"));
-  }
-
-  function fillParagraphList() {
+  function fillParagraphList(segments) {
     paraList.textContent = "";
-    readerSegments().forEach(function (segment, index) {
+    segments.forEach(function (segment, index) {
       var words = segment.querySelector(".reader-words").textContent.split(/\s+/).filter(Boolean);
       var label = segment.querySelector(".reader-label").textContent;
       var item = el("button", "reader-para-item", (label ? label + " " : "") + words.slice(0, 6).join(" "));
       item.type = "button";
       item.addEventListener("click", function () { goToParagraph(index); });
       paraList.appendChild(item);
+    });
+    paraListFor = segments[0];
+  }
+
+  function updateParagraphBar() {
+    paraFrame = 0;
+    var segments = readerEl.hidden || !readerData ? [] : readerSegments();
+    var shown = segments.length >= 2;
+    paraFab.hidden = !shown;
+    paraPanel.hidden = !shown || !paraOpen;
+    if (!shown) return;
+    var at = effectiveParagraph(segments);
+    paraFab.textContent = "¶ " + (at + 1);
+    paraFab.setAttribute("aria-label", t(locale, "reader.paras.list"));
+    paraFab.setAttribute("aria-expanded", String(paraOpen));
+    if (paraPanel.hidden) return;
+    paraCount.textContent = t(locale, "reader.paras.count", { n: at + 1, total: segments.length });
+    paraPrev.disabled = at === 0;
+    paraNext.disabled = at === segments.length - 1;
+    paraPrev.setAttribute("aria-label", t(locale, "reader.paras.prev"));
+    paraNext.setAttribute("aria-label", t(locale, "reader.paras.next"));
+    paraCount.setAttribute("aria-label", t(locale, "reader.paras.list"));
+    if (paraListFor !== segments[0]) fillParagraphList(segments);
+    Array.prototype.forEach.call(paraList.children, function (item, index) {
+      item.classList.toggle("is-current", index === at);
     });
   }
 
@@ -3054,13 +3105,18 @@
     goToParagraph(effectiveParagraph(readerSegments()) + 1);
   });
   paraCount.addEventListener("click", function () {
-    if (paraList.hidden) fillParagraphList();
     paraList.hidden = !paraList.hidden;
   });
-  document.addEventListener("click", function (event) {
-    if (!event.target.closest(".reader-paras")) paraList.hidden = true;
+  paraFab.addEventListener("click", function () {
+    paraOpen = !paraOpen;
+    try {
+      localStorage.setItem(PARAS_OPEN_KEY, paraOpen ? "1" : "0");
+    } catch (err) {
+      /* it holds until the page is reloaded */
+    }
+    updateParagraphBar();
   });
-  // A page drawn, or the reader shown or hidden, changes whether the bar is there.
+  // A page drawn, or the reader shown or hidden, changes whether the button is there.
   var paraObserver = new MutationObserver(function () {
     if (!paraFrame) paraFrame = window.requestAnimationFrame(updateParagraphBar);
   });
@@ -3110,6 +3166,7 @@
 
   function renderReaderPage(data) {
     readerData = data;
+    paraTarget = null;
     readerNavigation = { prev: data.prev, next: data.next };
     readerCitation.textContent = locale === "he" ? data.citation : data.citationEn;
     readerCitation.lang = locale === "he" ? "he" : "en";
@@ -4642,6 +4699,7 @@
     readerFindCount.hidden = !found;
     readerFindPrev.hidden = !found;
     readerFindNext.hidden = !found;
+    document.getElementById("reader-search-form").classList.toggle("is-finding", found);
     readerFindCount.textContent = found ? (findState.index + 1) + "/" + findState.hits.length : "";
   }
 
