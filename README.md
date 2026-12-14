@@ -158,7 +158,7 @@ On a page with two or more paragraphs a small bar at the foot of the screen (`up
 
 In the reader the left and right arrow keys (toward the button: with Hebrew, left is next) and a quick sideways swipe turn the page (`turnReaderPage` in `static/app.js`); keys are ignored in a field or while a dialog is open, and a swipe is ignored over a button, link or selected text.
 
-An ⓘ button in the reader (`#reader-info`, `renderReaderInfo` in `static/app.js`) opens a dialog with the numbers of what is on screen (the open book: group, period, parts, pages in the part) and of the library by group, from `/api/library` and `/api/read/units`.
+An ⓘ button in the reader (`#reader-info`, `renderReaderInfo` in `static/app.js`) opens a dialog with the numbers of what is on screen (the open book: group, period, parts, pages in the part) and of the library by group, from `/api/library` and `/api/read/units`. It is hidden while the "הצג מספרים" checkbox is off, and that checkbox is the first setting in the dialog, with an explanation (`settings.showNumbersHelp`).
 
 ## Calendar
 
