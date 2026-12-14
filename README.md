@@ -154,9 +154,13 @@ Under the title of an open page the reader shows a quiet line (`positionNote` in
 
 The reader's search box (`#reader-search-form`) has a scope menu on the button beside it (`#reader-scope-button`): "this page" looks in the text on screen, ignoring niqqud and cantillation, marks every match and steps through them with the arrows that appear inside the box, in a search row that sticks to the top of the screen so the arrows stay where they were pressed, and the match stays marked when the page turns (`findOnScreen` in `static/app.js`; a match inside one text node only); "this book" and "all books" run the text search.
 
+On a page with two or more paragraphs a small bar at the foot of the screen (`updateParagraphBar` in `static/app.js`, `.reader-paras`) shows "paragraph n of N" with ▲ ▼ to jump to the previous or next paragraph; tapping the count opens a list of the paragraphs by their label and opening words, and a tap on one scrolls to it.
+
+In the Shulchan Arukh the Rema's glosses, which sit inside the seif and each open with the word "הגה" and end at the next colon, are set apart (`appendWithGlosses`, `.reader-rema` in `static/styles.css`): a little smaller and in the accent colour. This is a reading of the text's punctuation, not a marking in the data, so a gloss that contains a colon ends early.
+
 In the reader the left and right arrow keys (toward the button: with Hebrew, left is next) and a quick sideways swipe turn the page (`turnReaderPage` in `static/app.js`); keys are ignored in a field or while a dialog is open, and a swipe is ignored over a button, link or selected text.
 
-An ⓘ button in the reader (`#reader-info`, `renderReaderInfo` in `static/app.js`) opens a dialog with the numbers of what is on screen (the open book: group, period, parts, pages in the part) and of the library by group, from `/api/library` and `/api/read/units`.
+An ⓘ button in the reader (`#reader-info`, `renderReaderInfo` in `static/app.js`) opens a dialog with the numbers of what is on screen (the open book: group, period, parts, pages in the part) and of the library by group, from `/api/library` and `/api/read/units`. It is hidden while the "הצג מספרים" checkbox is off, and that checkbox is the first setting in the dialog, with an explanation (`settings.showNumbersHelp`). It also gives the book's author (`author` in `library.json`, where known) and a list of its parts with their chapter counts (the first 12, then "and n more parts").
 
 ## Calendar
 

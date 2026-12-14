@@ -90,7 +90,7 @@ body {
   text-align: center;
 }
 .header-wrap { display: flex; flex-direction: column; align-items: center; }
-.hide-numbers .reader-position, .hide-numbers .reader-progress { display: none; }
+.hide-numbers .reader-position, .hide-numbers .reader-progress, .hide-numbers #reader-info { display: none; }
 .reader-progress { position: fixed; top: 0; inset-inline-start: 0; width: calc(var(--p, 0) * 100%); height: 3px; background: var(--accent); z-index: 60; pointer-events: none; }
 .settings-check { display: flex; gap: .6rem; align-items: center; cursor: pointer; }
 .settings-check input { width: 1.2rem; height: 1.2rem; flex: none; }
@@ -1230,6 +1230,7 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
 }
 .reader-citation { margin: 0; flex: 1 1 auto; min-width: 0; font-size: 1.1rem; color: var(--accent-text); }
 .reader-segment {
+  scroll-margin-top: 5rem;
   margin: 0 0 .6rem;
   font-family: var(--font-verse);
   font-size: 1.2rem;
@@ -1431,6 +1432,9 @@ mark.find-hit.current { background: color-mix(in srgb, var(--accent) 60%, transp
   background: var(--surface); border: 1.5px solid var(--line); border-radius: 999px;
 }
 .abtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Learned: a tick in a circle; not yet: the empty circle, so the icon does not read as already done. */
+#reader-done[aria-pressed="false"] path { display: none; }
+#reader-done[aria-pressed="true"] circle { display: none; }
 .abtn:hover:not(:disabled) { background: var(--surface-2); }
 .abtn:disabled { opacity: .4; cursor: default; }
 .abtn:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
@@ -1553,6 +1557,19 @@ button.tag-link:disabled { cursor: progress; opacity: .7; }
 /* Whether saved pages are synced, always in view: a cloud with a status dot, opposite the apps menu. */
 .sync-chip { inset-inline-end: 44px; }
 .sync-chip[hidden] { display: none; }
+/* Not signed in: the cloud is crossed out. */
+.sync-chip[data-phase="signedOut"]::before,
+.sync-chip[data-phase="needsSignIn"]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 1.5px;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+  pointer-events: none;
+}
 .sync-chip::after {
   content: "";
   position: absolute;
@@ -1649,3 +1666,15 @@ button.tag-link:disabled { cursor: progress; opacity: .7; }
   font-size: .95rem;
   font-weight: 700;
 }
+
+/* Moving between a page's paragraphs: a small bar at the foot of the screen, with a list above it. */
+.reader-paras { position: fixed; inset-inline: 0; margin-inline: auto; width: max-content; max-width: 92vw; bottom: calc(.8rem + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; align-items: center; gap: .2rem; padding: .2rem .4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; box-shadow: var(--shadow); }
+.reader-paras button { font: inherit; color: var(--text-soft); background: none; border: 0; cursor: pointer; padding: .35rem .7rem; border-radius: 99px; }
+.reader-paras button:disabled { opacity: .35; cursor: default; }
+.reader-paras-count { font-size: .9rem; }
+.reader-para-list { position: absolute; bottom: calc(100% + .4rem); left: 50%; transform: translateX(-50%); width: 20rem; max-width: 92vw; max-height: 50vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: .3rem; }
+.reader-para-item { display: block; width: 100%; text-align: start; font-size: .9rem; }
+
+/* The Rema's glosses inside a seif of the Shulchan Arukh: a little smaller and in the accent colour. */
+.reader-rema { font-size: .92em; color: var(--accent-text); }
+.reader-rema-label { font-weight: 700; font-size: .8em; margin-inline-end: .1em; }

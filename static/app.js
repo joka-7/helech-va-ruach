@@ -2451,17 +2451,37 @@
     return line;
   }
 
+  var INFO_UNITS_SHOWN = 12;
+
+  // The parts of the open book, each with how many chapters (or blocks) it has; a long list is cut short.
+  function unitsList(units) {
+    var wrap = el("div", "reader-info-units");
+    wrap.appendChild(el("strong", null, t(locale, "info.unitsList")));
+    var list = el("ul", "reader-info-list");
+    units.slice(0, INFO_UNITS_SHOWN).forEach(function (unit) {
+      var key = unit.pageKind === "chapter" ? "info.unitChapters" : "info.unitBlocks";
+      list.appendChild(el("li", null, localizedName(unit.he, unit.en) + " — " + t(locale, key, { n: unit.pages.length })));
+    });
+    if (units.length > INFO_UNITS_SHOWN) {
+      list.appendChild(el("li", null, t(locale, "info.moreUnits", { n: units.length - INFO_UNITS_SHOWN })));
+    }
+    wrap.appendChild(list);
+    return wrap;
+  }
+
   function renderReaderInfo() {
     readerInfoBody.textContent = "";
     var book = readerData ? readerBookInfo(readerData.book.id) : null;
     if (book) {
       readerInfoBody.appendChild(el("h3", null, localizedName(book.he, book.en)));
+      if (book.author) readerInfoBody.appendChild(infoLine(t(locale, "info.author"), localizedName(book.author.he, book.author.en)));
       readerInfoBody.appendChild(infoLine(t(locale, "info.group"), localizedName(book.group.he, book.group.en)));
       readerInfoBody.appendChild(infoLine(t(locale, "info.period"), t(locale, "period." + book.period)));
       var units = (readerUnits[book.id] || {}).units;
       if (units) readerInfoBody.appendChild(infoLine(t(locale, "info.units"), String(units.length)));
       var unit = readerUnitInfo(book.id, readerData.unit.he);
       if (unit) readerInfoBody.appendChild(infoLine(t(locale, "info.pages"), String(unit.pages.length)));
+      if (units && units.length > 1) readerInfoBody.appendChild(unitsList(units));
     }
     if (!readerBooks) return;
     readerInfoBody.appendChild(el("h3", null, t(locale, "info.library")));
@@ -2946,6 +2966,114 @@
     { passive: true }
   );
 
+  // Moving between the paragraphs of the open page: previous and next, and a list of them by their
+  // opening words. It is a small bar at the foot of the screen, shown only where a page has two or more.
+  var PARA_OFFSET = 90;
+  var paraBar = el("div", "reader-paras");
+  var paraPrev = el("button", "reader-paras-step", "▲");
+  var paraCount = el("button", "reader-paras-count");
+  var paraNext = el("button", "reader-paras-step", "▼");
+  var paraList = el("div", "reader-para-list");
+  [paraPrev, paraCount, paraNext].forEach(function (button) { button.type = "button"; });
+  paraList.hidden = true;
+  paraBar.hidden = true;
+  paraBar.appendChild(paraPrev);
+  paraBar.appendChild(paraCount);
+  paraBar.appendChild(paraNext);
+  paraBar.appendChild(paraList);
+  document.body.appendChild(paraBar);
+  var paraFrame = 0;
+
+  function readerSegments() {
+    return Array.prototype.slice.call(readerText.querySelectorAll(".reader-segment"));
+  }
+
+  // The paragraph at the top of the screen: the last one that has reached it.
+  function currentParagraph(segments) {
+    var at = 0;
+    segments.forEach(function (segment, index) {
+      if (segment.getBoundingClientRect().top <= PARA_OFFSET) at = index;
+    });
+    return at;
+  }
+
+  // Near the foot of a page the last paragraphs cannot reach the top, so the paragraph the visitor
+  // asked for is remembered until they scroll by hand, and the foot of the page counts as the last.
+  var paraTarget = null;
+  ["wheel", "touchstart", "keydown"].forEach(function (name) {
+    window.addEventListener(name, function () { paraTarget = null; }, { passive: true });
+  });
+
+  function effectiveParagraph(segments) {
+    var atFoot = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+    if (atFoot) return paraTarget === null ? segments.length - 1 : paraTarget;
+    return currentParagraph(segments);
+  }
+
+  function goToParagraph(index) {
+    var segments = readerSegments();
+    if (!segments[index]) return;
+    paraTarget = index;
+    segments[index].scrollIntoView({ block: "start", behavior: "smooth" });
+    paraList.hidden = true;
+  }
+
+  function updateParagraphBar() {
+    paraFrame = 0;
+    var segments = readerEl.hidden || !readerData ? [] : readerSegments();
+    paraBar.hidden = segments.length < 2;
+    if (paraBar.hidden) {
+      paraList.hidden = true;
+      return;
+    }
+    var at = effectiveParagraph(segments);
+    paraCount.textContent = t(locale, "reader.paras.count", { n: at + 1, total: segments.length });
+    paraPrev.disabled = at === 0;
+    paraNext.disabled = at === segments.length - 1;
+    paraPrev.setAttribute("aria-label", t(locale, "reader.paras.prev"));
+    paraNext.setAttribute("aria-label", t(locale, "reader.paras.next"));
+    paraCount.setAttribute("aria-label", t(locale, "reader.paras.list"));
+  }
+
+  function fillParagraphList() {
+    paraList.textContent = "";
+    readerSegments().forEach(function (segment, index) {
+      var words = segment.querySelector(".reader-words").textContent.split(/\s+/).filter(Boolean);
+      var label = segment.querySelector(".reader-label").textContent;
+      var item = el("button", "reader-para-item", (label ? label + " " : "") + words.slice(0, 6).join(" "));
+      item.type = "button";
+      item.addEventListener("click", function () { goToParagraph(index); });
+      paraList.appendChild(item);
+    });
+  }
+
+  paraPrev.addEventListener("click", function () {
+    goToParagraph(effectiveParagraph(readerSegments()) - 1);
+  });
+  paraNext.addEventListener("click", function () {
+    goToParagraph(effectiveParagraph(readerSegments()) + 1);
+  });
+  paraCount.addEventListener("click", function () {
+    if (paraList.hidden) fillParagraphList();
+    paraList.hidden = !paraList.hidden;
+  });
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest(".reader-paras")) paraList.hidden = true;
+  });
+  // A page drawn, or the reader shown or hidden, changes whether the bar is there.
+  var paraObserver = new MutationObserver(function () {
+    if (!paraFrame) paraFrame = window.requestAnimationFrame(updateParagraphBar);
+  });
+  paraObserver.observe(readerText, { childList: true });
+  paraObserver.observe(readerEl, { attributes: true, attributeFilter: ["hidden"] });
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!paraFrame) paraFrame = window.requestAnimationFrame(updateParagraphBar);
+    },
+    { passive: true }
+  );
+
   // How many pages of a unit are marked as learned; the keys are "book|unit|page".
   function learnedInUnit(bookId, unitHe) {
     var learned = readLearnedPages();
@@ -2958,6 +3086,26 @@
     var fresh = readerData && current ? positionNote(readerData) : null;
     if (fresh) current.replaceWith(fresh);
     updateReaderProgress();
+  }
+
+  // The Shulchan Arukh's seif has the Rema's glosses inside it, each opened by the word "הגה" and ended
+  // by the next colon. They are set apart so that the Mechaber's words and the Rema's read as two voices.
+  var GLOSS = /(^|\s)(הגה\s[^:]*:?)/g;
+
+  function appendWithGlosses(target, text) {
+    var last = 0;
+    var match;
+    GLOSS.lastIndex = 0;
+    while ((match = GLOSS.exec(text)) !== null) {
+      var start = match.index + match[1].length;
+      if (start > last) target.appendChild(document.createTextNode(text.slice(last, start)));
+      var gloss = el("span", "reader-rema");
+      gloss.appendChild(el("span", "reader-rema-label", "הגה"));
+      gloss.appendChild(document.createTextNode(match[2].slice(3)));
+      target.appendChild(gloss);
+      last = start + match[2].length;
+    }
+    if (last < text.length) target.appendChild(document.createTextNode(text.slice(last)));
   }
 
   function renderReaderPage(data) {
@@ -2981,7 +3129,10 @@
       }
       paragraph.appendChild(el("span", "reader-label", section.label));
       paragraph.appendChild(document.createTextNode(" "));
-      paragraph.appendChild(el("span", "reader-words", section.text));
+      var words = el("span", "reader-words");
+      if (data.book.id === "shulchan-arukh") appendWithGlosses(words, section.text);
+      else words.textContent = section.text;
+      paragraph.appendChild(words);
       paragraph.dataset.ref = section.ref.join(".");
       readerText.appendChild(paragraph);
       // A section is the second number of its ref (chapter, section); comments name it too.
