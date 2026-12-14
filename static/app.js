@@ -2451,17 +2451,37 @@
     return line;
   }
 
+  var INFO_UNITS_SHOWN = 12;
+
+  // The parts of the open book, each with how many chapters (or blocks) it has; a long list is cut short.
+  function unitsList(units) {
+    var wrap = el("div", "reader-info-units");
+    wrap.appendChild(el("strong", null, t(locale, "info.unitsList")));
+    var list = el("ul", "reader-info-list");
+    units.slice(0, INFO_UNITS_SHOWN).forEach(function (unit) {
+      var key = unit.pageKind === "chapter" ? "info.unitChapters" : "info.unitBlocks";
+      list.appendChild(el("li", null, localizedName(unit.he, unit.en) + " — " + t(locale, key, { n: unit.pages.length })));
+    });
+    if (units.length > INFO_UNITS_SHOWN) {
+      list.appendChild(el("li", null, t(locale, "info.moreUnits", { n: units.length - INFO_UNITS_SHOWN })));
+    }
+    wrap.appendChild(list);
+    return wrap;
+  }
+
   function renderReaderInfo() {
     readerInfoBody.textContent = "";
     var book = readerData ? readerBookInfo(readerData.book.id) : null;
     if (book) {
       readerInfoBody.appendChild(el("h3", null, localizedName(book.he, book.en)));
+      if (book.author) readerInfoBody.appendChild(infoLine(t(locale, "info.author"), localizedName(book.author.he, book.author.en)));
       readerInfoBody.appendChild(infoLine(t(locale, "info.group"), localizedName(book.group.he, book.group.en)));
       readerInfoBody.appendChild(infoLine(t(locale, "info.period"), t(locale, "period." + book.period)));
       var units = (readerUnits[book.id] || {}).units;
       if (units) readerInfoBody.appendChild(infoLine(t(locale, "info.units"), String(units.length)));
       var unit = readerUnitInfo(book.id, readerData.unit.he);
       if (unit) readerInfoBody.appendChild(infoLine(t(locale, "info.pages"), String(unit.pages.length)));
+      if (units && units.length > 1) readerInfoBody.appendChild(unitsList(units));
     }
     if (!readerBooks) return;
     readerInfoBody.appendChild(el("h3", null, t(locale, "info.library")));
@@ -3068,6 +3088,26 @@
     updateReaderProgress();
   }
 
+  // The Shulchan Arukh's seif has the Rema's glosses inside it, each opened by the word "הגה" and ended
+  // by the next colon. They are set apart so that the Mechaber's words and the Rema's read as two voices.
+  var GLOSS = /(^|\s)(הגה\s[^:]*:?)/g;
+
+  function appendWithGlosses(target, text) {
+    var last = 0;
+    var match;
+    GLOSS.lastIndex = 0;
+    while ((match = GLOSS.exec(text)) !== null) {
+      var start = match.index + match[1].length;
+      if (start > last) target.appendChild(document.createTextNode(text.slice(last, start)));
+      var gloss = el("span", "reader-rema");
+      gloss.appendChild(el("span", "reader-rema-label", "הגה"));
+      gloss.appendChild(document.createTextNode(match[2].slice(3)));
+      target.appendChild(gloss);
+      last = start + match[2].length;
+    }
+    if (last < text.length) target.appendChild(document.createTextNode(text.slice(last)));
+  }
+
   function renderReaderPage(data) {
     readerData = data;
     readerNavigation = { prev: data.prev, next: data.next };
@@ -3089,7 +3129,10 @@
       }
       paragraph.appendChild(el("span", "reader-label", section.label));
       paragraph.appendChild(document.createTextNode(" "));
-      paragraph.appendChild(el("span", "reader-words", section.text));
+      var words = el("span", "reader-words");
+      if (data.book.id === "shulchan-arukh") appendWithGlosses(words, section.text);
+      else words.textContent = section.text;
+      paragraph.appendChild(words);
       paragraph.dataset.ref = section.ref.join(".");
       readerText.appendChild(paragraph);
       // A section is the second number of its ref (chapter, section); comments name it too.

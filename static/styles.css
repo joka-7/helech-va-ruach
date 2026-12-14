@@ -1674,3 +1674,7 @@ button.tag-link:disabled { cursor: progress; opacity: .7; }
 .reader-paras-count { font-size: .9rem; }
 .reader-para-list { position: absolute; bottom: calc(100% + .4rem); left: 50%; transform: translateX(-50%); width: 20rem; max-width: 92vw; max-height: 50vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: .3rem; }
 .reader-para-item { display: block; width: 100%; text-align: start; font-size: .9rem; }
+
+/* The Rema's glosses inside a seif of the Shulchan Arukh: a little smaller and in the accent colour. */
+.reader-rema { font-size: .92em; color: var(--accent-text); }
+.reader-rema-label { font-weight: 700; font-size: .8em; margin-inline-end: .1em; }
