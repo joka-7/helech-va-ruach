@@ -1669,12 +1669,13 @@ button.tag-link:disabled { cursor: progress; opacity: .7; }
 /* Moving between a page's paragraphs: a small bar at the foot of the screen, with a list above it. */
 .reader-paras-fab { position: fixed; left: 12px; bottom: calc(.9rem + env(safe-area-inset-bottom, 0px)); z-index: 41; min-width: 48px; height: 48px; padding: 0 .8rem; font: 700 1rem var(--font); color: var(--accent-text); background: var(--surface); border: 1px solid var(--line); border-radius: 99px; box-shadow: var(--shadow); cursor: pointer; }
 .reader-paras-fab[hidden], .reader-paras[hidden] { display: none; }
-.reader-paras { position: fixed; inset-inline: .6rem; bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)); z-index: 40; max-width: 28rem; margin-inline: auto; padding: .6rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.reader-paras { position: fixed; left: 68px; bottom: calc(.9rem + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; flex-direction: column-reverse; width: min(17rem, calc(100vw - 80px)); padding: .35rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .reader-paras-row { display: flex; align-items: center; gap: .5rem; }
-.reader-paras-step { flex: 1; height: 48px; font: inherit; font-size: 1.3rem; color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
+.reader-paras-step { flex: 1; height: 40px; font: inherit; font-size: 1.3rem; color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
 .reader-paras-step:disabled { opacity: .35; cursor: default; }
-.reader-paras-count { flex: 1.4; text-align: center; font-weight: 700; color: var(--text-soft); }
-.reader-para-list { margin-top: .5rem; max-height: 30vh; overflow-y: auto; }
+.reader-paras-count { flex: 1.6; height: 40px; font: inherit; font-size: .85rem; font-weight: 700; white-space: nowrap; color: var(--text-soft); background: none; border: 0; cursor: pointer; }
+.reader-para-list[hidden] { display: none; }
+.reader-para-list { margin-bottom: .35rem; max-height: 26vh; overflow-y: auto; }
 .reader-para-item { display: block; width: 100%; padding: .4rem .5rem; font: inherit; font-size: .9rem; text-align: start; color: var(--text-soft); background: none; border: 0; border-top: 1px solid var(--line); cursor: pointer; }
 .reader-para-item.is-current { background: var(--accent-soft); color: var(--accent-text); }
 

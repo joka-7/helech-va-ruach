@@ -3003,11 +3003,11 @@
   var paraFab = el("button", "reader-paras-fab");
   var paraPanel = el("div", "reader-paras");
   var paraPrev = el("button", "reader-paras-step", "▲");
-  var paraCount = el("span", "reader-paras-count");
+  var paraCount = el("button", "reader-paras-count");
   var paraNext = el("button", "reader-paras-step", "▼");
   var paraList = el("div", "reader-para-list");
   var paraRow = el("div", "reader-paras-row");
-  [paraFab, paraPrev, paraNext].forEach(function (button) { button.type = "button"; });
+  [paraFab, paraPrev, paraCount, paraNext].forEach(function (button) { button.type = "button"; });
   paraRow.appendChild(paraPrev);
   paraRow.appendChild(paraCount);
   paraRow.appendChild(paraNext);
@@ -3015,6 +3015,7 @@
   paraPanel.appendChild(paraList);
   paraFab.hidden = true;
   paraPanel.hidden = true;
+  paraList.hidden = true;
   document.body.appendChild(paraPanel);
   document.body.appendChild(paraFab);
   var paraFrame = 0;
@@ -3090,6 +3091,7 @@
     paraNext.disabled = at === segments.length - 1;
     paraPrev.setAttribute("aria-label", t(locale, "reader.paras.prev"));
     paraNext.setAttribute("aria-label", t(locale, "reader.paras.next"));
+    paraCount.setAttribute("aria-label", t(locale, "reader.paras.list"));
     if (paraListFor !== segments[0]) fillParagraphList(segments);
     Array.prototype.forEach.call(paraList.children, function (item, index) {
       item.classList.toggle("is-current", index === at);
@@ -3101,6 +3103,9 @@
   });
   paraNext.addEventListener("click", function () {
     goToParagraph(effectiveParagraph(readerSegments()) + 1);
+  });
+  paraCount.addEventListener("click", function () {
+    paraList.hidden = !paraList.hidden;
   });
   paraFab.addEventListener("click", function () {
     paraOpen = !paraOpen;
@@ -3137,12 +3142,6 @@
     var fresh = readerData && current ? positionNote(readerData) : null;
     if (fresh) current.replaceWith(fresh);
     updateReaderProgress();
-  }
-
-  // A section's label is a Hebrew letter ("ב"); it is shown as the number it stands for, taken from the ref.
-  function sectionNumber(section) {
-    var last = section.ref[section.ref.length - 1];
-    return /^[א-ת]{1,3}['׳]?$/.test(section.label) && Number.isInteger(last) ? String(last) : section.label;
   }
 
   // The Shulchan Arukh's seif has the Rema's glosses inside it, each opened by the word "הגה" and ended
@@ -3185,7 +3184,7 @@
         paragraph.className += " reader-hit";
         paragraph.id = "reader-hit";
       }
-      paragraph.appendChild(el("span", "reader-label", sectionNumber(section)));
+      paragraph.appendChild(el("span", "reader-label", section.label));
       paragraph.appendChild(document.createTextNode(" "));
       var words = el("span", "reader-words");
       if (data.book.id === "shulchan-arukh") appendWithGlosses(words, section.text);
