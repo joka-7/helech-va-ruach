@@ -1230,6 +1230,7 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
 }
 .reader-citation { margin: 0; flex: 1 1 auto; min-width: 0; font-size: 1.1rem; color: var(--accent-text); }
 .reader-segment {
+  scroll-margin-top: 5rem;
   margin: 0 0 .6rem;
   font-family: var(--font-verse);
   font-size: 1.2rem;
@@ -1649,3 +1650,11 @@ button.tag-link:disabled { cursor: progress; opacity: .7; }
   font-size: .95rem;
   font-weight: 700;
 }
+
+/* Moving between a page's paragraphs: a small bar at the foot of the screen, with a list above it. */
+.reader-paras { position: fixed; inset-inline: 0; margin-inline: auto; width: max-content; max-width: 92vw; bottom: calc(.8rem + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; align-items: center; gap: .2rem; padding: .2rem .4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; box-shadow: var(--shadow); }
+.reader-paras button { font: inherit; color: var(--text-soft); background: none; border: 0; cursor: pointer; padding: .35rem .7rem; border-radius: 99px; }
+.reader-paras button:disabled { opacity: .35; cursor: default; }
+.reader-paras-count { font-size: .9rem; }
+.reader-para-list { position: absolute; bottom: calc(100% + .4rem); left: 50%; transform: translateX(-50%); width: 20rem; max-width: 92vw; max-height: 50vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: .3rem; }
+.reader-para-item { display: block; width: 100%; text-align: start; font-size: .9rem; }

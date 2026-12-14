@@ -2946,6 +2946,100 @@
     { passive: true }
   );
 
+  // Moving between the paragraphs of the open page: previous and next, and a list of them by their
+  // opening words. It is a small bar at the foot of the screen, shown only where a page has two or more.
+  var PARA_OFFSET = 90;
+  var paraBar = el("div", "reader-paras");
+  var paraPrev = el("button", "reader-paras-step", "▲");
+  var paraCount = el("button", "reader-paras-count");
+  var paraNext = el("button", "reader-paras-step", "▼");
+  var paraList = el("div", "reader-para-list");
+  [paraPrev, paraCount, paraNext].forEach(function (button) { button.type = "button"; });
+  paraList.hidden = true;
+  paraBar.hidden = true;
+  paraBar.appendChild(paraPrev);
+  paraBar.appendChild(paraCount);
+  paraBar.appendChild(paraNext);
+  paraBar.appendChild(paraList);
+  document.body.appendChild(paraBar);
+  var paraFrame = 0;
+
+  function readerSegments() {
+    return Array.prototype.slice.call(readerText.querySelectorAll(".reader-segment"));
+  }
+
+  // The paragraph at the top of the screen: the last one that has reached it.
+  function currentParagraph(segments) {
+    var at = 0;
+    segments.forEach(function (segment, index) {
+      if (segment.getBoundingClientRect().top <= PARA_OFFSET) at = index;
+    });
+    return at;
+  }
+
+  function goToParagraph(index) {
+    var segments = readerSegments();
+    if (!segments[index]) return;
+    segments[index].scrollIntoView({ block: "start", behavior: "smooth" });
+    paraList.hidden = true;
+  }
+
+  function updateParagraphBar() {
+    paraFrame = 0;
+    var segments = readerEl.hidden || !readerData ? [] : readerSegments();
+    paraBar.hidden = segments.length < 2;
+    if (paraBar.hidden) {
+      paraList.hidden = true;
+      return;
+    }
+    var at = currentParagraph(segments);
+    paraCount.textContent = t(locale, "reader.paras.count", { n: at + 1, total: segments.length });
+    paraPrev.disabled = at === 0;
+    paraNext.disabled = at === segments.length - 1;
+    paraPrev.setAttribute("aria-label", t(locale, "reader.paras.prev"));
+    paraNext.setAttribute("aria-label", t(locale, "reader.paras.next"));
+    paraCount.setAttribute("aria-label", t(locale, "reader.paras.list"));
+  }
+
+  function fillParagraphList() {
+    paraList.textContent = "";
+    readerSegments().forEach(function (segment, index) {
+      var words = segment.querySelector(".reader-words").textContent.split(/\s+/).filter(Boolean);
+      var label = segment.querySelector(".reader-label").textContent;
+      var item = el("button", "reader-para-item", (label ? label + " " : "") + words.slice(0, 6).join(" "));
+      item.type = "button";
+      item.addEventListener("click", function () { goToParagraph(index); });
+      paraList.appendChild(item);
+    });
+  }
+
+  paraPrev.addEventListener("click", function () {
+    goToParagraph(currentParagraph(readerSegments()) - 1);
+  });
+  paraNext.addEventListener("click", function () {
+    goToParagraph(currentParagraph(readerSegments()) + 1);
+  });
+  paraCount.addEventListener("click", function () {
+    if (paraList.hidden) fillParagraphList();
+    paraList.hidden = !paraList.hidden;
+  });
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest(".reader-paras")) paraList.hidden = true;
+  });
+  // A page drawn, or the reader shown or hidden, changes whether the bar is there.
+  var paraObserver = new MutationObserver(function () {
+    if (!paraFrame) paraFrame = window.requestAnimationFrame(updateParagraphBar);
+  });
+  paraObserver.observe(readerText, { childList: true });
+  paraObserver.observe(readerEl, { attributes: true, attributeFilter: ["hidden"] });
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!paraFrame) paraFrame = window.requestAnimationFrame(updateParagraphBar);
+    },
+    { passive: true }
+  );
+
   // How many pages of a unit are marked as learned; the keys are "book|unit|page".
   function learnedInUnit(bookId, unitHe) {
     var learned = readLearnedPages();
