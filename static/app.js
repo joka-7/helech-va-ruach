@@ -2726,7 +2726,6 @@
     });
     readerUnitSelect.hidden = units.length < 2;
     // A name too long for half a row gets a row of its own, so it is read in full.
-    readerUnitSelect.classList.toggle("reader-unit-wide", units.some(function (unit) { return unitLabel(unit).length > 16; }));
   }
 
   function populateReaderPages(book, unitHe) {
@@ -2942,6 +2941,35 @@
 
   // A thin bar at the top of the screen showing how far down the open page the visitor is. It follows
   // the "show numbers" setting.
+  // The book and chapter stay in view at the top once the title has scrolled away; a tap goes back up.
+  var citeBar = el("button", "reader-cite-bar");
+  citeBar.type = "button";
+  citeBar.hidden = true;
+  document.body.appendChild(citeBar);
+  var citeFrame = 0;
+
+  function updateCiteBar() {
+    citeFrame = 0;
+    var title = document.getElementById("reader-citation");
+    var shown = !!title && title.offsetParent !== null && title.textContent !== "" && title.getBoundingClientRect().bottom < 0;
+    citeBar.hidden = !shown;
+    if (shown) {
+      citeBar.textContent = title.textContent;
+      citeBar.lang = title.lang;
+      citeBar.dir = title.dir;
+    }
+    document.documentElement.style.setProperty("--cite-h", shown ? citeBar.offsetHeight + "px" : "0px");
+  }
+
+  citeBar.addEventListener("click", function () {
+    document.getElementById("reader-citation").scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+  ["scroll", "resize"].forEach(function (name) {
+    window.addEventListener(name, function () {
+      if (!citeFrame) citeFrame = window.requestAnimationFrame(updateCiteBar);
+    }, { passive: true });
+  });
+
   var readerProgressEl = el("div", "reader-progress");
   readerProgressEl.hidden = true;
   document.body.appendChild(readerProgressEl);
@@ -3005,15 +3033,16 @@
   });
 
   function effectiveParagraph(segments) {
+    if (paraTarget !== null) return paraTarget;
     var atFoot = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-    if (atFoot) return paraTarget === null ? segments.length - 1 : paraTarget;
-    return currentParagraph(segments);
+    return atFoot ? segments.length - 1 : currentParagraph(segments);
   }
 
   function goToParagraph(index) {
     var segments = readerSegments();
     if (!segments[index]) return;
     paraTarget = index;
+    updateParagraphBar();
     segments[index].scrollIntoView({ block: "start", behavior: "smooth" });
     paraList.hidden = true;
   }
@@ -3110,6 +3139,7 @@
 
   function renderReaderPage(data) {
     readerData = data;
+    paraTarget = null;
     readerNavigation = { prev: data.prev, next: data.next };
     readerCitation.textContent = locale === "he" ? data.citation : data.citationEn;
     readerCitation.lang = locale === "he" ? "he" : "en";
@@ -4642,6 +4672,7 @@
     readerFindCount.hidden = !found;
     readerFindPrev.hidden = !found;
     readerFindNext.hidden = !found;
+    document.getElementById("reader-search-form").classList.toggle("is-finding", found);
     readerFindCount.textContent = found ? (findState.index + 1) + "/" + findState.hits.length : "";
   }
 
