@@ -2977,9 +2977,23 @@
     return at;
   }
 
+  // Near the foot of a page the last paragraphs cannot reach the top, so the paragraph the visitor
+  // asked for is remembered until they scroll by hand, and the foot of the page counts as the last.
+  var paraTarget = null;
+  ["wheel", "touchstart", "keydown"].forEach(function (name) {
+    window.addEventListener(name, function () { paraTarget = null; }, { passive: true });
+  });
+
+  function effectiveParagraph(segments) {
+    var atFoot = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+    if (atFoot) return paraTarget === null ? segments.length - 1 : paraTarget;
+    return currentParagraph(segments);
+  }
+
   function goToParagraph(index) {
     var segments = readerSegments();
     if (!segments[index]) return;
+    paraTarget = index;
     segments[index].scrollIntoView({ block: "start", behavior: "smooth" });
     paraList.hidden = true;
   }
@@ -2992,7 +3006,7 @@
       paraList.hidden = true;
       return;
     }
-    var at = currentParagraph(segments);
+    var at = effectiveParagraph(segments);
     paraCount.textContent = t(locale, "reader.paras.count", { n: at + 1, total: segments.length });
     paraPrev.disabled = at === 0;
     paraNext.disabled = at === segments.length - 1;
@@ -3014,10 +3028,10 @@
   }
 
   paraPrev.addEventListener("click", function () {
-    goToParagraph(currentParagraph(readerSegments()) - 1);
+    goToParagraph(effectiveParagraph(readerSegments()) - 1);
   });
   paraNext.addEventListener("click", function () {
-    goToParagraph(currentParagraph(readerSegments()) + 1);
+    goToParagraph(effectiveParagraph(readerSegments()) + 1);
   });
   paraCount.addEventListener("click", function () {
     if (paraList.hidden) fillParagraphList();
