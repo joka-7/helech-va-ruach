@@ -212,13 +212,13 @@
     return node;
   }
 
-  function toast(message) {
+  function toast(message, duration) {
     toastEl.textContent = message;
     toastEl.classList.add("show");
     clearTimeout(toast.timer);
     toast.timer = setTimeout(function () {
       toastEl.classList.remove("show");
-    }, 1900);
+    }, duration || 1900);
   }
 
   // Unit/work names switch with the locale using the English name
@@ -1119,7 +1119,7 @@
       if (question) {
         link.addEventListener("click", function () {
           copyToClipboard(question);
-          toast(t(locale, "external.copiedToast"));
+          toast(t(locale, "external.copiedToast"), 7000);
         });
       }
       wrap.appendChild(link);
@@ -1155,7 +1155,7 @@
       askBtn.type = "button";
       askBtn.addEventListener("click", function () {
         copyToClipboard(question);
-        toast(t(locale, "external.copiedToast"));
+        toast(t(locale, "external.copiedToast"), 7000);
         window.open(favorite.buildUrl ? favorite.buildUrl(question) : favorite.homeUrl, "_blank", "noopener,noreferrer");
       });
       actions.appendChild(askBtn);
@@ -3060,6 +3060,16 @@
     paraTarget = index;
     updateParagraphBar();
     segments[index].scrollIntoView({ block: "start", behavior: "smooth" });
+    flashParagraph(segments[index]);
+  }
+
+  // Near the end of a page the paragraph may already be on screen and the page cannot scroll any
+  // further: the flash shows which paragraph the jump landed on.
+  function flashParagraph(segment) {
+    segment.classList.remove("para-flash");
+    void segment.offsetWidth; // restarts the animation when the same paragraph is flashed again
+    segment.classList.add("para-flash");
+    window.setTimeout(function () { segment.classList.remove("para-flash"); }, 1600);
   }
 
   function fillParagraphList(segments) {
@@ -3696,6 +3706,7 @@
     if (state.phase === "error") key = state.detail === "network" ? "drive.statusNetwork" : "drive.statusError";
     var text = t(locale, key, { time: new Date(state.at).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" }) });
     var chip = document.getElementById("sync-chip");
+    document.getElementById("sync-renew").hidden = state.phase !== "needsSignIn";
     chip.dataset.phase = state.phase;
     chip.setAttribute("aria-label", text);
     chip.title = text;
@@ -3723,7 +3734,7 @@
       remove: function (id) { return savedRequest("readwrite", function (store) { return store["delete"](id); }); },
     },
     validate: validSyncedItem,
-    onRenewing: function () { toast(t(locale, "drive.renewing")); },
+    onRenewing: function () { toast(t(locale, "drive.renewing"), 3500); },
     onPulled: function () {
       renderSavedList();
       if (typeof renderSearchSavedList === "function") renderSearchSavedList();
@@ -3749,6 +3760,9 @@
         openAiSettings();
         driveSectionEl.scrollIntoView({ block: "start" });
       }
+    });
+    document.getElementById("sync-renew").addEventListener("click", function () {
+      drive.preload().then(function () { return drive.connect(); });
     });
     drive.onStatus(renderDrive);
     renderDrive(drive.state());
@@ -4474,13 +4488,13 @@
   }
 
   // Opens the reader at a place: the one asked for, else the last read, else the first book.
-  function openReader(position, pushHash, highlight) {
+  function openReader(position, pushHash, highlight, stayPut) {
     showView("read", false);
     return ensureReaderLibrary()
       .then(function () {
         var place = position || readerPosition || loadReaderPosition();
         if (!place || !readerBookInfo(place.book)) place = { book: readerBooks[0].id, unit: "", page: 1 };
-        return openReaderPage(place, pushHash, highlight);
+        return openReaderPage(place, pushHash, highlight, stayPut);
       })
       .catch(function (err) { showReaderError(err.message); });
   }
@@ -5528,7 +5542,7 @@
   viewTabs.addEventListener("click", function (event) {
     var tab = event.target.closest(".view-tab");
     if (!tab) return;
-    if (tab.dataset.view === "read") openReader(null, true);
+    if (tab.dataset.view === "read") openReader(null, true, null, true);
     else if (tab.dataset.view === "daily") openDaily(null, true);
     else showView("search");
   });
