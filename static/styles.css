@@ -1263,6 +1263,15 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
 /* The chevrons point the way the month goes; in a right-to-left layout "previous" is on the right. */
 :root[dir="rtl"] .cal-nav .chev { transform: scaleX(-1); }
 .dafyomi-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; }
+
+/* On a wide screen the day's card sits beside the month instead of far below it, out of sight. */
+@media (min-width: 1000px) {
+  #main:has(> #daily:not([hidden])) { max-width: 64rem; }
+  #daily:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; column-gap: 1.5rem; align-items: start; }
+  #daily > * { grid-column: 1; }
+  #daily > .reader-card { grid-column: 2; grid-row: 1 / span 5; position: sticky; top: 1rem; margin-top: 0; }
+}
+
 .dafyomi-weekday { text-align: center; font-size: .75rem; color: var(--text-faint); }
 .dafyomi-day {
   display: flex; flex-direction: column; gap: .15rem; min-height: 4.2rem; padding: .35rem .3rem;
