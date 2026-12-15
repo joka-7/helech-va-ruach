@@ -5413,10 +5413,26 @@
     return isoDate(addDays(parseIsoDate(text), days));
   }
 
+  // On today it offers yesterday's study; on any other day, the way back to today's.
+  var dailyYesterdayBtn = document.getElementById("daily-yesterday");
+
+  function syncYesterdayButton() {
+    var onToday = Boolean(dailyPosition) && dailyPosition.date === isoDate(new Date());
+    dailyYesterdayBtn.textContent = t(locale, onToday ? "daily.yesterday" : "daily.backToday");
+  }
+
+  dailyYesterdayBtn.addEventListener("click", function () {
+    if (!dailyPosition) return;
+    var today = new Date();
+    var onToday = dailyPosition.date === isoDate(today);
+    openDailyDay({ cycle: dailyPosition.cycle, date: isoDate(onToday ? addDays(today, -1) : today) });
+  });
+
   function syncLearnedButton() {
     var learned = dailyPosition ? isLearned(dailyPosition.cycle, dailyPosition.date) : false;
     dailyLearnedBtn.setAttribute("aria-pressed", String(learned));
     dailyLearnedBtn.textContent = t(locale, learned ? "daily.learnedYes" : "daily.markLearned");
+    syncYesterdayButton();
     renderLearnedStats();
   }
 
