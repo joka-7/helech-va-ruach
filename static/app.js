@@ -3060,6 +3060,16 @@
     paraTarget = index;
     updateParagraphBar();
     segments[index].scrollIntoView({ block: "start", behavior: "smooth" });
+    flashParagraph(segments[index]);
+  }
+
+  // Near the end of a page the paragraph may already be on screen and the page cannot scroll any
+  // further: the flash shows which paragraph the jump landed on.
+  function flashParagraph(segment) {
+    segment.classList.remove("para-flash");
+    void segment.offsetWidth; // restarts the animation when the same paragraph is flashed again
+    segment.classList.add("para-flash");
+    window.setTimeout(function () { segment.classList.remove("para-flash"); }, 1600);
   }
 
   function fillParagraphList(segments) {
