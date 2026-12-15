@@ -171,7 +171,7 @@ Arukh HaShulchan, Shemirat HaLashon, Chafetz Chaim, Sefer HaMitzvot, and Dirshu'
 Halacha (Mishnah Berurah). `scripts/build_daily.mjs` exports them for 2025–2031 into
 `data/daily-hebcal.json.gz` (`npm install --no-save @hebcal/learning`, then
 `node scripts/build_daily.mjs`); `app/daily.py` maps each reading onto a book, unit and
-page. A test maps every day of every cycle and fails on one it cannot map.
+page. A test maps every day of every cycle and fails on one it cannot map. Under the day's reading, a button (`#daily-yesterday`) offers "Review yesterday's study" while today is shown, and "Back to today's study" on any other day.
 
 Known gaps, which show in the app rather than hiding:
 
