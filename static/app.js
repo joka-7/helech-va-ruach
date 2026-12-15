@@ -3865,6 +3865,10 @@
     } catch (err) {
       toast(t(locale, "reader.saveFailed"));
     }
+    // A page of the day opened from the calendar: the day is learned once all its pages are.
+    if (dailyOpened && dailyOpened.keys.indexOf(key) !== -1) {
+      setLearned(dailyOpened.cycle, dailyOpened.date, dailyOpened.keys.every(function (page) { return all[page]; }));
+    }
     syncDoneButton();
   });
 
@@ -4864,6 +4868,8 @@
   var dailyList = document.getElementById("daily-list");
   var dailyCycles = null; // GET /api/daily/cycles
   var dailyPosition = null; // {cycle, date} on screen
+  var dailyShown = []; // the portions of the day on screen
+  var dailyOpened = null; // {cycle, date, keys}: the day last opened in the reader, and the pages it is made of
 
   function isoDate(date) {
     // The visitor's own calendar day, not the UTC one toISOString would give.
@@ -4947,6 +4953,11 @@
       var open = el("button", "copy", t(locale, "daily.open"));
       open.type = "button";
       open.addEventListener("click", function () {
+        dailyOpened = {
+          cycle: dailyPosition.cycle,
+          date: dailyPosition.date,
+          keys: dailyShown.filter(function (shown) { return shown.book && shown.available; }).map(savedKey),
+        };
         openReader({ book: portion.book, unit: portion.unit, page: portion.page }, true);
       });
       item.appendChild(open);
@@ -4977,6 +4988,7 @@
     if (error) {
       dailyList.appendChild(el("li", "daily-item", error));
     } else {
+      dailyShown = data.portions;
       data.portions.forEach(function (portion) { dailyList.appendChild(dailyItem(portion)); });
     }
     dailyList.setAttribute("aria-busy", "false");
