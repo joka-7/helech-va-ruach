@@ -827,6 +827,7 @@ helech-va-ruach/
 │   ├── test_main.py                # Tests for the reading routes in app/main.py, against the committed archives.
 │   ├── test_manifest.py            # Tests for static/manifest.json: what the installed app is allowed to do.
 │   ├── test_memory_guard.py        # Tests for app/memory_guard.py: the RSS watchdog that evicts before a load.
+│   ├── test_privacy_page.py        # Tests for static/privacy.html: it names every kind of data the app keeps in the browser.
 │   ├── test_process_memory.py      # Tests for app/process_memory.py.
 │   ├── test_read_search.py         # Tests for app/read_search.py, against archives written by scripts/build_dataset.py.
 │   ├── test_read_store.py          # Tests for app/read_store.py, against archives written by scripts/build_dataset.py.
