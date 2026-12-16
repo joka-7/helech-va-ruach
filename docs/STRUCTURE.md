@@ -13,7 +13,8 @@ helech-va-ruach/
 │   │   └── feature.yml
 │   ├── workflows/
 │   │   ├── ci.yml
-│   │   └── security.yml
+│   │   ├── security.yml
+│   │   └── shared-files.yml
 │   ├── copilot-instructions.md
 │   └── dependabot.yml
 ├── app/
@@ -458,6 +459,7 @@ helech-va-ruach/
 │   ├── build_first_pages.py   # Write ``static/first-pages/<book>.json``: the first page of every book, shipped with the page.
 │   ├── build_library.py       # Write ``static/library.json``: every readable book and its units, shipped with the page.
 │   ├── catalog.json
+│   ├── check_shared_files.py  # Check the files these sibling apps copy from one another for drift.
 │   ├── fetch_periods.py       # Give each catalog book the period it was written in, for the library's grouping by time.
 │   └── gen_tree.py            # Generate or check the annotated repository tree used in the docs.
 ├── static/
@@ -818,6 +820,7 @@ helech-va-ruach/
 │   ├── test_build_english.py       # Tests for scripts/build_english.py, on synthetic data (no network).
 │   ├── test_build_first_pages.py   # Tests for scripts/build_first_pages.py: the first page of each book, shipped with the page.
 │   ├── test_build_library.py       # Tests for scripts/build_library.py: the book list shipped with the page.
+│   ├── test_check_shared_files.py  # Tests for scripts/check_shared_files.py: drift between the files the sibling apps share.
 │   ├── test_citation.py            # Tests for app/citation.py: ref packing and the folio citation scheme.
 │   ├── test_corpus.py              # Tests for app/corpus.py: the compact word index.
 │   ├── test_daily.py               # Tests for app/daily.py, against the committed archives and the exported cycles.
@@ -852,6 +855,7 @@ helech-va-ruach/
 ├── render.yaml
 ├── requirements-dev.txt
 ├── requirements.txt
+├── shared-files.sha256
 └── vercel.json
 ```
 <!-- END GENERATED TREE -->
