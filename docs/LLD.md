@@ -202,7 +202,11 @@ framed for halakhic, mussar and Jewish-thought texts.
 
 Wiring: the library is built at import (a bad `ENABLED_BOOKS` stops startup);
 `lifespan` loads the default book; CORS allowlist; a middleware sets
-`Cache-Control: no-cache` on static assets; `static/` is mounted at `/`.
+`Cache-Control: no-cache` on static assets; another sends `SECURITY_HEADERS` (a
+Content-Security-Policy that allows scripts only from this origin and Google's sign-in
+and forbids framing, plus `nosniff`, `Referrer-Policy` and `Permissions-Policy`) with every
+response. `vercel.json` sends the same headers, and `tests/test_search.py` fails if the two
+differ. `static/` is mounted at `/`.
 
 | Route | Purpose |
 | --- | --- |
