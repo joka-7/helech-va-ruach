@@ -15,6 +15,8 @@ SAVED = "דפים וחיפושים ששמרתם"
 AI = "מפתחות API"
 DRIVE = "אישור הגישה של Google"
 ACCOUNT = "כתובת הדוא״ל של החשבון"
+DEVICE = "מזהה אקראי של המכשיר"
+OTHER_DEVICES = "האחרונים שהגיעו ממכשירים אחרים"
 MARKS = "סימונים טכניים"
 OFFLINE = "עותק של קבצי האפליקציה"
 RETURN = "אז קבענו"
@@ -45,6 +47,10 @@ COVERED_BY = {
     "helech-va-ruach:drive-token": DRIVE,
     "helech-va-ruach:drive-ledger": DRIVE,
     "helech-va-ruach:drive-account": ACCOUNT,
+    "helech-va-ruach:drive-device": DEVICE,
+    "helech-va-ruach:drive-recent-sig": DEVICE,
+    "helech-va-ruach:recent-remote": OTHER_DEVICES,
+    "helech-va-ruach:recent-hidden": OTHER_DEVICES,
     "helech-va-ruach:tour-seen": MARKS,
     "helech-va-ruach:installed": MARKS,
     "helech-va-ruach:persist-asked": MARKS,
