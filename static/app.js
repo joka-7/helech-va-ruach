@@ -3578,7 +3578,9 @@
           : recentItem(place, data));
       };
       return read;
-    }).then(pruneRecent).then(renderSavedList).catch(function () { /* nothing is remembered; reading is unaffected */ });
+    }).then(pruneRecent).then(renderSavedList).then(function () {
+      if (drive) drive.changed();
+    }).catch(function () { /* nothing is remembered; reading is unaffected */ });
   }
 
   // A page readied for the days ahead (`ahead`) is kept only if the visitor has no copy of it; reading it
@@ -3746,6 +3748,12 @@
       remove: function (id) { return savedRequest("readwrite", function (store) { return store["delete"](id); }); },
     },
     validate: validSyncedItem,
+    recents: {
+      own: function () {
+        return savedAll().then(function (items) { return { entries: ownRecentEntries(items), hidden: recentHidden() }; });
+      },
+      receive: receiveRecents,
+    },
     onRenewing: function () { toast(t(locale, "drive.renewing"), 3500); },
     onPulled: function () {
       renderSavedList();
@@ -3791,9 +3799,127 @@
     drive.resume();
   }
 
+  // --- The recent list across devices --------------------------------------
+  //
+  // What was read recently also travels through Drive (see drive-sync.js), as titles and places only.
+  // The entries from other devices are kept here, apart from the pages on this device, and shown beside
+  // them; one opens from the server, like a page not read before. A recent entry removed here is hidden
+  // by its id and time, so the other devices drop it too, unless it is read again later.
+  var RECENT_REMOTE_KEY = "helech-va-ruach:recent-remote";
+  var RECENT_HIDDEN_KEY = "helech-va-ruach:recent-hidden";
+  var RECENT_KEPT_MAX = 100;
+
+  function readStoredObject(key, fallback) {
+    try {
+      var value = JSON.parse(localStorage.getItem(key) || "null");
+      return value && typeof value === "object" ? value : fallback;
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  function writeStoredObject(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* the list just stays as it was */ }
+  }
+
+  function recentHidden() { return readStoredObject(RECENT_HIDDEN_KEY, {}); }
+
+  function hideRecent(id) {
+    var hidden = recentHidden();
+    hidden[id] = Date.now();
+    var newest = Object.keys(hidden).sort(function (a, b) { return hidden[b] - hidden[a]; }).slice(0, 200);
+    var kept = {};
+    newest.forEach(function (key) { kept[key] = hidden[key]; });
+    writeStoredObject(RECENT_HIDDEN_KEY, kept);
+    if (drive) drive.changed();
+  }
+
+  function remoteRecents() {
+    var list = readStoredObject(RECENT_REMOTE_KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function dropRemoteRecent(id) {
+    writeStoredObject(RECENT_REMOTE_KEY, remoteRecents().filter(function (entry) { return entry.id !== id; }));
+  }
+
+  function forgetRecent(item) {
+    if (item.remote) {
+      dropRemoteRecent(item.id);
+      hideRecent(item.id);
+      return Promise.resolve();
+    }
+    return savedDelete(item.id).then(function () {
+      if (isKept(item)) return;
+      dropRemoteRecent(item.id);
+      hideRecent(item.id);
+    });
+  }
+
+  // A page or search from another device, as far as it can be trusted: nothing else is taken.
+  function cleanRemoteRecent(entry) {
+    var base = { id: entry.id, kind: entry.kind, title: entry.title.slice(0, 300), at: entry.at };
+    if (typeof entry.titleEn === "string") base.titleEn = entry.titleEn.slice(0, 300);
+    if (entry.kind === "search") {
+      if (typeof entry.query !== "string" || !entry.query.trim() || entry.query.length > 400) return null;
+      base.query = entry.query;
+      return base;
+    }
+    var place = entry.position;
+    if (entry.kind !== "page" || !place || typeof place.book !== "string" || place.book.length > 100) return null;
+    if (typeof place.unit !== "string" || place.unit.length > 200 || !Number.isInteger(place.page) || place.page < 1 || place.page > 5000) return null;
+    base.position = { book: place.book, unit: place.unit, page: place.page };
+    return base;
+  }
+
+  function ownRecentEntries(items) {
+    return items.filter(function (item) {
+      return !isKept(item) && !item.ahead && item.kind !== "chat" && (item.kind === "search" || item.book);
+    }).map(function (item) {
+      var entry = { id: item.id, kind: item.kind === "search" ? "search" : "page", title: item.title, titleEn: item.titleEn, at: item.savedAt };
+      if (item.kind === "search") entry.query = item.query;
+      else entry.position = { book: item.book, unit: item.unit, page: item.page };
+      return entry;
+    });
+  }
+
+  // From drive-sync: the other devices' entries and what they hid. Returns whether the list changed.
+  function receiveRecents(received) {
+    var hiddenHere = recentHidden();
+    var entries = received.entries.filter(function (entry) {
+      var hiddenAt = Math.max(hiddenHere[entry.id] || 0, received.hidden[entry.id] || 0);
+      return entry.at > hiddenAt;
+    }).map(cleanRemoteRecent).filter(Boolean);
+    entries.sort(function (a, b) { return b.at - a.at; });
+    entries = entries.slice(0, RECENT_KEPT_MAX);
+    var before = JSON.stringify(remoteRecents());
+    writeStoredObject(RECENT_REMOTE_KEY, entries);
+    return JSON.stringify(entries) !== before;
+  }
+
+  // The device's items, and the other devices' entries not read here, together at most as many recent ones
+  // as the chosen limit. An entry also kept or read on this device shows once, from here.
+  function withRemoteRecents(items, searches) {
+    var present = {};
+    items.forEach(function (item) { present[item.id] = true; });
+    var remote = remoteRecents().filter(function (entry) {
+      return (entry.kind === "search") === searches && !present[entry.id];
+    }).map(function (entry) {
+      var item = { id: entry.id, kept: false, remote: true, title: entry.title, titleEn: entry.titleEn || entry.title, savedAt: entry.at, query: entry.query };
+      if (entry.kind === "search") item.kind = "search";
+      else Object.assign(item, entry.position);
+      return item;
+    });
+    var recent = items.filter(function (item) { return !isKept(item); }).concat(remote);
+    recent.sort(function (a, b) { return b.savedAt - a.savedAt; });
+    var dropped = {};
+    recent.slice(recentLimit()).forEach(function (item) { dropped[item.id] = true; });
+    return items.concat(remote).filter(function (item) { return !dropped[item.id]; });
+  }
+
   function renderSavedList() {
     savedAll().then(function (items) {
-      items = items.filter(function (item) { return !item.ahead && item.kind !== "search" && item.kind !== "chat"; });
+      items = withRemoteRecents(items.filter(function (item) { return !item.ahead && item.kind !== "search" && item.kind !== "chat"; }), false);
       var saved = items.filter(isKept);
       setToolLabel(readerSavedEl.querySelector("summary"), "reader.savedList");
       readerSavedPanel.textContent = "";
@@ -3821,7 +3947,7 @@
     remove.type = "button";
     remove.setAttribute("aria-label", t(locale, "reader.delete"));
     remove.addEventListener("click", function () {
-      savedDelete(item.id).then(syncSaveUI).catch(function () {
+      forgetRecent(item).then(syncSaveUI).catch(function () {
         remove.textContent = "!"; // the row is still there: the delete did not happen
       });
     });
@@ -3993,19 +4119,21 @@
         store.put(fresh);
       };
       return read;
-    }).then(pruneRecent).then(renderSearchSavedList).catch(function () { /* nothing is remembered */ });
+    }).then(pruneRecent).then(renderSearchSavedList).then(function () {
+      if (drive) drive.changed();
+    }).catch(function () { /* nothing is remembered */ });
   }
 
   function searchRow(item) {
     var row = el("div", "reader-saved-row");
     var open = hebrewSpan("button", "reader-saved-open", item.title);
     open.type = "button";
-    open.addEventListener("click", function () { openSavedSearch(item); });
+    open.addEventListener("click", function () { return item.remote ? runSearch(item.query, true) : openSavedSearch(item); });
     var remove = el("button", "reader-saved-remove", "✕");
     remove.type = "button";
     remove.setAttribute("aria-label", t(locale, "reader.delete"));
     remove.addEventListener("click", function () {
-      savedDelete(item.id).then(function () {
+      forgetRecent(item).then(function () {
         renderSearchSavedList();
         syncSearchSaveButton();
       }).catch(function () {
@@ -4019,7 +4147,7 @@
 
   function renderSearchSavedList() {
     savedAll().then(function (items) {
-      items = items.filter(function (item) { return item.kind === "search"; });
+      items = withRemoteRecents(items.filter(function (item) { return item.kind === "search"; }), true);
       var saved = items.filter(isKept);
       var badge = searchSavedEl.querySelector(".badge");
       badge.textContent = String(saved.length);
