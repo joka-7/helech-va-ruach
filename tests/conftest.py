@@ -17,3 +17,6 @@ os.environ["ENABLED_BOOKS"] = (
 os.environ["MAX_CACHED_BOOKS"] = "40"
 os.environ["MEMORY_SOFT_LIMIT_MB"] = "100000"
 os.environ["MEMORY_HARD_LIMIT_MB"] = "200000"
+
+# Every test request comes from the same client; the limit has its own tests.
+os.environ["RATE_LIMIT_PER_MINUTE"] = "0"

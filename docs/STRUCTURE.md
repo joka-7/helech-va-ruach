@@ -13,7 +13,8 @@ helech-va-ruach/
 │   │   └── feature.yml
 │   ├── workflows/
 │   │   ├── ci.yml
-│   │   └── security.yml
+│   │   ├── security.yml
+│   │   └── shared-files.yml
 │   ├── copilot-instructions.md
 │   └── dependabot.yml
 ├── app/
@@ -29,6 +30,7 @@ helech-va-ruach/
 │   ├── main.py               # FastAPI application.
 │   ├── memory_guard.py       # Keep the process under a memory budget by dropping cached data before loading more.
 │   ├── process_memory.py     # How much memory the server process is using, read from Linux's /proc.
+│   ├── rate_limit.py         # Per-client request limits for the API: a token bucket per client address.
 │   ├── read_search.py        # Searching inside one readable book, by scanning its pages.
 │   ├── read_store.py         # The reading archives: every book, one zip each, read a page at a time.
 │   ├── reader.py             # Shaping one page of a book for reading: its text, its citation and where to go next.
@@ -457,6 +459,7 @@ helech-va-ruach/
 │   ├── build_first_pages.py   # Write ``static/first-pages/<book>.json``: the first page of every book, shipped with the page.
 │   ├── build_library.py       # Write ``static/library.json``: every readable book and its units, shipped with the page.
 │   ├── catalog.json
+│   ├── check_shared_files.py  # Check the files these sibling apps copy from one another for drift.
 │   ├── fetch_periods.py       # Give each catalog book the period it was written in, for the library's grouping by time.
 │   └── gen_tree.py            # Generate or check the annotated repository tree used in the docs.
 ├── static/
@@ -817,6 +820,7 @@ helech-va-ruach/
 │   ├── test_build_english.py       # Tests for scripts/build_english.py, on synthetic data (no network).
 │   ├── test_build_first_pages.py   # Tests for scripts/build_first_pages.py: the first page of each book, shipped with the page.
 │   ├── test_build_library.py       # Tests for scripts/build_library.py: the book list shipped with the page.
+│   ├── test_check_shared_files.py  # Tests for scripts/check_shared_files.py: drift between the files the sibling apps share.
 │   ├── test_citation.py            # Tests for app/citation.py: ref packing and the folio citation scheme.
 │   ├── test_corpus.py              # Tests for app/corpus.py: the compact word index.
 │   ├── test_daily.py               # Tests for app/daily.py, against the committed archives and the exported cycles.
@@ -827,7 +831,9 @@ helech-va-ruach/
 │   ├── test_main.py                # Tests for the reading routes in app/main.py, against the committed archives.
 │   ├── test_manifest.py            # Tests for static/manifest.json: what the installed app is allowed to do.
 │   ├── test_memory_guard.py        # Tests for app/memory_guard.py: the RSS watchdog that evicts before a load.
+│   ├── test_privacy_page.py        # Tests for static/privacy.html: it names every kind of data the app keeps in the browser.
 │   ├── test_process_memory.py      # Tests for app/process_memory.py.
+│   ├── test_rate_limit.py          # Tests for app/rate_limit.py: per-client token buckets for the API.
 │   ├── test_read_search.py         # Tests for app/read_search.py, against archives written by scripts/build_dataset.py.
 │   ├── test_read_store.py          # Tests for app/read_store.py, against archives written by scripts/build_dataset.py.
 │   ├── test_reader.py              # Tests for app/reader.py: shaping a page for reading.
@@ -849,6 +855,7 @@ helech-va-ruach/
 ├── render.yaml
 ├── requirements-dev.txt
 ├── requirements.txt
+├── shared-files.sha256
 └── vercel.json
 ```
 <!-- END GENERATED TREE -->
