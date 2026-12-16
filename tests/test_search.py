@@ -583,3 +583,20 @@ class TestOtherBooks:
         assert {r["citationEn"].split(" ")[2] for r in body["groups"][0]["results"]} == {
             "Introduction"
         }
+
+
+class TestValidationExceptionHandler:
+    def test_a_missing_field_gets_the_error_envelope_naming_it(self, client):
+        response = client.get("/api/search")
+
+        assert response.status_code == 422
+        assert response.json() == {
+            "error": "Invalid request: query.q: Field required",
+            "code": None,
+        }
+
+    def test_a_submitted_value_is_not_echoed_back(self, client):
+        response = client.post("/api/analyze/prompt", json={"groups": "do-not-echo-me"})
+
+        assert response.status_code == 422
+        assert "do-not-echo-me" not in response.json()["error"]
