@@ -46,6 +46,7 @@ COVERED_BY = {
     "helech-va-ruach:drive-ledger": DRIVE,
     "helech-va-ruach:drive-account": ACCOUNT,
     "helech-va-ruach:tour-seen": MARKS,
+    "helech-va-ruach:installed": MARKS,
     "helech-va-ruach:persist-asked": MARKS,
     "helech-va-ruach:locale-changed": MARKS,
     "helech-va-ruach:recent-limit": MARKS,
