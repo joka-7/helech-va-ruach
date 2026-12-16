@@ -1849,7 +1849,18 @@
     }
   }
 
-  if (!isStandalone()) installBtn.hidden = false;
+  // The installed app and the browser share this storage on Android, so a visit from the installed app
+  // leaves a mark: Chrome offers no install prompt for an app that is already installed, and the button
+  // would only show how-to steps. `appinstalled` marks it too.
+  function installedMark() {
+    try { return localStorage.getItem("helech-va-ruach:installed") === "1"; } catch (err) { return false; }
+  }
+  function markInstalled() {
+    try { localStorage.setItem("helech-va-ruach:installed", "1"); } catch (err) { /* the button just stays */ }
+  }
+  if (isStandalone()) markInstalled();
+
+  if (!isStandalone() && !installedMark()) installBtn.hidden = false;
 
   window.addEventListener("beforeinstallprompt", function (event) {
     event.preventDefault();
@@ -1872,6 +1883,7 @@
   });
 
   window.addEventListener("appinstalled", function () {
+    markInstalled();
     installBtn.hidden = true;
     deferredInstallPrompt = null;
   });
