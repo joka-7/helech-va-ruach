@@ -278,7 +278,6 @@ helech-va-ruach/
 ├── data/
 ├── docs/
 ├── frontend/
-├── node_modules/
 ├── scripts/
 ├── static/
 ├── tests/

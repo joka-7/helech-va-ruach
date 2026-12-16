@@ -1,6 +1,8 @@
 """Tests for app/english_search.py and /api/search?lang=en, on a small archive and the real ones."""
 
+import gc
 import json
+import warnings
 import zipfile
 from pathlib import Path
 
@@ -115,6 +117,22 @@ class TestEnglishSearchIndex:
         with zipfile.ZipFile(directory / "book.zip", "a") as out:
             out.writestr("1/3.json", json.dumps({"sections": [[[1], "Another love."]]}))
         assert EnglishSearchIndex(directory, cache).search("book", ("love",), None, 10, 0)[0] == 4
+
+    def test_closes_every_database_connection_it_opens(self, directory, tmp_path):
+        # Arrange: a cache the second index finds already built, so building, checking and
+        # searching all open a connection.
+        cache = tmp_path / "cache"
+        make = lambda: EnglishSearchIndex(directory, cache)  # noqa: E731
+
+        # Act
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", ResourceWarning)
+            make().search("book", ("love",), None, 1, 0)
+            make().search("book", ("love",), None, 1, 0)
+            gc.collect()
+
+        # Assert
+        assert [w for w in caught if issubclass(w.category, ResourceWarning)] == []
 
     def test_raises_when_the_archive_is_not_readable(self, directory, tmp_path):
         (directory / "broken.zip").write_bytes(b"not a zip")
