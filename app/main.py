@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import date
@@ -41,6 +42,7 @@ from .english_search import (
 from .health import memory_report
 from .memory_guard import MemoryGuard, MemoryPressureError
 from .process_memory import current_memory
+from .rate_limit import RateLimitConfig, RateLimiter, client_address, retry_after_header
 from .read_search import DEFAULT_LIMIT as READ_DEFAULT_LIMIT
 from .read_search import MAX_LIMIT as READ_MAX_LIMIT
 from .read_search import search_book
@@ -107,6 +109,29 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+
+# Registered before CORS and the security headers so that they wrap it: a refused
+# request still carries both. Only the API is limited; the page and its assets are not.
+rate_limiter = RateLimiter(RateLimitConfig.from_environ(os.environ), time.monotonic)
+
+
+@app.middleware("http")
+async def limit_api_rate(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Answer 429, with Retry-After, to a client past its share of API requests."""
+    if not request.url.path.startswith("/api/"):
+        return await call_next(request)
+    peer = request.client.host if request.client else None
+    wait = rate_limiter.retry_after(client_address(request.headers.get("x-forwarded-for"), peer))
+    if wait > 0:
+        return JSONResponse(
+            status_code=429,
+            headers={"Retry-After": retry_after_header(wait)},
+            content={"error": "Too many requests; try again shortly.", "code": "rate_limited"},
+        )
+    return await call_next(request)
 
 
 # Who may call this API from a browser on another origin.

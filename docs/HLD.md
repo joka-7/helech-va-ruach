@@ -175,6 +175,7 @@ visitor does not pay for it.
 | --- | --- | --- |
 | `ENABLED_BOOKS` | environment, `render.yaml` | Comma-separated book ids; unset = the default book only. A bad id or missing data file stops startup. |
 | `ALLOWED_ORIGINS` | environment | Extra CORS origins; unset uses the default in `app/main.py`. |
+| `RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_BURST` | environment | Requests per client per minute (default 120; `0` = off) and at once (default 60) before `/api/` answers 429 (`app/rate_limit.py`). |
 | `RENDER_GIT_COMMIT` | set by Render | Echoed by `/api/health`. |
 
 There are no secrets on the server. A visitor's AI key is theirs, in their

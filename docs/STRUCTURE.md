@@ -29,6 +29,7 @@ helech-va-ruach/
 │   ├── main.py               # FastAPI application.
 │   ├── memory_guard.py       # Keep the process under a memory budget by dropping cached data before loading more.
 │   ├── process_memory.py     # How much memory the server process is using, read from Linux's /proc.
+│   ├── rate_limit.py         # Per-client request limits for the API: a token bucket per client address.
 │   ├── read_search.py        # Searching inside one readable book, by scanning its pages.
 │   ├── read_store.py         # The reading archives: every book, one zip each, read a page at a time.
 │   ├── reader.py             # Shaping one page of a book for reading: its text, its citation and where to go next.
@@ -829,6 +830,7 @@ helech-va-ruach/
 │   ├── test_memory_guard.py        # Tests for app/memory_guard.py: the RSS watchdog that evicts before a load.
 │   ├── test_privacy_page.py        # Tests for static/privacy.html: it names every kind of data the app keeps in the browser.
 │   ├── test_process_memory.py      # Tests for app/process_memory.py.
+│   ├── test_rate_limit.py          # Tests for app/rate_limit.py: per-client token buckets for the API.
 │   ├── test_read_search.py         # Tests for app/read_search.py, against archives written by scripts/build_dataset.py.
 │   ├── test_read_store.py          # Tests for app/read_store.py, against archives written by scripts/build_dataset.py.
 │   ├── test_reader.py              # Tests for app/reader.py: shaping a page for reading.

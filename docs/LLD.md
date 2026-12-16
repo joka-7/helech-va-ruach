@@ -208,6 +208,16 @@ and forbids framing, plus `nosniff`, `Referrer-Policy` and `Permissions-Policy`)
 response. `vercel.json` sends the same headers, and `tests/test_search.py` fails if the two
 differ. `static/` is mounted at `/`.
 
+**Rate limit.** The `limit_api_rate` middleware (`app/rate_limit.py`) gives each client
+a token bucket: `RATE_LIMIT_BURST` requests at once (default 60), refilled at
+`RATE_LIMIT_PER_MINUTE` (default 120; `0` turns the limit off). Past it, an `/api/` request
+gets 429 with `Retry-After` and `{"error", "code": "rate_limited"}`; the page and its assets
+are never limited. The client is the leftmost `X-Forwarded-For` address, because Vercel
+overwrites that header with the visitor's own and Render appends Vercel's. A caller that
+reaches Render directly can forge it, which only escapes its own limit; at most 10,000
+clients are tracked, least recently seen dropped first. The buckets live in the process, so
+a restart or a second instance starts them afresh. A bad value stops startup.
+
 | Route | Purpose |
 | --- | --- |
 | `GET /api/health` | status, default book's size, enabled and loaded books, commit, `memory` (`residentMb`, `peakMb`, or null off Linux) |
