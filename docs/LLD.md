@@ -241,6 +241,7 @@ a restart or a second instance starts them afresh. A bad value stops startup.
 | `GET /api/proximity` | `a`, `b`, `within`, `book` |
 | `POST /api/analyze/prompt` | the AI prompt for the browser to send |
 | `POST /api/chat/prompt` | the prompt for a free chat: the open page and any selected passage as background, `SEARCH:` lines for suggested searches (`ChatBody`; unknown fields → 422); no model call |
+| `POST /api/feedback` | `{kind: bug\|idea\|question, message (5–2000 chars), contact?, website?}` (unknown fields → 422); files a GitHub issue through `app/feedback.py` and answers 201 `{ok}`; 501 `feedback_unavailable` with no token, 500 `feedback_failed`, 429 after 3 reports in a row (one a minute after); a filled `website` (the hidden field) is answered 201 and dropped |
 
 Error contract: HTTP 400 with `{"error": <Hebrew message>, "code": <stable>}`
 for `empty`, `too_many`, `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`, `no_reading`, `unknown_commentary`; 422 for a malformed body or `invalid_date`; for a malformed
@@ -254,6 +255,16 @@ every day (`RRULE:FREQ=DAILY`), with an alarm at the start and a link back to th
 The file is built in the browser and downloaded as `daily-reminder.ics`; the device's
 own calendar app opens it, so no server, account or stored setting is involved. The
 time is written without a time zone, so the reminder follows the phone's zone.
+
+## `app/feedback.py` — feedback as a GitHub issue
+
+`FeedbackReport` is the validated form; `FeedbackConfig.from_environ` reads
+`FEEDBACK_GITHUB_TOKEN` (a token that can only create issues; unset = feedback off) and
+`FEEDBACK_GITHUB_REPO` (default: this app's repository). `file_feedback` posts the issue with
+`urllib` in a thread and raises `FeedbackNotConfiguredError` or `FeedbackDeliveryError`;
+`main.py` turns those into 503 and 502, and never returns the token or GitHub's answer. The
+visitor's text and contact go inside code fences (`issue_payload`), so links and `@mentions`
+in them do nothing. `feedback_limiter` in `main.py` is separate from the API-wide limit.
 
 ## `static/drive-sync.js` — saved items to Google Drive
 

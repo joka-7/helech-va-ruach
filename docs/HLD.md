@@ -177,6 +177,7 @@ visitor does not pay for it.
 | `ENABLED_BOOKS` | environment, `render.yaml` | Comma-separated book ids; unset = the default book only. A bad id or missing data file stops startup. |
 | `ALLOWED_ORIGINS` | environment | Extra CORS origins; unset uses the default in `app/main.py`. |
 | `RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_BURST` | environment | Requests per client per minute (default 600; `0` = off) and at once (default 200) before `/api/` answers 429 (`app/rate_limit.py`). |
+| `FEEDBACK_GITHUB_TOKEN`, `FEEDBACK_GITHUB_REPO` | environment (secret) | A token that can only create issues, and the repository that receives feedback (default: this app's). Without a token the form says so and points to the email address |
 | `RENDER_GIT_COMMIT` | set by Render | Echoed by `/api/health`. |
 | `HEALTH_TOKEN` | environment, the Render dashboard (never the repository) | The secret that unlocks the memory figures of `/api/health` and `/api/health/memory` (`app/operator_token.py`): at least 32 printable ASCII characters; unset, the figures are never served. |
 
