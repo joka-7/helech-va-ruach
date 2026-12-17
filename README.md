@@ -171,7 +171,7 @@ Arukh HaShulchan, Shemirat HaLashon, Chafetz Chaim, Sefer HaMitzvot, and Dirshu'
 Halacha (Mishnah Berurah). `scripts/build_daily.mjs` exports them for 2025–2031 into
 `data/daily-hebcal.json.gz` (`npm install --no-save @hebcal/learning`, then
 `node scripts/build_daily.mjs`); `app/daily.py` maps each reading onto a book, unit and
-page. A test maps every day of every cycle and fails on one it cannot map. Under the day's reading, a button (`#daily-yesterday`) offers "Review yesterday's study" while today is shown, and "Back to today's study" on any other day. A day opened with "Open in reader" is marked learned when all of its pages are marked learned in the reader (and unmarked when one is unmarked). On a screen 1000 px or wider the day's card sits beside the month (`static/styles.css`).
+page. A test maps every day of every cycle and fails on one it cannot map. A day opened this way also shows a button "Review yesterday's study" in the reader (`#reader-day-switch`, `startReaderDay` in `static/app.js`): it opens the nearest earlier day of the cycle (within a week) that has pages to open, and then reads "Back to today's study"; the button goes away once the reader leaves the two days' pages. A day with a single reading has its "Open in reader" button beside "learned"; a day with several has one in each row. A day opened with "Open in reader" is marked learned when all of its pages are marked learned in the reader (and unmarked when one is unmarked). On a screen 1000 px or wider the day's card sits beside the month (`static/styles.css`).
 
 Known gaps, which show in the app rather than hiding:
 
