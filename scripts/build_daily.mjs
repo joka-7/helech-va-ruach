@@ -18,6 +18,7 @@ import {
   kitzurShulchanAruch,
   seferHaMitzvot,
   shemiratHaLashon,
+  tanyaYomi,
 } from '@hebcal/learning';
 import { HDate } from '@hebcal/hdate';
 import { writeFileSync } from 'node:fs';
@@ -35,6 +36,7 @@ const CYCLES = {
   chofetzChaim,
   seferHaMitzvot,
   dirshuDafHalacha,
+  tanyaYomi,
 };
 
 const out = Object.fromEntries(Object.keys(CYCLES).map((name) => [name, {}]));

@@ -131,10 +131,22 @@ class TestDailyStudyDay:
             ),
             ("sefer-hamitzvot", [("Sefer HaMitzvot, Negative Commandments 236", True)]),
             ("dirshu-daf-halacha", [("Mishnah Berurah 450", True)]),
+            ("tanya-yomi", [("Tanya, Part I; Likkutei Amarim, Approbation 3", True)]),
         ],
     )
     def test_maps_a_days_reading_in_each_cycle_onto_a_page(self, study, cycle, expected):
         assert labels(study, cycle, date(2026, 11, 30)) == expected
+
+    @pytest.mark.parametrize(
+        ("day", "expected"),
+        [
+            (date(2025, 5, 31), "Tanya, Part II; Shaar HaYichud VehaEmunah, Chinukh Katan"),
+            (date(2025, 12, 9), "Tanya, Part I; Likkutei Amarim, Title Page"),
+            (date(2025, 12, 10), "Tanya, Part I; Likkutei Amarim, Compiler's Foreword"),
+        ],
+    )
+    def test_a_front_section_of_the_tanya_opens_its_own_unit(self, study, day, expected):
+        assert labels(study, "tanya-yomi", day) == [(expected, True)]
 
     def test_a_portion_carries_what_the_reader_needs_to_open_it(self, study):
         (portion,) = study.day("rambam-1", date(2026, 11, 30))

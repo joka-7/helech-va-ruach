@@ -472,7 +472,8 @@ helech-va-ruach/
 │   │   ├── rambam-1.json
 │   │   ├── rambam-3.json
 │   │   ├── sefer-hamitzvot.json
-│   │   └── shemirat-halashon.json
+│   │   ├── shemirat-halashon.json
+│   │   └── tanya-yomi.json
 │   ├── daily/
 │   │   ├── arukh-hashulchan.json
 │   │   ├── chafetz-chaim.json
@@ -481,7 +482,8 @@ helech-va-ruach/
 │   │   ├── rambam-1.json
 │   │   ├── rambam-3.json
 │   │   ├── sefer-hamitzvot.json
-│   │   └── shemirat-halashon.json
+│   │   ├── shemirat-halashon.json
+│   │   └── tanya-yomi.json
 │   ├── first-pages/
 │   │   ├── abudarham.json
 │   │   ├── agra-dekala.json
