@@ -169,7 +169,7 @@ pages, so reading continues through a book (Mishneh Torah across its hilchot); i
 
 ## `app/daily.py` — daily study
 
-`scripts/build_daily.mjs` writes `data/daily-hebcal.json.gz`: for each of eight
+`scripts/build_daily.mjs` writes `data/daily-hebcal.json.gz`: for each of nine
 `@hebcal/learning` cycles, its answer for every date from `firstDay` to `lastDay`, as the
 library gives it. `DailyStudy(store, path)` loads it and raises `DailyDataError` for a
 missing or malformed file, a missing cycle, or a cycle's book not in the archives.
@@ -184,6 +184,7 @@ missing or malformed file, a missing cycle, or a cycle's book not in the archive
 | `chafetz-chaim` | `{k, b, e}` | principle and paragraph of `9.5`; introductions, preface and illustrations by name |
 | `sefer-hamitzvot` | `"N236, P186, Principle 1-3"` | each mitzvah's page; a non-mitzvah item is a note |
 | `dirshu-daf-halacha` | `{b, e}` simanim | `Mishnah Berurah`, simanim `b` to `e` |
+| `tanya-yomi` | `{book, chap, section?}` | the unit for `book` (`_TANYA_UNITS`), plus `section` for the title page, approbations, foreword and Chinukh Katan; chapter `chap`; a one-block section is its unit's name |
 
 A `Portion` is `available` only if the unit has that page; otherwise it still carries a
 Sefaria link. Numbers the library gives as text are read with `_whole`, which rejects
@@ -231,7 +232,7 @@ a restart or a second instance starts them afresh. A bad value stops startup.
 | `GET /api/read/search` | `book`, `q`, optional `unit` (Hebrew name), `limit` (≤ 100), `offset`: `results` (each with `unit`, `page`, `ref`, `label`, `citation`, `kind`, `before`, `match`, `after`) and `more`. `app/read_search.py` scans the book's pages (`ReadStore.scan`), the first word with an attached prefix as in `app/search.py`, and stops at the first match past the page asked for |
 | `GET /api/read/units?book=` | a readable book's units with `pageKind` and `pages` |
 | `GET /api/read/commentary` | `book`, `unit`, `page`, `commentary`: `bySection` (halacha number → comments), `unaligned`, and the commentary's license and source; a chapter it does not reach gives both empty |
-| `GET /api/daily/cycles` | the eight cycles: id, names, books, first and last date with a reading |
+| `GET /api/daily/cycles` | the nine cycles: id, names, books, first and last date with a reading |
 | `GET /api/daily/month` | `cycle`, `month` (YYYY-MM): `days`, each `date`, `labelHe`, `labelEn` (the day's first portion); days without a reading are left out |
 | `GET /api/daily` | `cycle`, `date` (YYYY-MM-DD): the day's portions as `labelHe`, `labelEn`, `book`, `unit`, `page`, `available`, `sefariaUrl` (null `book` for a note) |
 | `GET /api/read` | `book`, `unit` (Hebrew name), `page`: one page as `page_json` shapes it |
@@ -244,6 +245,15 @@ a restart or a second instance starts them afresh. A bad value stops startup.
 Error contract: HTTP 400 with `{"error": <Hebrew message>, "code": <stable>}`
 for `empty`, `too_many`, `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`, `no_reading`, `unknown_commentary`; 422 for a malformed body or `invalid_date`; for a malformed
 analyze body. `http_exception_handler` is the single place that shapes it.
+
+## Daily reminder — `dailyReminderIcs` in `static/app.js`
+
+The calendar view's "Daily reminder in calendar" button asks for a time and hands the
+device an `.ics` file: one event starting today at that local clock time, repeating
+every day (`RRULE:FREQ=DAILY`), with an alarm at the start and a link back to the app.
+The file is built in the browser and downloaded as `daily-reminder.ics`; the device's
+own calendar app opens it, so no server, account or stored setting is involved. The
+time is written without a time zone, so the reminder follows the phone's zone.
 
 ## `static/drive-sync.js` — saved items to Google Drive
 

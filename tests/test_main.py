@@ -100,7 +100,7 @@ class TestRead:
 class TestDailyCycles:
     def test_lists_each_cycle_with_the_dates_it_has_readings_for(self):
         cycles = {c["id"]: c for c in client.get("/api/daily/cycles").json()["cycles"]}
-        assert len(cycles) == 8
+        assert len(cycles) == 9
         assert cycles["rambam-1"]["books"] == ["mishneh-torah"]
         assert cycles["rambam-1"]["firstDay"] == "2025-01-01"
         # Dirshu's cycle ends before the export does.

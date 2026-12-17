@@ -5594,6 +5594,69 @@
     openDailyDay({ cycle: dailyPosition.cycle, date: isoDate(onToday ? addDays(today, -1) : today) });
   });
 
+  var dailyReminderBtn = document.getElementById("daily-reminder");
+  var dailyReminderRow = document.getElementById("daily-reminder-row");
+  var dailyReminderTime = document.getElementById("daily-reminder-time");
+
+  function icsText(value) {
+    return String(value).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  }
+
+  // A daily repeating event at a local clock time ("floating", so it follows the phone's time zone).
+  function dailyReminderIcs(title, time, url, now) {
+    var parts = /^(\d{2}):(\d{2})$/.exec(time);
+    if (!parts) throw new Error("reminder time must look like HH:MM");
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    var day = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate());
+    var stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+    return [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//helech-va-ruach//daily//EN",
+      "BEGIN:VEVENT",
+      "UID:daily-" + day + parts[1] + parts[2] + "@" + location.host,
+      "DTSTAMP:" + stamp,
+      "DTSTART:" + day + "T" + parts[1] + parts[2] + "00",
+      "DURATION:PT15M",
+      "RRULE:FREQ=DAILY",
+      "SUMMARY:" + icsText(title),
+      "URL:" + url,
+      "DESCRIPTION:" + icsText(url),
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:" + icsText(title),
+      "TRIGGER:PT0M",
+      "END:VALARM",
+      "END:VEVENT",
+      "END:VCALENDAR",
+      ""
+    ].join("\r\n");
+  }
+
+  dailyReminderBtn.addEventListener("click", function () {
+    dailyReminderRow.hidden = !dailyReminderRow.hidden;
+    dailyReminderBtn.setAttribute("aria-expanded", String(!dailyReminderRow.hidden));
+  });
+
+  document.getElementById("daily-reminder-save").addEventListener("click", function () {
+    if (!dailyReminderTime.value) {
+      dailyReminderTime.focus();
+      return;
+    }
+    var cycle = (dailyCycles || []).filter(function (c) { return dailyPosition && c.id === dailyPosition.cycle; })[0];
+    var name = cycle ? localizedName(cycle.he, cycle.en) : "";
+    var title = t(locale, "daily.reminderTitle", { cycle: name });
+    var blob = new Blob([dailyReminderIcs(title, dailyReminderTime.value, pageUrl(""), new Date())], { type: "text/calendar;charset=utf-8" });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "daily-reminder.ics";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
+    toast(t(locale, "daily.reminderToast"), 4000);
+  });
+
   function syncLearnedButton() {
     var learned = dailyPosition ? isLearned(dailyPosition.cycle, dailyPosition.date) : false;
     dailyLearnedBtn.setAttribute("aria-pressed", String(learned));

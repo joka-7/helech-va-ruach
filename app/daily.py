@@ -118,6 +118,7 @@ CYCLES: tuple[CycleInfo, ...] = (
         "dirshuDafHalacha",
         ("mishnah-berurah",),
     ),
+    CycleInfo("tanya-yomi", "תניא יומי", "Daily Tanya", "tanyaYomi", ("tanya",)),
 )
 
 
@@ -381,6 +382,36 @@ def _dirshu(books: _Books, reading: Mapping[str, Any]) -> list[Portion]:
     return [books.portion("mishnah-berurah", "Mishnah Berurah", siman) for siman in sections]
 
 
+_TANYA_UNITS = {
+    "Likkutei Amarim": "Tanya, Part I; Likkutei Amarim",
+    "Shaar HaYichud VehaEmunah": "Tanya, Part II; Shaar HaYichud VehaEmunah",
+    "Iggeret HaTeshuvah": "Tanya, Part III; Iggeret HaTeshuvah",
+    "Iggeret HaKodesh": "Tanya, Part IV; Iggeret HaKodesh",
+    "Kuntres Acharon": "Tanya, Part V; Kuntres Acharon",
+}
+
+
+def _tanya(books: _Books, reading: Mapping[str, Any]) -> list[Portion]:
+    try:
+        name = _TANYA_UNITS[reading["book"]]
+    except KeyError:
+        raise DailyDataError(f"Tanya: unknown book {reading!r}") from None
+    section = reading.get("section")
+    if (
+        section is not None
+    ):  # a front section of the book, such as the title page or the approbations
+        name = f"{name}, {section}"
+    unit = books.unit("tanya", name)
+    # A unit that is one block (the title page, the foreword) has one page to open and no chapters.
+    page = 1 if unit.page_kind == "block" else _whole(reading["chap"])
+    portion = books.portion("tanya", unit.en, page)
+    return [
+        replace(portion, label_he=unit.he, label_en=unit.en)
+        if unit.page_kind == "block"
+        else portion
+    ]
+
+
 _MAPPERS: dict[str, Callable[[_Books, Any], list[Portion]]] = {
     "rambam1": _rambam,
     "rambam3": _rambam_three,
@@ -390,6 +421,7 @@ _MAPPERS: dict[str, Callable[[_Books, Any], list[Portion]]] = {
     "chofetzChaim": _chafetz_chaim,
     "seferHaMitzvot": _sefer_hamitzvot,
     "dirshuDafHalacha": _dirshu,
+    "tanyaYomi": _tanya,
 }
 
 

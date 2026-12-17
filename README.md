@@ -23,7 +23,7 @@ each halacha, five commentaries on the Tur (Beit Yosef, Darkhei Moshe, Bach, Dri
 Turei Zahav, Be'er HaGolah, Ba'er Hetev, Sha'arei Teshuvah, Ateret Zekenim, Chok Yaakov, Eshel
 Avraham, Biur Halacha, Beur HaGra, and for Yoreh De'ah, Even HaEzer and Choshen Mishpat the Shakh, Pitchei Teshuva, Beit Shmuel,
 Chelkat Mechokek, Kereti, Peleti, Torat HaShlamim, Me'irat Einayim, Urim, Tumim, both Netivot HaMishpat and Ketzot HaChoshen; and sixteen more, among them Rabbi Akiva Eiger, Chatam Sofer, Eliyah Rabbah, Levushei Serad and Yad Ephraim). Those the text does not mark are numbered by siman only, so their comments are shown together at the top of the siman. Turei Zahav, Be'er HaGolah, Ba'er Hetev and Beur HaGra cover
-all four parts of the Shulchan Arukh; Kaf HaChayim covers Orach Chayim from siman 319 and Yoreh De'ah. **Calendar:** eight worldwide cycles mapped onto those books. **Search:** thirty-one of
+all four parts of the Shulchan Arukh; Kaf HaChayim covers Orach Chayim from siman 319 and Yoreh De'ah. **Calendar:** nine worldwide cycles mapped onto those books. **Search:** thirty-one of
 the books (below).
 
 | Group | Searchable book (id) | Cited as | License | Words |
@@ -166,7 +166,7 @@ An ⓘ button in the reader (`#reader-info`, `renderReaderInfo` in `static/app.j
 
 The **Calendar** tab shows what a worldwide cycle reaches on a date and opens it in the
 reader. The cycles are those of [`@hebcal/learning`](https://github.com/hebcal/hebcal-learning)
-for books held here: Daily Rambam (one chapter, and three), Kitzur Shulchan Arukh,
+for books held here: Daily Rambam (one chapter, and three), Daily Tanya, Kitzur Shulchan Arukh,
 Arukh HaShulchan, Shemirat HaLashon, Chafetz Chaim, Sefer HaMitzvot, and Dirshu's Daf
 Halacha (Mishnah Berurah). `scripts/build_daily.mjs` exports them for 2025–2031 into
 `data/daily-hebcal.json.gz` (`npm install --no-save @hebcal/learning`, then
