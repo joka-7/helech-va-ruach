@@ -953,11 +953,11 @@ async def feedback_endpoint(report: FeedbackReport, request: Request) -> dict[st
         await file_feedback(report, config)
     except FeedbackNotConfiguredError:
         raise HTTPException(
-            status_code=503, detail=error("feedback_unavailable", "Feedback is not set up here.")
+            status_code=501, detail=error("feedback_unavailable", "Feedback is not set up here.")
         ) from None
     except FeedbackDeliveryError:
         raise HTTPException(
-            status_code=502, detail=error("feedback_failed", "The report could not be sent.")
+            status_code=500, detail=error("feedback_failed", "The report could not be sent.")
         ) from None
     return {"ok": True}
 

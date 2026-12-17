@@ -160,8 +160,8 @@ class TestFeedbackEndpoint:
     @pytest.mark.parametrize(
         ("error", "status", "code"),
         [
-            (FeedbackNotConfiguredError(), 503, "feedback_unavailable"),
-            (FeedbackDeliveryError("x"), 502, "feedback_failed"),
+            (FeedbackNotConfiguredError(), 501, "feedback_unavailable"),
+            (FeedbackDeliveryError("x"), 500, "feedback_failed"),
         ],
     )
     def test_says_why_it_could_not_file(self, client, monkeypatch, error, status, code):

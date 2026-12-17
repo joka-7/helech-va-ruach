@@ -1843,7 +1843,7 @@
   var feedbackForm = document.getElementById("feedback-form");
   var feedbackStatus = document.getElementById("feedback-status");
   var feedbackSend = document.getElementById("feedback-send");
-  var FEEDBACK_ERRORS = { 429: "feedback.rateLimited", 503: "feedback.unavailable" };
+  var FEEDBACK_ERRORS = { 429: "feedback.rateLimited", 501: "feedback.unavailable" };
 
   document.getElementById("feedback-link").addEventListener("click", function (event) {
     event.preventDefault();

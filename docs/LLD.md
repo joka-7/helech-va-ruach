@@ -241,7 +241,7 @@ a restart or a second instance starts them afresh. A bad value stops startup.
 | `GET /api/proximity` | `a`, `b`, `within`, `book` |
 | `POST /api/analyze/prompt` | the AI prompt for the browser to send |
 | `POST /api/chat/prompt` | the prompt for a free chat: the open page and any selected passage as background, `SEARCH:` lines for suggested searches (`ChatBody`; unknown fields → 422); no model call |
-| `POST /api/feedback` | `{kind: bug\|idea\|question, message (5–2000 chars), contact?, website?}` (unknown fields → 422); files a GitHub issue through `app/feedback.py` and answers 201 `{ok}`; 503 `feedback_unavailable` with no token, 502 `feedback_failed`, 429 after 3 reports in a row (one a minute after); a filled `website` (the hidden field) is answered 201 and dropped |
+| `POST /api/feedback` | `{kind: bug\|idea\|question, message (5–2000 chars), contact?, website?}` (unknown fields → 422); files a GitHub issue through `app/feedback.py` and answers 201 `{ok}`; 501 `feedback_unavailable` with no token, 500 `feedback_failed`, 429 after 3 reports in a row (one a minute after); a filled `website` (the hidden field) is answered 201 and dropped |
 
 Error contract: HTTP 400 with `{"error": <Hebrew message>, "code": <stable>}`
 for `empty`, `too_many`, `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`, `no_reading`, `unknown_commentary`; 422 for a malformed body or `invalid_date`; for a malformed
