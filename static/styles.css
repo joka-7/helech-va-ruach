@@ -1362,6 +1362,8 @@ mark.find-hit.current { background: color-mix(in srgb, var(--accent) 60%, transp
 
 .daily-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
 .daily-actions .copy { margin: 0; }
+.daily-reminder { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .6rem; }
+.daily-reminder[hidden] { display: none; }
 .daily-actions .copy[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
 
 .settings-apps { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
