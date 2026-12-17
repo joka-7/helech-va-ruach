@@ -1,7 +1,8 @@
 """How much memory the server process is using, read from Linux's /proc.
 
 Render's dashboard graph is the usual place to look, but it lags and is not
-reachable from scripts, so ``/api/health`` reports the same figure itself.
+reachable from scripts, so ``/api/health`` reports the same figure itself, to the operator
+(app/operator_token.py).
 """
 
 from __future__ import annotations

@@ -236,8 +236,14 @@ class TestApi:
         assert body["units"] == 1
         assert body["license"] == "Public Domain"
 
-    def test_health_reports_the_processes_memory_where_the_system_can_tell(self, client):
-        memory = client.get("/api/health").json()["memory"]
+    def test_health_reports_the_processes_memory_where_the_system_can_tell(
+        self, client, monkeypatch
+    ):
+        import app.main as main
+
+        monkeypatch.setattr(main, "operator_token", "t" * 32)
+        operator = {"Authorization": f"Bearer {'t' * 32}"}
+        memory = client.get("/api/health", headers=operator).json()["memory"]
         assert memory is None or memory["peakMb"] >= memory["residentMb"] > 0
 
     def test_health_reports_enabled_and_loaded_books(self, client):
@@ -593,3 +599,23 @@ class TestOtherBooks:
         assert {r["citationEn"].split(" ")[2] for r in body["groups"][0]["results"]} == {
             "Introduction"
         }
+
+
+class TestValidationExceptionHandler:
+    def test_a_missing_field_gets_the_error_envelope_naming_it(self, client):
+        response = client.get("/api/search")
+
+        assert response.status_code == 422
+        assert response.json() == {
+            "error": "Invalid request: query.q: Field required",
+            "code": None,
+        }
+
+    @pytest.mark.parametrize(
+        "body", [{"groups": "do-not-echo-me"}, {"groups": [], "do-not-echo-me": 1}]
+    )
+    def test_a_submitted_value_or_key_is_not_echoed_back(self, client, body):
+        response = client.post("/api/analyze/prompt", json=body)
+
+        assert response.status_code == 422
+        assert "do-not-echo-me" not in response.json()["error"]

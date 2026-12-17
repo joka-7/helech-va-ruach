@@ -17,6 +17,11 @@ services:
       # the frontend moves to a domain that default doesn't cover.
       - key: ALLOWED_ORIGINS
         sync: false
+      # Secret for the operator-only memory figures of /api/health and
+      # /api/health/memory (app/operator_token.py): at least 32 characters, set in
+      # the Render dashboard, never here. Unset, the figures are never served.
+      - key: HEALTH_TOKEN
+        sync: false
       # Which books are searched across (comma-separated ids, app/books.py). The heavy
       # ones (each adds 30-70MB once loaded; measured in a container, not on Render) plus
       # Sefer HaChinukh and the two Maharal books that have a search dataset. Every other

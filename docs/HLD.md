@@ -54,7 +54,8 @@ it. Per-module detail is in [`LLD.md`](LLD.md); the file-by-file map is in
 - *Memory-bounded.* The deploy target is a 512 MB Render plan. A book is loaded
   on first use and then stays in memory, so `ENABLED_BOOKS` is the memory
   switch. The service runs on Render (<https://helech-va-ruach.onrender.com>);
-  `/api/health` reports its memory. Read there on 2026-11-30 (commit `8d9d99d`) after one
+  `/api/health` reports its memory to the operator, who sends the `HEALTH_TOKEN` secret
+  (`app/operator_token.py`): the figures would tell an attacker how near the limit it is. Read there on 2026-11-30 (commit `8d9d99d`) after one
   search in each of the seven searchable books: 81 MB with only the default book, 130, 165
   and 194 MB as the Shulchan Arukh, Mishneh Torah and Tur load, and **377 MB (412 MB peak)**
   once Arukh HaShulchan, 3.5M words, is loaded: about 49 bytes per word. Arukh HaShulchan was
@@ -177,8 +178,9 @@ visitor does not pay for it.
 | `ALLOWED_ORIGINS` | environment | Extra CORS origins; unset uses the default in `app/main.py`. |
 | `RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_BURST` | environment | Requests per client per minute (default 600; `0` = off) and at once (default 200) before `/api/` answers 429 (`app/rate_limit.py`). |
 | `RENDER_GIT_COMMIT` | set by Render | Echoed by `/api/health`. |
+| `HEALTH_TOKEN` | environment, the Render dashboard (never the repository) | The secret that unlocks the memory figures of `/api/health` and `/api/health/memory` (`app/operator_token.py`): at least 32 printable ASCII characters; unset, the figures are never served. |
 
-There are no secrets on the server. A visitor's AI key is theirs, in their
+`HEALTH_TOKEN` is the server's only secret. A visitor's AI key is theirs, in their
 browser.
 
 ## Validation at the edge

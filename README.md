@@ -79,7 +79,7 @@ the app needs no Node. `ENABLED_BOOKS` (comma-separated ids, see `render.yaml`)
 chooses which books are served; unset means only the default,
 `kitzur-shulchan-arukh`. Memory is bounded for a 512MB container: loaded books sit in an LRU
 behind a memory guard (`MEMORY_SOFT_LIMIT_MB`, `MEMORY_HARD_LIMIT_MB`, `MAX_CACHED_BOOKS`, see
-`.env.example`), `GET /api/health/memory` reports it, and a load that cannot fit is a 503
+`.env.example`), `GET /api/health/memory` reports it to the operator (`HEALTH_TOKEN`, below), and a load that cannot fit is a 503
 (`code: "memory"`) rather than a killed server.
 A grid button in the header opens a menu of the author's other apps, copied from the settings dialog's list each time it opens. Above a search's results, "Search the Talmud too" and "Search the Tanakh too" open Shas Radar (`#q=<term>`) and Ot va-Ot (`#t=<term>`) in a new tab, which run the search on arrival (`SHAS_RADAR_BASE`, `OT_VA_OT_BASE` in `static/config.js`); only the first of several comma-separated terms is carried over. In a search's results the count of matches with a prefix letter is a button: it opens those matches below the exact ones (they come after every exact match, often past the first page), as a list with its own "show more", and the main list stops short of them. The search term has the same four tools as in the other apps (save, share, download, a list of saved and recent searches); a search is kept as the response it got, in the same IndexedDB store as the pages (`kind: "search"`), so it shows again offline.
 
@@ -201,7 +201,8 @@ Tapping a word in a result's text (`searchTappedWord` in `static/app.js`) search
 ## API
 
 ```http
-GET  /api/health                         -- status, loaded books, commit, and the process's memory (residentMb, peakMb) on Linux
+GET  /api/health                         -- status, loaded books, commit; with `Authorization: Bearer $HEALTH_TOKEN`, also the process's memory (residentMb, peakMb) on Linux
+GET  /api/health/memory                  -- RSS against the memory guard's limits and the book cache; 404 without that header
 GET  /api/books                          -- enabled books, their group, license and source
 GET  /api/units?book=kuzari              -- a searchable book's units, for the filter picker
 GET  /api/library                        -- every readable book, its group, license, and whether it is searchable
@@ -252,7 +253,7 @@ runs at <https://helech-va-ruach.onrender.com>.
 
 Checked against that deployment on 2026-11-30 (commit `8d9d99d`, reading and daily study
 included): `/api/library` lists 89 books and `/api/daily/cycles` answers. `/api/health` reports
-the process's memory; read after a search in each of the first seven searchable books it was
+the process's memory (to the operator, with `HEALTH_TOKEN`); read after a search in each of the first seven searchable books it was
 **377 MB resident, 412 MB peak** against the 512 MB limit: 81 MB with only the default book,
 130, 165 and 194 MB as the Shulchan Arukh, Mishneh Torah and Tur load, and 377 MB once
 Arukh HaShulchan (3.5M words) is loaded. Arukh HaShulchan was then taken out of search (it is still read, and in the daily study), and six books were added (Mishnah Berurah and five small ones). That set of twelve, read on Render on 2026-11-30 (commit `1a6ee71`) after a search in each, is **263 MB resident, 282 MB peak**. Twelve more were then made searchable (Sefer HaChinukh, Sefat Emet, Tanya and nine of thought): the first twenty-four, read on Render on 2026-11-30 (commit `7476677`) after a search in each, are **362 MB resident, 363 MB peak** (356 MB locally). Six more books of Rav Kook (about 116,000 words) were then made searchable; all thirty, read on Render on 2026-11-30 (commit `ec84551`) after a search in each, are **377 MB resident, 377 MB peak** (352 MB locally). Four more books were then made searchable and replaced by Peninei Halakhah (1.2 million words, the same as the four): all thirty-one, read on Render on 2026-12-01 (commit `1464a85`) after a search in each, are **440 MB resident, 440 MB peak** (407 MB locally), which leaves about 70 MB of the 512 MB plan. Reading pages of two large books afterwards changed
