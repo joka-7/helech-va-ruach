@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -42,6 +42,7 @@ from .english_search import (
 )
 from .health import memory_report
 from .memory_guard import MemoryGuard, MemoryPressureError
+from .operator_token import operator_token_from_environ, presents_operator_token
 from .process_memory import current_memory
 from .rate_limit import RateLimitConfig, RateLimiter, client_address, retry_after_header
 from .read_search import DEFAULT_LIMIT as READ_DEFAULT_LIMIT
@@ -84,6 +85,7 @@ MAX_QUERIES = 5
 # server at startup rather than failing a visitor's request.
 memory_guard = MemoryGuard.from_environ(os.environ)
 library = BookLibrary.from_environ(os.environ, memory_guard)
+operator_token = operator_token_from_environ(os.environ)
 read_store = ReadStore(
     DATA_DIR / "read",
     periods=json.loads((DATA_DIR / "periods.json").read_text(encoding="utf-8")),
@@ -280,16 +282,17 @@ def parse_queries(raw: str) -> list[SearchQuery]:
 
 
 @app.get("/api/health")
-def health() -> dict[str, Any]:
+def health(authorization: str | None = Header(default=None)) -> dict[str, Any]:
     """Liveness check that also reports what corpus is loaded.
 
     ``commit`` echoes Render's own RENDER_GIT_COMMIT env var (set
     automatically on every deploy) so the footer can show which commit is
     actually running -- a plain, unambiguous way to tell whether a given
     fix has really been deployed, rather than inferring it from behavior.
+    ``memory`` is added only for the operator (app/operator_token.py).
     """
     corpus = library.corpus(library.default)
-    return {
+    report: dict[str, Any] = {
         "status": "ok",
         "words": len(corpus),
         "units": len(corpus.units),
@@ -298,16 +301,21 @@ def health() -> dict[str, Any]:
         "books": [book.id for book in library.books()],
         "loadedBooks": [book.id for book in library.books() if library.is_loaded(book.id)],
         "commit": os.environ.get("RENDER_GIT_COMMIT", "dev")[:7],
-        "memory": current_memory(),
     }
+    if presents_operator_token(authorization, operator_token):
+        report["memory"] = current_memory()
+    return report
 
 
 @app.get("/api/health/memory")
-def health_memory() -> dict[str, Any]:
+def health_memory(authorization: str | None = Header(default=None)) -> dict[str, Any]:
     """Process memory against its limits, which books are loaded, and cache counters.
 
     Unlike ``/api/health`` this loads nothing, so it is safe to poll on a small container.
+    Served only to the operator (app/operator_token.py); anyone else gets a 404.
     """
+    if not presents_operator_token(authorization, operator_token):
+        raise HTTPException(status_code=404)
     return memory_report(memory_guard, library)
 
 

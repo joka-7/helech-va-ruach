@@ -29,6 +29,7 @@ helech-va-ruach/
 │   ├── lru.py                # A small thread-safe LRU cache with a size bound, pinned keys and counters.
 │   ├── main.py               # FastAPI application.
 │   ├── memory_guard.py       # Keep the process under a memory budget by dropping cached data before loading more.
+│   ├── operator_token.py     # The secret that unlocks the operator-only health figures.
 │   ├── process_memory.py     # How much memory the server process is using, read from Linux's /proc.
 │   ├── rate_limit.py         # Per-client request limits for the API: a token bucket per client address.
 │   ├── read_search.py        # Searching inside one readable book, by scanning its pages.
@@ -831,6 +832,7 @@ helech-va-ruach/
 │   ├── test_main.py                # Tests for the reading routes in app/main.py, against the committed archives.
 │   ├── test_manifest.py            # Tests for static/manifest.json: what the installed app is allowed to do.
 │   ├── test_memory_guard.py        # Tests for app/memory_guard.py: the RSS watchdog that evicts before a load.
+│   ├── test_operator_token.py      # Tests for app/operator_token.py.
 │   ├── test_privacy_page.py        # Tests for static/privacy.html: it names every kind of data the app keeps in the browser.
 │   ├── test_process_memory.py      # Tests for app/process_memory.py.
 │   ├── test_rate_limit.py          # Tests for app/rate_limit.py: per-client token buckets for the API.

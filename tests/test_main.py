@@ -5,11 +5,14 @@ from typing import ClassVar
 import pytest
 from fastapi.testclient import TestClient
 
+import app.main as main
 from app.hebrew import words
 from app.main import app, library
 from app.memory_guard import MemoryPressureError
 
 client = TestClient(app)
+TOKEN = "t" * 32
+OPERATOR = {"Authorization": f"Bearer {TOKEN}"}
 KITZUR = {"book": "kitzur-shulchan-arukh", "unit": "קיצור שלחן ערוך"}
 
 
@@ -493,14 +496,34 @@ class TestLibraryPeriods:
 
 
 class TestMemoryHealth:
-    def test_reports_resident_memory_limits_and_loaded_books_without_loading_any(self):
+    def test_reports_resident_memory_limits_and_loaded_books_without_loading_any(self, monkeypatch):
+        monkeypatch.setattr(main, "operator_token", TOKEN)
         before = library.loaded_ids()
 
-        body = client.get("/api/health/memory").json()
+        body = client.get("/api/health/memory", headers=OPERATOR).json()
 
         assert body["hardLimitMb"] > body["softLimitMb"] > 0
         assert set(body) >= {"rssMb", "loadedBooks", "cache", "refusedLoads", "forcedEvictions"}
         assert library.loaded_ids() == before
+
+    @pytest.mark.parametrize(
+        ("configured", "headers"),
+        [
+            (None, {}),
+            (None, OPERATOR),
+            (TOKEN, {}),
+            (TOKEN, {"Authorization": "Bearer " + "x" * 32}),
+        ],
+    )
+    def test_anyone_but_the_operator_gets_no_memory_figures(self, monkeypatch, configured, headers):
+        monkeypatch.setattr(main, "operator_token", configured)
+
+        health = client.get("/api/health", headers=headers)
+        memory = client.get("/api/health/memory", headers=headers)
+
+        assert health.status_code == 200
+        assert "memory" not in health.json()
+        assert (memory.status_code, memory.json()) == (404, {"error": "Not Found", "code": None})
 
     def test_a_load_the_guard_refuses_is_a_503_with_a_retry_hint(self, monkeypatch):
         def refuse(book_id):

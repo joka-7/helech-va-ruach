@@ -106,8 +106,8 @@ are clamped to 1–50, `limit` to at most 200, `offset` to at least 0.
 `parse_status(text)` reads `VmRSS` and `VmHWM` (kB) from the text of
 `/proc/<pid>/status` and returns `{"residentMb", "peakMb"}`, or `None` if either is
 missing or malformed. `current_memory(path)` reads `/proc/self/status` and returns
-`None` where it does not exist. `/api/health` reports it, so the figure can be read
-from a script without the Render dashboard.
+`None` where it does not exist. `/api/health` reports it to the operator (with
+`HEALTH_TOKEN`), so the figure can be read from a script without the Render dashboard.
 
 ## `app/lru.py`, `app/memory_guard.py`, `app/health.py` — bounded memory
 
@@ -118,7 +118,7 @@ misses, evictions). `MemoryGuard` reads RSS (`/proc/self/statm`); `ensure_headro
 and `malloc_trim` until the load fits the soft limit, count loads in flight as reserved memory,
 wait up to `MEMORY_WAIT_SECONDS` for room, and raise `MemoryPressureError` past the hard limit;
 `main.py` turns it into a 503 with `code: "memory"`. `BookLibrary.corpus` loads under
-`guard.loading(book.expected_mb)`. `memory_report` (`GET /api/health/memory`) gives RSS, limits,
+`guard.loading(book.expected_mb)`. `memory_report` (`GET /api/health/memory`, operator only: `app/operator_token.py`) gives RSS, limits,
 `forcedEvictions`, `refusedLoads`, `loadedBooks` and the cache counters, and loads nothing.
 Config keys: `MEMORY_SOFT_LIMIT_MB`, `MEMORY_HARD_LIMIT_MB`, `MEMORY_WAIT_SECONDS`,
 `MAX_CACHED_BOOKS` (see `.env.example`).
@@ -223,7 +223,7 @@ a restart or a second instance starts them afresh. A bad value stops startup.
 
 | Route | Purpose |
 | --- | --- |
-| `GET /api/health` | status, default book's size, enabled and loaded books, commit, `memory` (`residentMb`, `peakMb`, or null off Linux) |
+| `GET /api/health` | status, default book's size, enabled and loaded books, commit; with `Authorization: Bearer <HEALTH_TOKEN>` also `memory` (`residentMb`, `peakMb`, or null off Linux) |
 | `GET /api/books` | each book: names, group, scheme, unit count, source, license, loaded, `hasEnglish` |
 | `GET /api/units?book=` | a searchable book's units with `workHe`, `workEn` and word counts |
 | `GET /api/library` | every readable book: names, group, unit count, license, `otherLicenses`, source, `searchable` |
