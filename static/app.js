@@ -4048,20 +4048,88 @@
     }
   }
 
+  // How many times a page was learned: a map key -> count for 2 or more, kept next to the done mark; a
+  // page that is done and has no count was learned once.
+  var DONE_TIMES_KEY = "helech-va-ruach:done-times";
+  var MAX_DONE_TIMES = 99;
+  var readerTimesEl = document.getElementById("reader-done-times");
+  var readerTimesLabel = document.getElementById("reader-times-label");
+  var readerTimesMinus = document.getElementById("reader-times-minus");
+  var readerTimesPlus = document.getElementById("reader-times-plus");
+
+  function readDoneTimes() {
+    try {
+      var stored = JSON.parse(localStorage.getItem(DONE_TIMES_KEY));
+      return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function writeDoneTimes(times) {
+    try {
+      localStorage.setItem(DONE_TIMES_KEY, JSON.stringify(times));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  // Marking a page learned again starts from once, whatever an earlier mark left behind.
+  function forgetDoneTimes(key) {
+    var times = readDoneTimes();
+    if (times[key] === undefined) return;
+    delete times[key];
+    writeDoneTimes(times);
+  }
+
+  function doneTimesOf(key) {
+    var count = readDoneTimes()[key];
+    return Number.isInteger(count) && count > 1 ? Math.min(count, MAX_DONE_TIMES) : 1;
+  }
+
+  function adjustDoneTimes(step) {
+    if (!readerPosition || !readLearnedPages()[savedKey(readerPosition)]) return;
+    var key = savedKey(readerPosition);
+    var next = Math.max(1, Math.min(MAX_DONE_TIMES, doneTimesOf(key) + step));
+    var times = readDoneTimes();
+    if (next === 1) delete times[key]; else times[key] = next;
+    if (!writeDoneTimes(times)) toast(t(locale, "reader.saveFailed"));
+    syncDoneButton();
+  }
+
+  readerTimesMinus.addEventListener("click", function () { adjustDoneTimes(-1); });
+  readerTimesPlus.addEventListener("click", function () { adjustDoneTimes(1); });
+
+  function syncDoneTimes(learned) {
+    readerTimesEl.hidden = !learned;
+    if (!learned) return;
+    var count = doneTimesOf(savedKey(readerPosition));
+    readerTimesLabel.textContent = count === 1 ? t(locale, "reader.doneOnce") : t(locale, "reader.doneTimes", { n: count });
+    readerTimesMinus.disabled = count <= 1;
+    readerTimesPlus.disabled = count >= MAX_DONE_TIMES;
+  }
+
   function syncDoneButton() {
     refreshPositionNote();
     var learned = readerPosition ? Boolean(readLearnedPages()[savedKey(readerPosition)]) : false;
     readerDoneBtn.disabled = !readerPosition;
     readerDoneBtn.setAttribute("aria-pressed", String(learned));
     readerDoneLabel.textContent = t(locale, learned ? "reader.doneMarked" : "reader.done");
+    syncDoneTimes(learned);
+    syncReaderDayButton();
   }
 
   readerDoneBtn.addEventListener("click", function () {
     if (!readerPosition) return;
     var all = readLearnedPages();
     var key = savedKey(readerPosition);
-    if (all[key]) delete all[key];
-    else all[key] = new Date().toISOString();
+    if (all[key]) {
+      delete all[key];
+    } else {
+      all[key] = new Date().toISOString();
+      forgetDoneTimes(key);
+    }
     try {
       localStorage.setItem(LEARNED_PAGES_KEY, JSON.stringify(all));
       askToKeepStorage();
@@ -5076,6 +5144,77 @@
   var dailyShown = []; // the portions of the day on screen
   var dailyOpened = null; // {cycle, date, keys}: the day last opened in the reader, and the pages it is made of
 
+  // A day of a cycle as the reader can open it: its first available page and the pages it is made of; null
+  // when the day has no page. The shipped window is used when it has the day, else the server is asked.
+  function studyDayOf(date, portions) {
+    var open = (portions || []).filter(function (portion) { return portion.book && portion.available; });
+    if (!open.length) return null;
+    return { date: date, position: { book: open[0].book, unit: open[0].unit, page: open[0].page }, keys: open.map(savedKey) };
+  }
+
+  function fetchStudyDay(cycle, date) {
+    return loadDailyWindow(cycle).then(function (shipped) {
+      var day = shipped && shipped.days[date];
+      if (day) return studyDayOf(date, day.portions);
+      return apiFetch("/api/daily?" + new URLSearchParams({ cycle: cycle, date: date }).toString()).then(function (r) {
+        return r.ok ? r.json().then(function (body) { return studyDayOf(date, body.portions); }) : null;
+      });
+    }).catch(function () { return null; });
+  }
+
+  // --- Repeat the day before ---------------------------------------------------
+  // A day opened from the calendar offers one button in the reader: the study of the day before, and then
+  // back to the day that was opened.
+  var PREVIOUS_DAY_SEARCH = 7; // days to look back for one that has a page in the reader
+  var readerDay = null; // { cycle, days: [opened, before], showing: 0 | 1, seen }
+  var readerDayBtn = document.getElementById("reader-day-switch");
+  var readerDayLabel = document.getElementById("reader-day-switch-label");
+
+  // The nearest earlier day of the cycle with something to open: { date, position, keys }, or null.
+  function previousStudyDay(cycle, date) {
+    function look(step, from) {
+      if (step > PREVIOUS_DAY_SEARCH) return Promise.resolve(null);
+      var iso = isoDate(addDays(parseIsoDate(from), -1));
+      return fetchStudyDay(cycle, iso).then(function (found) {
+        return found ? found : look(step + 1, iso);
+      });
+    }
+    return look(1, date);
+  }
+
+  function startReaderDay(cycle, day) {
+    var current = { cycle: cycle, days: [day], showing: 0, seen: false };
+    readerDay = current;
+    previousStudyDay(cycle, day.date).then(function (before) {
+      if (readerDay !== current || !before) return;
+      current.days.push(before);
+      syncReaderDayButton();
+    });
+  }
+
+  // Shown while the reader is on one of the two days; leaving them (another book or page) ends it.
+  function syncReaderDayButton() {
+    if (!readerDayBtn) return;
+    var shown = readerDay && readerDay.days[readerDay.showing];
+    var onDay = Boolean(shown && readerPosition && shown.keys.indexOf(savedKey(readerPosition)) !== -1);
+    if (onDay) readerDay.seen = true;
+    else if (readerDay && readerDay.seen) readerDay = null;
+    readerDayBtn.hidden = !(onDay && readerDay.days.length === 2);
+    if (readerDayBtn.hidden) return;
+    var opened = readerDay.days[0].date === isoDate(new Date());
+    var key = readerDay.showing === 0 ? (opened ? "reader.dayPrev" : "reader.dayPrevOther") : (opened ? "reader.dayBack" : "reader.dayBackOther");
+    readerDayLabel.textContent = t(locale, key);
+  }
+
+  readerDayBtn.addEventListener("click", function () {
+    if (!readerDay || readerDay.days.length < 2) return;
+    readerDay.showing = 1 - readerDay.showing;
+    readerDay.seen = false; // the reader is on the old page until the new one is drawn
+    var shown = readerDay.days[readerDay.showing];
+    dailyOpened = { cycle: readerDay.cycle, date: shown.date, keys: shown.keys };
+    openReader(shown.position, true);
+  });
+
   function isoDate(date) {
     // The visitor's own calendar day, not the UTC one toISOString would give.
     var pad = function (n) { return String(n).padStart(2, "0"); };
@@ -5151,21 +5290,29 @@
     });
   }
 
-  function dailyItem(portion) {
+  var dailyActions = document.getElementById("daily-learned").parentNode;
+
+  function dailyOpenButton(portion) {
+    var open = el("button", "copy copy-open", t(locale, "daily.open"));
+    open.type = "button";
+    open.addEventListener("click", function () {
+      dailyOpened = {
+        cycle: dailyPosition.cycle,
+        date: dailyPosition.date,
+        keys: dailyShown.filter(function (shown) { return shown.book && shown.available; }).map(savedKey),
+      };
+      startReaderDay(dailyPosition.cycle, { date: dailyPosition.date, position: { book: portion.book, unit: portion.unit, page: portion.page }, keys: dailyOpened.keys });
+      openReader({ book: portion.book, unit: portion.unit, page: portion.page }, true);
+    });
+    return open;
+  }
+
+  // inActions: the page's one open button sits beside "learned" instead of in the list.
+  function dailyItem(portion, inActions) {
     var item = el("li", "daily-item" + (portion.book && !portion.available ? " unavailable" : ""));
     item.appendChild(hebrewSpan("span", "daily-label", locale === "he" ? portion.labelHe : portion.labelEn));
     if (portion.book && portion.available) {
-      var open = el("button", "copy", t(locale, "daily.open"));
-      open.type = "button";
-      open.addEventListener("click", function () {
-        dailyOpened = {
-          cycle: dailyPosition.cycle,
-          date: dailyPosition.date,
-          keys: dailyShown.filter(function (shown) { return shown.book && shown.available; }).map(savedKey),
-        };
-        openReader({ book: portion.book, unit: portion.unit, page: portion.page }, true);
-      });
-      item.appendChild(open);
+      if (!inActions) item.appendChild(dailyOpenButton(portion));
       // A page on this device opens at once, with no connection: the button says so while the rest loads.
       savedGet(savedKey(portion)).then(function (copy) {
         if (!(copy && copy.data)) return;
@@ -5186,6 +5333,8 @@
   function renderDaily(position, data, error) {
     dailyHeading.textContent = formatDailyHeading(position.date);
     dailyList.textContent = "";
+    var staleOpen = dailyActions.querySelector(".copy-open");
+    if (staleOpen) staleOpen.remove();
     var cycle = (dailyCycles || []).filter(function (c) { return c.id === position.cycle; })[0];
     dailyRange.textContent = cycle
       ? t(locale, "daily.range", { first: cycle.firstDay, last: cycle.lastDay })
@@ -5194,7 +5343,10 @@
       dailyList.appendChild(el("li", "daily-item", error));
     } else {
       dailyShown = data.portions;
-      data.portions.forEach(function (portion) { dailyList.appendChild(dailyItem(portion)); });
+      var openable = data.portions.filter(function (portion) { return portion.book && portion.available; });
+      var single = openable.length === 1 ? openable[0] : null;
+      data.portions.forEach(function (portion) { dailyList.appendChild(dailyItem(portion, portion === single)); });
+      if (single) dailyActions.insertBefore(dailyOpenButton(single), dailyActions.firstChild);
     }
     dailyList.setAttribute("aria-busy", "false");
   }
@@ -5630,24 +5782,6 @@
     return isoDate(addDays(parseIsoDate(text), days));
   }
 
-  // On today it offers yesterday's study; on any other day, the way back to today's.
-  var dailyYesterdayBtn = document.getElementById("daily-yesterday");
-
-  function syncYesterdayButton() {
-    var onToday = Boolean(dailyPosition) && dailyPosition.date === isoDate(new Date());
-    dailyYesterdayBtn.textContent = t(locale, onToday ? "daily.yesterday" : "daily.backToday");
-  }
-
-  dailyYesterdayBtn.addEventListener("click", function () {
-    if (!dailyPosition) return;
-    var today = new Date();
-    var onToday = dailyPosition.date === isoDate(today);
-    openDailyDay({ cycle: dailyPosition.cycle, date: isoDate(onToday ? addDays(today, -1) : today) });
-  });
-
-  var dailyReminderBtn = document.getElementById("daily-reminder");
-  var dailyReminderRow = document.getElementById("daily-reminder-row");
-  var dailyReminderTime = document.getElementById("daily-reminder-time");
 
   function icsText(value) {
     return String(value).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
@@ -5684,27 +5818,128 @@
     ].join("\r\n");
   }
 
-  dailyReminderBtn.addEventListener("click", function () {
-    dailyReminderRow.hidden = !dailyReminderRow.hidden;
-    dailyReminderBtn.setAttribute("aria-expanded", String(!dailyReminderRow.hidden));
-  });
 
-  document.getElementById("daily-reminder-save").addEventListener("click", function () {
-    if (!dailyReminderTime.value) {
-      dailyReminderTime.focus();
+  function dailyCycleName() {
+    var cycle = (dailyCycles || []).filter(function (c) { return dailyPosition && c.id === dailyPosition.cycle; })[0];
+    return cycle ? localizedName(cycle.he, cycle.en) : "";
+  }
+
+  var dailyReminderHour = document.getElementById("daily-reminder-hour");
+  var dailyReminderMinute = document.getElementById("daily-reminder-minute");
+  var dailyReminderAppBtn = document.getElementById("daily-reminder-app");
+  var dailyReminderState = document.getElementById("daily-reminder-state");
+  var REMINDER_STORAGE_KEY = "helech-va-ruach:reminder-time";
+  var REMINDER_STEP_MINUTES = 5;
+  var reminderTimer = null;
+
+  // Two plain selects instead of <input type="time">, which shows "8:00 PM" on a phone set to 12 hours.
+  (function fillReminderClock() {
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    for (var h = 0; h < 24; h++) dailyReminderHour.appendChild(new Option(pad(h), pad(h)));
+    for (var m = 0; m < 60; m += REMINDER_STEP_MINUTES) dailyReminderMinute.appendChild(new Option(pad(m), pad(m)));
+    dailyReminderHour.value = "08";
+    dailyReminderMinute.value = "00";
+  })();
+
+  function reminderTime() {
+    return dailyReminderHour.value + ":" + dailyReminderMinute.value;
+  }
+
+  function readStoredReminder() {
+    try { return localStorage.getItem(REMINDER_STORAGE_KEY) || ""; } catch (err) { return ""; }
+  }
+
+  function msUntilReminder(time, now) {
+    var parts = /^(\d{2}):(\d{2})$/.exec(time);
+    if (!parts) throw new Error("reminder time must look like HH:MM");
+    var next = new Date(now.getTime());
+    next.setHours(Number(parts[1]), Number(parts[2]), 0, 0);
+    if (next.getTime() <= now.getTime()) next.setDate(next.getDate() + 1);
+    return next.getTime() - now.getTime();
+  }
+
+  function renderReminderState() {
+    var stored = readStoredReminder();
+    dailyReminderAppBtn.setAttribute("aria-pressed", String(Boolean(stored)));
+    dailyReminderAppBtn.textContent = t(locale, stored ? "daily.reminderAppOff" : "daily.reminderApp");
+    dailyReminderState.textContent = stored ? t(locale, "daily.reminderAppOn", { time: stored }) : "";
+  }
+
+  function showReminderNotification() {
+    var title = t(locale, "daily.reminderAppTitle");
+    var options = { body: document.title, tag: "daily-reminder", icon: "/icons/icon-192.png" };
+    var worker = "serviceWorker" in navigator ? navigator.serviceWorker.getRegistration() : Promise.resolve(null);
+    // Chrome on Android only allows notifications that the service worker shows.
+    return worker.then(function (registration) {
+      if (registration) return registration.showNotification(title, options);
+      new Notification(title, options);
+      return null;
+    });
+  }
+
+  function armAppReminder() {
+    clearTimeout(reminderTimer);
+    reminderTimer = null;
+    var stored = readStoredReminder();
+    if (!stored || !("Notification" in window) || Notification.permission !== "granted") return;
+    reminderTimer = setTimeout(function () {
+      showReminderNotification().catch(function () {});
+      armAppReminder();
+    }, msUntilReminder(stored, new Date()));
+  }
+
+  dailyReminderAppBtn.addEventListener("click", function () {
+    if (readStoredReminder()) {
+      try { localStorage.removeItem(REMINDER_STORAGE_KEY); } catch (err) { /* stays on until the next visit */ }
+      armAppReminder();
+      renderReminderState();
       return;
     }
-    var cycle = (dailyCycles || []).filter(function (c) { return dailyPosition && c.id === dailyPosition.cycle; })[0];
-    var name = cycle ? localizedName(cycle.he, cycle.en) : "";
-    var title = t(locale, "daily.reminderTitle", { cycle: name });
-    var blob = new Blob([dailyReminderIcs(title, dailyReminderTime.value, pageUrl(""), new Date())], { type: "text/calendar;charset=utf-8" });
+    if (!("Notification" in window)) {
+      toast(t(locale, "daily.reminderAppUnsupported"), 5000);
+      return;
+    }
+    Notification.requestPermission().then(function (permission) {
+      if (permission !== "granted") {
+        toast(t(locale, "daily.reminderAppDenied"), 5000);
+        return;
+      }
+      try { localStorage.setItem(REMINDER_STORAGE_KEY, reminderTime()); } catch (err) {
+        toast(t(locale, "daily.reminderAppUnsupported"), 5000);
+        return;
+      }
+      armAppReminder();
+      renderReminderState();
+      toast(t(locale, "daily.reminderAppSet", { time: reminderTime() }), 4000);
+    });
+  });
+
+  (function restoreAppReminder() {
+    var stored = readStoredReminder();
+    if (stored) {
+      dailyReminderHour.value = stored.slice(0, 2);
+      dailyReminderMinute.value = stored.slice(3);
+    }
+    renderReminderState();
+    armAppReminder();
+  })();
+  window.addEventListener(LOCALE_CHANGED_EVENT, renderReminderState);
+
+  // The same file download the other apps use; the link is attached so every browser keeps the name.
+  function saveReminderFile(text) {
     var link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
+    link.href = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" }));
     link.download = "daily-reminder.ics";
+    link.style.display = "none";
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
-    setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 5000);
+  }
+
+  document.getElementById("daily-reminder-save").addEventListener("click", function () {
+    var title = t(locale, "daily.reminderTitle", { cycle: dailyCycleName() });
+    saveReminderFile(dailyReminderIcs(title, reminderTime(), pageUrl(""), new Date()));
     toast(t(locale, "daily.reminderToast"), 4000);
   });
 
@@ -5712,7 +5947,6 @@
     var learned = dailyPosition ? isLearned(dailyPosition.cycle, dailyPosition.date) : false;
     dailyLearnedBtn.setAttribute("aria-pressed", String(learned));
     dailyLearnedBtn.textContent = t(locale, learned ? "daily.learnedYes" : "daily.markLearned");
-    syncYesterdayButton();
     renderLearnedStats();
   }
 
