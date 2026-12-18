@@ -1762,3 +1762,8 @@ button.tag-link:disabled { cursor: progress; opacity: .7; }
 }
 
 .reader-actions #reader-day-switch { order: 5; }
+
+.done-times { display: inline-flex; align-items: center; gap: .35rem; }
+.done-times[hidden] { display: none; }
+.done-times .abtn { min-width: 2.4rem; justify-content: center; font-size: 1.15rem; line-height: 1; }
+#reader-times-label { font-size: .9rem; white-space: nowrap; }

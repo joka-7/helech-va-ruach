@@ -39,6 +39,7 @@ COVERED_BY = {
     "helech-va-ruach:notes": STUDY,
     "helech-va-ruach:learned": STUDY,
     "helech-va-ruach:learned-pages": STUDY,
+    "helech-va-ruach:done-times": STUDY,
     "helech-va-ruach:read": STUDY,
     "helech-va-ruach:saved": SAVED,
     "helech-va-ruach:ai-config": AI,
