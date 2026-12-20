@@ -83,7 +83,7 @@ def find_in_text(
     raw = [word for word, _ in tokens]
     norm = [word for _, word in tokens]
     first, rest = words_norm[0], words_norm[1:]
-    found = []
+    found: list[ReadHit] = []
     for start in range(len(norm) - len(words_norm) + 1):
         if (
             not norm[start].endswith(first)
@@ -146,7 +146,7 @@ def search_book(
     Raises:
         UnknownReadBookError: If there is no such book.
     """
-    found = []
+    found: list[ReadHit] = []
     seen = 0
     # Closing the scan on an early stop releases its archive now, not when it is collected.
     with closing(_hits(store, book_id, query, unit_index, context)) as hits:
