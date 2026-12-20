@@ -299,7 +299,35 @@
     }, function () { return false; });
   }
 
+  // --- Saving for use with no network ------------------------------------------
+  // Nothing is saved without the visitor's tap. The settings list the books, to save one with all its
+  // pages (and, by a checkbox, its commentaries and English); the reader can save the book it shows;
+  // the first visit points once to the settings. A saved book is the API's own answers, kept by
+  // static/offline-store.js, and answered from there when the API can't be reached (no network, or no
+  // server after the wake budget).
+  var offlineStore = window.OfflineStore
+    ? window.OfflineStore.create("helech-va-ruach-offline-v1", function (path) { return networkFetch(path, {}); })
+    : null;
+
   function apiFetch(path, options) {
+    options = options || {};
+    var saved = function () {
+      if (!offlineStore || (options.method || "GET").toUpperCase() !== "GET") return Promise.resolve(null);
+      return offlineStore.answer(path);
+    };
+    return networkFetch(path, options).then(function (response) {
+      if (GATEWAY_STATUSES.indexOf(response.status) === -1) return response;
+      return saved().then(function (local) { return local || response; });
+    }, function (error) {
+      if (error && error.name === "AbortError") throw error;
+      return saved().then(function (local) {
+        if (local) return local;
+        throw error;
+      });
+    });
+  }
+
+  function networkFetch(path, options) {
     options = options || {};
     // With no connection at all there is no server to wake: fail now rather than retry.
     if (navigator.onLine === false && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
@@ -1857,6 +1885,41 @@
     syncThemeButtons();
   });
   syncThemeButtons();
+
+  // The reading text's size: small, normal (none stored) or large. Only the study text and the
+  // commentaries follow it (styles.css, --read-scale).
+  var TEXT_SIZE_KEY = "helech-va-ruach:text-size";
+  var textSizeSwitch = document.getElementById("text-size-switch");
+
+  function storedTextSize() {
+    try {
+      var value = localStorage.getItem(TEXT_SIZE_KEY);
+      return value === "small" || value === "large" ? value : "";
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function applyTextSize(size) {
+    if (size) document.documentElement.setAttribute("data-text-size", size);
+    else document.documentElement.removeAttribute("data-text-size");
+    Array.prototype.forEach.call(textSizeSwitch.querySelectorAll(".lang-btn"), function (button) {
+      var isActive = button.dataset.size === size;
+      button.classList.toggle("active", isActive);
+      button.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+  }
+
+  textSizeSwitch.addEventListener("click", function (event) {
+    var button = event.target.closest(".lang-btn");
+    if (!button) return;
+    try {
+      if (button.dataset.size) localStorage.setItem(TEXT_SIZE_KEY, button.dataset.size);
+      else localStorage.removeItem(TEXT_SIZE_KEY);
+    } catch (err) { /* not kept, still shown */ }
+    applyTextSize(button.dataset.size);
+  });
+  applyTextSize(storedTextSize());
 
   // --- Install (Add to Home Screen) ---------------------------------------
   //
@@ -6764,12 +6827,307 @@
   applyStaticTranslations();
 
   var disarmHealthWaking = armWaking();
+
+  // --- Saving for use with no network: the settings and the reader ----------------
+  // Nothing is saved without the visitor's tap. The settings list every book by its group, each on
+  // a row with its own choices and their sizes: the book, its English where there is one, and the
+  // commentaries on it where there are any. The ones ticked are saved by one button. The reader's
+  // "save on this device" opens the same choices for the book it shows. The first visit points to
+  // the settings once.
+  var OFFLINE_OFFER_KEY = "helech-va-ruach:offline-offer";
+  var OFFLINE_SIZES_FILE = "/offline/sizes.json";
+  var OFFLINE_KINDS = ["text", "english", "commentaries"];
+  var offlineSection = document.getElementById("offline-section");
+  var offlineUsed = document.getElementById("offline-used");
+  var offlineDeleteAll = document.getElementById("offline-delete-all");
+  var offlineOffer = document.getElementById("offline-offer");
+  var offlineProgress = document.getElementById("offline-progress");
+  var offlineDialog = document.getElementById("offline-dialog");
+  var offlineDialogProgress = document.getElementById("offline-dialog-progress");
+  var readerOfflineBtn = document.getElementById("reader-offline");
+  var offlineLibrary = null; // GET /api/library, once loaded
+  var offlineSizes = null; // static/offline/sizes.json (scripts/build_offline_sizes.py), once loaded
+  var offlineDialogBook = null; // the reader's book while its window is open
+
+  function offlineJson(path) {
+    return networkFetch(path, {}).then(function (response) {
+      if (!response.ok) throw new Error(path + " " + response.status);
+      return response.json();
+    });
+  }
+
+  function loadOfflineLibrary() {
+    if (offlineLibrary) return Promise.resolve(offlineLibrary);
+    return offlineJson("/api/library").then(function (library) { offlineLibrary = library; return library; });
+  }
+
+  function loadOfflineSizes() {
+    if (offlineSizes) return Promise.resolve(offlineSizes);
+    return fetch(OFFLINE_SIZES_FILE).then(function (response) {
+      if (!response.ok) throw new Error("sizes " + response.status);
+      return response.json();
+    }).then(function (sizes) { offlineSizes = sizes; return sizes; });
+  }
+
+  function aboutSize(bytes) {
+    return bytes ? t(locale, "offline.about", { size: OfflineStore.formatMb(bytes) }) : "";
+  }
+
+  function offlineBookLabel(book) {
+    return locale === "he" ? book.he : book.en || book.he;
+  }
+
+  // A choice is a unit: "<kind>|<book id>", the kind being text, english or commentaries.
+  function offlineUnit(kind, bookId) { return kind + "|" + bookId; }
+
+  // A book's pages, unit by unit, as the reader asks for them.
+  function offlinePagePaths(bookId, units) {
+    var paths = [];
+    units.units.forEach(function (unit) {
+      unit.pages.forEach(function (page) {
+        paths.push("/api/read?" + new URLSearchParams({ book: bookId, unit: unit.he, page: String(page) }));
+      });
+    });
+    return paths;
+  }
+
+  // Save one choice for one book. The commentaries need the pages first, which say which
+  // commentaries each page has; they are kept with them, and a page already saved is not asked again.
+  function saveOfflinePart(id, onProgress) {
+    var cut = id.indexOf("|");
+    var kind = id.slice(0, cut);
+    var bookId = id.slice(cut + 1);
+    var unitsPath = "/api/read/units?book=" + encodeURIComponent(bookId);
+    return offlineJson(unitsPath).then(function (units) {
+      var pages = offlinePagePaths(bookId, units);
+      var head = ["/api/library", unitsPath];
+      if (kind === "text") return offlineStore.save(id, head.concat(pages), { onProgress: onProgress, reuse: true });
+      if (kind === "english") {
+        return offlineStore.save(id, head.concat(pages.map(function (path) { return path.replace("/api/read?", "/api/read/translation?"); })), { onProgress: onProgress, reuse: true });
+      }
+      return offlineStore.save(id, head.concat(pages), { onProgress: onProgress, reuse: true }).then(function () {
+        return Promise.all(pages.map(function (path) {
+          return offlineStore.answer(path).then(function (hit) { return hit ? hit.json() : null; });
+        }));
+      }).then(function (answers) {
+        var extra = [];
+        answers.forEach(function (page, i) {
+          if (!page) return;
+          var params = new URL(pages[i], location.href).searchParams;
+          (page.commentaries || []).forEach(function (commentary) {
+            params.set("commentary", commentary.id);
+            extra.push("/api/read/commentary?" + params.toString());
+          });
+        });
+        return offlineStore.save(id, head.concat(pages, extra), { onProgress: onProgress, reuse: true });
+      });
+    });
+  }
+
+  function deleteOfflinePart(id) {
+    return offlineStore.remove(id).then(refreshOfflineSettings);
+  }
+
+  function renderOfflineUsed() {
+    offlineStore.used().then(function (bytes) {
+      if (bytes === null) return;
+      offlineUsed.hidden = false;
+      offlineUsed.textContent = t(locale, "offline.used", { size: OfflineStore.formatMb(bytes) });
+    });
+  }
+
+  // Save what was ticked, one after another, with the progress shown under the button.
+  function runOfflineSave(items, progress) {
+    offlineSettingsChooser.busy(true);
+    offlineDialogChooser.busy(true);
+    progress.hidden = false;
+    var queue = items.map(function (item) {
+      return { id: item.id, label: item.label, save: function (onProgress) { return saveOfflinePart(item.id, onProgress); } };
+    });
+    return OfflineStore.saveEach(queue, function (i, count, item, done, total) {
+      progress.textContent = t(locale, "offline.savingEach", { name: item.label, n: i + 1, count: count })
+        + (total ? " " + Math.round((done / total) * 100) + "%" : "");
+    }).then(function (result) {
+      offlineSettingsChooser.busy(false);
+      offlineDialogChooser.busy(false);
+      progress.textContent = result.failed
+        ? t(locale, "offline.savedSome", { saved: result.saved, count: queue.length })
+        : t(locale, "offline.savedEach", { count: result.saved });
+      return refreshOfflineSettings();
+    });
+  }
+
+  // A download tapped on a connection the browser names and that is not Wi-Fi asks first. Where
+  // the browser doesn't tell (most but Chrome on Android), it goes ahead. Rejects on "cancel".
+  function confirmWithoutWifi(items) {
+    var type = OfflineStore.connectionType();
+    if (!type || type === "unknown" || type === "none" || OfflineStore.onWifi()) return Promise.resolve();
+    var dialog = document.getElementById("offline-wifi-confirm");
+    var bytes = items.reduce(function (sum, item) { return sum + (item.bytes || 0); }, 0);
+    document.getElementById("offline-wifi-confirm-text").textContent = t(locale, "offline.noWifiConfirm", { size: OfflineStore.formatMb(bytes) });
+    return new Promise(function (resolve, reject) {
+      function answer(yes) {
+        dialog.querySelector("#offline-wifi-confirm-yes").onclick = null;
+        dialog.querySelector("#offline-wifi-confirm-no").onclick = null;
+        if (dialog.close) dialog.close(); else dialog.removeAttribute("open");
+        if (yes) resolve(); else reject(new Error("cancelled"));
+      }
+      dialog.querySelector("#offline-wifi-confirm-yes").onclick = function () { answer(true); };
+      dialog.querySelector("#offline-wifi-confirm-no").onclick = function () { answer(false); };
+      dialog.oncancel = function (event) { event.preventDefault(); answer(false); };
+      if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
+    });
+  }
+
+  function offlineChooser(prefix, progress) {
+    return OfflineStore.chooser({
+      summary: document.getElementById(prefix + "-selected"),
+      button: document.getElementById(prefix + "-save"),
+      text: function (key, vars) { return t(locale, key, vars); },
+      format: function (bytes) { return aboutSize(bytes) || OfflineStore.formatMb(0); },
+      formatSaved: OfflineStore.formatMb,
+      onSave: function (items) {
+        return confirmWithoutWifi(items).then(function () { return runOfflineSave(items, progress); });
+      },
+      onDelete: deleteOfflinePart,
+    });
+  }
+  var offlineSettingsChooser = window.OfflineStore && offlineChooser("offline", offlineProgress);
+  var offlineDialogChooser = window.OfflineStore && offlineChooser("offline-dialog", offlineDialogProgress);
+
+  // One book's choices: the book itself, then its English and its commentaries where there are any.
+  function offlineBookChoices(units, book) {
+    var sized = (offlineSizes && offlineSizes.books[book.id]) || { text: 0 };
+    return OFFLINE_KINDS.filter(function (kind) { return kind === "text" || sized[kind]; }).map(function (kind) {
+      var id = offlineUnit(kind, book.id);
+      var saved = units[id];
+      return { id: id, label: t(locale, "offline.kind." + kind), bytes: sized[kind] || 0, saved: saved ? saved.bytes : null };
+    });
+  }
+
+  // The settings: one list for each group, opened on a tap, each book on a row of its own.
+  function renderOfflineSettings(units) {
+    var groups = document.getElementById("offline-groups");
+    if (!offlineLibrary) return;
+    var byGroup = [];
+    var index = {};
+    offlineLibrary.books.forEach(function (book) {
+      var key = book.group ? book.group.id : "";
+      if (index[key] === undefined) {
+        index[key] = byGroup.length;
+        byGroup.push({ name: book.group ? (locale === "he" ? book.group.he : book.group.en) : "", books: [] });
+      }
+      byGroup[index[key]].books.push(book);
+    });
+    if (groups.children.length !== byGroup.length) {
+      groups.textContent = "";
+      byGroup.forEach(function () {
+        var details = el("details", "offline-books-box");
+        details.appendChild(el("summary"));
+        details.appendChild(el("ul", "offline-books"));
+        groups.appendChild(details);
+      });
+    }
+    byGroup.forEach(function (group, i) {
+      var details = groups.children[i];
+      details.querySelector("summary").textContent = group.name + " (" + group.books.length + ")";
+      offlineSettingsChooser.render(details.querySelector("ul"), group.books.map(function (book) {
+        return { name: offlineBookLabel(book), parts: offlineBookChoices(units, book) };
+      }));
+    });
+  }
+
+  // The reader's window: the same choices for the book it shows.
+  function renderOfflineDialog(units) {
+    if (!offlineDialogBook) return;
+    document.getElementById("offline-dialog-title").textContent = t(locale, "offline.dialogTitle", { name: offlineBookLabel(offlineDialogBook) });
+    offlineDialogChooser.render(document.getElementById("offline-dialog-parts"), offlineBookChoices(units, offlineDialogBook).map(function (choice) {
+      return { name: choice.label, parts: [choice] };
+    }));
+  }
+
+  function refreshOfflineSettings() {
+    renderOfflineUsed();
+    return Promise.all([
+      offlineStore.units(),
+      loadOfflineSizes().catch(function () { return null; }),
+      loadOfflineLibrary().catch(function () { return null; }),
+    ]).then(function (loaded) {
+      renderOfflineSettings(loaded[0]);
+      renderOfflineDialog(loaded[0]);
+      document.getElementById("offline-keep-ahead-label").textContent = t(locale, "offline.keepAhead")
+        + (offlineSizes ? " (" + aboutSize(offlineSizes.ahead) + ")" : "");
+    });
+  }
+
+  function openOfflineDialog() {
+    if (!readerData || !readerData.book) return;
+    offlineDialogBook = readerData.book;
+    offlineDialogProgress.hidden = true;
+    offlineDialogChooser.clear();
+    refreshOfflineSettings();
+    if (offlineDialog.showModal) offlineDialog.showModal();
+    else offlineDialog.setAttribute("open", "");
+  }
+
+  function closeOfflineDialog() {
+    offlineDialogBook = null;
+    if (offlineDialog.close) offlineDialog.close();
+    else offlineDialog.removeAttribute("open");
+  }
+
+  // On the first visit only, a bar points to the settings. It is never shown again, answered or not.
+  function maybeOfferOffline() {
+    if (!navigator.onLine || localStorage.getItem(OFFLINE_OFFER_KEY)) return;
+    localStorage.setItem(OFFLINE_OFFER_KEY, "done");
+    offlineStore.units().then(function (units) {
+      if (!Object.keys(units).length) offlineOffer.hidden = false;
+    });
+  }
+
+  if (offlineStore && offlineStore.supported) {
+    offlineSection.hidden = false;
+    readerOfflineBtn.hidden = false;
+    refreshOfflineSettings();
+    readerOfflineBtn.addEventListener("click", openOfflineDialog);
+    document.getElementById("offline-dialog-close").addEventListener("click", closeOfflineDialog);
+    offlineDialog.addEventListener("close", function () { offlineDialogBook = null; });
+    window.addEventListener(LOCALE_CHANGED_EVENT, refreshOfflineSettings);
+    offlineDeleteAll.addEventListener("click", function () {
+      offlineStore.removeAll().then(refreshOfflineSettings);
+    });
+    document.getElementById("offline-offer-open").addEventListener("click", function () {
+      offlineOffer.hidden = true;
+      localStorage.setItem(OFFLINE_OFFER_KEY, "done");
+      openAiSettings();
+      offlineSection.scrollIntoView({ block: "start" });
+    });
+    document.getElementById("offline-offer-later").addEventListener("click", function () {
+      offlineOffer.hidden = true;
+      localStorage.setItem(OFFLINE_OFFER_KEY, "done");
+    });
+    try { maybeOfferOffline(); } catch (err) { /* no localStorage: no offer */ }
+  }
+
   apiFetch("/api/health")
     .catch(function () {})
     .then(disarmHealthWaking);
 
   // Once the page has settled, keep the days ahead ready on the device.
-  setTimeout(function () { keepAheadReady(0); }, 3000);
+  // The coming days are kept ready only when the visitor turns it on in the settings
+  // ("helech-va-ruach:keep-ahead"), because it downloads without a tap each time the page opens,
+  // and by default only on Wi-Fi ("helech-va-ruach:keep-ahead-wifi"), where the browser can tell.
+  if (window.OfflineStore) {
+    var keepAheadSetting = OfflineStore.keepAheadSetting({
+      key: "helech-va-ruach:keep-ahead",
+      toggle: document.getElementById("offline-keep-ahead"),
+      wifi: document.getElementById("offline-keep-ahead-wifi"),
+      note: document.getElementById("offline-wifi-note"),
+      text: function (key) { return t(locale, key); },
+      run: function () { keepAheadReady(0); },
+    });
+    window.addEventListener(LOCALE_CHANGED_EVENT, keepAheadSetting.sync);
+  }
 
   var initialPosition = readerPositionFromHash();
   var initialDay = dailyPositionFromHash();

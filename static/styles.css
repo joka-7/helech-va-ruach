@@ -534,6 +534,10 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
   font-size: .85rem;
 }
 .paragraph summary { cursor: pointer; color: var(--accent-text); font-weight: 500; }
+/* The reading text follows the settings' text size (app.js sets data-text-size on <html>). */
+:root { --read-scale: 1; }
+:root[data-text-size="small"] { --read-scale: .88; }
+:root[data-text-size="large"] { --read-scale: 1.2; }
 .paragraph-text {
   margin: .5rem 0 0;
   padding: .65rem .8rem;
@@ -541,7 +545,7 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
   border-radius: var(--radius-sm);
   color: var(--text);
   font-family: var(--font-verse);
-  font-size: 1.05rem;
+  font-size: calc(1.05rem * var(--read-scale));
   line-height: 1.9;
   direction: rtl;
 }
@@ -781,7 +785,7 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
 }
 .footer a { color: var(--accent-text); }
 #footer-attribution { margin-bottom: .2rem; }
-.card-translation { margin: .5rem 0 0; font-size: .92rem; line-height: 1.5; color: var(--text-soft); text-align: start; }
+.card-translation { margin: .5rem 0 0; font-size: calc(.92rem * var(--read-scale)); line-height: 1.5; color: var(--text-soft); text-align: start; }
 .card-translation-credit { display: block; margin-top: .2rem; font-size: .72rem; color: var(--text-faint); }
 .footer-credits { margin: 0 0 .6rem; color: var(--text-faint); font-size: .85rem; }
 .footer-credits summary { cursor: pointer; }
@@ -870,15 +874,17 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
 .ai-settings-head h2 { margin: 0; font-family: var(--font-verse); font-size: 1.2rem; }
 .ai-chat-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .6rem; }
 .ai-chat-saved { max-height: 50vh; overflow-y: auto; }
+/* Close: coloured and bold wherever it appears, so it is easy to find. */
 .dialog-close {
-  background: var(--surface-2);
-  border: 1px solid var(--line);
+  background: var(--accent);
+  border: 1px solid var(--accent);
   border-radius: 999px;
-  width: 32px;
-  height: 32px;
-  min-height: 32px;
-  font-size: .9rem;
-  color: var(--text-soft);
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--seg-on-text);
   cursor: pointer;
 }
 
@@ -887,17 +893,31 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
   padding-top: 1.1rem;
   border-top: 1px dashed var(--line);
 }
+/* Two levels only: a section's title, then its rows' titles, each one size everywhere. */
 .settings-section-title {
   margin: 0 0 .6rem;
-  font-size: .85rem;
+  font-size: 1.05rem;
   font-weight: 700;
+  color: var(--text);
+}
+.settings-sub-title {
+  margin: .9rem 0 .35rem;
+  font-size: .85rem;
+  font-weight: 600;
   color: var(--text-soft);
+}
+.settings-section-title + .settings-sub-title { margin-top: 0; }
+.settings-credit {
+  margin: 0 0 .4rem;
+  font-size: .75rem;
+  color: var(--text-faint);
+  text-align: center;
 }
 /* Inside the dialog the lang switch sits on a light surface, not the
    header's colored background, so it needs its own readable palette rather
    than the white-on-color one further up this file. */
 .ai-settings-dialog .lang-switch { background: var(--surface-2); }
-.ai-settings-dialog .lang-btn { color: var(--text-soft); }
+.ai-settings-dialog .lang-btn { flex: 1; color: var(--text-soft); }
 .ai-settings-dialog .lang-btn:hover { opacity: 1; color: var(--text); }
 .ai-settings-dialog .lang-btn.active { background: var(--accent); color: var(--seg-on-text); }
 
@@ -921,6 +941,8 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
   cursor: pointer;
 }
 .settings-install-btn:hover { opacity: .92; }
+.settings-install-btn[hidden] { display: none; }
+.settings-install-btn:not([hidden]) { margin-bottom: .6rem; }
 .settings-install-btn svg {
   width: 18px;
   height: 18px;
@@ -1235,7 +1257,7 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
   scroll-margin-top: 5rem;
   margin: 0 0 .6rem;
   font-family: var(--font-verse);
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--read-scale));
   line-height: 2;
   direction: rtl;
   unicode-bidi: isolate;
@@ -1430,7 +1452,11 @@ mark.find-hit.current { background: color-mix(in srgb, var(--accent) 60%, transp
   cursor: pointer;
 }
 .reader-saved-panel { min-width: 14rem; max-height: 60vh; overflow-y: auto; }
-.reader-icons { display: flex; gap: .35rem; flex: 0 0 auto; margin-inline-start: auto; }
+.reader-icons { display: flex; gap: .25rem; flex: 0 0 auto; margin-inline-start: auto; }
+/* The reader's top icons are a little smaller, so the page's name keeps its room. */
+.reader-icons .ibtn { width: 38px; height: 38px; }
+.reader-icons .ibtn svg { width: 18px; height: 18px; }
+.reader-icons #reader-offline svg { width: 22px; height: 22px; stroke-width: 2; }
 /* Marking a page learned, spelled out: an icon alone left it unclear on a phone. */
 .reader-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .9rem; }
 /* One row of tools under the title: learned, note, and the page's icons. An open note takes a row of its own. */
@@ -1442,6 +1468,7 @@ mark.find-hit.current { background: color-mix(in srgb, var(--accent) 60%, transp
   font: inherit; font-size: .9rem; font-weight: 600; color: var(--text-soft); cursor: pointer;
   background: var(--surface); border: 1.5px solid var(--line); border-radius: 999px;
 }
+.abtn[hidden] { display: none; } /* its own display style would otherwise ignore hidden */
 .abtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Learned: a tick in a circle; not yet: the empty circle, so the icon does not read as already done. */
 #reader-done[aria-pressed="false"] path { display: none; }
@@ -1457,8 +1484,6 @@ mark.find-hit.current { background: color-mix(in srgb, var(--accent) 60%, transp
 /* `.copy` sets `display`, which would otherwise win over the `hidden` attribute (the way back to Az Kavanu). */
 .copy[hidden] { display: none; }
 
-.saved-limit-field { display: block; }
-.saved-limit-field > span { display: block; margin-bottom: .4rem; }
 
 /* The book picker of the reader: a button that opens a list with a box to find a book by name. */
 .book-picker { position: relative; flex: 1 1 auto; min-width: 0; }
@@ -1662,13 +1687,6 @@ button.tag-link:disabled { cursor: progress; opacity: .7; }
 .reader-info-line { margin: .2rem 0; }
 .reader-info-list { margin: .3rem 0 .5rem; padding-inline-start: 1.2rem; color: var(--text-soft); }
 
-/* On a phone the title gets its own line and the icons sit under it, so a long name is never squeezed. */
-@media (max-width: 560px) {
-  .reader-head { gap: .35rem; }
-  .reader-citation { font-size: 1rem; overflow-wrap: anywhere; }
-  .reader-icons:not([hidden]) { gap: .2rem; }
-  .reader-icons .ibtn { width: 34px; height: 34px; }
-}
 
 .tap-hint {
   margin: 0 0 1rem;
@@ -1823,3 +1841,61 @@ button.tag-link:disabled { cursor: progress; opacity: .7; }
 .ai-chat-quote-open .ai-chat-quote-text { display: block; max-height: 12rem; overflow: auto; }
 .ai-chat-quote-actions { display: flex; gap: .4rem; margin-top: .4rem; }
 .ai-chat-quote-actions .copy { font-size: .8rem; }
+
+/* Saving for use with no network: the settings list, and the one-time offer. */
+/* The groups open one at a time; in each, a book's name has a line of its own and each of its
+   parts (the book, its English, its commentaries) a row under it, the box beside its name. */
+.offline-groups > details { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .2rem .6rem; }
+.offline-groups > details > summary { font-weight: 700; color: var(--text); }
+.offline-groups .offline-book { flex-wrap: wrap; }
+.offline-groups .offline-book-name { flex: 1 1 100%; font-weight: 600; }
+.offline-groups .offline-book-parts { flex: 1 1 100%; flex-direction: column; gap: .15rem; }
+.offline-groups .offline-part-choice { display: flex; justify-content: space-between; width: 100%; }
+.offline-books-box { margin: .4rem 0; }
+.offline-books-box summary { cursor: pointer; padding: .25rem 0; }
+.offline-hint { margin: .35rem 0; font-size: .85rem; color: var(--text-soft); }
+.offline-check { display: block; margin: .5rem 0 .2rem; font-size: .9rem; }
+.offline-sub { margin-inline-start: 1.6rem; }
+.offline-check input:disabled + span { opacity: .5; }
+.offline-selected { font-weight: 600; color: var(--text); }
+.offline-book-parts { display: flex; flex-wrap: wrap; gap: .25rem .9rem; flex: 1; }
+.offline-part-choice { display: inline-flex; align-items: center; gap: .4rem; }
+.offline-part-alone { flex: 1; justify-content: space-between; }
+/* On a phone a long name wraps rather than widening the row. */
+.offline-book, .offline-book-parts, .offline-part-choice, .offline-choice-name { min-width: 0; }
+.offline-choice-name { overflow-wrap: anywhere; }
+.offline-part-choice { flex-wrap: wrap; }
+.offline-book-state { white-space: nowrap; flex: 0 0 auto; }
+.offline-choice-name input { margin-inline-end: .35rem; }
+.offline-remove { padding: .15rem .5rem; font-size: .8rem; }
+.offline-dialog { box-sizing: border-box; max-width: min(28rem, calc(100vw - 1.5rem)); width: calc(100vw - 1.5rem); padding: .9rem; overflow-x: hidden; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+.offline-dialog::backdrop { background: rgba(0, 0, 0, .35); }
+.offline-dialog-title { margin: 0 0 .4rem; font-size: 1.05rem; }
+.offline-dialog .offline-books { max-height: 50vh; }
+.offline-dialog-close { margin-top: .6rem; background: var(--accent); color: var(--seg-on-text); border-color: var(--accent); font-weight: 700; }
+.offline-books { list-style: none; margin: 0; padding: 0 .35rem; max-height: 40vh; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; }
+.offline-book { display: flex; align-items: center; gap: .5rem; padding: .25rem 0; }
+.offline-book-name { flex: 1; }
+.offline-book-state { font-size: .8rem; color: var(--text-soft); }
+.offline-offer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .75rem 0; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent-text); }
+.offline-offer span { flex: 1 1 14rem; }
+.offline-offer[hidden] { display: none; }
+
+/* The offline section's three kinds of control, each its own look: the download (filled, arrow
+   down), the remove-all (small, red, bin) and the space used (plain grey text, phone). The icons
+   are masks so they take the text's colour; the button's text is rewritten by offline-store.js,
+   so the icon cannot be an element inside it. */
+.offline-primary, .offline-danger, .offline-used { display: inline-flex; align-items: center; gap: .4rem; }
+.offline-primary::before, .offline-danger::before, .offline-used::before {
+  content: ""; flex: 0 0 auto; width: 1.05em; height: 1.05em; background: currentColor;
+  -webkit-mask: var(--offline-icon) center / contain no-repeat; mask: var(--offline-icon) center / contain no-repeat;
+}
+.offline-primary[hidden], .offline-danger[hidden], .offline-used[hidden] { display: none; }
+.offline-danger { --offline-danger: #b3261e; }
+@media (prefers-color-scheme: dark) { .offline-danger { --offline-danger: #f2b8b5; } }
+.offline-primary { background: var(--accent); color: var(--seg-on-text); border-color: var(--accent); font-weight: 600; margin-top: .4rem;
+  --offline-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14'/%3E%3C/svg%3E"); }
+.offline-danger { font-size: .8rem; padding: .25rem .7rem; color: var(--offline-danger); border-color: currentColor; background: transparent; margin-top: .3rem;
+  --offline-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E"); }
+.offline-used { display: flex;
+  --offline-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='2.5' width='10' height='19' rx='2'/%3E%3Cpath d='M10.8 18.5h2.4'/%3E%3C/svg%3E"); }
