@@ -302,7 +302,7 @@
   // --- Saving for use with no network ------------------------------------------
   // Nothing is saved without the visitor's tap. The settings list the books, to save one with all its
   // pages (and, by a checkbox, its commentaries and English); the reader can save the book it shows;
-  // a second visit points once to the settings. A saved book is the API's own answers, kept by
+  // the first visit points once to the settings. A saved book is the API's own answers, kept by
   // static/offline-store.js, and answered from there when the API can't be reached (no network, or no
   // server after the wake budget).
   var offlineStore = window.OfflineStore
@@ -6797,7 +6797,7 @@
   // Nothing is saved without the visitor's tap. The settings list every book by its group, each on
   // a row with its own choices and their sizes: the book, its English where there is one, and the
   // commentaries on it where there are any. The ones ticked are saved by one button. The reader's
-  // "save on this device" opens the same choices for the book it shows. A second visit points to
+  // "save on this device" opens the same choices for the book it shows. The first visit points to
   // the settings once.
   var OFFLINE_OFFER_KEY = "helech-va-ruach:offline-offer";
   var OFFLINE_SIZES_FILE = "/offline/sizes.json";
@@ -6922,6 +6922,28 @@
     });
   }
 
+  // A download tapped on a connection the browser names and that is not Wi-Fi asks first. Where
+  // the browser doesn't tell (most but Chrome on Android), it goes ahead. Rejects on "cancel".
+  function confirmWithoutWifi(items) {
+    var type = OfflineStore.connectionType();
+    if (!type || type === "unknown" || type === "none" || OfflineStore.onWifi()) return Promise.resolve();
+    var dialog = document.getElementById("offline-wifi-confirm");
+    var bytes = items.reduce(function (sum, item) { return sum + (item.bytes || 0); }, 0);
+    document.getElementById("offline-wifi-confirm-text").textContent = t(locale, "offline.noWifiConfirm", { size: OfflineStore.formatMb(bytes) });
+    return new Promise(function (resolve, reject) {
+      function answer(yes) {
+        dialog.querySelector("#offline-wifi-confirm-yes").onclick = null;
+        dialog.querySelector("#offline-wifi-confirm-no").onclick = null;
+        if (dialog.close) dialog.close(); else dialog.removeAttribute("open");
+        if (yes) resolve(); else reject(new Error("cancelled"));
+      }
+      dialog.querySelector("#offline-wifi-confirm-yes").onclick = function () { answer(true); };
+      dialog.querySelector("#offline-wifi-confirm-no").onclick = function () { answer(false); };
+      dialog.oncancel = function (event) { event.preventDefault(); answer(false); };
+      if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
+    });
+  }
+
   function offlineChooser(prefix, progress) {
     return OfflineStore.chooser({
       summary: document.getElementById(prefix + "-selected"),
@@ -6929,7 +6951,9 @@
       text: function (key, vars) { return t(locale, key, vars); },
       format: function (bytes) { return aboutSize(bytes) || OfflineStore.formatMb(0); },
       formatSaved: OfflineStore.formatMb,
-      onSave: function (items) { return runOfflineSave(items, progress); },
+      onSave: function (items) {
+        return confirmWithoutWifi(items).then(function () { return runOfflineSave(items, progress); });
+      },
       onDelete: deleteOfflinePart,
     });
   }
@@ -7017,21 +7041,12 @@
     else offlineDialog.removeAttribute("open");
   }
 
-  // On the second visit, once, a bar points to the settings. A choice either way ends it.
+  // On the first visit only, a bar points to the settings. It is never shown again, answered or not.
   function maybeOfferOffline() {
-    if (!navigator.onLine) return;
-    var seen = localStorage.getItem(OFFLINE_OFFER_KEY);
-    if (seen === "done") return;
-    if (!seen) {
-      localStorage.setItem(OFFLINE_OFFER_KEY, "1");
-      return;
-    }
+    if (!navigator.onLine || localStorage.getItem(OFFLINE_OFFER_KEY)) return;
+    localStorage.setItem(OFFLINE_OFFER_KEY, "done");
     offlineStore.units().then(function (units) {
-      if (Object.keys(units).length) {
-        localStorage.setItem(OFFLINE_OFFER_KEY, "done");
-        return;
-      }
-      offlineOffer.hidden = false;
+      if (!Object.keys(units).length) offlineOffer.hidden = false;
     });
   }
 
