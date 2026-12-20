@@ -19,12 +19,6 @@ def test_every_book_the_settings_list_has_a_size():
     sizes = json.loads(build_offline_sizes.TARGET.read_text(encoding="utf-8"))["books"]
     listed = TestClient(app).get("/api/library").json()["books"]
     assert {book["id"] for book in listed} <= set(sizes)
-    for own, everything in sizes.values():
-        assert 0 < own <= everything
-
-
-def test_the_bundle_is_the_main_books():
-    sizes = json.loads(build_offline_sizes.TARGET.read_text(encoding="utf-8"))
-    assert sizes["main"]
-    assert set(sizes["main"]) <= set(sizes["books"])
-    assert sizes["bundle"] == sum(sizes["books"][book_id][0] for book_id in sizes["main"])
+    for entry in sizes.values():
+        assert entry["text"] > 0
+        assert set(entry) <= {"text", "english", "commentaries"}

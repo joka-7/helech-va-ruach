@@ -3319,7 +3319,6 @@
 
   function renderReaderPage(data) {
     readerData = data;
-    renderReaderOffline();
     paraTarget = null;
     readerNavigation = { prev: data.prev, next: data.next };
     readerCitation.textContent = locale === "he" ? data.citation : data.citationEn;
@@ -6795,17 +6794,25 @@
   var disarmHealthWaking = armWaking();
 
   // --- Saving for use with no network: the settings and the reader ----------------
+  // Nothing is saved without the visitor's tap. The settings list every book by its group, each on
+  // a row with its own choices and their sizes: the book, its English where there is one, and the
+  // commentaries on it where there are any. The ones ticked are saved by one button. The reader's
+  // "save on this device" opens the same choices for the book it shows. A second visit points to
+  // the settings once.
   var OFFLINE_OFFER_KEY = "helech-va-ruach:offline-offer";
+  var OFFLINE_SIZES_FILE = "/offline/sizes.json";
+  var OFFLINE_KINDS = ["text", "english", "commentaries"];
   var offlineSection = document.getElementById("offline-section");
-  var offlineBooksBox = document.getElementById("offline-books-box");
-  var offlineBooksEl = document.getElementById("offline-books");
-  var offlineWithAll = document.getElementById("offline-with-all");
   var offlineUsed = document.getElementById("offline-used");
   var offlineDeleteAll = document.getElementById("offline-delete-all");
   var offlineOffer = document.getElementById("offline-offer");
+  var offlineProgress = document.getElementById("offline-progress");
+  var offlineDialog = document.getElementById("offline-dialog");
+  var offlineDialogProgress = document.getElementById("offline-dialog-progress");
   var readerOfflineBtn = document.getElementById("reader-offline");
-  var offlineBusy = {}; // book id -> true while it is being saved
-  var offlineLibrary = null; // GET /api/library, once loaded for the list
+  var offlineLibrary = null; // GET /api/library, once loaded
+  var offlineSizes = null; // static/offline/sizes.json (scripts/build_offline_sizes.py), once loaded
+  var offlineDialogBook = null; // the reader's book while its window is open
 
   function offlineJson(path) {
     return networkFetch(path, {}).then(function (response) {
@@ -6819,67 +6826,6 @@
     return offlineJson("/api/library").then(function (library) { offlineLibrary = library; return library; });
   }
 
-  // A book's pages, unit by unit, as the reader asks for them.
-  function offlinePagePaths(bookId, units) {
-    var paths = [];
-    units.units.forEach(function (unit) {
-      unit.pages.forEach(function (page) {
-        paths.push("/api/read?" + new URLSearchParams({ book: bookId, unit: unit.he, page: String(page) }));
-      });
-    });
-    return paths;
-  }
-
-  // Save a book: every page, and with `all` its English and, once the pages say which, its
-  // commentaries (kept as a second unit, "<book>|commentaries", so a delete takes both).
-  function saveOfflineBook(bookId, all, onProgress) {
-    offlineBusy[bookId] = true;
-    var unitsPath = "/api/read/units?book=" + encodeURIComponent(bookId);
-    return offlineJson(unitsPath).then(function (units) {
-      var pages = offlinePagePaths(bookId, units);
-      var paths = ["/api/library", unitsPath].concat(pages);
-      if (all) {
-        pages.forEach(function (path) { paths.push(path.replace("/api/read?", "/api/read/translation?")); });
-      }
-      return offlineStore.save(bookId, paths, { onProgress: onProgress }).then(function () {
-        if (!all) return null;
-        return Promise.all(pages.map(function (path) {
-          return offlineStore.answer(path).then(function (hit) { return hit ? hit.json() : null; });
-        })).then(function (answers) {
-          var extra = [];
-          answers.forEach(function (page, i) {
-            if (!page) return;
-            var params = new URL(pages[i], location.href).searchParams;
-            (page.commentaries || []).forEach(function (commentary) {
-              params.set("commentary", commentary.id);
-              extra.push("/api/read/commentary?" + params.toString());
-            });
-          });
-          if (!extra.length) return null;
-          return offlineStore.save(bookId + "|commentaries", extra, { onProgress: onProgress });
-        });
-      });
-    }).then(function () {
-      delete offlineBusy[bookId];
-    }, function (error) {
-      delete offlineBusy[bookId];
-      throw error;
-    });
-  }
-
-  function removeOfflineBook(bookId) {
-    return offlineStore.remove(bookId).then(function () { return offlineStore.remove(bookId + "|commentaries"); });
-  }
-
-  function offlineBookLabel(book) {
-    return locale === "he" ? book.he : book.en || book.he;
-  }
-
-  // How much each book takes (scripts/build_offline_sizes.py), shown before anything is tapped.
-  var OFFLINE_SIZES_FILE = "/offline/sizes.json";
-  var offlineSizes = null; // {ahead, books: {id: [its pages, with English and commentaries]}}, once loaded
-  var offlineSavedUnits = {}; // what the store last said is saved, for the reader's button
-
   function loadOfflineSizes() {
     if (offlineSizes) return Promise.resolve(offlineSizes);
     return fetch(OFFLINE_SIZES_FILE).then(function (response) {
@@ -6892,39 +6838,59 @@
     return bytes ? t(locale, "offline.about", { size: OfflineStore.formatMb(bytes) }) : "";
   }
 
-  function withSize(text, bytes) {
-    return bytes ? text + " (" + aboutSize(bytes) + ")" : text;
+  function offlineBookLabel(book) {
+    return locale === "he" ? book.he : book.en || book.he;
   }
 
-  function offlineBookSize(bookId, all) {
-    var pair = offlineSizes && offlineSizes.books[bookId];
-    return pair ? pair[all ? 1 : 0] : 0;
-  }
+  // A choice is a unit: "<kind>|<book id>", the kind being text, english or commentaries.
+  function offlineUnit(kind, bookId) { return kind + "|" + bookId; }
 
-  // The reader's button names the book it shows and what saving it takes, or that it is saved.
-  function renderReaderOffline() {
-    var label = document.getElementById("reader-offline-label");
-    if (!label || !offlineWithAll || !readerData || !readerData.book) return;
-    var name = offlineBookLabel(readerData.book);
-    label.textContent = (offlineSavedUnits || {})[readerData.book.id]
-      ? t(locale, "offline.readerSavedLabel", { name: name })
-      : withSize(t(locale, "offline.readerSave", { name: name }), offlineBookSize(readerData.book.id, offlineWithAll.checked));
-  }
-
-  function renderOfflineSizes() {
-    document.getElementById("offline-keep-ahead-label").textContent =
-      withSize(t(locale, "offline.keepAhead"), offlineSizes && offlineSizes.ahead);
-    document.getElementById("offline-bundle-title").textContent =
-      withSize(t(locale, "offline.bundle"), offlineSizes && offlineSizes.bundle);
-    renderReaderOffline();
-  }
-
-  function refreshOfflineUnits() {
-    return offlineStore.units().then(function (units) {
-      offlineSavedUnits = units;
-      renderReaderOffline();
-      return units;
+  // A book's pages, unit by unit, as the reader asks for them.
+  function offlinePagePaths(bookId, units) {
+    var paths = [];
+    units.units.forEach(function (unit) {
+      unit.pages.forEach(function (page) {
+        paths.push("/api/read?" + new URLSearchParams({ book: bookId, unit: unit.he, page: String(page) }));
+      });
     });
+    return paths;
+  }
+
+  // Save one choice for one book. The commentaries need the pages first, which say which
+  // commentaries each page has; they are kept with them, and a page already saved is not asked again.
+  function saveOfflinePart(id, onProgress) {
+    var cut = id.indexOf("|");
+    var kind = id.slice(0, cut);
+    var bookId = id.slice(cut + 1);
+    var unitsPath = "/api/read/units?book=" + encodeURIComponent(bookId);
+    return offlineJson(unitsPath).then(function (units) {
+      var pages = offlinePagePaths(bookId, units);
+      var head = ["/api/library", unitsPath];
+      if (kind === "text") return offlineStore.save(id, head.concat(pages), { onProgress: onProgress, reuse: true });
+      if (kind === "english") {
+        return offlineStore.save(id, head.concat(pages.map(function (path) { return path.replace("/api/read?", "/api/read/translation?"); })), { onProgress: onProgress, reuse: true });
+      }
+      return offlineStore.save(id, head.concat(pages), { onProgress: onProgress, reuse: true }).then(function () {
+        return Promise.all(pages.map(function (path) {
+          return offlineStore.answer(path).then(function (hit) { return hit ? hit.json() : null; });
+        }));
+      }).then(function (answers) {
+        var extra = [];
+        answers.forEach(function (page, i) {
+          if (!page) return;
+          var params = new URL(pages[i], location.href).searchParams;
+          (page.commentaries || []).forEach(function (commentary) {
+            params.set("commentary", commentary.id);
+            extra.push("/api/read/commentary?" + params.toString());
+          });
+        });
+        return offlineStore.save(id, head.concat(pages, extra), { onProgress: onProgress, reuse: true });
+      });
+    });
+  }
+
+  function deleteOfflinePart(id) {
+    return offlineStore.remove(id).then(refreshOfflineSettings);
   }
 
   function renderOfflineUsed() {
@@ -6935,122 +6901,120 @@
     });
   }
 
-  // Books are chosen with a checkbox each (or all at once) and saved together with one button,
-  // which shows how much the chosen ones take; nothing is saved before that tap.
-  var offlinePicker = window.OfflineStore && OfflineStore.selection({
-    summary: document.getElementById("offline-selected"),
-    button: document.getElementById("offline-save-selected"),
-    text: function (key, vars) { return t(locale, key, vars); },
-    format: function (bytes) { return aboutSize(bytes) || OfflineStore.formatMb(0); },
-  });
-  var offlineSelectAll = document.getElementById("offline-select-all");
-  var offlineProgress = document.getElementById("offline-progress");
-  var offlineSaving = false; // one batch at a time
-
-  // One row a book: a checkbox and what saving it takes, or, once saved, its size and a delete.
-  function renderOfflineBooks() {
-    Promise.all([loadOfflineLibrary(), refreshOfflineUnits()]).then(function (loaded) {
-      var units = loaded[1];
-      var unsaved = 0;
-      offlineBooksEl.innerHTML = "";
-      loaded[0].books.forEach(function (book) {
-        var saved = units[book.id];
-        var extra = units[book.id + "|commentaries"];
-        var name = offlineBookLabel(book);
-        var row = el("li", "offline-book");
-        if (saved) {
-          offlinePicker.set(book.id, false);
-          row.appendChild(el("span", "offline-book-name", name));
-          row.appendChild(el("span", "offline-book-state", OfflineStore.formatMb(saved.bytes + (extra ? extra.bytes : 0))));
-          var button = el("button", "copy", t(locale, "offline.delete"));
-          button.type = "button";
-          button.disabled = offlineSaving;
-          button.addEventListener("click", function () {
-            button.disabled = true;
-            removeOfflineBook(book.id).then(function () { renderOfflineBooks(); renderOfflineUsed(); });
-          });
-          row.appendChild(button);
-        } else {
-          unsaved += 1;
-          var size = offlineBookSize(book.id, offlineWithAll.checked);
-          var label = el("label", "offline-book-name");
-          var box = offlinePicker.checkbox(book.id, name, size);
-          box.disabled = offlineSaving;
-          label.appendChild(box);
-          label.appendChild(document.createTextNode(" " + name));
-          row.appendChild(label);
-          row.appendChild(el("span", "offline-book-state", aboutSize(size)));
-        }
-        offlineBooksEl.appendChild(row);
-      });
-      offlineSelectAll.checked = unsaved > 0 && offlinePicker.items().length === unsaved;
-      offlineSelectAll.disabled = offlineSaving || !unsaved;
-      offlinePicker.render();
-    }, function () {
-      offlineBooksEl.innerHTML = "";
-      offlineBooksEl.appendChild(el("li", "offline-book", t(locale, "offline.needNetwork")));
+  // Save what was ticked, one after another, with the progress shown under the button.
+  function runOfflineSave(items, progress) {
+    offlineSettingsChooser.busy(true);
+    offlineDialogChooser.busy(true);
+    progress.hidden = false;
+    var queue = items.map(function (item) {
+      return { id: item.id, label: item.label, save: function (onProgress) { return saveOfflinePart(item.id, onProgress); } };
     });
-  }
-
-  // Save these books (`{id, label}`) one after another, `all` deciding what each takes.
-  function saveOfflineBooks(books, all) {
-    if (offlineSaving || !books.length) return Promise.resolve();
-    offlineSaving = true;
-    offlineProgress.hidden = false;
-    if (offlineBooksBox.open) renderOfflineBooks();
-    var items = books.map(function (book) {
-      return { id: book.id, label: book.label, save: function (onProgress) { return saveOfflineBook(book.id, all, onProgress); } };
-    });
-    return OfflineStore.saveEach(items, function (i, count, item, done, total) {
-      offlineProgress.textContent = t(locale, "offline.savingEach", { name: item.label, n: i + 1, count: count })
+    return OfflineStore.saveEach(queue, function (i, count, item, done, total) {
+      progress.textContent = t(locale, "offline.savingEach", { name: item.label, n: i + 1, count: count })
         + (total ? " " + Math.round((done / total) * 100) + "%" : "");
     }).then(function (result) {
-      offlineSaving = false;
-      offlineProgress.textContent = result.failed
-        ? t(locale, "offline.savedSome", { saved: result.saved, count: items.length })
+      offlineSettingsChooser.busy(false);
+      offlineDialogChooser.busy(false);
+      progress.textContent = result.failed
+        ? t(locale, "offline.savedSome", { saved: result.saved, count: queue.length })
         : t(locale, "offline.savedEach", { count: result.saved });
-      offlinePicker.clear();
-      if (offlineBooksBox.open) renderOfflineBooks();
-      renderOfflineUsed();
-      refreshOfflineUnits();
+      return refreshOfflineSettings();
     });
   }
 
-  // The ready bundle: the main books (those with a search of their own), their pages only.
-  function saveOfflineBundle() {
-    if (offlineSaving) return;
-    Promise.all([loadOfflineLibrary(), loadOfflineSizes(), offlineStore.units()]).then(function (loaded) {
-      var main = loaded[1].main || [];
-      var books = loaded[0].books.filter(function (book) { return main.indexOf(book.id) !== -1 && !loaded[2][book.id]; })
-        .map(function (book) { return { id: book.id, label: offlineBookLabel(book) }; });
-      return saveOfflineBooks(books, false);
-    }, function () {
-      offlineProgress.hidden = false;
-      offlineProgress.textContent = t(locale, "offline.needNetwork");
+  function offlineChooser(prefix, progress) {
+    return OfflineStore.chooser({
+      summary: document.getElementById(prefix + "-selected"),
+      button: document.getElementById(prefix + "-save"),
+      text: function (key, vars) { return t(locale, key, vars); },
+      format: function (bytes) { return aboutSize(bytes) || OfflineStore.formatMb(0); },
+      formatSaved: OfflineStore.formatMb,
+      onSave: function (items) { return runOfflineSave(items, progress); },
+      onDelete: deleteOfflinePart,
+    });
+  }
+  var offlineSettingsChooser = window.OfflineStore && offlineChooser("offline", offlineProgress);
+  var offlineDialogChooser = window.OfflineStore && offlineChooser("offline-dialog", offlineDialogProgress);
+
+  // One book's choices: the book itself, then its English and its commentaries where there are any.
+  function offlineBookChoices(units, book) {
+    var sized = (offlineSizes && offlineSizes.books[book.id]) || { text: 0 };
+    return OFFLINE_KINDS.filter(function (kind) { return kind === "text" || sized[kind]; }).map(function (kind) {
+      var id = offlineUnit(kind, book.id);
+      var saved = units[id];
+      return { id: id, label: t(locale, "offline.kind." + kind), bytes: sized[kind] || 0, saved: saved ? saved.bytes : null };
     });
   }
 
-  // The reader's own button: save the book it shows, with what the settings choose.
-  function saveReaderBook() {
-    if (!readerPosition) return;
-    var bookId = readerPosition.book;
-    loadOfflineLibrary().catch(function () { return { books: [] }; }).then(function (library) {
-      var book = library.books.filter(function (b) { return b.id === bookId; })[0];
-      var name = book ? offlineBookLabel(book) : bookId;
-      return offlineStore.units().then(function (units) {
-        if (units[bookId]) {
-          toast(t(locale, "offline.readerAlready", { name: name }), 3500);
-          return null;
-        }
-        readerOfflineBtn.disabled = true;
-        toast(t(locale, "offline.readerSaving", { name: name }), 3500);
-        return saveOfflineBook(bookId, offlineWithAll.checked, null).then(function () {
-          toast(t(locale, "offline.readerSaved", { name: name }), 3500);
-        }, function () {
-          toast(t(locale, "offline.failed"), 3500);
-        }).then(function () { readerOfflineBtn.disabled = false; refreshOfflineUnits(); });
+  // The settings: one list for each group, opened on a tap, each book on a row of its own.
+  function renderOfflineSettings(units) {
+    var groups = document.getElementById("offline-groups");
+    if (!offlineLibrary) return;
+    var byGroup = [];
+    var index = {};
+    offlineLibrary.books.forEach(function (book) {
+      var key = book.group ? book.group.id : "";
+      if (index[key] === undefined) {
+        index[key] = byGroup.length;
+        byGroup.push({ name: book.group ? (locale === "he" ? book.group.he : book.group.en) : "", books: [] });
+      }
+      byGroup[index[key]].books.push(book);
+    });
+    if (groups.children.length !== byGroup.length) {
+      groups.textContent = "";
+      byGroup.forEach(function () {
+        var details = el("details", "offline-books-box");
+        details.appendChild(el("summary"));
+        details.appendChild(el("ul", "offline-books"));
+        groups.appendChild(details);
       });
+    }
+    byGroup.forEach(function (group, i) {
+      var details = groups.children[i];
+      details.querySelector("summary").textContent = group.name + " (" + group.books.length + ")";
+      offlineSettingsChooser.render(details.querySelector("ul"), group.books.map(function (book) {
+        return { name: offlineBookLabel(book), parts: offlineBookChoices(units, book) };
+      }));
     });
+  }
+
+  // The reader's window: the same choices for the book it shows.
+  function renderOfflineDialog(units) {
+    if (!offlineDialogBook) return;
+    document.getElementById("offline-dialog-title").textContent = t(locale, "offline.dialogTitle", { name: offlineBookLabel(offlineDialogBook) });
+    offlineDialogChooser.render(document.getElementById("offline-dialog-parts"), offlineBookChoices(units, offlineDialogBook).map(function (choice) {
+      return { name: choice.label, parts: [choice] };
+    }));
+  }
+
+  function refreshOfflineSettings() {
+    renderOfflineUsed();
+    return Promise.all([
+      offlineStore.units(),
+      loadOfflineSizes().catch(function () { return null; }),
+      loadOfflineLibrary().catch(function () { return null; }),
+    ]).then(function (loaded) {
+      renderOfflineSettings(loaded[0]);
+      renderOfflineDialog(loaded[0]);
+      document.getElementById("offline-keep-ahead-label").textContent = t(locale, "offline.keepAhead")
+        + (offlineSizes ? " (" + aboutSize(offlineSizes.ahead) + ")" : "");
+    });
+  }
+
+  function openOfflineDialog() {
+    if (!readerData || !readerData.book) return;
+    offlineDialogBook = readerData.book;
+    offlineDialogProgress.hidden = true;
+    offlineDialogChooser.clear();
+    refreshOfflineSettings();
+    if (offlineDialog.showModal) offlineDialog.showModal();
+    else offlineDialog.setAttribute("open", "");
+  }
+
+  function closeOfflineDialog() {
+    offlineDialogBook = null;
+    if (offlineDialog.close) offlineDialog.close();
+    else offlineDialog.removeAttribute("open");
   }
 
   // On the second visit, once, a bar points to the settings. A choice either way ends it.
@@ -7074,38 +7038,13 @@
   if (offlineStore && offlineStore.supported) {
     offlineSection.hidden = false;
     readerOfflineBtn.hidden = false;
-    renderOfflineUsed();
-    offlineBooksBox.addEventListener("toggle", function () { if (offlineBooksBox.open) renderOfflineBooks(); });
-    readerOfflineBtn.addEventListener("click", saveReaderBook);
-    renderOfflineSizes();
-    loadOfflineSizes().then(renderOfflineSizes, function () { /* sizes need the network: labels stay without them */ });
-    refreshOfflineUnits();
-    offlineWithAll.addEventListener("change", function () {
-      if (offlineBooksBox.open) renderOfflineBooks();
-      renderReaderOffline();
-    });
-    offlineSelectAll.addEventListener("change", function () {
-      Promise.all([loadOfflineLibrary(), offlineStore.units()]).then(function (loaded) {
-        loaded[0].books.forEach(function (book) {
-          if (!loaded[1][book.id]) offlinePicker.set(book.id, offlineSelectAll.checked, offlineBookLabel(book), offlineBookSize(book.id, offlineWithAll.checked));
-        });
-        renderOfflineBooks();
-      });
-    });
-    document.getElementById("offline-save-selected").addEventListener("click", function () {
-      saveOfflineBooks(offlinePicker.items().map(function (item) { return { id: item.id, label: item.label }; }), offlineWithAll.checked);
-    });
-    document.getElementById("offline-bundle-save").addEventListener("click", saveOfflineBundle);
-    window.addEventListener(LOCALE_CHANGED_EVENT, function () {
-      renderOfflineSizes();
-      if (offlineBooksBox.open) renderOfflineBooks();
-    });
+    refreshOfflineSettings();
+    readerOfflineBtn.addEventListener("click", openOfflineDialog);
+    document.getElementById("offline-dialog-close").addEventListener("click", closeOfflineDialog);
+    offlineDialog.addEventListener("close", function () { offlineDialogBook = null; });
+    window.addEventListener(LOCALE_CHANGED_EVENT, refreshOfflineSettings);
     offlineDeleteAll.addEventListener("click", function () {
-      offlineStore.removeAll().then(function () {
-        if (offlineBooksBox.open) renderOfflineBooks();
-        renderOfflineUsed();
-        refreshOfflineUnits();
-      });
+      offlineStore.removeAll().then(refreshOfflineSettings);
     });
     document.getElementById("offline-offer-open").addEventListener("click", function () {
       offlineOffer.hidden = true;
