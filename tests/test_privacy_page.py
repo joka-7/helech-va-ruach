@@ -55,12 +55,14 @@ COVERED_BY = {
     "helech-va-ruach:tour-seen": MARKS,
     "helech-va-ruach:reminder-time": MARKS,
     "helech-va-ruach:installed": MARKS,
+    "helech-va-ruach:offline-offer": MARKS,
     "helech-va-ruach:persist-asked": MARKS,
     "helech-va-ruach:locale-changed": MARKS,
     "helech-va-ruach:recent-limit": MARKS,
     "helech-va-ruach": SAVED,
     "helech-va-ruach-saved": SAVED,
-    "helech-va-ruach-shell-v1": OFFLINE,
+    "helech-va-ruach-shell-v2": OFFLINE,
+    "helech-va-ruach-offline-v1": OFFLINE,
     "kavanu-return": RETURN,
 }
 

@@ -822,6 +822,7 @@ helech-va-ruach/
 │   ├── index.html
 │   ├── library.json
 │   ├── manifest.json
+│   ├── offline-store.js
 │   ├── privacy.html
 │   ├── styles.css
 │   ├── sw.js

@@ -20,7 +20,10 @@
  * The API is deliberately excluded: a search result is not the app, and a stale
  * one would be worse than an honest error.
  */
-var CACHE = "helech-va-ruach-shell-v1";
+var CACHE = "helech-va-ruach-shell-v2";
+// The books the visitor chose to save (static/offline-store.js): kept by the page, never cleared
+// here.
+var OFFLINE_CACHE = "helech-va-ruach-offline-v1";
 
 // Enough to render the page and have it ask for data. The font files and icons are
 // not listed -- they get cached opportunistically below if and when they are used.
@@ -30,6 +33,7 @@ var SHELL = [
   "/config.js",
   "/i18n.js",
   "/drive-sync.js",
+  "/offline-store.js",
   "/app.js",
   "/styles.css",
   "/fonts/fonts.css",
@@ -55,7 +59,7 @@ self.addEventListener("activate", function (event) {
       .keys()
       .then(function (keys) {
         return Promise.all(
-          keys.map(function (key) { return key === CACHE ? null : caches.delete(key); })
+          keys.map(function (key) { return key === CACHE || key === OFFLINE_CACHE ? null : caches.delete(key); })
         );
       })
       .then(function () { return self.clients.claim(); })
