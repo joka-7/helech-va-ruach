@@ -18,6 +18,8 @@ from .search import Query
 
 DEFAULT_LIMIT = 30
 MAX_LIMIT = 100
+# The deepest "show more" a request may ask for; past it a search only scans the book.
+MAX_OFFSET = 10_000
 
 
 @dataclass(frozen=True)
@@ -145,10 +147,14 @@ def search_book(
         UnknownReadBookError: If there is no such book.
     """
     found = []
+    seen = 0
     # Closing the scan on an early stop releases its archive now, not when it is collected.
     with closing(_hits(store, book_id, query, unit_index, context)) as hits:
         for hit in hits:
-            found.append(hit)
-            if len(found) > offset + limit:
-                break
-    return found[offset : offset + limit], len(found) > offset + limit
+            seen += 1
+            if seen > offset + limit:
+                return found, True
+            # The skipped hits are only counted, so a large offset holds no more than a page.
+            if seen > offset:
+                found.append(hit)
+    return found, False

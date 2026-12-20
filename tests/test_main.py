@@ -9,6 +9,7 @@ import app.main as main
 from app.hebrew import words
 from app.main import app, library
 from app.memory_guard import MemoryPressureError
+from app.read_search import MAX_OFFSET as READ_MAX_OFFSET
 
 client = TestClient(app)
 TOKEN = "t" * 32
@@ -417,6 +418,10 @@ class TestReadSearch:
     def test_a_bad_request_is_a_400_with_a_code(self, params, code):
         response = client.get("/api/read/search", params=params)
         assert (response.status_code, response.json()["code"]) == (400, code)
+
+    def test_an_offset_past_the_deepest_page_is_refused(self):
+        params = {**self.PARAMS, "offset": READ_MAX_OFFSET + 1}
+        assert client.get("/api/read/search", params=params).status_code == 422
 
 
 class TestDailyMonth:

@@ -96,7 +96,7 @@ Errors: `BookError` ← `UnknownBookError`, `BookConfigError`.
 
 `Query.parse` turns text into normalized words (`words_norm`) and, per word, the niqqud the user typed (`pointed`, `None` for an unpointed word). The `find_*` functions and `read_search.find_in_text` take that `pointed` tuple and keep a candidate only if each pointed word equals the printed word's `pointed_form` (the first word of a prefix match: ends with it); a printed word with no niqqud agrees with any. `find_exact_word`,
 `find_with_prefix`, `find_phrase`, `find_phrase_with_prefix` return `Match`
-objects; `find_proximity` returns pairs within N tokens in one unit. `search`
+objects; `find_proximity` counts the pairs within N tokens in one unit and returns the first `limit` of them, finding each word's partners by binary search. `search`
 runs a list of queries and shapes each match as KWIC with the full paragraph,
 citation and link. Exact matches sort before prefix matches; `before`/`after`
 are clamped to 1–50, `limit` to at most 200, `offset` to at least 0.
@@ -219,7 +219,7 @@ Vercel overwrites that header with the visitor's address and the proxies in fron
 append theirs. A caller that reaches Render directly can forge the first entry but not the
 last, so it gets a bucket of its own rather than using up the visitor's; if the last proxy's
 address varies, a visitor gets several buckets, which loosens the limit and never wrongly
-throttles. At most 10,000 clients are tracked, least recently seen dropped first. The buckets live in the process, so
+throttles. A caller that forges a new first entry on every request would get a new bucket each time, so a second bucket, ten times as large (`hop_limiter`, `RateLimitConfig.for_hops`), is kept per last entry alone and is checked only behind a proxy. At most 10,000 clients are tracked, least recently seen dropped first. The buckets live in the process, so
 a restart or a second instance starts them afresh. A bad value stops startup.
 
 | Route | Purpose |
