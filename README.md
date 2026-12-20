@@ -1,4 +1,4 @@
-<img src="static/icons/ic If every provider fails because its model has been retired, the browser asks the vendor's own model list (with the visitor's key; `frontend/src/modelDiscovery.ts`), picks its newest fast model, saves it and retries once, so the saved model does not go stale.on-192.png" alt="" width="88">
+<img src="static/icons/icon-192.png" alt="" width="88">
 
 # הלך ורוח (Helech va-Ruach) — search and study halakhah, mussar and Jewish thought
 
@@ -239,8 +239,11 @@ The settings dialog has a light / dark / device choice (`#theme-switch`; the dev
 ticked (`app/ai.py`); the **browser** sends it to the AI vendor with the
 visitor's own key (`frontend/src/browserAi.ts`). The server never calls a model
 and never holds a key; a key lives only in that browser's `localStorage`
-(`helech-va-ruach:ai-config`). Without a key the app offers "ask an external AI"
-links instead.
+(`helech-va-ruach:ai-config`). If every provider fails because its model has been
+retired, the browser asks the vendor's own model list (with the visitor's key;
+`frontend/src/modelDiscovery.ts`), picks its newest fast model, saves it and retries
+once, so the saved model does not go stale. Without a key the app offers "ask an
+external AI" links instead.
 
 The AI settings dialog is a small React island in [`frontend/`](frontend/)
 whose only output is `static/vendor/model-picker/`, committed like any other
