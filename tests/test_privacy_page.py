@@ -26,6 +26,7 @@ RETURN = "אז קבענו"
 # test_every_stored_name_is_covered until it is added here: the moment to check that the privacy
 # page still says what stays on the device.
 COVERED_BY = {
+    "helech-va-ruach:keep-ahead": SETTINGS,
     "helech-va-ruach:locale": SETTINGS,
     "helech-va-ruach:book": SETTINGS,
     "helech-va-ruach:search-lang": SETTINGS,

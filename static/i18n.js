@@ -311,6 +311,7 @@ var I18N = (function () {
 
       "install.button": "התקנה",
       "offline.heading": "שימוש בלי אינטרנט",
+      "offline.keepAhead": "לשמור לבד את הלימוד של הימים הקרובים",
       "offline.explain": "שמירת ספרים בטלפון, כדי לקרוא אותם גם בלי חיבור. שום דבר לא נשמר בלי לחיצה.",
       "offline.withAll": "כולל הפירושים והתרגום לאנגלית (גדול יותר)",
       "offline.books": "ספרים",
@@ -727,6 +728,7 @@ var I18N = (function () {
 
       "install.button": "Install",
       "offline.heading": "Use without internet",
+      "offline.keepAhead": "Keep the coming days of study ready on this device",
       "offline.explain": "Save books on this device to read them with no connection. Nothing is saved until you tap.",
       "offline.withAll": "Include the commentaries and the English translation (larger)",
       "offline.books": "Books",
@@ -1143,6 +1145,7 @@ var I18N = (function () {
 
       "install.button": "Installer",
       "offline.heading": "Utiliser sans internet",
+      "offline.keepAhead": "Garder prête l’étude des prochains jours sur cet appareil",
       "offline.explain": "Enregistrer des livres sur cet appareil pour les lire sans connexion. Rien n’est enregistré sans votre accord.",
       "offline.withAll": "Inclure les commentaires et la traduction anglaise (plus lourd)",
       "offline.books": "Livres",
