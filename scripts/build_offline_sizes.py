@@ -6,10 +6,13 @@ without asking the server. They are measured from the archives the reader answer
 (``data/read/<id>.zip`` and ``data/read-en/<id>.zip``), as the UTF-8 size of the pages (close to
 what the saved answers take), and rounded to the kilobyte:
 
-    {"ahead": bytes, "books": {"<id>": [its pages, with its English and commentaries]}}
+    {"ahead": bytes, "bundle": bytes, "main": ["<id>", ...],
+     "books": {"<id>": [its pages, with its English and commentaries]}}
 
-A book's commentaries are the books whose header names it in ``commentaryOn``. ``ahead`` is
-what the coming days take when kept ready: ``AHEAD_PAGES`` average pages.
+A book's commentaries are the books whose header names it in ``commentaryOn``. ``main`` is the
+books with a search dataset of their own (``data/<id>.json.gz``), and ``bundle`` their pages:
+the settings' one-tap choice. ``ahead`` is what the coming days take when kept ready:
+``AHEAD_PAGES`` average pages.
 
     python -m scripts.build_offline_sizes
 """
@@ -25,6 +28,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 READ_DIR = ROOT / "data" / "read"
 ENGLISH_DIR = ROOT / "data" / "read-en"
+DATASET_DIR = ROOT / "data"
 TARGET = ROOT / "static" / "offline" / "sizes.json"
 AHEAD_PAGES = 40
 HEADER = "header.json"
@@ -38,7 +42,9 @@ def _pages(archive: Path) -> tuple[dict[str, Any], int, int]:
     return header, sum(pages), len(pages)
 
 
-def sizes(read_dir: Path = READ_DIR, english_dir: Path = ENGLISH_DIR) -> dict[str, Any]:
+def sizes(
+    read_dir: Path = READ_DIR, english_dir: Path = ENGLISH_DIR, dataset_dir: Path = DATASET_DIR
+) -> dict[str, Any]:
     """The sizes, from the archives in ``read_dir`` and ``english_dir``."""
     own: dict[str, int] = {}
     commentaries: dict[str, int] = {}
@@ -56,7 +62,13 @@ def sizes(read_dir: Path = READ_DIR, english_dir: Path = ENGLISH_DIR) -> dict[st
         extra = (_pages(english)[1] if english.exists() else 0) + commentaries.get(book_id, 0)
         books[book_id] = [round(size, -3), round(size + extra, -3)]
     ahead = sum(own.values()) * AHEAD_PAGES // max(page_count, 1)
-    return {"ahead": round(ahead, -3), "books": books}
+    main = sorted(
+        path.name.removesuffix(".json.gz")
+        for path in dataset_dir.glob("*.json.gz")
+        if path.name.removesuffix(".json.gz") in books
+    )
+    bundle = sum(books[book_id][0] for book_id in main)
+    return {"ahead": round(ahead, -3), "bundle": bundle, "main": main, "books": books}
 
 
 def render(read_dir: Path = READ_DIR, english_dir: Path = ENGLISH_DIR) -> str:
