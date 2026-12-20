@@ -27,6 +27,7 @@ RETURN = "אז קבענו"
 # page still says what stays on the device.
 COVERED_BY = {
     "helech-va-ruach:keep-ahead": SETTINGS,
+    "helech-va-ruach:keep-ahead-wifi": SETTINGS,
     "helech-va-ruach:locale": SETTINGS,
     "helech-va-ruach:book": SETTINGS,
     "helech-va-ruach:search-lang": SETTINGS,

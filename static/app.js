@@ -3319,6 +3319,7 @@
 
   function renderReaderPage(data) {
     readerData = data;
+    renderReaderOffline();
     paraTarget = null;
     readerNavigation = { prev: data.prev, next: data.next };
     readerCitation.textContent = locale === "he" ? data.citation : data.citationEn;
@@ -6874,6 +6875,56 @@
     return locale === "he" ? book.he : book.en || book.he;
   }
 
+  // How much each book takes (scripts/build_offline_sizes.py), shown before anything is tapped.
+  var OFFLINE_SIZES_FILE = "/offline/sizes.json";
+  var offlineSizes = null; // {ahead, books: {id: [its pages, with English and commentaries]}}, once loaded
+  var offlineSavedUnits = {}; // what the store last said is saved, for the reader's button
+
+  function loadOfflineSizes() {
+    if (offlineSizes) return Promise.resolve(offlineSizes);
+    return fetch(OFFLINE_SIZES_FILE).then(function (response) {
+      if (!response.ok) throw new Error("sizes " + response.status);
+      return response.json();
+    }).then(function (sizes) { offlineSizes = sizes; return sizes; });
+  }
+
+  function aboutSize(bytes) {
+    return bytes ? t(locale, "offline.about", { size: OfflineStore.formatMb(bytes) }) : "";
+  }
+
+  function withSize(text, bytes) {
+    return bytes ? text + " (" + aboutSize(bytes) + ")" : text;
+  }
+
+  function offlineBookSize(bookId, all) {
+    var pair = offlineSizes && offlineSizes.books[bookId];
+    return pair ? pair[all ? 1 : 0] : 0;
+  }
+
+  // The reader's button names the book it shows and what saving it takes, or that it is saved.
+  function renderReaderOffline() {
+    var label = document.getElementById("reader-offline-label");
+    if (!label || !offlineWithAll || !readerData || !readerData.book) return;
+    var name = offlineBookLabel(readerData.book);
+    label.textContent = (offlineSavedUnits || {})[readerData.book.id]
+      ? t(locale, "offline.readerSavedLabel", { name: name })
+      : withSize(t(locale, "offline.readerSave", { name: name }), offlineBookSize(readerData.book.id, offlineWithAll.checked));
+  }
+
+  function renderOfflineSizes() {
+    document.getElementById("offline-keep-ahead-label").textContent =
+      withSize(t(locale, "offline.keepAhead"), offlineSizes && offlineSizes.ahead);
+    renderReaderOffline();
+  }
+
+  function refreshOfflineUnits() {
+    return offlineStore.units().then(function (units) {
+      offlineSavedUnits = units;
+      renderReaderOffline();
+      return units;
+    });
+  }
+
   function renderOfflineUsed() {
     offlineStore.used().then(function (bytes) {
       if (bytes === null) return;
@@ -6884,7 +6935,7 @@
 
   // One row a book: its name, its size once saved, and a button to save it or delete it.
   function renderOfflineBooks() {
-    Promise.all([loadOfflineLibrary(), offlineStore.units()]).then(function (loaded) {
+    Promise.all([loadOfflineLibrary(), refreshOfflineUnits()]).then(function (loaded) {
       var units = loaded[1];
       offlineBooksEl.innerHTML = "";
       loaded[0].books.forEach(function (book) {
@@ -6892,7 +6943,9 @@
         var extra = units[book.id + "|commentaries"];
         var row = el("li", "offline-book");
         row.appendChild(el("span", "offline-book-name", offlineBookLabel(book)));
-        var state = el("span", "offline-book-state", saved ? OfflineStore.formatMb(saved.bytes + (extra ? extra.bytes : 0)) : "");
+        var state = el("span", "offline-book-state", saved
+          ? OfflineStore.formatMb(saved.bytes + (extra ? extra.bytes : 0))
+          : aboutSize(offlineBookSize(book.id, offlineWithAll.checked)));
         row.appendChild(state);
         var button = el("button", "copy", t(locale, saved ? "offline.delete" : "offline.save"));
         button.type = "button";
@@ -6937,7 +6990,7 @@
           toast(t(locale, "offline.readerSaved", { name: name }), 3500);
         }, function () {
           toast(t(locale, "offline.failed"), 3500);
-        }).then(function () { readerOfflineBtn.disabled = false; });
+        }).then(function () { readerOfflineBtn.disabled = false; refreshOfflineUnits(); });
       });
     });
   }
@@ -6966,10 +7019,22 @@
     renderOfflineUsed();
     offlineBooksBox.addEventListener("toggle", function () { if (offlineBooksBox.open) renderOfflineBooks(); });
     readerOfflineBtn.addEventListener("click", saveReaderBook);
+    renderOfflineSizes();
+    loadOfflineSizes().then(renderOfflineSizes, function () { /* sizes need the network: labels stay without them */ });
+    refreshOfflineUnits();
+    offlineWithAll.addEventListener("change", function () {
+      if (offlineBooksBox.open) renderOfflineBooks();
+      renderReaderOffline();
+    });
+    window.addEventListener(LOCALE_CHANGED_EVENT, function () {
+      renderOfflineSizes();
+      if (offlineBooksBox.open) renderOfflineBooks();
+    });
     offlineDeleteAll.addEventListener("click", function () {
       offlineStore.removeAll().then(function () {
         if (offlineBooksBox.open) renderOfflineBooks();
         renderOfflineUsed();
+        refreshOfflineUnits();
       });
     });
     document.getElementById("offline-offer-open").addEventListener("click", function () {
@@ -6991,20 +7056,19 @@
 
   // Once the page has settled, keep the days ahead ready on the device.
   // The coming days are kept ready only when the visitor turns it on in the settings
-  // ("helech-va-ruach:keep-ahead"), because it downloads without a tap each time the page opens.
-  var KEEP_AHEAD_KEY = "helech-va-ruach:keep-ahead";
-  function keepAheadOn() {
-    try { return localStorage.getItem(KEEP_AHEAD_KEY) === "on"; } catch (err) { return false; }
-  }
-  var keepAheadToggle = document.getElementById("offline-keep-ahead");
-  if (keepAheadToggle) {
-    keepAheadToggle.checked = keepAheadOn();
-    keepAheadToggle.addEventListener("change", function () {
-      try { localStorage.setItem(KEEP_AHEAD_KEY, keepAheadToggle.checked ? "on" : "off"); } catch (err) { /* not kept */ }
-      if (keepAheadToggle.checked) keepAheadReady(0);
+  // ("helech-va-ruach:keep-ahead"), because it downloads without a tap each time the page opens,
+  // and by default only on Wi-Fi ("helech-va-ruach:keep-ahead-wifi"), where the browser can tell.
+  if (window.OfflineStore) {
+    var keepAheadSetting = OfflineStore.keepAheadSetting({
+      key: "helech-va-ruach:keep-ahead",
+      toggle: document.getElementById("offline-keep-ahead"),
+      wifi: document.getElementById("offline-keep-ahead-wifi"),
+      note: document.getElementById("offline-wifi-note"),
+      text: function (key) { return t(locale, key); },
+      run: function () { keepAheadReady(0); },
     });
+    window.addEventListener(LOCALE_CHANGED_EVENT, keepAheadSetting.sync);
   }
-  if (keepAheadOn()) setTimeout(function () { keepAheadReady(0); }, 3000);
 
   var initialPosition = readerPositionFromHash();
   var initialDay = dailyPositionFromHash();
