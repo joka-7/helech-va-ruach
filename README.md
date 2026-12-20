@@ -265,6 +265,15 @@ The first link of every one of the 113 units was checked against Sefaria's API
 on the same day and each resolved to Hebrew text. Deeper references use the same
 scheme and were not checked one by one.
 
+**Usage and errors** — Vercel Web Analytics is on for the Vercel project:
+`static/index.html` loads `/_vercel/insights/script.js`, which counts page views
+with no cookies; the numbers are in the project's Analytics tab on Vercel. The
+copy of the page served by Render has no such address, so nothing is counted there.
+Uncaught errors in the browser are sent by `static/telemetry.js` to
+`POST /api/client-error`, which writes each one to the server log as a
+`client error (...)` line (`app/client_errors.py`): search Render's logs for
+`client error`.
+
 ## Shared files
 
 shas-radar, helech-va-ruach and ot-va-ot copy some files from one another byte for
