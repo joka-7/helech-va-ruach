@@ -1468,6 +1468,7 @@ mark.find-hit.current { background: color-mix(in srgb, var(--accent) 60%, transp
   font: inherit; font-size: .9rem; font-weight: 600; color: var(--text-soft); cursor: pointer;
   background: var(--surface); border: 1.5px solid var(--line); border-radius: 999px;
 }
+.abtn[hidden] { display: none; } /* its own display style would otherwise ignore hidden */
 .abtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Learned: a tick in a circle; not yet: the empty circle, so the icon does not read as already done. */
 #reader-done[aria-pressed="false"] path { display: none; }
@@ -1686,11 +1687,6 @@ button.tag-link:disabled { cursor: progress; opacity: .7; }
 .reader-info-line { margin: .2rem 0; }
 .reader-info-list { margin: .3rem 0 .5rem; padding-inline-start: 1.2rem; color: var(--text-soft); }
 
-/* On a phone the title gets its own line and the icons sit under it, so a long name is never squeezed. */
-@media (max-width: 560px) {
-  .reader-head { gap: .35rem; }
-  .reader-citation { font-size: 1rem; overflow-wrap: anywhere; }
-}
 
 .tap-hint {
   margin: 0 0 1rem;
