@@ -34,6 +34,7 @@ COVERED_BY = {
     "helech-va-ruach:text-lang": SETTINGS,
     "helech-va-ruach:show-numbers": SETTINGS,
     "helech-va-ruach:theme": SETTINGS,
+    "helech-va-ruach:text-size": SETTINGS,
     "helech-va-ruach:read-commentaries": SETTINGS,
     "helech-va-ruach:paras-open": SETTINGS,
     "helech-va-ruach:calendar": SETTINGS,

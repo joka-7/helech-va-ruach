@@ -534,6 +534,10 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
   font-size: .85rem;
 }
 .paragraph summary { cursor: pointer; color: var(--accent-text); font-weight: 500; }
+/* The reading text follows the settings' text size (app.js sets data-text-size on <html>). */
+:root { --read-scale: 1; }
+:root[data-text-size="small"] { --read-scale: .88; }
+:root[data-text-size="large"] { --read-scale: 1.2; }
 .paragraph-text {
   margin: .5rem 0 0;
   padding: .65rem .8rem;
@@ -541,7 +545,7 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
   border-radius: var(--radius-sm);
   color: var(--text);
   font-family: var(--font-verse);
-  font-size: 1.05rem;
+  font-size: calc(1.05rem * var(--read-scale));
   line-height: 1.9;
   direction: rtl;
 }
@@ -781,7 +785,7 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
 }
 .footer a { color: var(--accent-text); }
 #footer-attribution { margin-bottom: .2rem; }
-.card-translation { margin: .5rem 0 0; font-size: .92rem; line-height: 1.5; color: var(--text-soft); text-align: start; }
+.card-translation { margin: .5rem 0 0; font-size: calc(.92rem * var(--read-scale)); line-height: 1.5; color: var(--text-soft); text-align: start; }
 .card-translation-credit { display: block; margin-top: .2rem; font-size: .72rem; color: var(--text-faint); }
 .footer-credits { margin: 0 0 .6rem; color: var(--text-faint); font-size: .85rem; }
 .footer-credits summary { cursor: pointer; }
@@ -889,11 +893,25 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
   padding-top: 1.1rem;
   border-top: 1px dashed var(--line);
 }
+/* Two levels only: a section's title, then its rows' titles, each one size everywhere. */
 .settings-section-title {
   margin: 0 0 .6rem;
-  font-size: .85rem;
+  font-size: 1.05rem;
   font-weight: 700;
+  color: var(--text);
+}
+.settings-sub-title {
+  margin: .9rem 0 .35rem;
+  font-size: .85rem;
+  font-weight: 600;
   color: var(--text-soft);
+}
+.settings-section-title + .settings-sub-title { margin-top: 0; }
+.settings-credit {
+  margin: 0 0 .4rem;
+  font-size: .75rem;
+  color: var(--text-faint);
+  text-align: center;
 }
 /* Inside the dialog the lang switch sits on a light surface, not the
    header's colored background, so it needs its own readable palette rather
@@ -923,6 +941,8 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
   cursor: pointer;
 }
 .settings-install-btn:hover { opacity: .92; }
+.settings-install-btn[hidden] { display: none; }
+.settings-install-btn:not([hidden]) { margin-bottom: .6rem; }
 .settings-install-btn svg {
   width: 18px;
   height: 18px;
@@ -1237,7 +1257,7 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
   scroll-margin-top: 5rem;
   margin: 0 0 .6rem;
   font-family: var(--font-verse);
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--read-scale));
   line-height: 2;
   direction: rtl;
   unicode-bidi: isolate;
@@ -1463,8 +1483,6 @@ mark.find-hit.current { background: color-mix(in srgb, var(--accent) 60%, transp
 /* `.copy` sets `display`, which would otherwise win over the `hidden` attribute (the way back to Az Kavanu). */
 .copy[hidden] { display: none; }
 
-.saved-limit-field { display: block; }
-.saved-limit-field > span { display: block; margin-bottom: .4rem; }
 
 /* The book picker of the reader: a button that opens a list with a box to find a book by name. */
 .book-picker { position: relative; flex: 1 1 auto; min-width: 0; }
@@ -1829,7 +1847,6 @@ button.tag-link:disabled { cursor: progress; opacity: .7; }
 .ai-chat-quote-actions .copy { font-size: .8rem; }
 
 /* Saving for use with no network: the settings list, and the one-time offer. */
-.offline-subtitle { margin: .9rem 0 .35rem; font-size: .85rem; font-weight: 600; color: var(--text-soft); }
 /* The groups open one at a time; in each, a book's name has a line of its own and each of its
    parts (the book, its English, its commentaries) a row under it, the box beside its name. */
 .offline-groups > details { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .2rem .6rem; }
