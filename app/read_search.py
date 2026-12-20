@@ -83,7 +83,7 @@ def find_in_text(
     raw = [word for word, _ in tokens]
     norm = [word for _, word in tokens]
     first, rest = words_norm[0], words_norm[1:]
-    found: list[ReadHit] = []
+    found = []
     for start in range(len(norm) - len(words_norm) + 1):
         if (
             not norm[start].endswith(first)
