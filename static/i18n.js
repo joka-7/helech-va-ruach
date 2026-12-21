@@ -330,6 +330,7 @@ var I18N = (function () {
       "offline.settingsHint": "אלה לא מורידים כלום עכשיו.",
       "offline.isSaved": "נשמר",
       "offline.remove": "מחיקה",
+      "offline.selectAll": "סמן הכול",
       "offline.readerButton": "שמירה בטלפון",
       "offline.dialogTitle": "שמירת {name} בטלפון",
       "offline.dialogHint": "מסמנים מה לשמור מהספר הזה ולוחצים על הכפתור. רק הכפתור מוריד.",
@@ -469,6 +470,7 @@ var I18N = (function () {
       "footer.link.email": "אימייל",
       "footer.link.feedback": "משוב",
       "footer.sendFeedback": "שלח משוב",
+      "footer.dedication": "לעילוי נשמת",
     },
 
     en: {
@@ -773,6 +775,7 @@ var I18N = (function () {
       "offline.settingsHint": "These download nothing now.",
       "offline.isSaved": "Saved",
       "offline.remove": "Remove",
+      "offline.selectAll": "Select all",
       "offline.readerButton": "Save on this device",
       "offline.dialogTitle": "Save {name} on this device",
       "offline.dialogHint": "Tick what to save from this book and tap the button. Only the button downloads.",
@@ -912,6 +915,7 @@ var I18N = (function () {
       "footer.link.email": "Email",
       "footer.link.feedback": "Feedback",
       "footer.sendFeedback": "Send feedback",
+      "footer.dedication": "In memory of",
     },
 
     fr: {
@@ -1216,6 +1220,7 @@ var I18N = (function () {
       "offline.settingsHint": "Ceux-ci ne téléchargent rien maintenant.",
       "offline.isSaved": "Enregistré",
       "offline.remove": "Supprimer",
+      "offline.selectAll": "Tout sélectionner",
       "offline.readerButton": "Enregistrer sur l’appareil",
       "offline.dialogTitle": "Enregistrer {name} sur cet appareil",
       "offline.dialogHint": "Cochez ce qu’il faut enregistrer de ce livre et appuyez sur le bouton. Seul le bouton télécharge.",
@@ -1355,6 +1360,7 @@ var I18N = (function () {
       "footer.link.email": "E-mail",
       "footer.link.feedback": "Avis",
       "footer.sendFeedback": "Envoyer un avis",
+      "footer.dedication": "À la mémoire de",
     },
   };
 
