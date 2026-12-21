@@ -3619,8 +3619,23 @@
     });
   }
 
+  // A kept item the visitor removes is told to Drive as a deletion. Nothing else is: an item that is
+  // only missing here (the browser dropped this site's storage) comes back from Drive.
+  function driveDeleted(id) {
+    if (drive) drive.markDeleted(id);
+  }
+
   function savedDelete(id) {
-    return savedRequest("readwrite", function (store) { return store.delete(id); }).then(function (result) {
+    var wasKept = false;
+    return savedRequest("readwrite", function (store) {
+      var read = store.get(id);
+      read.onsuccess = function () {
+        wasKept = Boolean(read.result && read.result.kept);
+        store["delete"](id);
+      };
+      return read;
+    }).then(function (result) {
+      if (wasKept) driveDeleted(id);
       if (drive) drive.changed();
       return result;
     });
@@ -4628,7 +4643,7 @@
     var data = readerData;
     var nowSaved = false;
     var step = savedGet(savedKey(position)).then(function (saved) {
-      if (saved && isKept(saved)) return savedPut(Object.assign({}, saved, { kept: false })).then(pruneRecent);
+      if (saved && isKept(saved)) return savedPut(Object.assign({}, saved, { kept: false })).then(pruneRecent).then(function () { driveDeleted(saved.id); });
       nowSaved = true;
       return savedItemFor(position, data).then(savedPut).then(askToKeepStorage);
     });
@@ -4801,6 +4816,7 @@
       });
     } else {
       delete notes[target.key];
+      driveDeleted(NOTES_SYNC_PREFIX + target.key);
     }
     if (!writeNotes(notes)) {
       toast(t(locale, "reader.saveFailed"));
