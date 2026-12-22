@@ -223,6 +223,8 @@ GET  /api/proximity?a=שבת&b=מלאכה&within=6&book=...
 POST /api/analyze/prompt                 -- the AI prompt, for the browser to send with the visitor's own key
 POST /api/chat/prompt                    -- the prompt for a free chat about the open page (the chat button in the header); the browser sends it with the visitor's own key
                                               (the chat dialog's "שמירת השיחה" keeps a conversation in the browser's IndexedDB `saved` store as a `chat` item, synced to Drive like the rest; nothing is stored server-side; a tap on a message offers copy, share and "select more", and "בחירה" picks several messages or all of them)
+
+Reading copy and share: a tap on a passage (verse, segment) shows copy and share for it, the share button also offers the text of the whole page, and selected text gets a bar at the bottom (static/app.js, "Copy and share the text being read"); every copy ends with its source and keeps the vocalization as shown.
 ```
 
 Errors come back as `{"error": "…", "code": "…"}` (`empty`, `too_many`,
