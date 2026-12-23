@@ -299,7 +299,35 @@
     }, function () { return false; });
   }
 
+  // --- Saving for use with no network ------------------------------------------
+  // Nothing is saved without the visitor's tap. The settings list the books, to save one with all its
+  // pages (and, by a checkbox, its commentaries and English); the reader can save the book it shows;
+  // the first visit points once to the settings. A saved book is the API's own answers, kept by
+  // static/offline-store.js, and answered from there when the API can't be reached (no network, or no
+  // server after the wake budget).
+  var offlineStore = window.OfflineStore
+    ? window.OfflineStore.create("helech-va-ruach-offline-v1", function (path) { return networkFetch(path, {}); })
+    : null;
+
   function apiFetch(path, options) {
+    options = options || {};
+    var saved = function () {
+      if (!offlineStore || (options.method || "GET").toUpperCase() !== "GET") return Promise.resolve(null);
+      return offlineStore.answer(path);
+    };
+    return networkFetch(path, options).then(function (response) {
+      if (GATEWAY_STATUSES.indexOf(response.status) === -1) return response;
+      return saved().then(function (local) { return local || response; });
+    }, function (error) {
+      if (error && error.name === "AbortError") throw error;
+      return saved().then(function (local) {
+        if (local) return local;
+        throw error;
+      });
+    });
+  }
+
+  function networkFetch(path, options) {
     options = options || {};
     // With no connection at all there is no server to wake: fail now rather than retry.
     if (navigator.onLine === false && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
@@ -1343,6 +1371,9 @@
   var chatSendBtn = document.getElementById("ai-chat-send");
   var chatSaveBtn = document.getElementById("ai-chat-save");
   var chatSavedToggle = document.getElementById("ai-chat-saved-toggle");
+  var chatSelectBtn = document.getElementById("ai-chat-select");
+  var chatActionsEl = document.getElementById("ai-chat-actions");
+  var chatPickedEl = document.getElementById("ai-chat-picked");
   var chatSavedEl = document.getElementById("ai-chat-saved");
 
   var chatGroups = null; // set: a chat about search results; null: a free chat about the open page
@@ -1356,6 +1387,168 @@
   function chatBubble(role, text) {
     return el("p", "ai-chat-bubble ai-chat-bubble-" + role, text);
   }
+
+  // --- Copy and share parts of the chat -----------------------------------
+  // A tap on a message offers copy / share / select more; "בחירה" picks several messages (or all).
+  var CHAT_BUBBLES = ".ai-chat-bubble-user, .ai-chat-bubble-assistant";
+  var CHAT_SKIPPED = ".ai-chat-intro, .ai-chat-bubble-pending";
+
+  function chatBubbles() {
+    return Array.prototype.filter.call(chatMessagesEl.querySelectorAll(CHAT_BUBBLES), function (bubble) {
+      return !bubble.matches(CHAT_SKIPPED);
+    });
+  }
+
+  function bubbleText(bubble) {
+    var copy = bubble.cloneNode(true);
+    Array.prototype.forEach.call(copy.querySelectorAll(".ai-chat-search"), function (button) { button.remove(); });
+    return copy.textContent.trim();
+  }
+
+  // One message is copied as it is; several carry who said what.
+  function chatPayload(bubbles) {
+    if (bubbles.length === 1) return bubbleText(bubbles[0]);
+    return bubbles.map(function (bubble) {
+      var who = bubble.classList.contains("ai-chat-bubble-user") ? "chat.roleUser" : "chat.roleAi";
+      return t(locale, who) + ": " + bubbleText(bubble);
+    }).join("\n\n");
+  }
+
+  function copyText(text) {
+    function legacy() {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      document.body.removeChild(area);
+      toast(t(locale, ok ? "copy.toastCopied" : "copy.toastFailed"));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(t(locale, "copy.toastCopied")); }, legacy);
+    } else {
+      legacy();
+    }
+  }
+
+  // The OS share sheet where there is one; otherwise the same copy, so it is never a dead end.
+  function shareText(text) {
+    if (!navigator.share) {
+      copyText(text);
+      return;
+    }
+    navigator.share({ text: text }).catch(function (err) {
+      if (err && err.name === "AbortError") return; // the visitor cancelled the share sheet
+      copyText(text);
+    });
+  }
+
+  function closeChatMenu() {
+    var menu = chatMessagesEl.querySelector(".chat-menu");
+    if (menu) menu.remove();
+  }
+
+  function syncChatPicked() {
+    // The links were made from the messages picked then; picking differently makes them stale.
+    chatExternalWrap.hidden = true;
+    var picked = chatMessagesEl.querySelectorAll(".chat-picked").length;
+    chatPickedEl.textContent = t(locale, "chat.picked", { n: picked });
+    document.getElementById("ai-chat-copy").disabled = !picked;
+    document.getElementById("ai-chat-share").disabled = !picked;
+  }
+
+  function enterChatSelect(first) {
+    closeChatMenu();
+    chatMessagesEl.classList.add("chat-selecting");
+    chatDialog.classList.add("chat-selecting");
+    chatActionsEl.hidden = false;
+    if (first) first.classList.add("chat-picked");
+    syncChatPicked();
+  }
+
+  function exitChatSelect() {
+    chatMessagesEl.classList.remove("chat-selecting");
+    chatDialog.classList.remove("chat-selecting");
+    chatActionsEl.hidden = true;
+    Array.prototype.forEach.call(chatMessagesEl.querySelectorAll(".chat-picked"), function (bubble) {
+      bubble.classList.remove("chat-picked");
+    });
+  }
+
+  function openChatMenu(bubble) {
+    closeChatMenu();
+    var role = bubble.classList.contains("ai-chat-bubble-user") ? "user" : "assistant";
+    var menu = el("div", "chat-menu chat-menu-" + role);
+    [["chat.copy", function () { copyText(bubbleText(bubble)); closeChatMenu(); }],
+      ["chat.share", function () { shareText(bubbleText(bubble)); closeChatMenu(); }],
+      ["chat.pickMore", function () { enterChatSelect(bubble); }]].forEach(function (entry) {
+      var button = el("button", "copy", t(locale, entry[0]));
+      button.type = "button";
+      button.addEventListener("click", entry[1]);
+      menu.appendChild(button);
+    });
+    bubble.after(menu);
+  }
+
+  chatMessagesEl.addEventListener("click", function (event) {
+    var bubble = event.target.closest(CHAT_BUBBLES);
+    if (!bubble || bubble.matches(CHAT_SKIPPED) || event.target.closest("button, a")) return;
+    if (String(window.getSelection())) return; // the visitor is selecting text, not tapping
+    if (chatMessagesEl.classList.contains("chat-selecting")) {
+      bubble.classList.toggle("chat-picked");
+      syncChatPicked();
+    } else if (bubble.nextElementSibling && bubble.nextElementSibling.classList.contains("chat-menu")) {
+      closeChatMenu();
+    } else {
+      openChatMenu(bubble);
+    }
+  });
+
+  // What goes to an outside AI: the messages picked, or else the whole conversation. No key is used:
+  // the favourite app opens with the text copied, or the list of apps shows.
+  var chatExternalBtn = document.getElementById("ai-chat-external");
+  var chatExternalWrap = document.getElementById("ai-chat-external-wrap");
+
+  chatExternalBtn.addEventListener("click", function () {
+    if (chatMessagesEl.hidden || !chatBubbles().length) {
+      toast(t(locale, "chat.externalEmpty"));
+      return;
+    }
+    var picked = chatBubbles().filter(function (bubble) { return bubble.classList.contains("chat-picked"); });
+    var text = chatPayload(picked.length ? picked : chatBubbles());
+    var favorite = loadExternalChatFavorite();
+    if (favorite) {
+      copyToClipboard(text);
+      toast(t(locale, "external.copiedToast"), 7000);
+      window.open(favorite.buildUrl ? favorite.buildUrl(text) : favorite.homeUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    chatExternalWrap.innerHTML = "";
+    chatExternalWrap.appendChild(externalChatLinks(text));
+    chatExternalWrap.hidden = !chatExternalWrap.hidden;
+  });
+
+  chatSelectBtn.addEventListener("click", function () {
+    if (chatMessagesEl.hidden || !chatBubbles().length) return;
+    enterChatSelect(null);
+  });
+  document.getElementById("ai-chat-select-done").addEventListener("click", exitChatSelect);
+  document.getElementById("ai-chat-pick-all").addEventListener("click", function () {
+    var bubbles = chatBubbles();
+    var every = bubbles.every(function (bubble) { return bubble.classList.contains("chat-picked"); });
+    bubbles.forEach(function (bubble) { bubble.classList.toggle("chat-picked", !every); });
+    syncChatPicked();
+  });
+  document.getElementById("ai-chat-copy").addEventListener("click", function () {
+    copyText(chatPayload(chatBubbles().filter(function (bubble) { return bubble.classList.contains("chat-picked"); })));
+  });
+  document.getElementById("ai-chat-share").addEventListener("click", function () {
+    shareText(chatPayload(chatBubbles().filter(function (bubble) { return bubble.classList.contains("chat-picked"); })));
+  });
 
   // An answer's "SEARCH: term" lines become buttons that run that search; the rest stays text.
   function assistantBubble(text) {
@@ -1468,18 +1661,25 @@
       ? t(locale, "chat.introPage", { citation: chatPage.citation })
       : t(locale, "chat.intro");
     // The passage card already says what the question is about, so the greeting is left out.
-    if (!chatSelectionText) chatMessagesEl.appendChild(chatBubble("assistant", intro));
+    if (!chatSelectionText) {
+      var greeting = chatBubble("assistant", intro);
+      greeting.classList.add("ai-chat-intro");
+      chatMessagesEl.appendChild(greeting);
+    }
     chatInput.value = "";
     autosizeTextarea(chatInput);
     showChatDialog();
   }
 
   function showChatDialog() {
+    exitChatSelect();
+    chatExternalWrap.hidden = true;
     chatOpen = true;
     chatInput.placeholder = t(locale, chatSelectionText ? "chat.placeholderPassage" : "chat.placeholder");
     chatSavedEl.hidden = true;
     chatMessagesEl.hidden = false;
     syncChatSaveButton();
+    syncChatSavedCount();
     if (typeof chatDialog.showModal === "function") {
       chatDialog.showModal();
     } else {
@@ -1530,21 +1730,37 @@
     });
   }
 
+  // Once kept, the button only says so (a second tap must not delete the chat); a kept chat is removed
+  // from the saved list.
   function syncChatSaveButton() {
     var kept = Boolean(chatSavedId);
     chatSaveBtn.setAttribute("aria-pressed", kept ? "true" : "false");
     chatSaveBtn.textContent = t(locale, kept ? "chat.saved" : "chat.save");
-    chatSaveBtn.disabled = !chatTurns.length;
+    chatSaveBtn.disabled = kept || !chatTurns.length;
+  }
+
+  // "Saved chats (3)": how many are kept, so a saved chat is seen to have been added.
+  function syncChatSavedCount() {
+    savedAll().then(function (items) {
+      var count = items.filter(function (item) { return item.kind === "chat" && item.kept; }).length;
+      chatSavedToggle.textContent = t(locale, "chat.savedList") + (count ? " (" + count + ")" : "");
+    }).catch(function () {});
   }
 
   chatSaveBtn.addEventListener("click", function () {
-    var action = chatSavedId ? savedDelete(chatSavedId).then(function () { chatSavedId = null; }) : keepChat();
-    action.then(syncChatSaveButton).catch(function () {
+    if (chatSavedId) return;
+    keepChat().then(function () {
+      syncChatSaveButton();
+      syncChatSavedCount();
+      toast(t(locale, "chat.savedToast"), 3500);
+    }).catch(function () {
       chatSaveBtn.textContent = "!"; // not kept: the browser refused the write
     });
   });
 
   function restoreChat(item) {
+    exitChatSelect();
+    chatExternalWrap.hidden = true;
     var data = item.data;
     chatSavedId = item.id;
     chatTurns = data.turns;
@@ -1562,30 +1778,52 @@
     scrollChatToEnd();
   }
 
+  // One saved chat as a row of its own: the first question, then its date and length. The chat open
+  // now is marked, and a delete needs a second tap.
+  function savedChatRow(item) {
+    var row = el("div", "reader-saved-row chat-saved-row");
+    row.classList.toggle("chat-saved-current", item.id === chatSavedId);
+    var opener = el("button", "reader-saved-open chat-saved-open");
+    opener.type = "button";
+    opener.appendChild(el("span", "chat-saved-title", item.title));
+    var meta = [];
+    if (item.id === chatSavedId) meta.push(t(locale, "chat.current"));
+    if (item.savedAt) meta.push(new Date(item.savedAt).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }));
+    meta.push(t(locale, "chat.messageCount", { n: item.data.turns.length }));
+    opener.appendChild(el("span", "chat-saved-meta", meta.join(" · ")));
+    opener.addEventListener("click", function () { restoreChat(item); });
+    var remove = el("button", "reader-saved-remove chat-saved-remove", "✕");
+    remove.type = "button";
+    remove.setAttribute("aria-label", t(locale, "reader.delete"));
+    remove.addEventListener("click", function () {
+      if (!remove.classList.contains("chat-saved-sure")) {
+        remove.classList.add("chat-saved-sure");
+        remove.textContent = t(locale, "chat.deleteSure");
+        setTimeout(function () {
+          remove.classList.remove("chat-saved-sure");
+          remove.textContent = "✕";
+        }, 4000);
+        return;
+      }
+      savedDelete(item.id).then(function () {
+        if (chatSavedId === item.id) { chatSavedId = null; syncChatSaveButton(); }
+        renderSavedChats();
+        syncChatSavedCount();
+      }).catch(function () { remove.textContent = "!"; });
+    });
+    row.appendChild(opener);
+    row.appendChild(remove);
+    return row;
+  }
+
+  // The newest rows show, as many as the "rows to show" setting says; the rest wait behind a button.
   function renderSavedChats() {
     savedAll().then(function (items) {
       var chats = items.filter(function (item) { return item.kind === "chat" && item.kept; });
       chats.sort(function (a, b) { return b.savedAt - a.savedAt; });
       chatSavedEl.textContent = "";
-      if (!chats.length) chatSavedEl.appendChild(el("p", "reader-saved-heading", t(locale, "chat.savedEmpty")));
-      chats.forEach(function (item) {
-        var row = el("div", "reader-saved-row");
-        var opener = el("button", "reader-saved-open", item.title);
-        opener.type = "button";
-        opener.addEventListener("click", function () { restoreChat(item); });
-        var remove = el("button", "reader-saved-remove", "✕");
-        remove.type = "button";
-        remove.setAttribute("aria-label", t(locale, "reader.delete"));
-        remove.addEventListener("click", function () {
-          savedDelete(item.id).then(function () {
-            if (chatSavedId === item.id) { chatSavedId = null; syncChatSaveButton(); }
-            renderSavedChats();
-          }).catch(function () { remove.textContent = "!"; });
-        });
-        row.appendChild(opener);
-        row.appendChild(remove);
-        chatSavedEl.appendChild(row);
-      });
+      chatSavedEl.appendChild(el("p", "reader-saved-heading", t(locale, chats.length ? "chat.savedCount" : "chat.savedEmpty", { n: chats.length })));
+      appendLimited(chatSavedEl, chats.map(savedChatRow), "chats", renderSavedChats);
     }).catch(function () {});
   }
 
@@ -1858,6 +2096,41 @@
   });
   syncThemeButtons();
 
+  // The reading text's size: small, normal (none stored) or large. Only the study text and the
+  // commentaries follow it (styles.css, --read-scale).
+  var TEXT_SIZE_KEY = "helech-va-ruach:text-size";
+  var textSizeSwitch = document.getElementById("text-size-switch");
+
+  function storedTextSize() {
+    try {
+      var value = localStorage.getItem(TEXT_SIZE_KEY);
+      return value === "small" || value === "large" ? value : "";
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function applyTextSize(size) {
+    if (size) document.documentElement.setAttribute("data-text-size", size);
+    else document.documentElement.removeAttribute("data-text-size");
+    Array.prototype.forEach.call(textSizeSwitch.querySelectorAll(".lang-btn"), function (button) {
+      var isActive = button.dataset.size === size;
+      button.classList.toggle("active", isActive);
+      button.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+  }
+
+  textSizeSwitch.addEventListener("click", function (event) {
+    var button = event.target.closest(".lang-btn");
+    if (!button) return;
+    try {
+      if (button.dataset.size) localStorage.setItem(TEXT_SIZE_KEY, button.dataset.size);
+      else localStorage.removeItem(TEXT_SIZE_KEY);
+    } catch (err) { /* not kept, still shown */ }
+    applyTextSize(button.dataset.size);
+  });
+  applyTextSize(storedTextSize());
+
   // --- Install (Add to Home Screen) ---------------------------------------
   //
   // Always shown as soon as the page isn't already running standalone,
@@ -1896,11 +2169,14 @@
   var feedbackSend = document.getElementById("feedback-send");
   var FEEDBACK_ERRORS = { 429: "feedback.rateLimited", 501: "feedback.unavailable" };
 
-  document.getElementById("feedback-link").addEventListener("click", function (event) {
-    event.preventDefault();
-    feedbackStatus.textContent = "";
-    if (typeof feedbackDialog.showModal === "function") feedbackDialog.showModal();
-    else feedbackDialog.setAttribute("open", "");
+  // Opened from the settings footer link and from the button at the bottom of the page.
+  ["feedback-link", "footer-feedback"].forEach(function (id) {
+    document.getElementById(id).addEventListener("click", function (event) {
+      event.preventDefault();
+      feedbackStatus.textContent = "";
+      if (typeof feedbackDialog.showModal === "function") feedbackDialog.showModal();
+      else feedbackDialog.setAttribute("open", "");
+    });
   });
   document.getElementById("feedback-close").addEventListener("click", function () {
     if (typeof feedbackDialog.close === "function") feedbackDialog.close();
@@ -3516,8 +3792,23 @@
     });
   }
 
+  // A kept item the visitor removes is told to Drive as a deletion. Nothing else is: an item that is
+  // only missing here (the browser dropped this site's storage) comes back from Drive.
+  function driveDeleted(id) {
+    if (drive) drive.markDeleted(id);
+  }
+
   function savedDelete(id) {
-    return savedRequest("readwrite", function (store) { return store.delete(id); }).then(function (result) {
+    var wasKept = false;
+    return savedRequest("readwrite", function (store) {
+      var read = store.get(id);
+      read.onsuccess = function () {
+        wasKept = Boolean(read.result && read.result.kept);
+        store["delete"](id);
+      };
+      return read;
+    }).then(function (result) {
+      if (wasKept) driveDeleted(id);
       if (drive) drive.changed();
       return result;
     });
@@ -4164,6 +4455,15 @@
   var readerTimesLabel = document.getElementById("reader-times-label");
   var readerTimesMinus = document.getElementById("reader-times-minus");
   var readerTimesPlus = document.getElementById("reader-times-plus");
+  // The same controls again below the text, for marking the page at the end of the study.
+  var readerDoneBottom = document.getElementById("reader-done-bottom");
+  var readerDoneLabelBottom = document.getElementById("reader-done-label-bottom");
+  var readerTimesBottom = {
+    box: document.getElementById("reader-done-times-bottom"),
+    label: document.getElementById("reader-times-label-bottom"),
+    minus: document.getElementById("reader-times-minus-bottom"),
+    plus: document.getElementById("reader-times-plus-bottom"),
+  };
 
   function readDoneTimes() {
     try {
@@ -4208,27 +4508,32 @@
 
   readerTimesMinus.addEventListener("click", function () { adjustDoneTimes(-1); });
   readerTimesPlus.addEventListener("click", function () { adjustDoneTimes(1); });
+  readerTimesBottom.minus.addEventListener("click", function () { adjustDoneTimes(-1); });
+  readerTimesBottom.plus.addEventListener("click", function () { adjustDoneTimes(1); });
 
   function syncDoneTimes(learned) {
     readerTimesEl.hidden = !learned;
+    readerTimesBottom.box.hidden = !learned;
     if (!learned) return;
     var count = doneTimesOf(savedKey(readerPosition));
-    readerTimesLabel.textContent = count === 1 ? t(locale, "reader.doneOnce") : t(locale, "reader.doneTimes", { n: count });
-    readerTimesMinus.disabled = count <= 1;
-    readerTimesPlus.disabled = count >= MAX_DONE_TIMES;
+    var text = count === 1 ? t(locale, "reader.doneOnce") : t(locale, "reader.doneTimes", { n: count });
+    readerTimesLabel.textContent = text;
+    readerTimesBottom.label.textContent = text;
+    readerTimesMinus.disabled = readerTimesBottom.minus.disabled = count <= 1;
+    readerTimesPlus.disabled = readerTimesBottom.plus.disabled = count >= MAX_DONE_TIMES;
   }
 
   function syncDoneButton() {
     refreshPositionNote();
     var learned = readerPosition ? Boolean(readLearnedPages()[savedKey(readerPosition)]) : false;
-    readerDoneBtn.disabled = !readerPosition;
-    readerDoneBtn.setAttribute("aria-pressed", String(learned));
-    readerDoneLabel.textContent = t(locale, learned ? "reader.doneMarked" : "reader.done");
+    readerDoneBtn.disabled = readerDoneBottom.disabled = !readerPosition;
+    [readerDoneBtn, readerDoneBottom].forEach(function (button) { button.setAttribute("aria-pressed", String(learned)); });
+    readerDoneLabel.textContent = readerDoneLabelBottom.textContent = t(locale, learned ? "reader.doneMarked" : "reader.done");
     syncDoneTimes(learned);
     syncReaderDayButton();
   }
 
-  readerDoneBtn.addEventListener("click", function () {
+  function toggleLearnedPage() {
     if (!readerPosition) return;
     var all = readLearnedPages();
     var key = savedKey(readerPosition);
@@ -4236,8 +4541,8 @@
       delete all[key];
     } else {
       all[key] = new Date().toISOString();
-      forgetDoneTimes(key);
     }
+    forgetDoneTimes(key);
     try {
       localStorage.setItem(LEARNED_PAGES_KEY, JSON.stringify(all));
       askToKeepStorage();
@@ -4249,7 +4554,10 @@
       setLearned(dailyOpened.cycle, dailyOpened.date, dailyOpened.keys.every(function (page) { return all[page]; }));
     }
     syncDoneButton();
-  });
+  }
+
+  readerDoneBtn.addEventListener("click", toggleLearnedPage);
+  readerDoneBottom.addEventListener("click", toggleLearnedPage);
 
   // --- Downloading the page on screen --------------------------------------------------------------
 
@@ -4303,9 +4611,124 @@
   searchShareBtn.addEventListener("click", function () {
     if (lastSearchQuery) shareLink(pageUrl("#q=" + encodeURIComponent(lastSearchQuery)), lastSearchQuery);
   });
-  readerShareBtn.addEventListener("click", function () {
-    if (readerPosition) shareLink(pageUrl(readerHash(readerPosition)), readerCitation.textContent);
+  // --- Copy and share the text being read -------------------------------------------------------
+  // A tap on a passage offers copy and share for it; the share button also offers the whole page;
+  // text the visitor selects gets a bar at the bottom. Every copy ends with where it is from.
+  var READER_UNIT = ".reader-segment";
+  var READER_BAR_HIDE_MS = 600; // a tap on the bar clears the selection first; the bar outlives it for this long
+  var readerSelectionText = "";
+  var readerBarTimer = null;
+
+  function readerCitationText() {
+    return readerCitation.textContent;
+  }
+
+  function withSource(text, source) {
+    return text + "\n\n— " + source;
+  }
+
+  function readerCopyUnits() {
+    return Array.prototype.slice.call(readerText.querySelectorAll(READER_UNIT));
+  }
+
+  function closeReaderCopyRow() {
+    Array.prototype.forEach.call(document.querySelectorAll(".copy-row"), function (row) {
+      if (row.previousElementSibling) row.previousElementSibling.classList.remove("copy-row-anchor");
+      row.remove();
+    });
+  }
+
+  function openReaderCopyRow(anchor, entries) {
+    closeReaderCopyRow();
+    var row = el("div", "copy-row");
+    entries.forEach(function (entry) {
+      var button = el("button", "copy", t(locale, entry[0]));
+      button.type = "button";
+      button.addEventListener("click", function () {
+        closeReaderCopyRow();
+        entry[1]();
+      });
+      row.appendChild(button);
+    });
+    if (!anchor.classList.contains("reader-head")) anchor.classList.add("copy-row-anchor");
+    anchor.after(row);
+  }
+
+  readerText.addEventListener("click", function (event) {
+    var unit = event.target.closest(READER_UNIT);
+    if (!unit || event.target.closest("a, button, summary, details, input, textarea")) return;
+    if (String(window.getSelection())) return; // the visitor is selecting text, not tapping
+    if (unit.classList.contains("copy-row-anchor")) {
+      closeReaderCopyRow();
+      return;
+    }
+    openReaderCopyRow(unit, [
+      ["reader.copySegment", function () { copyText(withSource(unit.textContent.trim(), readerCitation.textContent)); }],
+      ["reader.share", function () { shareText(withSource(unit.textContent.trim(), readerCitation.textContent)); }],
+    ]);
   });
+
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest(".copy-row, .copy-row-anchor, #reader-share")) closeReaderCopyRow();
+  });
+
+  var readerSelectionBar = el("div", "reader-selection-bar");
+  readerSelectionBar.hidden = true;
+  var readerSelectionLabels = [];
+  var readerSelectionLabel = el("span", "reader-selection-label");
+  readerSelectionBar.appendChild(readerSelectionLabel);
+  [["reader.copy", copyText], ["reader.share", shareText]].forEach(function (entry) {
+    var button = el("button", "submit");
+    readerSelectionLabels.push([button, entry[0]]);
+    button.type = "button";
+    button.addEventListener("click", function () {
+      if (!readerSelectionText) return;
+      entry[1](withSource(readerSelectionText, readerCitationText()));
+      readerSelectionBar.hidden = true;
+    });
+    readerSelectionBar.appendChild(button);
+  });
+  readerSelectionBar.addEventListener("mousedown", function (event) { event.preventDefault(); });
+  document.body.appendChild(readerSelectionBar);
+
+  document.addEventListener("selectionchange", function () {
+    var selection = window.getSelection();
+    var text = selection ? selection.toString().trim() : "";
+    var inside = text && selection.anchorNode && readerText.contains(selection.anchorNode);
+    clearTimeout(readerBarTimer);
+    if (inside) {
+      readerSelectionText = text;
+      readerSelectionLabel.textContent = t(locale, "reader.selected");
+      readerSelectionLabels.forEach(function (entry) { entry[0].textContent = t(locale, entry[1]); });
+      readerSelectionBar.hidden = false;
+      return;
+    }
+    readerBarTimer = setTimeout(function () {
+      readerSelectionBar.hidden = true;
+      readerSelectionText = "";
+    }, READER_BAR_HIDE_MS);
+  });
+
+  // The share button offers the address, as it always did, and the text of the whole page.
+  readerShareBtn.addEventListener("click", function () {
+    if (!readerPosition) return;
+    var head = readerShareBtn.closest(".reader-head");
+    if (head.nextElementSibling && head.nextElementSibling.classList.contains("copy-row")) {
+      closeReaderCopyRow();
+      return;
+    }
+    openReaderCopyRow(head, [
+      ["reader.shareLinkOption", function () { if (readerPosition) shareLink(pageUrl(readerHash(readerPosition)), readerCitation.textContent); }],
+      ["reader.copyPage", function () { copyText(withSource(readerPageText(), readerCitationText())); }],
+      ["reader.sharePage", function () { shareText(withSource(readerPageText(), readerCitationText())); }],
+    ]);
+  });
+
+  function readerPageText() {
+    var units = readerCopyUnits();
+    if (!units.length) return readerText.textContent.trim();
+    return units.map(function (unit) { return unit.textContent.trim(); }).join("\n\n");
+  }
 
   // --- Saved searches ----------------------------------------------------------------------------
   //
@@ -4525,7 +4948,7 @@
     var data = readerData;
     var nowSaved = false;
     var step = savedGet(savedKey(position)).then(function (saved) {
-      if (saved && isKept(saved)) return savedPut(Object.assign({}, saved, { kept: false })).then(pruneRecent);
+      if (saved && isKept(saved)) return savedPut(Object.assign({}, saved, { kept: false })).then(pruneRecent).then(function () { driveDeleted(saved.id); });
       nowSaved = true;
       return savedItemFor(position, data).then(savedPut).then(askToKeepStorage);
     });
@@ -4698,6 +5121,7 @@
       });
     } else {
       delete notes[target.key];
+      driveDeleted(NOTES_SYNC_PREFIX + target.key);
     }
     if (!writeNotes(notes)) {
       toast(t(locale, "reader.saveFailed"));
@@ -5469,6 +5893,81 @@
     return item;
   }
 
+  // What was marked learned on one calendar date, from the marks the reader and the daily calendar already
+  // keep (each remembers when it was made): nothing extra is stored, so unmarking removes the entry here too.
+  // An entry is {key} for a page of the reader, or {cycle, date} for a day marked in the calendar.
+  var learnedLogCache = { raw: null, byDate: {} };
+  var LEARNED_PAGE_SHAPE = /^[\w-]+\|[^|]{1,80}\|[1-9]\d{0,3}$/;
+
+  function learnedLogByDate() {
+    var byDate = {};
+    function add(when, entry) {
+      if (typeof when !== "string") return;
+      var time = new Date(when);
+      if (isNaN(time.getTime())) return;
+      var day = isoDate(time);
+      (byDate[day] = byDate[day] || []).push(entry);
+    }
+    var pages = readLearnedPages();
+    Object.keys(pages).forEach(function (key) {
+      if (LEARNED_PAGE_SHAPE.test(key)) add(pages[key], { key: key });
+    });
+    var days = readLearned();
+    Object.keys(days).forEach(function (mark) {
+      var cut = mark.indexOf("|");
+      add(days[mark], { cycle: mark.slice(0, cut), date: mark.slice(cut + 1) });
+    });
+    return byDate;
+  }
+
+  function learnedOn(date) {
+    var raw;
+    try {
+      raw = localStorage.getItem(LEARNED_PAGES_KEY) + "\n" + localStorage.getItem(LEARNED_KEY);
+    } catch (err) {
+      return []; // private browsing: nothing is logged
+    }
+    if (raw !== learnedLogCache.raw) learnedLogCache = { raw: raw, byDate: learnedLogByDate() };
+    return learnedLogCache.byDate[date] || [];
+  }
+
+  // "book|unit|page": the book, and the unit and page as the reader's title shows them.
+  function learnedPageLabel(key) {
+    var parts = key.split("|");
+    var book = readerBookInfo(parts[0]);
+    var page = locale === "he" ? hebrewNumeral(Number(parts[2])) : parts[2];
+    if (locale === "he" || !book) return parts[1] + " " + page;
+    // Units are named in Hebrew only. A unit that opens with the book's own name ("משנה תורה, הלכות שבועות",
+    // or the Kitzur whose unit is the book) is not given the book's name twice.
+    var unit = parts[1];
+    if (unit.indexOf(book.he.split(" ")[0]) === 0) {
+      var comma = unit.indexOf(", ");
+      return comma === -1 ? book.en + " " + page : book.en + ", " + unit.slice(comma + 2) + " " + page;
+    }
+    return book.en + ", " + unit + " " + page;
+  }
+
+  function learnedEntryLabel(entry, shownDate) {
+    if (entry.key) return learnedPageLabel(entry.key);
+    var cycle = (dailyCycles || []).filter(function (c) { return c.id === entry.cycle; })[0];
+    var name = cycle ? localizedName(cycle.he, cycle.en) : entry.cycle;
+    if (entry.date === shownDate) return name;
+    return name + " (" + new Date(entry.date + "T00:00:00").toLocaleDateString(locale, { day: "numeric", month: "short" }) + ")";
+  }
+
+  function renderLearnedLog(date) {
+    var entries = learnedOn(date);
+    var log = document.getElementById("daily-learned-log");
+    log.hidden = entries.length === 0;
+    log.textContent = entries.length
+      ? t(locale, "daily.learnedOnDay") + ": " + entries.map(function (entry) { return learnedEntryLabel(entry, date); }).join(" · ")
+      : "";
+    // Outside Hebrew the book names come from the library, which the reader loads when it opens.
+    if (locale !== "he" && !readerBooks && entries.some(function (entry) { return entry.key; })) {
+      ensureReaderLibrary().then(function () { renderLearnedLog(date); }, function () { /* the Hebrew names stay */ });
+    }
+  }
+
   function renderDaily(position, data, error) {
     dailyHeading.textContent = formatDailyHeading(position.date);
     dailyList.textContent = "";
@@ -5488,6 +5987,7 @@
       if (single) dailyActions.insertBefore(dailyOpenButton(single), dailyActions.firstChild);
     }
     dailyList.setAttribute("aria-busy", "false");
+    renderLearnedLog(position.date);
   }
 
   function openDailyDay(position, pushHash) {
@@ -5800,6 +6300,11 @@
     var hebrewLeads = calKind === "hebrew";
     var number = el("span", "dafyomi-num", hebrewLeads ? hebrewText : String(date.getDate()));
     number.appendChild(el("span", "dafyomi-hebrew", " · " + (hebrewLeads ? gregorianText : hebrewText)));
+    if (learnedOn(isoDate(date)).length) {
+      var dot = el("span", "dafyomi-logged", "•");
+      dot.title = t(locale, "daily.learnedOnDay");
+      number.appendChild(dot);
+    }
     return number;
   }
 
@@ -6440,11 +6945,36 @@
     }
   }
 
+  // The pages of the day on screen are marked learned in the reader too; one already marked counts one more time.
+  function markShownPagesLearned() {
+    var pages = readLearnedPages();
+    var times = readDoneTimes();
+    var when = new Date().toISOString();
+    dailyShown.filter(function (portion) { return portion.book && portion.available; }).forEach(function (portion) {
+      var key = savedKey(portion);
+      if (pages[key]) {
+        times[key] = Math.min(MAX_DONE_TIMES, doneTimesOf(key) + 1);
+      } else {
+        pages[key] = when;
+        delete times[key];
+      }
+    });
+    try {
+      localStorage.setItem(LEARNED_PAGES_KEY, JSON.stringify(pages));
+      writeDoneTimes(times);
+    } catch (err) {
+      /* the day is marked; the pages are not */
+    }
+  }
+
   dailyKavanuBtn.hidden = !readKavanuContext();
   dailyKavanuBtn.addEventListener("click", function () {
     var context = readKavanuContext();
     if (!context) return;
-    if (dailyPosition) setLearned(dailyPosition.cycle, dailyPosition.date, true);
+    if (dailyPosition) {
+      setLearned(dailyPosition.cycle, dailyPosition.date, true);
+      markShownPagesLearned();
+    }
     try {
       sessionStorage.removeItem(KAVANU_CONTEXT_KEY);
     } catch (err) {
@@ -6764,12 +7294,307 @@
   applyStaticTranslations();
 
   var disarmHealthWaking = armWaking();
+
+  // --- Saving for use with no network: the settings and the reader ----------------
+  // Nothing is saved without the visitor's tap. The settings list every book by its group, each on
+  // a row with its own choices and their sizes: the book, its English where there is one, and the
+  // commentaries on it where there are any. The ones ticked are saved by one button. The reader's
+  // "save on this device" opens the same choices for the book it shows. The first visit points to
+  // the settings once.
+  var OFFLINE_OFFER_KEY = "helech-va-ruach:offline-offer";
+  var OFFLINE_SIZES_FILE = "/offline/sizes.json";
+  var OFFLINE_KINDS = ["text", "english", "commentaries"];
+  var offlineSection = document.getElementById("offline-section");
+  var offlineUsed = document.getElementById("offline-used");
+  var offlineDeleteAll = document.getElementById("offline-delete-all");
+  var offlineOffer = document.getElementById("offline-offer");
+  var offlineProgress = document.getElementById("offline-progress");
+  var offlineDialog = document.getElementById("offline-dialog");
+  var offlineDialogProgress = document.getElementById("offline-dialog-progress");
+  var readerOfflineBtn = document.getElementById("reader-offline");
+  var offlineLibrary = null; // GET /api/library, once loaded
+  var offlineSizes = null; // static/offline/sizes.json (scripts/build_offline_sizes.py), once loaded
+  var offlineDialogBook = null; // the reader's book while its window is open
+
+  function offlineJson(path) {
+    return networkFetch(path, {}).then(function (response) {
+      if (!response.ok) throw new Error(path + " " + response.status);
+      return response.json();
+    });
+  }
+
+  function loadOfflineLibrary() {
+    if (offlineLibrary) return Promise.resolve(offlineLibrary);
+    return offlineJson("/api/library").then(function (library) { offlineLibrary = library; return library; });
+  }
+
+  function loadOfflineSizes() {
+    if (offlineSizes) return Promise.resolve(offlineSizes);
+    return fetch(OFFLINE_SIZES_FILE).then(function (response) {
+      if (!response.ok) throw new Error("sizes " + response.status);
+      return response.json();
+    }).then(function (sizes) { offlineSizes = sizes; return sizes; });
+  }
+
+  function aboutSize(bytes) {
+    return bytes ? t(locale, "offline.about", { size: OfflineStore.formatMb(bytes) }) : "";
+  }
+
+  function offlineBookLabel(book) {
+    return locale === "he" ? book.he : book.en || book.he;
+  }
+
+  // A choice is a unit: "<kind>|<book id>", the kind being text, english or commentaries.
+  function offlineUnit(kind, bookId) { return kind + "|" + bookId; }
+
+  // A book's pages, unit by unit, as the reader asks for them.
+  function offlinePagePaths(bookId, units) {
+    var paths = [];
+    units.units.forEach(function (unit) {
+      unit.pages.forEach(function (page) {
+        paths.push("/api/read?" + new URLSearchParams({ book: bookId, unit: unit.he, page: String(page) }));
+      });
+    });
+    return paths;
+  }
+
+  // Save one choice for one book. The commentaries need the pages first, which say which
+  // commentaries each page has; they are kept with them, and a page already saved is not asked again.
+  function saveOfflinePart(id, onProgress) {
+    var cut = id.indexOf("|");
+    var kind = id.slice(0, cut);
+    var bookId = id.slice(cut + 1);
+    var unitsPath = "/api/read/units?book=" + encodeURIComponent(bookId);
+    return offlineJson(unitsPath).then(function (units) {
+      var pages = offlinePagePaths(bookId, units);
+      var head = ["/api/library", unitsPath];
+      if (kind === "text") return offlineStore.save(id, head.concat(pages), { onProgress: onProgress, reuse: true });
+      if (kind === "english") {
+        return offlineStore.save(id, head.concat(pages.map(function (path) { return path.replace("/api/read?", "/api/read/translation?"); })), { onProgress: onProgress, reuse: true });
+      }
+      return offlineStore.save(id, head.concat(pages), { onProgress: onProgress, reuse: true }).then(function () {
+        return Promise.all(pages.map(function (path) {
+          return offlineStore.answer(path).then(function (hit) { return hit ? hit.json() : null; });
+        }));
+      }).then(function (answers) {
+        var extra = [];
+        answers.forEach(function (page, i) {
+          if (!page) return;
+          var params = new URL(pages[i], location.href).searchParams;
+          (page.commentaries || []).forEach(function (commentary) {
+            params.set("commentary", commentary.id);
+            extra.push("/api/read/commentary?" + params.toString());
+          });
+        });
+        return offlineStore.save(id, head.concat(pages, extra), { onProgress: onProgress, reuse: true });
+      });
+    });
+  }
+
+  function deleteOfflinePart(id) {
+    return offlineStore.remove(id).then(refreshOfflineSettings);
+  }
+
+  function renderOfflineUsed() {
+    offlineStore.used().then(function (bytes) {
+      if (bytes === null) return;
+      offlineUsed.hidden = false;
+      offlineUsed.textContent = t(locale, "offline.used", { size: OfflineStore.formatMb(bytes) });
+    });
+  }
+
+  // Save what was ticked, one after another, with the progress shown under the button.
+  function runOfflineSave(items, progress) {
+    offlineSettingsChooser.busy(true);
+    offlineDialogChooser.busy(true);
+    progress.hidden = false;
+    var queue = items.map(function (item) {
+      return { id: item.id, label: item.label, save: function (onProgress) { return saveOfflinePart(item.id, onProgress); } };
+    });
+    return OfflineStore.saveEach(queue, function (i, count, item, done, total) {
+      progress.textContent = t(locale, "offline.savingEach", { name: item.label, n: i + 1, count: count })
+        + (total ? " " + Math.round((done / total) * 100) + "%" : "");
+    }).then(function (result) {
+      offlineSettingsChooser.busy(false);
+      offlineDialogChooser.busy(false);
+      progress.textContent = result.failed
+        ? t(locale, "offline.savedSome", { saved: result.saved, count: queue.length })
+        : t(locale, "offline.savedEach", { count: result.saved });
+      return refreshOfflineSettings();
+    });
+  }
+
+  // A download tapped on a connection the browser names and that is not Wi-Fi asks first. Where
+  // the browser doesn't tell (most but Chrome on Android), it goes ahead. Rejects on "cancel".
+  function confirmWithoutWifi(items) {
+    var type = OfflineStore.connectionType();
+    if (!type || type === "unknown" || type === "none" || OfflineStore.onWifi()) return Promise.resolve();
+    var dialog = document.getElementById("offline-wifi-confirm");
+    var bytes = items.reduce(function (sum, item) { return sum + (item.bytes || 0); }, 0);
+    document.getElementById("offline-wifi-confirm-text").textContent = t(locale, "offline.noWifiConfirm", { size: OfflineStore.formatMb(bytes) });
+    return new Promise(function (resolve, reject) {
+      function answer(yes) {
+        dialog.querySelector("#offline-wifi-confirm-yes").onclick = null;
+        dialog.querySelector("#offline-wifi-confirm-no").onclick = null;
+        if (dialog.close) dialog.close(); else dialog.removeAttribute("open");
+        if (yes) resolve(); else reject(new Error("cancelled"));
+      }
+      dialog.querySelector("#offline-wifi-confirm-yes").onclick = function () { answer(true); };
+      dialog.querySelector("#offline-wifi-confirm-no").onclick = function () { answer(false); };
+      dialog.oncancel = function (event) { event.preventDefault(); answer(false); };
+      if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
+    });
+  }
+
+  function offlineChooser(prefix, progress) {
+    return OfflineStore.chooser({
+      summary: document.getElementById(prefix + "-selected"),
+      button: document.getElementById(prefix + "-save"),
+      text: function (key, vars) { return t(locale, key, vars); },
+      format: function (bytes) { return aboutSize(bytes) || OfflineStore.formatMb(0); },
+      formatSaved: OfflineStore.formatMb,
+      onSave: function (items) {
+        return confirmWithoutWifi(items).then(function () { return runOfflineSave(items, progress); });
+      },
+      onDelete: deleteOfflinePart,
+    });
+  }
+  var offlineSettingsChooser = window.OfflineStore && offlineChooser("offline", offlineProgress);
+  var offlineDialogChooser = window.OfflineStore && offlineChooser("offline-dialog", offlineDialogProgress);
+
+  // One book's choices: the book itself, then its English and its commentaries where there are any.
+  function offlineBookChoices(units, book) {
+    var sized = (offlineSizes && offlineSizes.books[book.id]) || { text: 0 };
+    return OFFLINE_KINDS.filter(function (kind) { return kind === "text" || sized[kind]; }).map(function (kind) {
+      var id = offlineUnit(kind, book.id);
+      var saved = units[id];
+      return { id: id, label: t(locale, "offline.kind." + kind), bytes: sized[kind] || 0, saved: saved ? saved.bytes : null };
+    });
+  }
+
+  // The settings: one list for each group, opened on a tap, each book on a row of its own.
+  function renderOfflineSettings(units) {
+    var groups = document.getElementById("offline-groups");
+    if (!offlineLibrary) return;
+    var byGroup = [];
+    var index = {};
+    offlineLibrary.books.forEach(function (book) {
+      var key = book.group ? book.group.id : "";
+      if (index[key] === undefined) {
+        index[key] = byGroup.length;
+        byGroup.push({ name: book.group ? (locale === "he" ? book.group.he : book.group.en) : "", books: [] });
+      }
+      byGroup[index[key]].books.push(book);
+    });
+    if (groups.children.length !== byGroup.length) {
+      groups.textContent = "";
+      byGroup.forEach(function () {
+        var details = el("details", "offline-books-box");
+        details.appendChild(el("summary"));
+        details.appendChild(el("ul", "offline-books"));
+        groups.appendChild(details);
+      });
+    }
+    byGroup.forEach(function (group, i) {
+      var details = groups.children[i];
+      details.querySelector("summary").textContent = group.name + " (" + group.books.length + ")";
+      offlineSettingsChooser.render(details.querySelector("ul"), group.books.map(function (book) {
+        return { name: offlineBookLabel(book), parts: offlineBookChoices(units, book) };
+      }));
+    });
+  }
+
+  // The reader's window: the same choices for the book it shows.
+  function renderOfflineDialog(units) {
+    if (!offlineDialogBook) return;
+    document.getElementById("offline-dialog-title").textContent = t(locale, "offline.dialogTitle", { name: offlineBookLabel(offlineDialogBook) });
+    offlineDialogChooser.render(document.getElementById("offline-dialog-parts"), offlineBookChoices(units, offlineDialogBook).map(function (choice) {
+      return { name: choice.label, parts: [choice] };
+    }));
+  }
+
+  function refreshOfflineSettings() {
+    renderOfflineUsed();
+    return Promise.all([
+      offlineStore.units(),
+      loadOfflineSizes().catch(function () { return null; }),
+      loadOfflineLibrary().catch(function () { return null; }),
+    ]).then(function (loaded) {
+      renderOfflineSettings(loaded[0]);
+      renderOfflineDialog(loaded[0]);
+      document.getElementById("offline-keep-ahead-label").textContent = t(locale, "offline.keepAhead")
+        + (offlineSizes ? " (" + aboutSize(offlineSizes.ahead) + ")" : "");
+    });
+  }
+
+  function openOfflineDialog() {
+    if (!readerData || !readerData.book) return;
+    offlineDialogBook = readerData.book;
+    offlineDialogProgress.hidden = true;
+    offlineDialogChooser.clear();
+    refreshOfflineSettings();
+    if (offlineDialog.showModal) offlineDialog.showModal();
+    else offlineDialog.setAttribute("open", "");
+  }
+
+  function closeOfflineDialog() {
+    offlineDialogBook = null;
+    if (offlineDialog.close) offlineDialog.close();
+    else offlineDialog.removeAttribute("open");
+  }
+
+  // On the first visit only, a bar points to the settings. It is never shown again, answered or not.
+  function maybeOfferOffline() {
+    if (!navigator.onLine || localStorage.getItem(OFFLINE_OFFER_KEY)) return;
+    localStorage.setItem(OFFLINE_OFFER_KEY, "done");
+    offlineStore.units().then(function (units) {
+      if (!Object.keys(units).length) offlineOffer.hidden = false;
+    });
+  }
+
+  if (offlineStore && offlineStore.supported) {
+    offlineSection.hidden = false;
+    readerOfflineBtn.hidden = false;
+    refreshOfflineSettings();
+    readerOfflineBtn.addEventListener("click", openOfflineDialog);
+    document.getElementById("offline-dialog-close").addEventListener("click", closeOfflineDialog);
+    offlineDialog.addEventListener("close", function () { offlineDialogBook = null; });
+    window.addEventListener(LOCALE_CHANGED_EVENT, refreshOfflineSettings);
+    offlineDeleteAll.addEventListener("click", function () {
+      offlineStore.removeAll().then(refreshOfflineSettings);
+    });
+    document.getElementById("offline-offer-open").addEventListener("click", function () {
+      offlineOffer.hidden = true;
+      localStorage.setItem(OFFLINE_OFFER_KEY, "done");
+      openAiSettings();
+      offlineSection.scrollIntoView({ block: "start" });
+    });
+    document.getElementById("offline-offer-later").addEventListener("click", function () {
+      offlineOffer.hidden = true;
+      localStorage.setItem(OFFLINE_OFFER_KEY, "done");
+    });
+    try { maybeOfferOffline(); } catch (err) { /* no localStorage: no offer */ }
+  }
+
   apiFetch("/api/health")
     .catch(function () {})
     .then(disarmHealthWaking);
 
   // Once the page has settled, keep the days ahead ready on the device.
-  setTimeout(function () { keepAheadReady(0); }, 3000);
+  // The coming days are kept ready only when the visitor turns it on in the settings
+  // ("helech-va-ruach:keep-ahead"), because it downloads without a tap each time the page opens,
+  // and by default only on Wi-Fi ("helech-va-ruach:keep-ahead-wifi"), where the browser can tell.
+  if (window.OfflineStore) {
+    var keepAheadSetting = OfflineStore.keepAheadSetting({
+      key: "helech-va-ruach:keep-ahead",
+      toggle: document.getElementById("offline-keep-ahead"),
+      wifi: document.getElementById("offline-keep-ahead-wifi"),
+      note: document.getElementById("offline-wifi-note"),
+      text: function (key) { return t(locale, key); },
+      run: function () { keepAheadReady(0); },
+    });
+    window.addEventListener(LOCALE_CHANGED_EVENT, keepAheadSetting.sync);
+  }
 
   var initialPosition = readerPositionFromHash();
   var initialDay = dailyPositionFromHash();

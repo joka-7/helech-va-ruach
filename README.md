@@ -1,4 +1,4 @@
-<img src="static/icons/ic If every provider fails because its model has been retired, the browser asks the vendor's own model list (with the visitor's key; `frontend/src/modelDiscovery.ts`), picks its newest fast model, saves it and retries once, so the saved model does not go stale.on-192.png" alt="" width="88">
+<img src="static/icons/icon-192.png" alt="" width="88">
 
 # הלך ורוח (Helech va-Ruach) — search and study halakhah, mussar and Jewish thought
 
@@ -82,6 +82,8 @@ behind a memory guard (`MEMORY_SOFT_LIMIT_MB`, `MEMORY_HARD_LIMIT_MB`, `MAX_CACH
 `.env.example`), `GET /api/health/memory` reports it to the operator (`HEALTH_TOKEN`, below), and a load that cannot fit is a 503
 (`code: "memory"`) rather than a killed server.
 A grid button in the header opens a menu of the author's other apps, copied from the settings dialog's list each time it opens. Above a search's results, "Search the Talmud too" and "Search the Tanakh too" open Shas Radar (`#q=<term>`) and Ot va-Ot (`#t=<term>`) in a new tab, which run the search on arrival (`SHAS_RADAR_BASE`, `OT_VA_OT_BASE` in `static/config.js`); only the first of several comma-separated terms is carried over. In a search's results the count of matches with a prefix letter is a button: it opens those matches below the exact ones (they come after every exact match, often past the first page), as a list with its own "show more", and the main list stops short of them. The search term has the same four tools as in the other apps (save, share, download, a list of saved and recent searches); a search is kept as the response it got, in the same IndexedDB store as the pages (`kind: "search"`), so it shows again offline.
+
+**Saved for use with no network, on the visitor's tap.** The settings' "שימוש בלי אינטרנט" section lists the books of `/api/library` by group, each on a row with its own choices and their sizes before anything is tapped: the book, its English where there is one, and the commentaries on it where there are any (`static/offline/sizes.json`, from `python -m scripts.build_offline_sizes`; `tests/test_offline_sizes.py` checks it is current). The ones ticked are saved by one button, as `/api/read` and its translation and commentary endpoints answer them; switches that only change behaviour sit apart under "download settings". The reader's "save on this device" opens the same choices for the book it shows, and the first visit shows a bar once that points to the settings. Nothing is saved without a tap. `static/offline-store.js` (shared with shas-radar and ot-va-ot) does the saving: six requests a second, a 404 skipped, a 429 or gateway error retried; the answers go into the `helech-va-ruach-offline-v1` cache under the request with its query sorted, which the service worker never clears, and the browser is asked to keep it. When the API can't be reached, `apiFetch` answers from there. Each row shows its size once saved, with a delete; the section shows what the site uses on the device and a delete-all. The same section holds "להוריד לבד את הלימוד של הימים הקרובים" (`helech-va-ruach:keep-ahead`, off by default): only when it is on does the page keep the coming days' pages ready in the background, as it used to do on every visit. With "רק כשיש Wi-Fi" (`helech-va-ruach:keep-ahead-wifi`, on by default) it runs only where the browser reports Wi-Fi or ethernet, which only Chrome on Android does, so on an iPhone it does not run until that box is cleared.
 
 ```bash
 pip install -r requirements-dev.txt ruff mypy pytest-cov
@@ -173,6 +175,16 @@ Halacha (Mishnah Berurah). `scripts/build_daily.mjs` exports them for 2025–203
 `node scripts/build_daily.mjs`); `app/daily.py` maps each reading onto a book, unit and
 page. A test maps every day of every cycle and fails on one it cannot map. A day opened this way also shows a button "Review yesterday's study" in the reader (`#reader-day-switch`, `startReaderDay` in `static/app.js`): it opens the nearest earlier day of the cycle (within a week) that has pages to open, and then reads "Back to today's study"; the button goes away once the reader leaves the two days' pages. A day with a single reading has its "Open in reader" button beside "learned"; a day with several has one in each row. A day opened with "Open in reader" is marked learned when all of its pages are marked learned in the reader (and unmarked when one is unmarked). On a screen 1000 px or wider the day's card sits beside the month (`static/styles.css`).
 
+**What was learned on a day.** Each page marked learned in the reader keeps the moment it was marked, so the
+day's card (`#daily-learned-log`) lists the pages marked on that date and a dot sits on the day's cell
+and the days marked in the daily calendar, listed by the cycle's name (`learnedOn` in `static/app.js`).
+Nothing extra is stored, so unmarking removes it from the calendar too, and keys of an unexpected shape are
+ignored. The mark and its counter are repeated below the text (`#reader-done-bottom`) and follow each other.
+Coming back from Az Kavanu marks the page, and a page already marked counts one more time.
+
+While the network is slow the service worker (`static/sw.js`) shows the saved copy after `NETWORK_WAIT_MS`,
+and for the next `SLOW_MODE_MS` it answers from the saved copies at once.
+
 Known gaps, which show in the app rather than hiding:
 
 - A reading whose page is not in the edition held here is listed as unavailable with a link
@@ -220,7 +232,9 @@ GET  /api/search?q=שבת,ברכה&book=kitzur-shulchan-arukh&unit=...&before=5&
 GET  /api/proximity?a=שבת&b=מלאכה&within=6&book=...
 POST /api/analyze/prompt                 -- the AI prompt, for the browser to send with the visitor's own key
 POST /api/chat/prompt                    -- the prompt for a free chat about the open page (the chat button in the header); the browser sends it with the visitor's own key
-                                              (the chat dialog's "שמירת השיחה" keeps a conversation in the browser's IndexedDB `saved` store as a `chat` item, synced to Drive like the rest; nothing is stored server-side)
+                                              (the chat dialog's "שמירת השיחה" keeps a conversation in the browser's IndexedDB `saved` store as a `chat` item, synced to Drive like the rest; nothing is stored server-side; a tap on a message offers copy, share and "select more", and "בחירה" picks several messages or all of them; "AI חיצוני ↗" sends the picked messages, or the whole chat, to an outside AI app with no key (the saved favourite opens with the text copied, otherwise the list of apps shows))
+
+Reading copy and share: a tap on a passage (verse, segment) shows copy and share for it, the share button also offers the text of the whole page, and selected text gets a bar at the bottom (static/app.js, "Copy and share the text being read"); every copy ends with its source and keeps the vocalization as shown.
 ```
 
 Errors come back as `{"error": "…", "code": "…"}` (`empty`, `too_many`,
@@ -237,8 +251,11 @@ The settings dialog has a light / dark / device choice (`#theme-switch`; the dev
 ticked (`app/ai.py`); the **browser** sends it to the AI vendor with the
 visitor's own key (`frontend/src/browserAi.ts`). The server never calls a model
 and never holds a key; a key lives only in that browser's `localStorage`
-(`helech-va-ruach:ai-config`). Without a key the app offers "ask an external AI"
-links instead.
+(`helech-va-ruach:ai-config`). If every provider fails because its model has been
+retired, the browser asks the vendor's own model list (with the visitor's key;
+`frontend/src/modelDiscovery.ts`), picks its newest fast model, saves it and retries
+once, so the saved model does not go stale. Without a key the app offers "ask an
+external AI" links instead.
 
 The AI settings dialog is a small React island in [`frontend/`](frontend/)
 whose only output is `static/vendor/model-picker/`, committed like any other

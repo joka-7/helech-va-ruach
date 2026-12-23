@@ -454,17 +454,18 @@ helech-va-ruach/
 │   ├── tsconfig.json
 │   └── vite.config.ts
 ├── scripts/
-│   ├── build_calendar.py      # Write ``static/calendar/<cycle>.json`` and ``cycles.json``: the cycles and their days.
+│   ├── build_calendar.py       # Write ``static/calendar/<cycle>.json`` and ``cycles.json``: the cycles and their days.
 │   ├── build_daily.mjs
-│   ├── build_daily_window.py  # Write ``static/daily/<cycle>.json``: the next weeks of each daily cycle, with their pages.
-│   ├── build_dataset.py       # Build the local datasets used by the app.
-│   ├── build_english.py       # Build the English translations the reader lays over a book's Hebrew.
-│   ├── build_first_pages.py   # Write ``static/first-pages/<book>.json``: the first page of every book, shipped with the page.
-│   ├── build_library.py       # Write ``static/library.json``: every readable book and its units, shipped with the page.
+│   ├── build_daily_window.py   # Write ``static/daily/<cycle>.json``: the next weeks of each daily cycle, with their pages.
+│   ├── build_dataset.py        # Build the local datasets used by the app.
+│   ├── build_english.py        # Build the English translations the reader lays over a book's Hebrew.
+│   ├── build_first_pages.py    # Write ``static/first-pages/<book>.json``: the first page of every book, shipped with the page.
+│   ├── build_library.py        # Write ``static/library.json``: every readable book and its units, shipped with the page.
+│   ├── build_offline_sizes.py  # Write ``static/offline/sizes.json``: how much saving each book takes.
 │   ├── catalog.json
-│   ├── check_shared_files.py  # Check the files these sibling apps copy from one another for drift.
-│   ├── fetch_periods.py       # Give each catalog book the period it was written in, for the library's grouping by time.
-│   └── gen_tree.py            # Generate or check the annotated repository tree used in the docs.
+│   ├── check_shared_files.py   # Check the files these sibling apps copy from one another for drift.
+│   ├── fetch_periods.py        # Give each catalog book the period it was written in, for the library's grouping by time.
+│   └── gen_tree.py             # Generate or check the annotated repository tree used in the docs.
 ├── static/
 │   ├── calendar/
 │   │   ├── arukh-hashulchan.json
@@ -804,6 +805,8 @@ helech-va-ruach/
 │   │   ├── apple-touch-icon.png
 │   │   ├── icon-192.png
 │   │   └── icon-512.png
+│   ├── offline/
+│   │   └── sizes.json
 │   ├── tour/
 │   │   ├── 1.webp
 │   │   ├── 2.webp
@@ -823,6 +826,7 @@ helech-va-ruach/
 │   ├── index.html
 │   ├── library.json
 │   ├── manifest.json
+│   ├── offline-store.js
 │   ├── privacy.html
 │   ├── styles.css
 │   ├── sw.js
@@ -853,6 +857,7 @@ helech-va-ruach/
 │   ├── test_main.py                # Tests for the reading routes in app/main.py, against the committed archives.
 │   ├── test_manifest.py            # Tests for static/manifest.json: what the installed app is allowed to do.
 │   ├── test_memory_guard.py        # Tests for app/memory_guard.py: the RSS watchdog that evicts before a load.
+│   ├── test_offline_sizes.py       # The sizes the settings show before a book is saved (scripts/build_offline_sizes.py).
 │   ├── test_operator_token.py      # Tests for app/operator_token.py.
 │   ├── test_privacy_page.py        # Tests for static/privacy.html: it names every kind of data the app keeps in the browser.
 │   ├── test_process_memory.py      # Tests for app/process_memory.py.

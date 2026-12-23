@@ -20,7 +20,16 @@
  * The API is deliberately excluded: a search result is not the app, and a stale
  * one would be worse than an honest error.
  */
-var CACHE = "helech-va-ruach-shell-v1";
+// How long a page or file may wait for the network before the saved copy is shown instead.
+var NETWORK_WAIT_MS = 4000;
+// After one wait ran out the network is taken as slow: for this long every page and file comes from the
+// saved copy straight away, so a page does not wait its 4 seconds again for each file it asks for.
+var SLOW_MODE_MS = 30000;
+var slowUntil = 0;
+var CACHE = "helech-va-ruach-shell-v2";
+// The books the visitor chose to save (static/offline-store.js): kept by the page, never cleared
+// here.
+var OFFLINE_CACHE = "helech-va-ruach-offline-v1";
 
 // Enough to render the page and have it ask for data. The font files and icons are
 // not listed -- they get cached opportunistically below if and when they are used.
@@ -30,6 +39,7 @@ var SHELL = [
   "/config.js",
   "/i18n.js",
   "/drive-sync.js",
+  "/offline-store.js",
   "/app.js",
   "/styles.css",
   "/fonts/fonts.css",
@@ -55,7 +65,7 @@ self.addEventListener("activate", function (event) {
       .keys()
       .then(function (keys) {
         return Promise.all(
-          keys.map(function (key) { return key === CACHE ? null : caches.delete(key); })
+          keys.map(function (key) { return key === CACHE || key === OFFLINE_CACHE ? null : caches.delete(key); })
         );
       })
       .then(function () { return self.clients.claim(); })
@@ -79,25 +89,39 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  event.respondWith(
-    fetch(request)
-      .then(function (response) {
-        if (response && response.ok) {
-          var copy = response.clone();
-          caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
-        }
-        return response;
-      })
-      .catch(function () {
-        return caches.match(request).then(function (hit) {
-          if (hit) return hit;
-          // A navigation with nothing cached for that exact URL still deserves
-          // the app rather than the browser's offline page.
-          if (request.mode === "navigate") return caches.match("/index.html");
-          return Response.error();
-        });
-      })
-  );
+  var network = fetch(request).then(function (response) {
+    if (response && response.ok) {
+      var copy = response.clone();
+      caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
+    }
+    return response;
+  });
+  function fromCache() {
+    return caches.match(request).then(function (hit) {
+      if (hit) return hit;
+      // A navigation with nothing cached for that exact URL still deserves
+      // the app rather than the browser's offline page.
+      if (request.mode === "navigate") {
+        return caches.match("/index.html").then(function (index) { return index || Response.error(); });
+      }
+      return Response.error();
+    });
+  }
+  event.waitUntil(network.catch(function () { /* the copy shown stays */ }));
+  // A weak connection can hang for a long time instead of failing, and the app would sit on its splash
+  // screen. After a short wait the saved copy is shown; the request goes on and refreshes it.
+  if (Date.now() < slowUntil) {
+    event.respondWith(fromCache().then(function (hit) { return hit.type === "error" ? network : hit; }));
+    return;
+  }
+  var slow = new Promise(function (resolve) { setTimeout(resolve, NETWORK_WAIT_MS); })
+    .then(fromCache)
+    .then(function (hit) {
+      if (hit.type === "error") return network;
+      slowUntil = Date.now() + SLOW_MODE_MS;
+      return hit;
+    });
+  event.respondWith(Promise.race([network.catch(fromCache), slow]));
 });
 
 // A tap on the daily reminder brings the app forward, or opens it.
