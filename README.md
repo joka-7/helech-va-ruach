@@ -175,6 +175,11 @@ Halacha (Mishnah Berurah). `scripts/build_daily.mjs` exports them for 2025–203
 `node scripts/build_daily.mjs`); `app/daily.py` maps each reading onto a book, unit and
 page. A test maps every day of every cycle and fails on one it cannot map. A day opened this way also shows a button "Review yesterday's study" in the reader (`#reader-day-switch`, `startReaderDay` in `static/app.js`): it opens the nearest earlier day of the cycle (within a week) that has pages to open, and then reads "Back to today's study"; the button goes away once the reader leaves the two days' pages. A day with a single reading has its "Open in reader" button beside "learned"; a day with several has one in each row. A day opened with "Open in reader" is marked learned when all of its pages are marked learned in the reader (and unmarked when one is unmarked). On a screen 1000 px or wider the day's card sits beside the month (`static/styles.css`).
 
+**What was learned on a day.** Each page marked learned in the reader keeps the moment it was marked, so the
+day's card (`#daily-learned-log`) lists the pages marked on that date and a dot sits on the day's cell
+(`learnedKeysOn` in `static/app.js`). Nothing extra is stored, so unmarking a page removes it from the
+calendar too. The mark and its counter are repeated below the text (`#reader-done-bottom`) and follow each other.
+
 Known gaps, which show in the app rather than hiding:
 
 - A reading whose page is not in the edition held here is listed as unavailable with a link
@@ -222,7 +227,7 @@ GET  /api/search?q=שבת,ברכה&book=kitzur-shulchan-arukh&unit=...&before=5&
 GET  /api/proximity?a=שבת&b=מלאכה&within=6&book=...
 POST /api/analyze/prompt                 -- the AI prompt, for the browser to send with the visitor's own key
 POST /api/chat/prompt                    -- the prompt for a free chat about the open page (the chat button in the header); the browser sends it with the visitor's own key
-                                              (the chat dialog's "שמירת השיחה" keeps a conversation in the browser's IndexedDB `saved` store as a `chat` item, synced to Drive like the rest; nothing is stored server-side; a tap on a message offers copy, share and "select more", and "בחירה" picks several messages or all of them)
+                                              (the chat dialog's "שמירת השיחה" keeps a conversation in the browser's IndexedDB `saved` store as a `chat` item, synced to Drive like the rest; nothing is stored server-side; a tap on a message offers copy, share and "select more", and "בחירה" picks several messages or all of them; "AI חיצוני ↗" sends the picked messages, or the whole chat, to an outside AI app with no key (the saved favourite opens with the text copied, otherwise the list of apps shows))
 
 Reading copy and share: a tap on a passage (verse, segment) shows copy and share for it, the share button also offers the text of the whole page, and selected text gets a bar at the bottom (static/app.js, "Copy and share the text being read"); every copy ends with its source and keeps the vocalization as shown.
 ```

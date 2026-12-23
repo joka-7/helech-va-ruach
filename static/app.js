@@ -1506,6 +1506,27 @@
     }
   });
 
+  // What goes to an outside AI: the messages picked, or else the whole conversation. No key is used:
+  // the favourite app opens with the text copied, or the list of apps shows.
+  var chatExternalBtn = document.getElementById("ai-chat-external");
+  var chatExternalWrap = document.getElementById("ai-chat-external-wrap");
+
+  chatExternalBtn.addEventListener("click", function () {
+    if (chatMessagesEl.hidden || !chatBubbles().length) return;
+    var picked = chatBubbles().filter(function (bubble) { return bubble.classList.contains("chat-picked"); });
+    var text = chatPayload(picked.length ? picked : chatBubbles());
+    var favorite = loadExternalChatFavorite();
+    if (favorite) {
+      copyToClipboard(text);
+      toast(t(locale, "external.copiedToast"), 7000);
+      window.open(favorite.buildUrl ? favorite.buildUrl(text) : favorite.homeUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    chatExternalWrap.innerHTML = "";
+    chatExternalWrap.appendChild(externalChatLinks(text));
+    chatExternalWrap.hidden = !chatExternalWrap.hidden;
+  });
+
   chatSelectBtn.addEventListener("click", function () {
     if (chatMessagesEl.hidden || !chatBubbles().length) return;
     enterChatSelect(null);
@@ -1647,6 +1668,7 @@
 
   function showChatDialog() {
     exitChatSelect();
+    chatExternalWrap.hidden = true;
     chatOpen = true;
     chatInput.placeholder = t(locale, chatSelectionText ? "chat.placeholderPassage" : "chat.placeholder");
     chatSavedEl.hidden = true;
@@ -4427,6 +4449,15 @@
   var readerTimesLabel = document.getElementById("reader-times-label");
   var readerTimesMinus = document.getElementById("reader-times-minus");
   var readerTimesPlus = document.getElementById("reader-times-plus");
+  // The same controls again below the text, for marking the page at the end of the study.
+  var readerDoneBottom = document.getElementById("reader-done-bottom");
+  var readerDoneLabelBottom = document.getElementById("reader-done-label-bottom");
+  var readerTimesBottom = {
+    box: document.getElementById("reader-done-times-bottom"),
+    label: document.getElementById("reader-times-label-bottom"),
+    minus: document.getElementById("reader-times-minus-bottom"),
+    plus: document.getElementById("reader-times-plus-bottom"),
+  };
 
   function readDoneTimes() {
     try {
@@ -4471,27 +4502,32 @@
 
   readerTimesMinus.addEventListener("click", function () { adjustDoneTimes(-1); });
   readerTimesPlus.addEventListener("click", function () { adjustDoneTimes(1); });
+  readerTimesBottom.minus.addEventListener("click", function () { adjustDoneTimes(-1); });
+  readerTimesBottom.plus.addEventListener("click", function () { adjustDoneTimes(1); });
 
   function syncDoneTimes(learned) {
     readerTimesEl.hidden = !learned;
+    readerTimesBottom.box.hidden = !learned;
     if (!learned) return;
     var count = doneTimesOf(savedKey(readerPosition));
-    readerTimesLabel.textContent = count === 1 ? t(locale, "reader.doneOnce") : t(locale, "reader.doneTimes", { n: count });
-    readerTimesMinus.disabled = count <= 1;
-    readerTimesPlus.disabled = count >= MAX_DONE_TIMES;
+    var text = count === 1 ? t(locale, "reader.doneOnce") : t(locale, "reader.doneTimes", { n: count });
+    readerTimesLabel.textContent = text;
+    readerTimesBottom.label.textContent = text;
+    readerTimesMinus.disabled = readerTimesBottom.minus.disabled = count <= 1;
+    readerTimesPlus.disabled = readerTimesBottom.plus.disabled = count >= MAX_DONE_TIMES;
   }
 
   function syncDoneButton() {
     refreshPositionNote();
     var learned = readerPosition ? Boolean(readLearnedPages()[savedKey(readerPosition)]) : false;
-    readerDoneBtn.disabled = !readerPosition;
-    readerDoneBtn.setAttribute("aria-pressed", String(learned));
-    readerDoneLabel.textContent = t(locale, learned ? "reader.doneMarked" : "reader.done");
+    readerDoneBtn.disabled = readerDoneBottom.disabled = !readerPosition;
+    [readerDoneBtn, readerDoneBottom].forEach(function (button) { button.setAttribute("aria-pressed", String(learned)); });
+    readerDoneLabel.textContent = readerDoneLabelBottom.textContent = t(locale, learned ? "reader.doneMarked" : "reader.done");
     syncDoneTimes(learned);
     syncReaderDayButton();
   }
 
-  readerDoneBtn.addEventListener("click", function () {
+  function toggleLearnedPage() {
     if (!readerPosition) return;
     var all = readLearnedPages();
     var key = savedKey(readerPosition);
@@ -4512,7 +4548,10 @@
       setLearned(dailyOpened.cycle, dailyOpened.date, dailyOpened.keys.every(function (page) { return all[page]; }));
     }
     syncDoneButton();
-  });
+  }
+
+  readerDoneBtn.addEventListener("click", toggleLearnedPage);
+  readerDoneBottom.addEventListener("click", toggleLearnedPage);
 
   // --- Downloading the page on screen --------------------------------------------------------------
 
@@ -5848,6 +5887,40 @@
     return item;
   }
 
+  // The pages marked learned on one calendar date, from the reader's own marks (key -> when it was
+  // marked): nothing extra is stored, so unmarking a page removes it from here too.
+  var learnedLogCache = { raw: null, byDate: {} };
+
+  function learnedKeysOn(date) {
+    var raw = localStorage.getItem(LEARNED_PAGES_KEY);
+    if (raw !== learnedLogCache.raw) {
+      var byDate = {};
+      var marks = readLearnedPages();
+      Object.keys(marks).forEach(function (key) {
+        var when = new Date(marks[key]);
+        if (isNaN(when.getTime())) return;
+        var day = isoDate(when);
+        (byDate[day] = byDate[day] || []).push(key);
+      });
+      learnedLogCache = { raw: raw, byDate: byDate };
+    }
+    return learnedLogCache.byDate[date] || [];
+  }
+
+  // "book|unit|page": the unit and the page, as the reader's title shows them.
+  function learnedKeyLabel(key) {
+    var parts = key.split("|");
+    var page = Number(parts[2]);
+    return parts[1] + " " + (locale === "he" && Number.isInteger(page) ? hebrewNumeral(page) : parts[2]);
+  }
+
+  function renderLearnedLog(date) {
+    var keys = learnedKeysOn(date);
+    var log = document.getElementById("daily-learned-log");
+    log.hidden = keys.length === 0;
+    log.textContent = keys.length ? t(locale, "daily.learnedOnDay") + ": " + keys.map(learnedKeyLabel).join(" · ") : "";
+  }
+
   function renderDaily(position, data, error) {
     dailyHeading.textContent = formatDailyHeading(position.date);
     dailyList.textContent = "";
@@ -5867,6 +5940,7 @@
       if (single) dailyActions.insertBefore(dailyOpenButton(single), dailyActions.firstChild);
     }
     dailyList.setAttribute("aria-busy", "false");
+    renderLearnedLog(position.date);
   }
 
   function openDailyDay(position, pushHash) {
@@ -6179,6 +6253,11 @@
     var hebrewLeads = calKind === "hebrew";
     var number = el("span", "dafyomi-num", hebrewLeads ? hebrewText : String(date.getDate()));
     number.appendChild(el("span", "dafyomi-hebrew", " · " + (hebrewLeads ? gregorianText : hebrewText)));
+    if (learnedKeysOn(isoDate(date)).length) {
+      var dot = el("span", "dafyomi-logged", "•");
+      dot.title = t(locale, "daily.learnedOnDay");
+      number.appendChild(dot);
+    }
     return number;
   }
 
