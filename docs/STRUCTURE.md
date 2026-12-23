@@ -21,6 +21,7 @@ helech-va-ruach/
 │   ├── ai.py                 # AI-assisted analysis: the prompt for finding connections across search results.
 │   ├── books.py              # The books the app can search, which are enabled, and which are loaded.
 │   ├── citation.py           # Where a passage sits in its book, and how that location is cited.
+│   ├── client_errors.py      # Errors that visitors' browsers report, written to the server log.
 │   ├── corpus.py             # Loading and indexing the Talmud corpus.
 │   ├── daily.py              # Daily study: what the worldwide cycles reach on a date, mapped onto this app's books.
 │   ├── english_search.py     # Search in the English translations of the books, through an index kept in a file on disk.
@@ -829,8 +830,11 @@ helech-va-ruach/
 │   ├── privacy.html
 │   ├── styles.css
 │   ├── sw.js
+│   ├── telemetry.js
 │   └── theme.js
 ├── tests/
+│   ├── static/
+│   │   └── telemetry.test.js
 │   ├── conftest.py                 # Test configuration: every book is enabled, so the API tests can reach them.
 │   ├── test_ai.py                  # Tests for app/ai.py and POST /api/analyze/prompt -- the optional AI feature.
 │   ├── test_books.py               # Tests for app/books.py: the book registry, configuration, and lazy loading.
@@ -842,6 +846,7 @@ helech-va-ruach/
 │   ├── test_build_library.py       # Tests for scripts/build_library.py: the book list shipped with the page.
 │   ├── test_check_shared_files.py  # Tests for scripts/check_shared_files.py: drift between the files the sibling apps share.
 │   ├── test_citation.py            # Tests for app/citation.py: ref packing and the folio citation scheme.
+│   ├── test_client_errors.py       # Tests for app/client_errors.py: the log line written for a browser's error report.
 │   ├── test_corpus.py              # Tests for app/corpus.py: the compact word index.
 │   ├── test_daily.py               # Tests for app/daily.py, against the committed archives and the exported cycles.
 │   ├── test_english_search.py      # Tests for app/english_search.py and /api/search?lang=en, on a small archive and the real ones.

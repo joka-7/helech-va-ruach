@@ -242,6 +242,7 @@ a restart or a second instance starts them afresh. A bad value stops startup.
 | `POST /api/analyze/prompt` | the AI prompt for the browser to send |
 | `POST /api/chat/prompt` | the prompt for a free chat: the open page and any selected passage as background, `SEARCH:` lines for suggested searches (`ChatBody`; unknown fields → 422); no model call |
 | `POST /api/feedback` | `{kind: bug\|idea\|question, message (5–2000 chars), contact?, website?}` (unknown fields → 422); files a GitHub issue through `app/feedback.py` and answers 201 `{ok}`; 501 `feedback_unavailable` with no token, 500 `feedback_failed`, 429 after 3 reports in a row (one a minute after); a filled `website` (the hidden field) is answered 201 and dropped |
+| `POST /api/client-error` | `{kind: error\|rejection, message (≤2000 chars), source?, line?, column?, page?}` (unknown kind → 422); sent by `static/telemetry.js` for an uncaught browser error; writes one `client error (...)` warning to the log through `app/client_errors.py` (message cut to 300 chars, no query or hash) and answers 204; 429 past 10 reports at once from one visitor (5 a minute after), or 120 from all visitors together (60 a minute after) |
 
 Error contract: HTTP 400 with `{"error": <Hebrew message>, "code": <stable>}`
 for `empty`, `too_many`, `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`, `no_reading`, `unknown_commentary`; 422 for a malformed body or `invalid_date`; for a malformed
