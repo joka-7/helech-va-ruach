@@ -325,6 +325,11 @@ The signed APK is also published as a release, so the newest is always at
 <https://github.com/joka-7/helech-va-ruach/releases/latest/download/helech-va-ruach.apk>; the app's settings
 have a button that checks for a newer one. Android's cloud backup of the app is off.
 
+The app searches the books of `ENABLED_BOOKS` on the phone, with no network: it carries their datasets and
+`mobile/src/device-search.js`, a port of `app/search.py` that `tests/test_device_search.py` compares with the server.
+Reading a page (unless it was saved), searching all books at once or inside the reader, the English search and the AI
+still need the server.
+
 A link to <https://helech-va-ruach.vercel.app> opens the signed app when it is installed (Android App Links):
 `static/.well-known/assetlinks.json` holds the signing key's fingerprint, so a new key means a new file.
 

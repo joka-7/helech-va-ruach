@@ -536,11 +536,25 @@ helech-va-ruach/
 │   │   ├── gradlew.bat
 │   │   ├── settings.gradle
 │   │   └── variables.gradle
+│   ├── offline-api/
+│   │   ├── books.json
+│   │   ├── units-gevurot-hashem.json
+│   │   ├── units-kitzur-shulchan-arukh.json
+│   │   ├── units-mishnah-berurah.json
+│   │   ├── units-mishneh-torah.json
+│   │   ├── units-netivot-olam.json
+│   │   ├── units-peninei-halakhah.json
+│   │   ├── units-sefat-emet.json
+│   │   ├── units-sefer-hachinukh.json
+│   │   ├── units-shemonah-kevatzim.json
+│   │   └── units-shulchan-arukh.json
 │   ├── scripts/
 │   │   ├── build-icons.py  # Writes the Android launcher icons and splash screens from static/icons/icon-512.png.
 │   │   └── build-web.mjs
 │   ├── src/
 │   │   ├── app-link.js
+│   │   ├── device-answer.js
+│   │   ├── device-search.js
 │   │   ├── google-shim.js
 │   │   ├── native.js
 │   │   ├── reminders.js
@@ -549,8 +563,10 @@ helech-va-ruach/
 │   │   └── update.js
 │   ├── tests/
 │   │   ├── app-link.test.js
+│   │   ├── device-answer.test.js
 │   │   ├── google-shim.test.js
 │   │   ├── reminders.test.js
+│   │   ├── run-device-search.mjs
 │   │   ├── share-file.test.js
 │   │   └── update.test.js
 │   ├── .gitignore
@@ -565,6 +581,7 @@ helech-va-ruach/
 │   ├── build_english.py        # Build the English translations the reader lays over a book's Hebrew.
 │   ├── build_first_pages.py    # Write ``static/first-pages/<book>.json``: the first page of every book, shipped with the page.
 │   ├── build_library.py        # Write ``static/library.json``: every readable book and its units, shipped with the page.
+│   ├── build_offline_api.py    # Write the answers the Android app gives for the book and unit lists with no server.
 │   ├── build_offline_sizes.py  # Write ``static/offline/sizes.json``: how much saving each book takes.
 │   ├── catalog.json
 │   ├── check_shared_files.py   # Check the files these sibling apps copy from one another for drift.
@@ -956,6 +973,7 @@ helech-va-ruach/
 │   ├── test_corpus.py              # Tests for app/corpus.py: the compact word index.
 │   ├── test_cors.py                # Which origins other than the API's own may call it from a browser.
 │   ├── test_daily.py               # Tests for app/daily.py, against the committed archives and the exported cycles.
+│   ├── test_device_search.py       # The Android app's search (mobile/src/device-search.js) answers as the server does.
 │   ├── test_english_search.py      # Tests for app/english_search.py and /api/search?lang=en, on a small archive and the real ones.
 │   ├── test_feedback.py            # Tests for app/feedback.py and POST /api/feedback.
 │   ├── test_fetch_periods.py       # Tests for scripts/fetch_periods.py: the period each book was written in.
