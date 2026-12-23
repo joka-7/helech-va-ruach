@@ -1453,6 +1453,8 @@
   }
 
   function syncChatPicked() {
+    // The links were made from the messages picked then; picking differently makes them stale.
+    chatExternalWrap.hidden = true;
     var picked = chatMessagesEl.querySelectorAll(".chat-picked").length;
     chatPickedEl.textContent = t(locale, "chat.picked", { n: picked });
     document.getElementById("ai-chat-copy").disabled = !picked;
@@ -1512,7 +1514,10 @@
   var chatExternalWrap = document.getElementById("ai-chat-external-wrap");
 
   chatExternalBtn.addEventListener("click", function () {
-    if (chatMessagesEl.hidden || !chatBubbles().length) return;
+    if (chatMessagesEl.hidden || !chatBubbles().length) {
+      toast(t(locale, "chat.externalEmpty"));
+      return;
+    }
     var picked = chatBubbles().filter(function (bubble) { return bubble.classList.contains("chat-picked"); });
     var text = chatPayload(picked.length ? picked : chatBubbles());
     var favorite = loadExternalChatFavorite();
@@ -1755,6 +1760,7 @@
 
   function restoreChat(item) {
     exitChatSelect();
+    chatExternalWrap.hidden = true;
     var data = item.data;
     chatSavedId = item.id;
     chatTurns = data.turns;
@@ -4535,8 +4541,8 @@
       delete all[key];
     } else {
       all[key] = new Date().toISOString();
-      forgetDoneTimes(key);
     }
+    forgetDoneTimes(key);
     try {
       localStorage.setItem(LEARNED_PAGES_KEY, JSON.stringify(all));
       askToKeepStorage();
@@ -5887,38 +5893,79 @@
     return item;
   }
 
-  // The pages marked learned on one calendar date, from the reader's own marks (key -> when it was
-  // marked): nothing extra is stored, so unmarking a page removes it from here too.
+  // What was marked learned on one calendar date, from the marks the reader and the daily calendar already
+  // keep (each remembers when it was made): nothing extra is stored, so unmarking removes the entry here too.
+  // An entry is {key} for a page of the reader, or {cycle, date} for a day marked in the calendar.
   var learnedLogCache = { raw: null, byDate: {} };
+  var LEARNED_PAGE_SHAPE = /^[\w-]+\|[^|]{1,80}\|[1-9]\d{0,3}$/;
 
-  function learnedKeysOn(date) {
-    var raw = localStorage.getItem(LEARNED_PAGES_KEY);
-    if (raw !== learnedLogCache.raw) {
-      var byDate = {};
-      var marks = readLearnedPages();
-      Object.keys(marks).forEach(function (key) {
-        var when = new Date(marks[key]);
-        if (isNaN(when.getTime())) return;
-        var day = isoDate(when);
-        (byDate[day] = byDate[day] || []).push(key);
-      });
-      learnedLogCache = { raw: raw, byDate: byDate };
+  function learnedLogByDate() {
+    var byDate = {};
+    function add(when, entry) {
+      if (typeof when !== "string") return;
+      var time = new Date(when);
+      if (isNaN(time.getTime())) return;
+      var day = isoDate(time);
+      (byDate[day] = byDate[day] || []).push(entry);
     }
+    var pages = readLearnedPages();
+    Object.keys(pages).forEach(function (key) {
+      if (LEARNED_PAGE_SHAPE.test(key)) add(pages[key], { key: key });
+    });
+    var days = readLearned();
+    Object.keys(days).forEach(function (mark) {
+      var cut = mark.indexOf("|");
+      add(days[mark], { cycle: mark.slice(0, cut), date: mark.slice(cut + 1) });
+    });
+    return byDate;
+  }
+
+  function learnedOn(date) {
+    var raw;
+    try {
+      raw = localStorage.getItem(LEARNED_PAGES_KEY) + "\n" + localStorage.getItem(LEARNED_KEY);
+    } catch (err) {
+      return []; // private browsing: nothing is logged
+    }
+    if (raw !== learnedLogCache.raw) learnedLogCache = { raw: raw, byDate: learnedLogByDate() };
     return learnedLogCache.byDate[date] || [];
   }
 
-  // "book|unit|page": the unit and the page, as the reader's title shows them.
-  function learnedKeyLabel(key) {
+  // "book|unit|page": the book, and the unit and page as the reader's title shows them.
+  function learnedPageLabel(key) {
     var parts = key.split("|");
-    var page = Number(parts[2]);
-    return parts[1] + " " + (locale === "he" && Number.isInteger(page) ? hebrewNumeral(page) : parts[2]);
+    var book = readerBookInfo(parts[0]);
+    var page = locale === "he" ? hebrewNumeral(Number(parts[2])) : parts[2];
+    if (locale === "he" || !book) return parts[1] + " " + page;
+    // Units are named in Hebrew only. A unit that opens with the book's own name ("משנה תורה, הלכות שבועות",
+    // or the Kitzur whose unit is the book) is not given the book's name twice.
+    var unit = parts[1];
+    if (unit.indexOf(book.he.split(" ")[0]) === 0) {
+      var comma = unit.indexOf(", ");
+      return comma === -1 ? book.en + " " + page : book.en + ", " + unit.slice(comma + 2) + " " + page;
+    }
+    return book.en + ", " + unit + " " + page;
+  }
+
+  function learnedEntryLabel(entry, shownDate) {
+    if (entry.key) return learnedPageLabel(entry.key);
+    var cycle = (dailyCycles || []).filter(function (c) { return c.id === entry.cycle; })[0];
+    var name = cycle ? localizedName(cycle.he, cycle.en) : entry.cycle;
+    if (entry.date === shownDate) return name;
+    return name + " (" + new Date(entry.date + "T00:00:00").toLocaleDateString(locale, { day: "numeric", month: "short" }) + ")";
   }
 
   function renderLearnedLog(date) {
-    var keys = learnedKeysOn(date);
+    var entries = learnedOn(date);
     var log = document.getElementById("daily-learned-log");
-    log.hidden = keys.length === 0;
-    log.textContent = keys.length ? t(locale, "daily.learnedOnDay") + ": " + keys.map(learnedKeyLabel).join(" · ") : "";
+    log.hidden = entries.length === 0;
+    log.textContent = entries.length
+      ? t(locale, "daily.learnedOnDay") + ": " + entries.map(function (entry) { return learnedEntryLabel(entry, date); }).join(" · ")
+      : "";
+    // Outside Hebrew the book names come from the library, which the reader loads when it opens.
+    if (locale !== "he" && !readerBooks && entries.some(function (entry) { return entry.key; })) {
+      ensureReaderLibrary().then(function () { renderLearnedLog(date); }, function () { /* the Hebrew names stay */ });
+    }
   }
 
   function renderDaily(position, data, error) {
@@ -6253,7 +6300,7 @@
     var hebrewLeads = calKind === "hebrew";
     var number = el("span", "dafyomi-num", hebrewLeads ? hebrewText : String(date.getDate()));
     number.appendChild(el("span", "dafyomi-hebrew", " · " + (hebrewLeads ? gregorianText : hebrewText)));
-    if (learnedKeysOn(isoDate(date)).length) {
+    if (learnedOn(isoDate(date)).length) {
       var dot = el("span", "dafyomi-logged", "•");
       dot.title = t(locale, "daily.learnedOnDay");
       number.appendChild(dot);
@@ -6898,11 +6945,36 @@
     }
   }
 
+  // The pages of the day on screen are marked learned in the reader too; one already marked counts one more time.
+  function markShownPagesLearned() {
+    var pages = readLearnedPages();
+    var times = readDoneTimes();
+    var when = new Date().toISOString();
+    dailyShown.filter(function (portion) { return portion.book && portion.available; }).forEach(function (portion) {
+      var key = savedKey(portion);
+      if (pages[key]) {
+        times[key] = Math.min(MAX_DONE_TIMES, doneTimesOf(key) + 1);
+      } else {
+        pages[key] = when;
+        delete times[key];
+      }
+    });
+    try {
+      localStorage.setItem(LEARNED_PAGES_KEY, JSON.stringify(pages));
+      writeDoneTimes(times);
+    } catch (err) {
+      /* the day is marked; the pages are not */
+    }
+  }
+
   dailyKavanuBtn.hidden = !readKavanuContext();
   dailyKavanuBtn.addEventListener("click", function () {
     var context = readKavanuContext();
     if (!context) return;
-    if (dailyPosition) setLearned(dailyPosition.cycle, dailyPosition.date, true);
+    if (dailyPosition) {
+      setLearned(dailyPosition.cycle, dailyPosition.date, true);
+      markShownPagesLearned();
+    }
     try {
       sessionStorage.removeItem(KAVANU_CONTEXT_KEY);
     } catch (err) {
