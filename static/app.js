@@ -6928,7 +6928,7 @@
     var day = query.get("day");
     if (/^[\w:.-]{1,100}$/.test(track) && /^\d{4}-\d{2}-\d{2}$/.test(day || "")) {
       try {
-        sessionStorage.setItem(KAVANU_CONTEXT_KEY, JSON.stringify({ track: track, day: day }));
+        sessionStorage.setItem(KAVANU_CONTEXT_KEY, JSON.stringify({ track: track, day: day, since: new Date().toISOString() }));
       } catch (err) {
         /* no return button, nothing else is lost */
       }
@@ -6946,12 +6946,14 @@
   }
 
   // The pages of the day on screen are marked learned in the reader too; one already marked counts one more time.
-  function markShownPagesLearned() {
+  // `since` is when the visitor arrived from Az Kavanu: a page marked after that was counted by that mark.
+  function markShownPagesLearned(since) {
     var pages = readLearnedPages();
     var times = readDoneTimes();
     var when = new Date().toISOString();
     dailyShown.filter(function (portion) { return portion.book && portion.available; }).forEach(function (portion) {
       var key = savedKey(portion);
+      if (since && pages[key] && pages[key] >= since) return;
       if (pages[key]) {
         times[key] = Math.min(MAX_DONE_TIMES, doneTimesOf(key) + 1);
       } else {
@@ -6973,7 +6975,7 @@
     if (!context) return;
     if (dailyPosition) {
       setLearned(dailyPosition.cycle, dailyPosition.date, true);
-      markShownPagesLearned();
+      markShownPagesLearned(typeof context.since === "string" ? context.since : "");
     }
     try {
       sessionStorage.removeItem(KAVANU_CONTEXT_KEY);
