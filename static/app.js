@@ -4184,6 +4184,7 @@
   drive = window.DriveSync.create({
     clientId: window.GOOGLE_CLIENT_ID || "",
     prefix: "helech-va-ruach",
+    marks: { done: "helech-va-ruach:learned-pages", times: "helech-va-ruach:done-times", days: "helech-va-ruach:learned" },
     store: {
       listKept: function () {
         return savedAll().then(function (items) {
@@ -4206,6 +4207,7 @@
     },
     onRenewing: function () { toast(t(locale, "drive.renewing"), 3500); },
     onPulled: function () {
+      syncDoneButton();
       syncNoteBox();
       renderSavedList();
       if (typeof renderSearchSavedList === "function") renderSearchSavedList();
@@ -4435,7 +4437,7 @@
     });
   }
 
-  // --- Marking a page learned: on this device only ------------------------------------------------
+  // --- Marking a page learned: kept on the device, and synced by Drive when connected ----------------
 
   var LEARNED_PAGES_KEY = "helech-va-ruach:learned-pages";
 
@@ -4478,6 +4480,7 @@
   function writeDoneTimes(times) {
     try {
       localStorage.setItem(DONE_TIMES_KEY, JSON.stringify(times));
+      if (drive) drive.changed();
       return true;
     } catch (err) {
       return false;
@@ -4546,6 +4549,7 @@
     forgetDoneTimes(key);
     try {
       localStorage.setItem(LEARNED_PAGES_KEY, JSON.stringify(all));
+      if (drive) drive.changed();
       askToKeepStorage();
     } catch (err) {
       toast(t(locale, "reader.saveFailed"));
@@ -5998,6 +6002,7 @@
     dailyList.setAttribute("aria-busy", "true");
     syncCalendarKind();
     syncLearnedButton();
+    syncDailyKavanu();
     var shown = parseIsoDate(position.date);
     if (shown && (shown < calSpan().first || shown > calSpan().last)) calAnchor = shown;
     refreshCalendar();
@@ -6193,6 +6198,7 @@
     else delete all[cycle + "|" + date];
     try {
       localStorage.setItem(LEARNED_KEY, JSON.stringify(all));
+      if (drive) drive.changed();
       return true;
     } catch (err) {
       return false;
@@ -6958,6 +6964,27 @@
     }
   }
 
+  // The button belongs to the day Az Kavanu sent the visitor to, which is the first one shown: not to
+  // whatever day or cycle the tab is on later.
+  function onKavanuDay() {
+    var context = readKavanuContext();
+    if (!context || !dailyPosition) return false;
+    var day = dailyPosition.cycle + "|" + dailyPosition.date;
+    if (!context.shown) {
+      context.shown = day;
+      try {
+        sessionStorage.setItem(KAVANU_CONTEXT_KEY, JSON.stringify(context));
+      } catch (err) {
+        return true; // shown on this page too; nothing else is lost
+      }
+    }
+    return context.shown === day;
+  }
+
+  function syncDailyKavanu() {
+    dailyKavanuBtn.hidden = !onKavanuDay();
+  }
+
   // The pages of the day on screen are marked learned in the reader too; one already marked counts one more time.
   // `since` is when the visitor arrived from Az Kavanu: a page marked after that was counted by that mark.
   function markShownPagesLearned(since) {
@@ -6976,13 +7003,13 @@
     });
     try {
       localStorage.setItem(LEARNED_PAGES_KEY, JSON.stringify(pages));
+      if (drive) drive.changed();
       writeDoneTimes(times);
     } catch (err) {
       /* the day is marked; the pages are not */
     }
   }
 
-  dailyKavanuBtn.hidden = !readKavanuContext();
   dailyKavanuBtn.addEventListener("click", function () {
     var context = readKavanuContext();
     if (!context) return;

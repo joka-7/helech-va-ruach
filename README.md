@@ -180,7 +180,7 @@ day's card (`#daily-learned-log`) lists the pages marked on that date and a dot 
 and the days marked in the daily calendar, listed by the cycle's name (`learnedOn` in `static/app.js`).
 Nothing extra is stored, so unmarking removes it from the calendar too, and keys of an unexpected shape are
 ignored. The mark and its counter are repeated below the text (`#reader-done-bottom`) and follow each other.
-Coming back from Az Kavanu marks the page, and a page already marked counts one more time (unless it was marked during that same visit, which the mark already counted).
+Coming back from Az Kavanu marks the page, and a page already marked counts one more time (unless it was marked during that same visit, which the mark already counted). The way back is offered only on the day Az Kavanu sent the visitor to. Learned marks are synced by Google Drive when it is connected.
 
 While the network is slow the service worker (`static/sw.js`) shows the saved copy after `NETWORK_WAIT_MS`,
 and for the next `SLOW_MODE_MS` it answers from the saved copies at once.
