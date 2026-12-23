@@ -497,6 +497,7 @@ var I18N = (function () {
       "footer.link.feedback": "משוב",
       "footer.sendFeedback": "שלח משוב",
       "footer.memorialTitle": "לע״נ",
+      "footer.healingTitle": "לרפו״ש",
     },
 
     en: {
@@ -968,6 +969,7 @@ var I18N = (function () {
       "footer.link.feedback": "Feedback",
       "footer.sendFeedback": "Send feedback",
       "footer.memorialTitle": "In memory",
+      "footer.healingTitle": "For healing",
     },
 
     fr: {
@@ -1439,6 +1441,7 @@ var I18N = (function () {
       "footer.link.feedback": "Avis",
       "footer.sendFeedback": "Envoyer un avis",
       "footer.memorialTitle": "À la mémoire",
+      "footer.healingTitle": "Pour la guérison",
     },
   };
 
