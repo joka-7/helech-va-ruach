@@ -180,7 +180,7 @@ day's card (`#daily-learned-log`) lists the pages marked on that date and a dot 
 and the days marked in the daily calendar, listed by the cycle's name (`learnedOn` in `static/app.js`).
 Nothing extra is stored, so unmarking removes it from the calendar too, and keys of an unexpected shape are
 ignored. The mark and its counter are repeated below the text (`#reader-done-bottom`) and follow each other.
-Coming back from Az Kavanu marks the page, and a page already marked counts one more time (unless it was marked during that same visit, which the mark already counted).
+Coming back from Az Kavanu marks the page, and a page already marked counts one more time (unless it was marked during that same visit, which the mark already counted). The way back is offered only on the day Az Kavanu sent the visitor to. Learned marks are synced by Google Drive when it is connected.
 
 While the network is slow the service worker (`static/sw.js`) shows the saved copy after `NETWORK_WAIT_MS`,
 and for the next `SLOW_MODE_MS` it answers from the saved copies at once.
@@ -306,6 +306,33 @@ and weekly, failing while a shared change has reached some apps and not others. 
 Dependabot edits (`requirements*.txt`, the workflows) stay off the list, since it bumps
 each repository on its own.
 
+## Android app
+
+`mobile/` packages `static/` as an Android app with Capacitor. The page's files are in the app;
+the API is still the Render service (`https://helech-va-ruach.onrender.com`), which allows the app's
+origin `https://localhost` -- if `ALLOWED_ORIGINS` is set in Render, add it there too.
+`mobile/src/native.js` replaces what a WebView lacks: Google sign-in for Drive sync, and the daily
+reminder, scheduled with Android so it fires with the app closed (it may be a few minutes late).
+
+The "Android" workflow builds a debug APK on every change to `mobile/` or `static/` (download the
+`helech-va-ruach-debug-apk` artifact). Drive sync needs the signed APK
+(`helech-va-ruach-signed-apk`, made on `main` once the `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_B64_2` and
+`ANDROID_KEY_PASSWORD` secrets are set) and an Android OAuth client for `io.github.joka7.helechvaruach` with
+the key's SHA-1. The `.ics` reminder file opens Android's share sheet. Downloading results does not work inside the
+app yet.
+
+The signed APK is also published as a release, so the newest is always at
+<https://github.com/joka-7/helech-va-ruach/releases/latest/download/helech-va-ruach.apk>; the app's settings
+have a button that checks for a newer one. Android's cloud backup of the app is off.
+
+A link to <https://helech-va-ruach.vercel.app> opens the signed app when it is installed (Android App Links):
+`static/.well-known/assetlinks.json` holds the signing key's fingerprint, so a new key means a new file.
+
+```bash
+cd mobile && npm ci && npm test && npm run sync   # then ./gradlew assembleDebug in mobile/android
+python mobile/scripts/build-icons.py             # after changing static/icons/icon-512.png
+```
+
 ## Repository layout
 
 The full annotated tree is [`docs/STRUCTURE.md`](docs/STRUCTURE.md) — generated
@@ -320,6 +347,7 @@ helech-va-ruach/
 ├── data/
 ├── docs/
 ├── frontend/
+├── mobile/
 ├── scripts/
 ├── static/
 ├── tests/

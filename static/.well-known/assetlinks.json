@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.joka7.helechvaruach",
+      "sha256_cert_fingerprints": [
+        "9F:A3:B2:BC:4B:80:6B:EA:01:7F:7A:E5:6E:E6:90:B0:2C:C8:3D:DB:EA:60:C4:46:61:BF:96:A4:00:B2:CA:98"
+      ]
+    }
+  }
+]

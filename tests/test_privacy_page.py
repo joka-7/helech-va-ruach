@@ -50,6 +50,7 @@ COVERED_BY = {
     "helech-va-ruach:drive-on": DRIVE,
     "helech-va-ruach:drive-token": DRIVE,
     "helech-va-ruach:drive-ledger": DRIVE,
+    "helech-va-ruach:drive-marks": DRIVE,
     "helech-va-ruach:drive-deleted": DRIVE,
     "helech-va-ruach:drive-account": ACCOUNT,
     "helech-va-ruach:drive-device": DEVICE,

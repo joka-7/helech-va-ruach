@@ -12,6 +12,7 @@ helech-va-ruach/
 │   │   ├── bug.yml
 │   │   └── feature.yml
 │   ├── workflows/
+│   │   ├── android.yml
 │   │   ├── ci.yml
 │   │   ├── security.yml
 │   │   └── shared-files.yml
@@ -453,6 +454,109 @@ helech-va-ruach/
 │   ├── package.json
 │   ├── tsconfig.json
 │   └── vite.config.ts
+├── mobile/
+│   ├── android/
+│   │   ├── app/
+│   │   │   ├── src/
+│   │   │   │   └── main/
+│   │   │   │       ├── java/
+│   │   │   │       │   └── io/
+│   │   │   │       │       └── github/
+│   │   │   │       │           └── joka7/
+│   │   │   │       │               └── helechvaruach/
+│   │   │   │       │                   └── MainActivity.java
+│   │   │   │       ├── res/
+│   │   │   │       │   ├── drawable/
+│   │   │   │       │   │   └── splash.png
+│   │   │   │       │   ├── drawable-land-hdpi/
+│   │   │   │       │   │   └── splash.png
+│   │   │   │       │   ├── drawable-land-mdpi/
+│   │   │   │       │   │   └── splash.png
+│   │   │   │       │   ├── drawable-land-xhdpi/
+│   │   │   │       │   │   └── splash.png
+│   │   │   │       │   ├── drawable-land-xxhdpi/
+│   │   │   │       │   │   └── splash.png
+│   │   │   │       │   ├── drawable-land-xxxhdpi/
+│   │   │   │       │   │   └── splash.png
+│   │   │   │       │   ├── drawable-port-hdpi/
+│   │   │   │       │   │   └── splash.png
+│   │   │   │       │   ├── drawable-port-mdpi/
+│   │   │   │       │   │   └── splash.png
+│   │   │   │       │   ├── drawable-port-xhdpi/
+│   │   │   │       │   │   └── splash.png
+│   │   │   │       │   ├── drawable-port-xxhdpi/
+│   │   │   │       │   │   └── splash.png
+│   │   │   │       │   ├── drawable-port-xxxhdpi/
+│   │   │   │       │   │   └── splash.png
+│   │   │   │       │   ├── layout/
+│   │   │   │       │   │   └── activity_main.xml
+│   │   │   │       │   ├── mipmap-anydpi-v26/
+│   │   │   │       │   │   ├── ic_launcher.xml
+│   │   │   │       │   │   └── ic_launcher_round.xml
+│   │   │   │       │   ├── mipmap-hdpi/
+│   │   │   │       │   │   ├── ic_launcher.png
+│   │   │   │       │   │   ├── ic_launcher_foreground.png
+│   │   │   │       │   │   └── ic_launcher_round.png
+│   │   │   │       │   ├── mipmap-mdpi/
+│   │   │   │       │   │   ├── ic_launcher.png
+│   │   │   │       │   │   ├── ic_launcher_foreground.png
+│   │   │   │       │   │   └── ic_launcher_round.png
+│   │   │   │       │   ├── mipmap-xhdpi/
+│   │   │   │       │   │   ├── ic_launcher.png
+│   │   │   │       │   │   ├── ic_launcher_foreground.png
+│   │   │   │       │   │   └── ic_launcher_round.png
+│   │   │   │       │   ├── mipmap-xxhdpi/
+│   │   │   │       │   │   ├── ic_launcher.png
+│   │   │   │       │   │   ├── ic_launcher_foreground.png
+│   │   │   │       │   │   └── ic_launcher_round.png
+│   │   │   │       │   ├── mipmap-xxxhdpi/
+│   │   │   │       │   │   ├── ic_launcher.png
+│   │   │   │       │   │   ├── ic_launcher_foreground.png
+│   │   │   │       │   │   └── ic_launcher_round.png
+│   │   │   │       │   ├── values/
+│   │   │   │       │   │   ├── ic_launcher_background.xml
+│   │   │   │       │   │   ├── strings.xml
+│   │   │   │       │   │   └── styles.xml
+│   │   │   │       │   └── xml/
+│   │   │   │       │       └── file_paths.xml
+│   │   │   │       └── AndroidManifest.xml
+│   │   │   ├── .gitignore
+│   │   │   ├── build.gradle
+│   │   │   ├── capacitor.build.gradle
+│   │   │   └── proguard-rules.pro
+│   │   ├── gradle/
+│   │   │   └── wrapper/
+│   │   │       ├── gradle-wrapper.jar
+│   │   │       └── gradle-wrapper.properties
+│   │   ├── .gitignore
+│   │   ├── build.gradle
+│   │   ├── capacitor.settings.gradle
+│   │   ├── gradle.properties
+│   │   ├── gradlew
+│   │   ├── gradlew.bat
+│   │   ├── settings.gradle
+│   │   └── variables.gradle
+│   ├── scripts/
+│   │   ├── build-icons.py  # Writes the Android launcher icons and splash screens from static/icons/icon-512.png.
+│   │   └── build-web.mjs
+│   ├── src/
+│   │   ├── app-link.js
+│   │   ├── google-shim.js
+│   │   ├── native.js
+│   │   ├── reminders.js
+│   │   ├── share-file.js
+│   │   ├── update-section.js
+│   │   └── update.js
+│   ├── tests/
+│   │   ├── app-link.test.js
+│   │   ├── google-shim.test.js
+│   │   ├── reminders.test.js
+│   │   ├── share-file.test.js
+│   │   └── update.test.js
+│   ├── .gitignore
+│   ├── capacitor.config.json
+│   ├── package-lock.json
+│   └── package.json
 ├── scripts/
 │   ├── build_calendar.py       # Write ``static/calendar/<cycle>.json`` and ``cycles.json``: the cycles and their days.
 │   ├── build_daily.mjs
@@ -467,6 +571,8 @@ helech-va-ruach/
 │   ├── fetch_periods.py        # Give each catalog book the period it was written in, for the library's grouping by time.
 │   └── gen_tree.py             # Generate or check the annotated repository tree used in the docs.
 ├── static/
+│   ├── .well-known/
+│   │   └── assetlinks.json
 │   ├── calendar/
 │   │   ├── arukh-hashulchan.json
 │   │   ├── chafetz-chaim.json
@@ -848,6 +954,7 @@ helech-va-ruach/
 │   ├── test_citation.py            # Tests for app/citation.py: ref packing and the folio citation scheme.
 │   ├── test_client_errors.py       # Tests for app/client_errors.py: the log line written for a browser's error report.
 │   ├── test_corpus.py              # Tests for app/corpus.py: the compact word index.
+│   ├── test_cors.py                # Which origins other than the API's own may call it from a browser.
 │   ├── test_daily.py               # Tests for app/daily.py, against the committed archives and the exported cycles.
 │   ├── test_english_search.py      # Tests for app/english_search.py and /api/search?lang=en, on a small archive and the real ones.
 │   ├── test_feedback.py            # Tests for app/feedback.py and POST /api/feedback.
