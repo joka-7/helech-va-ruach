@@ -540,6 +540,7 @@ helech-va-ruach/
 │   │   ├── build-icons.py  # Writes the Android launcher icons and splash screens from static/icons/icon-512.png.
 │   │   └── build-web.mjs
 │   ├── src/
+│   │   ├── app-link.js
 │   │   ├── google-shim.js
 │   │   ├── native.js
 │   │   ├── reminders.js
@@ -547,6 +548,7 @@ helech-va-ruach/
 │   │   ├── update-section.js
 │   │   └── update.js
 │   ├── tests/
+│   │   ├── app-link.test.js
 │   │   ├── google-shim.test.js
 │   │   ├── reminders.test.js
 │   │   ├── share-file.test.js
@@ -569,6 +571,8 @@ helech-va-ruach/
 │   ├── fetch_periods.py        # Give each catalog book the period it was written in, for the library's grouping by time.
 │   └── gen_tree.py             # Generate or check the annotated repository tree used in the docs.
 ├── static/
+│   ├── .well-known/
+│   │   └── assetlinks.json
 │   ├── calendar/
 │   │   ├── arukh-hashulchan.json
 │   │   ├── chafetz-chaim.json
