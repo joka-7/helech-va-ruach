@@ -222,6 +222,12 @@ address varies, a visitor gets several buckets, which loosens the limit and neve
 throttles. A caller that forges a new first entry on every request would get a new bucket each time, so a second bucket, ten times as large (`hop_limiter`, `RateLimitConfig.for_hops`), is kept per last entry alone and is checked only behind a proxy. At most 10,000 clients are tracked, least recently seen dropped first. The buckets live in the process, so
 a restart or a second instance starts them afresh. A bad value stops startup.
 
+**Body size.** `BodyLimitMiddleware` (`app/body_limit.py`) answers 413 with
+`{"error", "code": "body_too_large"}` to a body over 256KB, by its `Content-Length` or, for a
+chunked body, as soon as the bytes read pass the limit. Pydantic's own length caps run only
+after the whole body is in memory, so they alone would not keep a huge request from
+exhausting the container.
+
 | Route | Purpose |
 | --- | --- |
 | `GET /api/health` | status, default book's size, enabled and loaded books, commit; with `Authorization: Bearer <HEALTH_TOKEN>` also `memory` (`residentMb`, `peakMb`, or null off Linux) |

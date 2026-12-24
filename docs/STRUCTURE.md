@@ -20,6 +20,7 @@ helech-va-ruach/
 │   └── dependabot.yml
 ├── app/
 │   ├── ai.py                 # AI-assisted analysis: the prompt for finding connections across search results.
+│   ├── body_limit.py         # A cap on the size of a request's body, checked before anything parses it.
 │   ├── books.py              # The books the app can search, which are enabled, and which are loaded.
 │   ├── citation.py           # Where a passage sits in its book, and how that location is cited.
 │   ├── client_errors.py      # Errors that visitors' browsers report, written to the server log.
@@ -962,6 +963,7 @@ helech-va-ruach/
 │   │   └── telemetry.test.js
 │   ├── conftest.py                 # Test configuration: every book is enabled, so the API tests can reach them.
 │   ├── test_ai.py                  # Tests for app/ai.py and POST /api/analyze/prompt -- the optional AI feature.
+│   ├── test_body_limit.py          # Tests for app/body_limit.py: the cap on a request's body.
 │   ├── test_books.py               # Tests for app/books.py: the book registry, configuration, and lazy loading.
 │   ├── test_build_calendar.py      # Tests for scripts/build_calendar.py: the calendar months shipped with the page.
 │   ├── test_build_daily_window.py  # Tests for scripts/build_daily_window.py: the daily cycles' next weeks, shipped with the page.
