@@ -553,8 +553,6 @@ helech-va-ruach/
 │   │   └── build-web.mjs
 │   ├── src/
 │   │   ├── app-link.js
-│   │   ├── device-answer.js
-│   │   ├── device-search.js
 │   │   ├── google-shim.js
 │   │   ├── native.js
 │   │   ├── reminders.js
@@ -946,6 +944,8 @@ helech-va-ruach/
 │   │       └── main.js
 │   ├── app.js
 │   ├── config.js
+│   ├── device-answer.mjs
+│   ├── device-search.mjs
 │   ├── drive-sync.js
 │   ├── i18n.js
 │   ├── index.html
@@ -954,6 +954,7 @@ helech-va-ruach/
 │   ├── offline-store.js
 │   ├── privacy.html
 │   ├── robots.txt
+│   ├── saved-search.mjs
 │   ├── sitemap.xml
 │   ├── styles.css
 │   ├── sw.js
@@ -961,6 +962,7 @@ helech-va-ruach/
 │   └── theme.js
 ├── tests/
 │   ├── static/
+│   │   ├── saved-search.test.js
 │   │   └── telemetry.test.js
 │   ├── conftest.py                 # Test configuration: every book is enabled, so the API tests can reach them.
 │   ├── test_ai.py                  # Tests for app/ai.py and POST /api/analyze/prompt -- the optional AI feature.
@@ -977,7 +979,7 @@ helech-va-ruach/
 │   ├── test_corpus.py              # Tests for app/corpus.py: the compact word index.
 │   ├── test_cors.py                # Which origins other than the API's own may call it from a browser.
 │   ├── test_daily.py               # Tests for app/daily.py, against the committed archives and the exported cycles.
-│   ├── test_device_search.py       # The Android app's search (mobile/src/device-search.js) answers as the server does.
+│   ├── test_device_search.py       # The search that runs on the device (static/device-search.mjs) answers as the server does.
 │   ├── test_english_search.py      # Tests for app/english_search.py and /api/search?lang=en, on a small archive and the real ones.
 │   ├── test_feedback.py            # Tests for app/feedback.py and POST /api/feedback.
 │   ├── test_fetch_periods.py       # Tests for scripts/fetch_periods.py: the period each book was written in.

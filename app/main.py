@@ -25,7 +25,7 @@ from typing import Any, Literal
 from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -339,6 +339,18 @@ def health_memory(authorization: str | None = Header(default=None)) -> dict[str,
     if not presents_operator_token(authorization, operator_token):
         raise HTTPException(status_code=404)
     return memory_report(memory_guard, library)
+
+
+@app.get("/api/books/{book}/dataset")
+def book_dataset_endpoint(book: str) -> FileResponse:
+    """A searchable book's file as stored, for a visitor who saves it to search with no network."""
+    try:
+        found = library.book(book)
+    except UnknownBookError:
+        found = None
+    if found is None:
+        raise HTTPException(status_code=400, detail=error("unknown_book", "הספר המבוקש אינו קיים"))
+    return FileResponse(found.data_path, media_type="application/gzip")
 
 
 @app.get("/api/books")
