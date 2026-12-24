@@ -19,6 +19,7 @@ helech-va-ruach/
 │   ├── copilot-instructions.md
 │   └── dependabot.yml
 ├── app/
+│   ├── access_log.py         # Keeps what visitors search out of the server's access log.
 │   ├── ai.py                 # AI-assisted analysis: the prompt for finding connections across search results.
 │   ├── body_limit.py         # A cap on the size of a request's body, checked before anything parses it.
 │   ├── books.py              # The books the app can search, which are enabled, and which are loaded.
@@ -962,6 +963,7 @@ helech-va-ruach/
 │   ├── static/
 │   │   └── telemetry.test.js
 │   ├── conftest.py                 # Test configuration: every book is enabled, so the API tests can reach them.
+│   ├── test_access_log.py          # Tests for app/access_log.py: searches stay out of the access log.
 │   ├── test_ai.py                  # Tests for app/ai.py and POST /api/analyze/prompt -- the optional AI feature.
 │   ├── test_body_limit.py          # Tests for app/body_limit.py: the cap on a request's body.
 │   ├── test_books.py               # Tests for app/books.py: the book registry, configuration, and lazy loading.
