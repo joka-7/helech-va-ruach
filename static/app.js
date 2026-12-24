@@ -354,7 +354,7 @@
     options = options || {};
     // With no connection at all there is no server to wake: fail now rather than retry.
     if (navigator.onLine === false && (window.PAGE_ORIGIN || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
-      return Promise.reject(new Error("offline"));
+      return Promise.reject(codedError("offline"));
     }
     // A POST can have a cost on the far side (POST /api/analyze spends a model
     // call), so it gets one retry to cover a dropped connection, not a full
@@ -406,7 +406,11 @@
         .then(function () { return attempt(n + 1); });
     }
 
-    return attempt(0);
+    return attempt(0).catch(function (error) {
+      // fetch rejects with a TypeError, in the browser's own English, when nothing answered.
+      if (!(error instanceof TypeError)) throw error;
+      throw codedError(navigator.onLine === false ? "offline" : "unreachable");
+    });
   }
 
   // --- Stepper controls ----------------------------------------------------
@@ -928,6 +932,27 @@
     var box = el("div", className || "empty");
     box.appendChild(el("strong", null, title));
     box.appendChild(document.createTextNode(body));
+    return box;
+  }
+
+  function errorMessage(error) {
+    if (error.code === "offline") return t(locale, "error.offlineHint");
+    return error.code === "unreachable" ? t(locale, "error.unreachable") : error.message;
+  }
+
+  // What went wrong with a request; with no connection, also a way to what can be kept on the device.
+  function errorNotice(error) {
+    var offline = error.code === "offline";
+    var box = notice(t(locale, offline ? "error.offline" : "error.title"), errorMessage(error), "error");
+    if (offline && !offlineSection.hidden) {
+      var open = el("button", "copy error-offline", t(locale, "offline.whatHeading"));
+      open.type = "button";
+      open.addEventListener("click", function () {
+        openAiSettings();
+        offlineSection.scrollIntoView({ block: "start" });
+      });
+      box.appendChild(open);
+    }
     return box;
   }
 
@@ -2606,7 +2631,7 @@
         lastSearchData = null;
         syncSearchSaveButton();
         results.innerHTML = "";
-        results.appendChild(notice(t(locale, "error.title"), error.message, "error"));
+        results.appendChild(errorNotice(error));
       })
       .then(function () {
         if (inFlight === controller) {
@@ -3643,11 +3668,11 @@
     syncSaveUI();
   }
 
-  function showReaderError(message) {
+  function showReaderError(error) {
     readerNavigation = { prev: null, next: null };
     readerPrev.concat(readerNext).forEach(function (button) { button.disabled = true; });
     readerText.textContent = "";
-    readerText.appendChild(notice(t(locale, "error.title"), message, "error"));
+    readerText.appendChild(errorNotice(error));
     readerText.setAttribute("aria-busy", "false");
   }
 
@@ -3744,7 +3769,7 @@
             if (hit || !stayPut) (hit || readerEl).scrollIntoView({ block: hit ? "center" : "start" });
           });
       })
-      .catch(function (err) { showReaderError(err.message); })
+      .catch(function (err) { showReaderError(err); })
       .then(disarm);
   }
 
@@ -5346,7 +5371,7 @@
         if (!place || !readerBookInfo(place.book)) place = { book: readerBooks[0].id, unit: "", page: 1 };
         return openReaderPage(place, pushHash, highlight, stayPut);
       })
-      .catch(function (err) { showReaderError(err.message); });
+      .catch(function (err) { showReaderError(err); });
   }
 
   function stepReader(direction) {
@@ -5453,7 +5478,7 @@
       .catch(function (err) {
         if (seq !== readerSearchSeq) return;
         readerSearchResults.textContent = "";
-        readerSearchResults.appendChild(notice(t(locale, "error.title"), err.message, "error"));
+        readerSearchResults.appendChild(errorNotice(err));
       })
       .then(function () { if (seq === readerSearchSeq) readerSearchResults.setAttribute("aria-busy", "false"); });
   }
@@ -5493,7 +5518,7 @@
       .catch(function (err) {
         if (seq !== readerSearchSeq) return;
         readerSearchResults.textContent = "";
-        readerSearchResults.appendChild(notice(t(locale, "error.title"), err.message, "error"));
+        readerSearchResults.appendChild(errorNotice(err));
       })
       .then(function () { if (seq === readerSearchSeq) readerSearchResults.setAttribute("aria-busy", "false"); });
   }
@@ -6042,7 +6067,7 @@
           });
         });
       })
-      .catch(function (err) { renderDaily(position, null, err.message); })
+      .catch(function (err) { renderDaily(position, null, errorMessage(err)); })
       .then(disarm)
       .then(function () {
         if (pushHash !== false && location.hash !== dailyHash(position)) history.pushState(null, "", dailyHash(position));
@@ -6171,7 +6196,7 @@
         var day = (position && position.date) || (dailyPosition && dailyPosition.date) || isoDate(new Date());
         return openDailyDay({ cycle: cycle, date: day }, pushHash);
       })
-      .catch(function (err) { renderDaily({ cycle: "", date: isoDate(new Date()) }, null, err.message); });
+      .catch(function (err) { renderDaily({ cycle: "", date: isoDate(new Date()) }, null, errorMessage(err)); });
   }
 
   // --- Daily: the month (Gregorian or Hebrew), what has been learned, and Az Kavanu ---------------

@@ -19,7 +19,9 @@ helech-va-ruach/
 │   ├── copilot-instructions.md
 │   └── dependabot.yml
 ├── app/
+│   ├── access_log.py         # Keeps what identifies a visitor out of the server's access log.
 │   ├── ai.py                 # AI-assisted analysis: the prompt for finding connections across search results.
+│   ├── body_limit.py         # A cap on the size of a request's body, checked before anything parses it.
 │   ├── books.py              # The books the app can search, which are enabled, and which are loaded.
 │   ├── citation.py           # Where a passage sits in its book, and how that location is cited.
 │   ├── client_errors.py      # Errors that visitors' browsers report, written to the server log.
@@ -965,7 +967,9 @@ helech-va-ruach/
 │   │   ├── saved-search.test.js
 │   │   └── telemetry.test.js
 │   ├── conftest.py                 # Test configuration: every book is enabled, so the API tests can reach them.
+│   ├── test_access_log.py          # Tests for app/access_log.py: visitors' details stay out of the access log.
 │   ├── test_ai.py                  # Tests for app/ai.py and POST /api/analyze/prompt -- the optional AI feature.
+│   ├── test_body_limit.py          # Tests for app/body_limit.py: the cap on a request's body.
 │   ├── test_books.py               # Tests for app/books.py: the book registry, configuration, and lazy loading.
 │   ├── test_build_calendar.py      # Tests for scripts/build_calendar.py: the calendar months shipped with the page.
 │   ├── test_build_daily_window.py  # Tests for scripts/build_daily_window.py: the daily cycles' next weeks, shipped with the page.
@@ -997,6 +1001,7 @@ helech-va-ruach/
 │   ├── test_read_store.py          # Tests for app/read_store.py, against archives written by scripts/build_dataset.py.
 │   ├── test_reader.py              # Tests for app/reader.py: shaping a page for reading.
 │   ├── test_search.py              # Tests for the corpus, matching logic, and API -- against the real committed corpus rather than a fixture, the same way פסוק לשם's tests do.
+│   ├── test_static_page.py         # Tests for the page's stylesheet and strings: a readable header, a message for each failure.
 │   └── test_translation_store.py   # Tests for app/translation_store.py, on archives written as scripts/build_english.py does.
 ├── .env.example
 ├── .gitignore
