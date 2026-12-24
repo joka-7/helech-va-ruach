@@ -30,7 +30,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import ai
-from .access_log import hide_query_strings
+from .access_log import hide_visitor_details
 from .body_limit import BodyLimitMiddleware
 from .books import DEFAULT_BOOK, GROUPS, BookLibrary, UnknownBookError
 from .client_errors import ClientErrorReport, log_client_error
@@ -118,7 +118,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     corpus = library.corpus(library.default)
     # uvicorn configures only its own loggers; without this the app's INFO lines are dropped.
     logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(name)s: %(message)s")
-    hide_query_strings()
+    hide_visitor_details()
     logger.info("Loaded %s tokens from %d units.", f"{len(corpus):,}", len(corpus.units))
     yield
 
