@@ -953,6 +953,8 @@ helech-va-ruach/
 │   ├── manifest.json
 │   ├── offline-store.js
 │   ├── privacy.html
+│   ├── robots.txt
+│   ├── sitemap.xml
 │   ├── styles.css
 │   ├── sw.js
 │   ├── telemetry.js
