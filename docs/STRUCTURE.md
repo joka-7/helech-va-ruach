@@ -995,6 +995,7 @@ helech-va-ruach/
 │   ├── test_read_store.py          # Tests for app/read_store.py, against archives written by scripts/build_dataset.py.
 │   ├── test_reader.py              # Tests for app/reader.py: shaping a page for reading.
 │   ├── test_search.py              # Tests for the corpus, matching logic, and API -- against the real committed corpus rather than a fixture, the same way פסוק לשם's tests do.
+│   ├── test_static_page.py         # Tests for the page's stylesheet and strings: a readable header, a message for each failure.
 │   └── test_translation_store.py   # Tests for app/translation_store.py, on archives written as scripts/build_english.py does.
 ├── .env.example
 ├── .gitignore
