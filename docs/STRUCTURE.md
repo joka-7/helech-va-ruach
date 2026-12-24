@@ -927,7 +927,9 @@ helech-va-ruach/
 │   │   ├── app-icon.png
 │   │   ├── apple-touch-icon.png
 │   │   ├── icon-192.png
-│   │   └── icon-512.png
+│   │   ├── icon-512.png
+│   │   ├── web-192.png
+│   │   └── web-512.png
 │   ├── offline/
 │   │   └── sizes.json
 │   ├── tour/
