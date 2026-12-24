@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://helech-va-ruach.vercel.app/sitemap.xml

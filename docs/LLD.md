@@ -358,6 +358,8 @@ nothing else touches the network, the clock or random numbers. Mocks are used
 only for the loader in `test_books.py` (the I/O boundary). The front end is
 checked by hand in a browser.
 
-## `mobile/src/device-search.js` — search inside the Android app
+## `static/device-search.mjs` — search on the device
 
 `native.js` sets `window.DEVICE_ANSWER`; `apiFetch` asks it first. `device-answer.js` answers `/api/search` (Hebrew), `/api/books` and `/api/units` for the books in `DEVICE_BOOKS`, and returns `null` for everything else, which goes to the server. One book is held in memory at a time. A unit is kept as its paragraphs and one string of normalized words, so a word, an ending or a phrase is a substring search; results keep `app/search.py`'s order. The list files are written by `scripts/build_offline_api.py` from `ENABLED_BOOKS` in `render.yaml`; a book added there is added to `DEVICE_BOOKS` too.
+
+The website uses the same engine for books the visitor saved (`static/saved-search.mjs`, settings, "search without internet"): the dataset is downloaded from `GET /api/books/{book}/dataset` into a cache of its own, with the book and unit lists. `apiFetch` asks it only when the server can't be reached.

@@ -20,6 +20,7 @@ OTHER_DEVICES = "האחרונים שהגיעו ממכשירים אחרים"
 MARKS = "סימונים טכניים"
 OFFLINE = "עותק של קבצי האפליקציה"
 RETURN = "אז קבענו"
+SEARCH_BOOKS = "ספרים ששמרתם לחיפוש בלי אינטרנט"
 
 # Every name the code stores data under in this browser (localStorage, sessionStorage, IndexedDB
 # and the service worker's cache), with the phrase that covers it. A new name fails
@@ -66,7 +67,8 @@ COVERED_BY = {
     "helech-va-ruach:recent-limit": MARKS,
     "helech-va-ruach": SAVED,
     "helech-va-ruach-saved": SAVED,
-    "helech-va-ruach-shell-v2": OFFLINE,
+    "helech-va-ruach-shell-v3": OFFLINE,
+    "helech-va-ruach-search-v1": SEARCH_BOOKS,
     "helech-va-ruach-offline-v1": OFFLINE,
     "kavanu-return": RETURN,
 }

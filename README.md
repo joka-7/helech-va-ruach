@@ -326,12 +326,16 @@ The signed APK is also published as a release, so the newest is always at
 have a button that checks for a newer one. Android's cloud backup of the app is off.
 
 The app searches the books of `ENABLED_BOOKS` on the phone, with no network: it carries their datasets and
-`mobile/src/device-search.js`, a port of `app/search.py` that `tests/test_device_search.py` compares with the server.
+`static/device-search.mjs`, a port of `app/search.py` that `tests/test_device_search.py` compares with the server.
 Reading a page (unless it was saved), searching all books at once or inside the reader, the English search and the AI
 still need the server.
 
+The website searches a book with no network once the visitor saves it in the settings ("search without internet").
+
 A link to <https://helech-va-ruach.vercel.app> opens the signed app when it is installed (Android App Links):
 `static/.well-known/assetlinks.json` holds the signing key's fingerprint, so a new key means a new file.
+
+The same run signs an app bundle for Google Play with the same key, kept as the run's `helech-va-ruach-play-aab` artifact.
 
 ```bash
 cd mobile && npm ci && npm test && npm run sync   # then ./gradlew assembleDebug in mobile/android

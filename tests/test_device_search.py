@@ -1,4 +1,4 @@
-"""The Android app's search (mobile/src/device-search.js) answers as the server does."""
+"""The search that runs on the device (static/device-search.mjs) answers as the server does."""
 
 from __future__ import annotations
 
@@ -77,8 +77,34 @@ def test_offline_book_lists_match_the_server() -> None:
 
 
 def test_the_app_carries_the_books_the_server_searches() -> None:
-    source = (ROOT / "mobile" / "src" / "device-answer.js").read_text(encoding="utf-8")
+    source = (ROOT / "static" / "device-answer.mjs").read_text(encoding="utf-8")
     listed = re.search(r"DEVICE_BOOKS = \[([^\]]*)\]", source)
 
     assert listed is not None
     assert re.findall(r'"([^"]+)"', listed[1]) == ENABLED.split(",")
+
+
+def test_the_website_states_the_true_download_sizes() -> None:
+    source = (ROOT / "static" / "saved-search.mjs").read_text(encoding="utf-8")
+    stated = {book: int(size) for book, size in re.findall(r'"([a-z-]+)": (\d+)', source)}
+
+    assert stated
+    for book, size in stated.items():
+        data_file = "shas" if book == "bavli" else book
+        assert size == pytest.approx(
+            (ROOT / "data" / f"{data_file}.json.gz").stat().st_size, rel=0.1
+        )
+
+
+def test_a_book_dataset_is_served_as_it_is_stored() -> None:
+    from fastapi.testclient import TestClient
+
+    from app.main import app, library
+
+    client = TestClient(app)
+    book = library.books()[0]
+
+    served = client.get(f"/api/books/{book.id}/dataset")
+
+    assert served.content == book.data_path.read_bytes()
+    assert client.get("/api/books/no-such-book/dataset").status_code == 400
