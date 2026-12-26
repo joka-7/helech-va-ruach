@@ -40,6 +40,7 @@ COVERED_BY = {
     "helech-va-ruach:paras-open": SETTINGS,
     "helech-va-ruach:calendar": SETTINGS,
     "helech-va-ruach:daily": SETTINGS,
+    "helech-va-ruach:bookmarks": STUDY,
     "helech-va-ruach:notes": STUDY,
     "helech-va-ruach:learned": STUDY,
     "helech-va-ruach:learned-pages": STUDY,
