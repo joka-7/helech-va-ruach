@@ -150,13 +150,17 @@ deep the numbering is). A book is a list of texts or a whole category (Mishneh T
 versions the catalog lists, in priority order, when no one version covers all of it (the
 Tur and Arukh HaShulchan). See [`docs/LLD.md`](docs/LLD.md).
 
-## Marking where you stopped
+## Coming back to where you stopped
 
-Tapping a section (a halacha, a se'if) offers "I stopped here" beside copy and share. The line stays marked, and a
-button at the top of the reader goes back to it. Each part of a book (one of the Shulchan Arukh's four parts, one set of the Mishneh Torah's laws) remembers one
-line: a new mark replaces the one before, and × removes it. The marks travel with the Google Drive
-sync like the learned marks. The storage and the buttons are `static/bookmarks.js` (shared by the
-three apps); what a place is belongs to `static/app.js` (`bookmarkPlace`, `openBookmark`).
+The reader remembers the line at the top of the screen as it is scrolled, one for each part of a
+book. Opening the reader, or choosing that part of a book, its book or its field (halacha, musar and
+so on), goes back to the line and tints it for a moment. A tap on the number of a line, or "I
+stopped here" in the row that opens with a tap on its text, chooses the line as well: one on a page,
+any number in a book. The chosen lines are listed in one row above the page until they are removed.
+Both travel with the Google Drive sync (at most once a minute while reading, and when the app is
+left), so the page read last on one device opens on the other. The storage and the scrolling are
+`static/bookmarks.js` (shared by the three apps); what a place is belongs to `static/app.js`
+(`bookmarkPlace`, `openBookmark`).
 
 ## Position line
 
