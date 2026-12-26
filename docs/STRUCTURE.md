@@ -945,6 +945,7 @@ helech-va-ruach/
 │   │       ├── main.css
 │   │       └── main.js
 │   ├── app.js
+│   ├── bookmarks.js
 │   ├── config.js
 │   ├── device-answer.mjs
 │   ├── device-search.mjs
@@ -964,6 +965,7 @@ helech-va-ruach/
 │   └── theme.js
 ├── tests/
 │   ├── static/
+│   │   ├── bookmarks.test.js
 │   │   ├── saved-search.test.js
 │   │   └── telemetry.test.js
 │   ├── conftest.py                 # Test configuration: every book is enabled, so the API tests can reach them.

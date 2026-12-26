@@ -150,6 +150,14 @@ deep the numbering is). A book is a list of texts or a whole category (Mishneh T
 versions the catalog lists, in priority order, when no one version covers all of it (the
 Tur and Arukh HaShulchan). See [`docs/LLD.md`](docs/LLD.md).
 
+## Marking where you stopped
+
+Tapping a section (a halacha, a se'if) offers "I stopped here" beside copy and share. The line stays marked, and a
+button at the top of the reader goes back to it. Each part of a book (one of the Shulchan Arukh's four parts, one set of the Mishneh Torah's laws) remembers one
+line: a new mark replaces the one before, and × removes it. The marks travel with the Google Drive
+sync like the learned marks. The storage and the buttons are `static/bookmarks.js` (shared by the
+three apps); what a place is belongs to `static/app.js` (`bookmarkPlace`, `openBookmark`).
+
 ## Position line
 
 Under the title of an open page the reader shows a quiet line (`positionNote` in `static/app.js`, `.reader-position`): the page's place among its unit's pages ("3 of 221", from `/api/read/units`) and the words on the page and, once any page of the unit is marked learned, "n of N learned". The "הצג מספרים" checkbox in the settings (`helech-va-ruach:show-numbers`, off by default) shows it. Outside Hebrew the header title and logo are set smaller on a narrow screen (`html:not([lang="he"])` rules in `static/styles.css`) so they keep clear of the buttons on both sides. The line also shows a learning streak ("n-day streak", from the dates of the learned marks, once it is two days or more); a thin bar at the top of the screen (`.reader-progress`) shows how far down the page the visitor has come. It follows the same checkbox.

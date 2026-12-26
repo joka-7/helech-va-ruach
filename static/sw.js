@@ -42,6 +42,7 @@ var SHELL = [
   "/i18n.js",
   "/drive-sync.js",
   "/offline-store.js",
+  "/bookmarks.js",
   "/saved-search.mjs",
   "/device-answer.mjs",
   "/device-search.mjs",

@@ -2088,6 +2088,7 @@
       syncBookButton();
       if (readerData) renderReaderPage(readerData);
     }
+    if (bookmarks) bookmarks.refresh();
 
     // Tells the mounted <ModelPicker> island to relabel itself -- it has no
     // other way to learn about a locale switch (see frontend/src/main.tsx).
@@ -3665,6 +3666,7 @@
     readerText.setAttribute("aria-busy", "false");
     syncReaderCommentaries();
     renderReaderCommentaries();
+    bookmarks.refresh();
     syncSaveUI();
   }
 
@@ -4232,7 +4234,7 @@
   drive = window.DriveSync.create({
     clientId: window.GOOGLE_CLIENT_ID || "",
     prefix: "helech-va-ruach",
-    marks: { done: "helech-va-ruach:learned-pages", times: "helech-va-ruach:done-times", days: "helech-va-ruach:learned" },
+    marks: { done: "helech-va-ruach:learned-pages", times: "helech-va-ruach:done-times", days: "helech-va-ruach:learned", bookmarks: "helech-va-ruach:bookmarks" },
     store: {
       listKept: function () {
         return savedAll().then(function (items) {
@@ -4259,6 +4261,7 @@
       syncNoteBox();
       renderSavedList();
       if (typeof renderSearchSavedList === "function") renderSearchSavedList();
+      bookmarks.refresh();
     },
   });
   if (drive.configured) {
@@ -4684,6 +4687,42 @@
     return Array.prototype.slice.call(readerText.querySelectorAll(READER_UNIT));
   }
 
+  // Where the visitor stopped, a line of the page (static/bookmarks.js).
+  // A mark is kept per part of a book ("book|part"); its place is "page:section".
+  function bookmarkPlace(unit) {
+    if (!readerData) return null;
+    return { id: readerData.book.id + "|" + readerData.unit.he, place: readerData.page + ":" + unit.dataset.ref };
+  }
+
+  function bookmarkTitle(mark) {
+    var part = mark.id.slice(mark.id.indexOf("|") + 1);
+    var info = readerUnitInfo(mark.id.split("|")[0], part);
+    var numbers = mark.place.split(":")[1].split(".").map(Number);
+    return (locale === "he" ? part : (info && info.en) || part) + " " +
+      (locale === "he" ? numbers.map(hebrewNumeral).join(", ") : numbers.join(":"));
+  }
+
+  function openBookmark(mark) {
+    var split = mark.id.indexOf("|");
+    openReader({ book: mark.id.slice(0, split), unit: mark.id.slice(split + 1), page: Number(mark.place.split(":")[0]) }, true);
+  }
+
+  var bookmarks = Bookmarks.create({
+    storage: function () { return localStorage; },
+    key: "helech-va-ruach:bookmarks",
+    now: Date.now,
+    page: readerText,
+    unitSelector: READER_UNIT,
+    list: document.getElementById("bookmarks"),
+    text: function (name, vars) { return t(locale, name, vars); },
+    title: bookmarkTitle,
+    placeOf: bookmarkPlace,
+    open: openBookmark,
+    changed: function () { if (drive) drive.changed(); },
+    failed: function () { toast(t(locale, "reader.saveFailed")); },
+  });
+  bookmarks.refresh();
+
   function closeReaderCopyRow() {
     Array.prototype.forEach.call(document.querySelectorAll(".copy-row"), function (row) {
       if (row.previousElementSibling) row.previousElementSibling.classList.remove("copy-row-anchor");
@@ -4716,9 +4755,10 @@
       return;
     }
     openReaderCopyRow(unit, [
+      bookmarks.action(unit),
       ["reader.copySegment", function () { copyText(withSource(unit.textContent.trim(), readerCitation.textContent)); }],
       ["reader.share", function () { shareText(withSource(unit.textContent.trim(), readerCitation.textContent)); }],
-    ]);
+    ].filter(Boolean));
   });
 
   document.addEventListener("click", function (event) {
