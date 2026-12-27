@@ -4234,7 +4234,7 @@
   drive = window.DriveSync.create({
     clientId: window.GOOGLE_CLIENT_ID || "",
     prefix: "helech-va-ruach",
-    marks: { done: "helech-va-ruach:learned-pages", times: "helech-va-ruach:done-times", days: "helech-va-ruach:learned", bookmarks: "helech-va-ruach:bookmarks" },
+    marks: { done: "helech-va-ruach:learned-pages", times: "helech-va-ruach:done-times", days: "helech-va-ruach:learned", bookmarks: "helech-va-ruach:bookmarks", places: "helech-va-ruach:places" },
     store: {
       listKept: function () {
         return savedAll().then(function (items) {
@@ -4445,6 +4445,7 @@
     open.type = "button";
     open.addEventListener("click", function () {
       readerSavedEl.open = false;
+      bookmarks.arrive(true);
       openReaderPage({ book: item.book, unit: item.unit, page: item.page }, true);
     });
     var remove = el("button", "reader-saved-remove", "✕");
@@ -4687,10 +4688,10 @@
     return Array.prototype.slice.call(readerText.querySelectorAll(READER_UNIT));
   }
 
-  // Where the visitor stopped, a line of the page (static/bookmarks.js).
+  // Where the visitor stopped, a line of the page: remembered, or chosen by its number (static/bookmarks.js).
   // A mark is kept per part of a book ("book|part"); its place is "page:section".
   function bookmarkPlace(unit) {
-    if (!readerData) return null;
+    if (!readerData || !unit) return null;
     return { id: readerData.book.id + "|" + readerData.unit.he, place: readerData.page + ":" + unit.dataset.ref };
   }
 
@@ -4703,13 +4704,24 @@
   }
 
   function openBookmark(mark) {
+    bookmarks.arrive(true, mark.place);
     var split = mark.id.indexOf("|");
     openReader({ book: mark.id.slice(0, split), unit: mark.id.slice(split + 1), page: Number(mark.place.split(":")[0]) }, true);
   }
 
+  // Opens the page read last on any of the visitor's devices, when it is not the one this device has.
+  function openBookmarkFromAfar() {
+    var mark = bookmarks.latest();
+    var position = loadReaderPosition();
+    if (!mark || (position && mark.id + "|" + Bookmarks.pageOf(mark.place) === position.book + "|" + position.unit + "|" + position.page)) return false;
+    openBookmark(mark);
+    return true;
+  }
+
   var bookmarks = Bookmarks.create({
     storage: function () { return localStorage; },
-    key: "helech-va-ruach:bookmarks",
+    placesKey: "helech-va-ruach:places",
+    marksKey: "helech-va-ruach:bookmarks",
     now: Date.now,
     page: readerText,
     unitSelector: READER_UNIT,
@@ -4718,10 +4730,32 @@
     title: bookmarkTitle,
     placeOf: bookmarkPlace,
     open: openBookmark,
-    changed: function () { if (drive) drive.changed(); },
+    sync: function () { if (drive) drive.changed(); },
+    marked: function () { toast(t(locale, "bookmark.saved")); },
     failed: function () { toast(t(locale, "reader.saveFailed")); },
   });
   bookmarks.refresh();
+
+  // The buttons above the text, gathered in one menu (static/reader-menu.js).
+  ReaderMenu.create({
+    storage: function () { return localStorage; },
+    key: "helech-va-ruach:reader-buttons",
+    reader: readerEl,
+    menu: document.getElementById("reader-more"),
+    panel: document.getElementById("reader-more-panel"),
+    hide: document.getElementById("reader-hide-buttons"),
+    setting: document.getElementById("show-reader-buttons"),
+    entries: [
+      { button: document.getElementById("reader-save"), label: "reader.save" },
+      { button: document.getElementById("reader-share"), label: "reader.share" },
+      { button: document.getElementById("reader-note-summary"), label: "reader.noteLabel", sign: "✎" },
+      { button: document.getElementById("reader-ai-toggle"), label: "reader.aiToggle", sign: "✦" },
+      { button: document.getElementById("reader-download"), label: "reader.download" },
+      { button: document.getElementById("reader-offline"), label: "offline.readerButton" },
+      { button: readerSavedEl.querySelector("summary"), label: "reader.savedList" },
+    ],
+    text: function (key) { return t(locale, key); },
+  });
 
   function closeReaderCopyRow() {
     Array.prototype.forEach.call(document.querySelectorAll(".copy-row"), function (row) {
@@ -4730,12 +4764,38 @@
     });
   }
 
+  // The icons of the row of actions, by the label they stand beside: one path each, drawn in a 24x24 box.
+  var COPY_ICON = "M9 9h11v11H9zM5 15H4V4h11v1";
+  var SHARE_ICON = "M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M12 15V3m0 0L8 7m4-4l4 4";
+  var PIN_ICON = "M12 21s7-6.2 7-11.5a7 7 0 10-14 0C5 14.8 12 21 12 21z";
+  var ACTION_ICONS = {
+    "bookmark.set": PIN_ICON + "M12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z",
+    "bookmark.clear": PIN_ICON + "M10 7.5l4 4m0-4l-4 4",
+    "reader.copySegment": COPY_ICON,
+    "reader.copyPage": COPY_ICON,
+    "reader.share": SHARE_ICON,
+    "reader.sharePage": SHARE_ICON,
+    "reader.shareLinkOption": "M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1",
+  };
+
+  function actionIcon(key) {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", ACTION_ICONS[key]);
+    svg.appendChild(path);
+    return svg;
+  }
+
   function openReaderCopyRow(anchor, entries) {
     closeReaderCopyRow();
     var row = el("div", "copy-row");
     entries.forEach(function (entry) {
       var button = el("button", "copy", t(locale, entry[0]));
       button.type = "button";
+      button.prepend(actionIcon(entry[0]));
       button.addEventListener("click", function () {
         closeReaderCopyRow();
         entry[1]();
@@ -4758,7 +4818,7 @@
       bookmarks.action(unit),
       ["reader.copySegment", function () { copyText(withSource(unit.textContent.trim(), readerCitation.textContent)); }],
       ["reader.share", function () { shareText(withSource(unit.textContent.trim(), readerCitation.textContent)); }],
-    ].filter(Boolean));
+    ]);
   });
 
   document.addEventListener("click", function (event) {
@@ -5009,6 +5069,7 @@
   searchDownloadBtn.addEventListener("click", downloadSearch);
   document.addEventListener("click", function (event) {
     if (!event.target.closest("#search-saved")) searchSavedEl.open = false;
+    if (!event.target.closest("#reader-saved")) readerSavedEl.open = false;
   });
   savedDb().then(function () {
     searchToolsEl.hidden = false;
@@ -5764,6 +5825,13 @@
       var first = inGroup.filter(function (book) { return book.id === GROUP_DEFAULT_BOOKS[readerGroup]; })[0] || inGroup[0];
       readerSearchSeq++;
       readerSearchResults.textContent = "";
+      var kept = bookmarks.latest(function (id) {
+        return inGroup.some(function (book) { return book.id === id.split("|")[0]; });
+      });
+      if (kept) {
+        openBookmark(kept);
+        return;
+      }
       // The controls are where the visitor already is: the page does not scroll away from them.
       if (first) openReaderPage({ book: first.id, unit: "", page: 1 }, undefined, undefined, true);
     });
@@ -5772,9 +5840,19 @@
   readerBookSelect.addEventListener("change", function () {
     readerSearchSeq++;
     readerSearchResults.textContent = "";
+    var kept = bookmarks.latest(function (id) { return id.split("|")[0] === readerBookSelect.value; });
+    if (kept) {
+      openBookmark(kept);
+      return;
+    }
     openReaderPage({ book: readerBookSelect.value, unit: "", page: 1 }, undefined, undefined, true);
   });
   readerUnitSelect.addEventListener("change", function () {
+    var kept = bookmarks.latest(function (id) { return id === readerPosition.book + "|" + readerUnitSelect.value; });
+    if (kept) {
+      openBookmark(kept);
+      return;
+    }
     openReaderPage({ book: readerPosition.book, unit: readerUnitSelect.value, page: 1 }, undefined, undefined, true);
   });
   readerPick.addEventListener("change", function () {
@@ -7146,8 +7224,10 @@
   viewTabs.addEventListener("click", function (event) {
     var tab = event.target.closest(".view-tab");
     if (!tab) return;
-    if (tab.dataset.view === "read") openReader(null, true, null, true);
-    else if (tab.dataset.view === "daily") openDaily(null, true);
+    if (tab.dataset.view === "read") {
+      bookmarks.arrive();
+      if (!openBookmarkFromAfar()) openReader(null, true, null, true);
+    } else if (tab.dataset.view === "daily") openDaily(null, true);
     else showView("search");
   });
 
@@ -7782,9 +7862,15 @@
   var initialPosition = readerPositionFromHash();
   var initialDay = dailyPositionFromHash();
   var initial = fromHash();
-  if (initialPosition) openReader(initialPosition, false);
-  else if (initialDay) openDaily(initialDay, false);
+  if (initialPosition) {
+    // A tab opened again has its page in the address: it goes back to the line too.
+    bookmarks.arrive();
+    openReader(initialPosition, false);
+  } else if (initialDay) openDaily(initialDay, false);
   else if (initial) runSearch(initial, false);
   // No link and no search: open where the visitor left off, from the copy on this device.
-  else if (loadReaderPosition()) openReader(null, false);
+  else if (loadReaderPosition()) {
+    bookmarks.arrive();
+    if (!openBookmarkFromAfar()) openReader(null, false);
+  }
 })();
