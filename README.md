@@ -150,6 +150,14 @@ deep the numbering is). A book is a list of texts or a whole category (Mishneh T
 versions the catalog lists, in priority order, when no one version covers all of it (the
 Tur and Arukh HaShulchan). See [`docs/LLD.md`](docs/LLD.md).
 
+## The "⋯" menu above the text
+
+Beside the page's name there is one button, "⋯", and under it "mark as learned". Saving, sharing, a
+note, the AI, downloads and the saved list open from the menu, each with its name. What is in use stays
+on the page: the ribbon of a saved page, a note that was written, the AI while it is on. The menu's last
+entry puts all the buttons back on the page, or hides them again, and is remembered on the device. The
+menu is `static/reader-menu.js` (shared by the three apps).
+
 ## Coming back to where you stopped
 
 The reader remembers the line at the top of the screen as it is scrolled, one for each part of a

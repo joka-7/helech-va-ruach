@@ -4736,6 +4736,25 @@
   });
   bookmarks.refresh();
 
+  // The buttons above the text, gathered in one menu (static/reader-menu.js).
+  ReaderMenu.create({
+    storage: function () { return localStorage; },
+    key: "helech-va-ruach:reader-buttons",
+    reader: readerEl,
+    menu: document.getElementById("reader-more"),
+    panel: document.getElementById("reader-more-panel"),
+    entries: [
+      { button: document.getElementById("reader-save"), label: "reader.save" },
+      { button: document.getElementById("reader-share"), label: "reader.share" },
+      { button: document.getElementById("reader-note-summary"), label: "reader.noteLabel", sign: "✎" },
+      { button: document.getElementById("reader-ai-toggle"), label: "reader.aiToggle", sign: "✦" },
+      { button: document.getElementById("reader-download"), label: "reader.download" },
+      { button: document.getElementById("reader-offline"), label: "offline.readerButton" },
+      { button: readerSavedEl.querySelector("summary"), label: "reader.savedList" },
+    ],
+    text: function (key) { return t(locale, key); },
+  });
+
   function closeReaderCopyRow() {
     Array.prototype.forEach.call(document.querySelectorAll(".copy-row"), function (row) {
       if (row.previousElementSibling) row.previousElementSibling.classList.remove("copy-row-anchor");
@@ -5048,6 +5067,7 @@
   searchDownloadBtn.addEventListener("click", downloadSearch);
   document.addEventListener("click", function (event) {
     if (!event.target.closest("#search-saved")) searchSavedEl.open = false;
+    if (!event.target.closest("#reader-saved")) readerSavedEl.open = false;
   });
   savedDb().then(function () {
     searchToolsEl.hidden = false;
