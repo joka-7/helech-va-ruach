@@ -1428,6 +1428,7 @@ button.dafyomi-day:hover { background: var(--surface-2); }
 .reader-pick { flex: 0 0 7rem; }
 .reader-unit { flex: 1 1 0; }
 .reader-label { color: var(--accent); font-weight: 700; font-size: .85em; margin-inline-end: .15em; }
+.reader-segment:not(.reader-marked) > .is-repeated { display: none; }
 
 /* --- Daily study ------------------------------------------------------------ */
 .daily:not([hidden]) { display: block; margin-top: 1.25rem; }

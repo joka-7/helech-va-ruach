@@ -3615,6 +3615,13 @@
     if (last < text.length) target.appendChild(document.createTextNode(text.slice(last)));
   }
 
+  // Some books (Peninei Halakhah) split a section into paragraphs, and each carries the section's
+  // letter: only the first of them shows it (static/styles.css), unless a later one is marked.
+  function continuesSection(previous, section) {
+    return !!previous && previous.label === section.label && section.ref.length > 2 &&
+      previous.ref.slice(0, -1).join(".") === section.ref.slice(0, -1).join(".");
+  }
+
   function renderReaderPage(data) {
     readerData = data;
     paraTarget = null;
@@ -3629,13 +3636,14 @@
     readerNotes = {};
     readerUnaligned = el("div", "reader-unaligned");
     readerText.appendChild(readerUnaligned);
-    data.sections.forEach(function (section) {
+    data.sections.forEach(function (section, index) {
       var paragraph = el("p", "reader-segment");
       if (readerHighlight && readerHighlight.join(",") === section.ref.join(",")) {
         paragraph.className += " reader-hit";
         paragraph.id = "reader-hit";
       }
-      paragraph.appendChild(el("span", "reader-label", section.label));
+      var repeated = continuesSection(data.sections[index - 1], section);
+      paragraph.appendChild(el("span", "reader-label" + (repeated ? " is-repeated" : ""), section.label));
       paragraph.appendChild(document.createTextNode(" "));
       var words = el("span", "reader-words");
       if (data.book.id === "shulchan-arukh") appendWithGlosses(words, section.text);
