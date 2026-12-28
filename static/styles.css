@@ -1594,6 +1594,17 @@ mark.find-hit.current { background: color-mix(in srgb, var(--accent) 60%, transp
 .abtn:disabled { opacity: .4; cursor: default; }
 .abtn:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
 .abtn[aria-pressed="true"] { color: var(--accent-text); border-color: var(--accent); background: var(--accent-soft); }
+/* The more times a page was learned, the stronger its button; from the fifth time on it stays the same. */
+.abtn[aria-pressed="true"][data-times="2"] { background: #e2c2ae; color: #6f3512; }
+.abtn[aria-pressed="true"][data-times="3"] { background: #cd9f84; color: #10131a; }
+.abtn[aria-pressed="true"][data-times="4"] { background: #b47552; color: #10131a; }
+.abtn[aria-pressed="true"][data-times="5"] { background: #9a4a1f; color: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  .abtn[aria-pressed="true"][data-times="2"] { background: #593d2c; color: #efb48c; }
+  .abtn[aria-pressed="true"][data-times="3"] { background: #81583e; color: #ffffff; }
+  .abtn[aria-pressed="true"][data-times="4"] { background: #b07854; color: #10131a; }
+  .abtn[aria-pressed="true"][data-times="5"] { background: #e0996a; color: #10131a; }
+}
 
 .reader-search-book { margin: 0 0 .8rem; }
 .reader-search-book-title { margin: 0 0 .4rem; font-size: .9rem; color: var(--accent-text); }
