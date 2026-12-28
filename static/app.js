@@ -2295,7 +2295,7 @@
     deferredInstallPrompt = event;
   });
 
-  installBtn.addEventListener("click", function () {
+  function installApp() {
     if (deferredInstallPrompt) {
       var prompt = deferredInstallPrompt;
       deferredInstallPrompt = null;
@@ -2308,6 +2308,13 @@
     } else {
       openInstallHelp();
     }
+  }
+  installBtn.addEventListener("click", installApp);
+  window.InstallOffer.create({
+    storage: function () { return localStorage; },
+    key: "helech-va-ruach:install-offer",
+    control: installBtn,
+    install: installApp,
   });
 
   window.addEventListener("appinstalled", function () {
@@ -7486,6 +7493,7 @@
       });
     },
     calendar: { view: "daily", grid: "#cal-grid", title: "#daily-heading", open: "#daily .copy-open" },
+    install: { control: installBtn, text: isIOS() ? "guide.install.ios" : "guide.install.generic" },
     noteLabel: "reader.noteLabel",
     canSync: function () { return !!drive && drive.state().phase === "signedOut"; },
     // Not a link to a page, nor a way back from Az Kavanu.
