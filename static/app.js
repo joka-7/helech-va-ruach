@@ -7472,7 +7472,8 @@
     keys: { seen: "helech-va-ruach:tour-seen", tried: "helech-va-ruach:guide-tried", saved: "helech-va-ruach:guide-saved" },
     maps: [BOOKMARKS_KEY, LEARNED_PAGES_KEY, DONE_TIMES_KEY, LEARNED_KEY],
     marksKey: BOOKMARKS_KEY,
-    doneKey: LEARNED_PAGES_KEY,
+    // On the page of a day the button marks the day, not the siman.
+    get doneKey() { return partialStudyDay() ? LEARNED_KEY : LEARNED_PAGES_KEY; },
     text: function (key, vars) { return t(locale, key, vars); },
     undone: function () {
       bookmarks.refresh();
