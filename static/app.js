@@ -4587,18 +4587,34 @@
     readerTimesPlus.disabled = readerTimesBottom.plus.disabled = count >= MAX_DONE_TIMES;
   }
 
+  // The day on screen, opened from the calendar, when it is only part of a siman: the "learned" button is
+  // then the day's, and the siman is left alone. Null for any other page. The Rambam goes by whole chapters.
+  function partialStudyDay() {
+    var shown = readerDay && readerPosition && readerDay.days[readerDay.showing];
+    if (!shown || /^rambam/.test(readerDay.cycle) || shown.keys.indexOf(savedKey(readerPosition)) === -1) return null;
+    return { cycle: readerDay.cycle, date: shown.date };
+  }
+
   function syncDoneButton() {
     refreshPositionNote();
-    var learned = readerPosition ? Boolean(readLearnedPages()[savedKey(readerPosition)]) : false;
+    var part = partialStudyDay();
+    var learned = part ? isLearned(part.cycle, part.date) : readerPosition ? Boolean(readLearnedPages()[savedKey(readerPosition)]) : false;
     readerDoneBtn.disabled = readerDoneBottom.disabled = !readerPosition;
     [readerDoneBtn, readerDoneBottom].forEach(function (button) { button.setAttribute("aria-pressed", String(learned)); });
     readerDoneLabel.textContent = readerDoneLabelBottom.textContent = t(locale, learned ? "reader.doneMarked" : "reader.done");
-    syncDoneTimes(learned);
+    syncDoneTimes(learned && !part); // the count is the siman's
     syncReaderDayButton();
   }
 
   function toggleLearnedPage() {
     if (!readerPosition) return;
+    var part = partialStudyDay();
+    if (part) {
+      if (setLearned(part.cycle, part.date, !isLearned(part.cycle, part.date))) askToKeepStorage();
+      else toast(t(locale, "reader.saveFailed"));
+      syncDoneButton();
+      return;
+    }
     var all = readLearnedPages();
     var key = savedKey(readerPosition);
     if (all[key]) {
