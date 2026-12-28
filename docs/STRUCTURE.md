@@ -932,12 +932,6 @@ helech-va-ruach/
 │   │   └── web-512.png
 │   ├── offline/
 │   │   └── sizes.json
-│   ├── tour/
-│   │   ├── 1.webp
-│   │   ├── 2.webp
-│   │   ├── 3.webp
-│   │   ├── 4.webp
-│   │   └── 5.webp
 │   ├── vendor/
 │   │   └── model-picker/
 │   │       ├── browser-ai.js
@@ -950,6 +944,8 @@ helech-va-ruach/
 │   ├── device-answer.mjs
 │   ├── device-search.mjs
 │   ├── drive-sync.js
+│   ├── guide-lessons.js
+│   ├── guide.js
 │   ├── i18n.js
 │   ├── index.html
 │   ├── library.json
@@ -967,6 +963,8 @@ helech-va-ruach/
 ├── tests/
 │   ├── static/
 │   │   ├── bookmarks.test.js
+│   │   ├── guide-lessons.test.js
+│   │   ├── guide.test.js
 │   │   ├── saved-search.test.js
 │   │   └── telemetry.test.js
 │   ├── conftest.py                 # Test configuration: every book is enabled, so the API tests can reach them.
