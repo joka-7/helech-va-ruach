@@ -4609,18 +4609,34 @@
     readerTimesPlus.disabled = readerTimesBottom.plus.disabled = count >= MAX_DONE_TIMES;
   }
 
+  // The day on screen, opened from the calendar, when it is only part of a siman: the "learned" button is
+  // then the day's, and the siman is left alone. Null for any other page. The Rambam goes by whole chapters.
+  function partialStudyDay() {
+    var shown = readerDay && readerPosition && readerDay.days[readerDay.showing];
+    if (!shown || /^rambam/.test(readerDay.cycle) || shown.keys.indexOf(savedKey(readerPosition)) === -1) return null;
+    return { cycle: readerDay.cycle, date: shown.date };
+  }
+
   function syncDoneButton() {
     refreshPositionNote();
-    var learned = readerPosition ? Boolean(readLearnedPages()[savedKey(readerPosition)]) : false;
+    var part = partialStudyDay();
+    var learned = part ? isLearned(part.cycle, part.date) : readerPosition ? Boolean(readLearnedPages()[savedKey(readerPosition)]) : false;
     readerDoneBtn.disabled = readerDoneBottom.disabled = !readerPosition;
     [readerDoneBtn, readerDoneBottom].forEach(function (button) { button.setAttribute("aria-pressed", String(learned)); });
     readerDoneLabel.textContent = readerDoneLabelBottom.textContent = t(locale, learned ? "reader.doneMarked" : "reader.done");
-    syncDoneTimes(learned);
+    syncDoneTimes(learned && !part); // the count is the siman's
     syncReaderDayButton();
   }
 
   function toggleLearnedPage() {
     if (!readerPosition) return;
+    var part = partialStudyDay();
+    if (part) {
+      if (setLearned(part.cycle, part.date, !isLearned(part.cycle, part.date))) askToKeepStorage();
+      else toast(t(locale, "reader.saveFailed"));
+      syncDoneButton();
+      return;
+    }
     var all = readLearnedPages();
     var key = savedKey(readerPosition);
     if (all[key]) {
@@ -7144,7 +7160,7 @@
     var day = query.get("day");
     if (/^[\w:.-]{1,100}$/.test(track) && /^\d{4}-\d{2}-\d{2}$/.test(day || "")) {
       try {
-        sessionStorage.setItem(KAVANU_CONTEXT_KEY, JSON.stringify({ track: track, day: day, since: new Date().toISOString() }));
+        sessionStorage.setItem(KAVANU_CONTEXT_KEY, JSON.stringify({ track: track, day: day }));
       } catch (err) {
         /* no return button, nothing else is lost */
       }
@@ -7182,38 +7198,11 @@
     dailyKavanuBtn.hidden = !onKavanuDay();
   }
 
-  // The pages of the day on screen are marked learned in the reader too; one already marked counts one more time.
-  // `since` is when the visitor arrived from Az Kavanu: a page marked after that was counted by that mark.
-  function markShownPagesLearned(since) {
-    var pages = readLearnedPages();
-    var times = readDoneTimes();
-    var when = new Date().toISOString();
-    dailyShown.filter(function (portion) { return portion.book && portion.available; }).forEach(function (portion) {
-      var key = savedKey(portion);
-      if (since && pages[key] && pages[key] >= since) return;
-      if (pages[key]) {
-        times[key] = Math.min(MAX_DONE_TIMES, doneTimesOf(key) + 1);
-      } else {
-        pages[key] = when;
-        delete times[key];
-      }
-    });
-    try {
-      localStorage.setItem(LEARNED_PAGES_KEY, JSON.stringify(pages));
-      if (drive) drive.changed();
-      writeDoneTimes(times);
-    } catch (err) {
-      /* the day is marked; the pages are not */
-    }
-  }
-
   dailyKavanuBtn.addEventListener("click", function () {
     var context = readKavanuContext();
     if (!context) return;
-    if (dailyPosition) {
-      setLearned(dailyPosition.cycle, dailyPosition.date, true);
-      markShownPagesLearned(typeof context.since === "string" ? context.since : "");
-    }
+    // The day alone, not its pages: a day is often a few halakhot of a siman, and the siman was not learned by them.
+    if (dailyPosition) setLearned(dailyPosition.cycle, dailyPosition.date, true);
     try {
       sessionStorage.removeItem(KAVANU_CONTEXT_KEY);
     } catch (err) {
@@ -7483,7 +7472,8 @@
     keys: { seen: "helech-va-ruach:tour-seen", tried: "helech-va-ruach:guide-tried", saved: "helech-va-ruach:guide-saved" },
     maps: [BOOKMARKS_KEY, LEARNED_PAGES_KEY, DONE_TIMES_KEY, LEARNED_KEY],
     marksKey: BOOKMARKS_KEY,
-    doneKey: LEARNED_PAGES_KEY,
+    // On the page of a day the button marks the day, not the siman.
+    get doneKey() { return partialStudyDay() ? LEARNED_KEY : LEARNED_PAGES_KEY; },
     text: function (key, vars) { return t(locale, key, vars); },
     undone: function () {
       bookmarks.refresh();
