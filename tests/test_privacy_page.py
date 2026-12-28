@@ -66,6 +66,7 @@ COVERED_BY = {
     "helech-va-ruach:guide-saved": MARKS,
     "helech-va-ruach:reminder-time": MARKS,
     "helech-va-ruach:installed": MARKS,
+    "helech-va-ruach:install-offer": MARKS,
     "helech-va-ruach:offline-offer": MARKS,
     "helech-va-ruach:persist-asked": MARKS,
     "helech-va-ruach:locale-changed": MARKS,

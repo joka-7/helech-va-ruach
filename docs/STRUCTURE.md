@@ -948,6 +948,7 @@ helech-va-ruach/
 │   ├── guide.js
 │   ├── i18n.js
 │   ├── index.html
+│   ├── install-offer.js
 │   ├── library.json
 │   ├── manifest.json
 │   ├── offline-store.js
@@ -965,6 +966,7 @@ helech-va-ruach/
 │   │   ├── bookmarks.test.js
 │   │   ├── guide-lessons.test.js
 │   │   ├── guide.test.js
+│   │   ├── install-offer.test.js
 │   │   ├── saved-search.test.js
 │   │   └── telemetry.test.js
 │   ├── conftest.py                 # Test configuration: every book is enabled, so the API tests can reach them.
