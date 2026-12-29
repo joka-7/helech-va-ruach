@@ -1041,7 +1041,8 @@
   function loadBrowserAi() {
     browserAiModule = browserAiModule || import("/vendor/model-picker/browser-ai.js").catch(function (err) {
       browserAiModule = null; // a failed load (offline) is retried next time
-      throw err;
+      if (!(err instanceof TypeError)) throw err;
+      throw codedError(navigator.onLine === false ? "offline" : "unreachable"); // not the browser's own English
     });
     return browserAiModule;
   }
@@ -1049,6 +1050,8 @@
   /* `t` answers its own key for a missing string, so an unknown code
    * falls back to the generic message instead of showing that key. */
   function analysisErrorMessage(err, fallbackKey) {
+    if (err && err.code === "offline") return t(locale, "error.offline");
+    if (err && err.code === "unreachable") return t(locale, "error.unreachable");
     var key = "connections.error.code." + (err && err.code);
     var message = err && err.code ? t(locale, key) : key;
     return message === key ? t(locale, fallbackKey) : message;
@@ -3068,11 +3071,24 @@
     readerBookButton.textContent = chosen ? chosen.textContent : "";
   }
 
+  // The books of the other fields, one shelf a field: a book looked for by name is found wherever it is.
+  function otherFieldShelves() {
+    return readerGroupButtons.map(function (button) { return button.getAttribute("data-group"); })
+      .filter(function (group) { return group !== readerGroup; })
+      .map(function (group) {
+        return {
+          label: t(locale, "reader.group." + group),
+          books: readerBooks.filter(function (book) { return readerGroupOf(book) === group; }),
+        };
+      });
+  }
+
   function renderBookPanel() {
     var wanted = bookNameKey(readerBookFilter.value);
     readerBookList.textContent = "";
     var any = false;
-    (readerBookView === "author" ? readerShelvesByAuthor() : readerShelves()).forEach(function (shelf) {
+    var shelves = readerBookView === "author" ? readerShelvesByAuthor() : readerShelves();
+    (wanted ? shelves.concat(otherFieldShelves()) : shelves).forEach(function (shelf) {
       var found = shelf.books.filter(function (book) {
         var author = book.author ? [book.author.he, book.author.en] : [];
         return !wanted || [book.he, book.en || ""].concat(book.aliases || [], author).some(function (name) {
@@ -3086,7 +3102,7 @@
         var item = el("button", "book-picker-item", localizedName(book.he, book.en));
         item.type = "button";
         item.setAttribute("aria-current", String(book.id === readerBookSelect.value));
-        item.addEventListener("click", function () { chooseBook(book.id); });
+        item.addEventListener("click", function () { chooseBook(book); });
         readerBookList.appendChild(item);
       });
     });
@@ -3098,8 +3114,12 @@
     readerBookButton.setAttribute("aria-expanded", "false");
   }
 
-  function chooseBook(id) {
-    readerBookSelect.value = id;
+  function chooseBook(book) {
+    if (readerGroupOf(book) !== readerGroup) {
+      readerGroup = readerGroupOf(book);
+      populateReaderBooks();
+    }
+    readerBookSelect.value = book.id;
     syncBookButton();
     closeBookPanel();
     readerBookSelect.dispatchEvent(new Event("change"));
@@ -5713,7 +5733,7 @@
     var nodes = [];
     var walker = document.createTreeWalker(readerText, NodeFilter.SHOW_TEXT, {
       acceptNode: function (node) {
-        return node.parentElement.closest(".reader-position") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+        return node.parentElement.closest(".reader-position, summary, button, .credit-fold, .study-links, [hidden]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
       },
     });
     while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -5762,6 +5782,11 @@
     readerFindStatus.hidden = !text;
   }
 
+  // A match can be inside a commentary that is folded: open it, or there is nothing to see.
+  function revealHit(mark) {
+    for (var fold = mark.closest("details:not([open])"); fold; fold = fold.parentElement.closest("details:not([open])")) fold.open = true;
+  }
+
   function stepToHit(step) {
     var hits = findState.hits;
     if (!hits.length) return;
@@ -5769,6 +5794,7 @@
     findState.index = (findState.index + step + hits.length) % hits.length;
     var mark = hits[findState.index];
     mark.classList.add("current");
+    revealHit(mark);
     mark.scrollIntoView({ block: "center" });
     showFindControls();
   }
@@ -5781,24 +5807,49 @@
       return;
     }
     var hits = markMatches(query);
+    findObserver.takeRecords();
     findState = { query: query, hits: hits, index: -1, anchor: readerData };
     showFindStatus(hits.length ? "" : t(locale, "reader.find.none"));
     stepToHit(1);
     showFindControls();
   }
 
-  // A page turned or redrawn: the marks went with the old text, so the same words are marked again
-  // on the new one (the first match is not scrolled to: the page opens at its top, and the arrows
-  // step to the matches).
-  new MutationObserver(function () {
-    if (findState.anchor === readerData) return;
+  // Marks the words again on a text that changed, staying on the match the reader is at if it is still there.
+  function refreshFind() {
     var query = findState.query;
-    var hits = query ? markMatches(query) : [];
-    findState = { query: query, hits: hits, index: -1, anchor: query ? readerData : null };
+    var current = findState.anchor === readerData ? findState.hits[findState.index] : null;
+    var holder = current && current.isConnected ? current.parentElement : null;
+    var place = holder ? findState.hits.filter(function (hit) { return hit.parentElement === holder; }).indexOf(current) : -1;
+    var hits = markMatches(query);
+    var kept = holder ? hits.filter(function (hit) { return hit.parentElement === holder; })[place] : null;
+    if (kept) kept.classList.add("current");
+    findState = { query: query, hits: hits, index: kept ? hits.indexOf(kept) : -1, anchor: readerData };
     showFindControls();
-    showFindStatus(query && !hits.length ? t(locale, "reader.find.none") : "");
-  }).observe(readerText, { childList: true });
+    showFindStatus(hits.length ? "" : t(locale, "reader.find.none"));
+  }
 
+  // A page turned or redrawn, or a commentary that arrived after the search: the same words are marked
+  // on the new text (without scrolling: the page opens at its top, and the arrows step to the matches).
+  var findObserver = new MutationObserver(function (changes) {
+    if (!findState.query) return;
+    var needle = foldMarks(findState.query).folded.trim();
+    var stale = findState.anchor !== readerData || findState.hits.some(function (hit) { return !hit.isConnected; }) ||
+      changes.some(function (change) {
+        return change.type === "attributes" || Array.prototype.some.call(change.addedNodes, function (node) {
+          return foldMarks(node.textContent).folded.indexOf(needle) !== -1;
+        });
+      });
+    if (!stale) return;
+    refreshFind();
+    findObserver.takeRecords(); // the marks themselves
+  });
+  findObserver.observe(readerText, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+
+  readerSearchInput.addEventListener("input", function () {
+    if (readerSearchInput.value.trim()) return;
+    clearFindMarks();
+    showFindStatus("");
+  });
   readerFindPrev.addEventListener("click", function () { stepToHit(-1); });
   readerFindNext.addEventListener("click", function () { stepToHit(1); });
 
@@ -6313,6 +6364,8 @@
             return fetchAheadPage(loaded[0].shipped, place).then(function (data) { return keepAhead(place, data); });
           });
         }, Promise.resolve()).then(function () { if (missing.length) askToKeepStorage(); });
+      }).then(function () {
+        return wanted.length ? loadShippedLibrary() : null; // the reader opens no page without it: the worker keeps it
       });
     });
   }
@@ -7521,6 +7574,7 @@
   var offlineSection = document.getElementById("offline-section");
   var offlineUsed = document.getElementById("offline-used");
   var offlineDeleteAll = document.getElementById("offline-delete-all");
+  var offlineDeleteStatus = document.getElementById("offline-delete-status");
   var offlineOffer = document.getElementById("offline-offer");
   var offlineProgress = document.getElementById("offline-progress");
   var offlineDialog = document.getElementById("offline-dialog");
@@ -7609,7 +7663,12 @@
     return offlineStore.remove(id).then(refreshOfflineSettings);
   }
 
+  // The browser goes on counting what was removed until the page is opened again, so from a removal on
+  // the size is not shown.
+  var offlineUsedStale = false;
+
   function renderOfflineUsed() {
+    if (offlineUsedStale) return;
     offlineStore.used().then(function (bytes) {
       if (bytes === null) return;
       offlineUsed.hidden = false;
@@ -7619,6 +7678,7 @@
 
   // Save what was ticked, one after another, with the progress shown under the button.
   function runOfflineSave(items, progress) {
+    offlineDeleteStatus.hidden = true;
     offlineSettingsChooser.busy(true);
     offlineDialogChooser.busy(true);
     progress.hidden = false;
@@ -7828,11 +7888,19 @@
     document.getElementById("offline-dialog-close").addEventListener("click", closeOfflineDialog);
     offlineDialog.addEventListener("close", function () { offlineDialogBook = null; });
     window.addEventListener(LOCALE_CHANGED_EVENT, refreshOfflineSettings);
+    var showOfflineDeleted = function () {
+      offlineUsedStale = true;
+      offlineUsed.hidden = true;
+      offlineProgress.hidden = true;
+      offlineDeleteStatus.hidden = false;
+      offlineDeleteStatus.textContent = t(locale, "offline.deleted");
+      return refreshOfflineSettings();
+    };
     offlineDeleteAll.addEventListener("click", function () {
       Promise.all([
         offlineStore.removeAll(),
         canSaveSearch ? loadSavedSearch().then(function (search) { return search.removeAll(); }) : null,
-      ]).then(refreshOfflineSettings);
+      ]).then(showOfflineDeleted);
     });
     document.getElementById("offline-offer-open").addEventListener("click", function () {
       offlineOffer.hidden = true;
