@@ -1041,7 +1041,8 @@
   function loadBrowserAi() {
     browserAiModule = browserAiModule || import("/vendor/model-picker/browser-ai.js").catch(function (err) {
       browserAiModule = null; // a failed load (offline) is retried next time
-      throw err;
+      if (!(err instanceof TypeError)) throw err;
+      throw codedError(navigator.onLine === false ? "offline" : "unreachable"); // not the browser's own English
     });
     return browserAiModule;
   }
@@ -1049,6 +1050,8 @@
   /* `t` answers its own key for a missing string, so an unknown code
    * falls back to the generic message instead of showing that key. */
   function analysisErrorMessage(err, fallbackKey) {
+    if (err && err.code === "offline") return t(locale, "error.offline");
+    if (err && err.code === "unreachable") return t(locale, "error.unreachable");
     var key = "connections.error.code." + (err && err.code);
     var message = err && err.code ? t(locale, key) : key;
     return message === key ? t(locale, fallbackKey) : message;
@@ -3068,9 +3071,6 @@
     readerBookButton.textContent = chosen ? chosen.textContent : "";
   }
 
-  function renderBookPanel() {
-    var wanted = bookNameKey(readerBookFilter.value);
-    readerBookList.textContent = "";
   // The books of the other fields, one shelf a field: a book looked for by name is found wherever it is.
   function otherFieldShelves() {
     return readerGroupButtons.map(function (button) { return button.getAttribute("data-group"); })
@@ -3083,6 +3083,9 @@
       });
   }
 
+  function renderBookPanel() {
+    var wanted = bookNameKey(readerBookFilter.value);
+    readerBookList.textContent = "";
     var any = false;
     var shelves = readerBookView === "author" ? readerShelvesByAuthor() : readerShelves();
     (wanted ? shelves.concat(otherFieldShelves()) : shelves).forEach(function (shelf) {
@@ -6361,6 +6364,8 @@
             return fetchAheadPage(loaded[0].shipped, place).then(function (data) { return keepAhead(place, data); });
           });
         }, Promise.resolve()).then(function () { if (missing.length) askToKeepStorage(); });
+      }).then(function () {
+        return wanted.length ? loadShippedLibrary() : null; // the reader opens no page without it: the worker keeps it
       });
     });
   }
@@ -7569,6 +7574,7 @@
   var offlineSection = document.getElementById("offline-section");
   var offlineUsed = document.getElementById("offline-used");
   var offlineDeleteAll = document.getElementById("offline-delete-all");
+  var offlineDeleteStatus = document.getElementById("offline-delete-status");
   var offlineOffer = document.getElementById("offline-offer");
   var offlineProgress = document.getElementById("offline-progress");
   var offlineDialog = document.getElementById("offline-dialog");
@@ -7591,7 +7597,6 @@
   }
 
   function loadOfflineSizes() {
-  var offlineDeleteStatus = document.getElementById("offline-delete-status");
     if (offlineSizes) return Promise.resolve(offlineSizes);
     return fetch(OFFLINE_SIZES_FILE).then(function (response) {
       if (!response.ok) throw new Error("sizes " + response.status);
@@ -7658,7 +7663,12 @@
     return offlineStore.remove(id).then(refreshOfflineSettings);
   }
 
+  // The browser goes on counting what was removed until the page is opened again, so from a removal on
+  // the size is not shown.
+  var offlineUsedStale = false;
+
   function renderOfflineUsed() {
+    if (offlineUsedStale) return;
     offlineStore.used().then(function (bytes) {
       if (bytes === null) return;
       offlineUsed.hidden = false;
@@ -7668,6 +7678,7 @@
 
   // Save what was ticked, one after another, with the progress shown under the button.
   function runOfflineSave(items, progress) {
+    offlineDeleteStatus.hidden = true;
     offlineSettingsChooser.busy(true);
     offlineDialogChooser.busy(true);
     progress.hidden = false;
@@ -7680,12 +7691,7 @@
     }).then(function (result) {
       offlineSettingsChooser.busy(false);
       offlineDialogChooser.busy(false);
-  // The browser goes on counting what was removed until the page is opened again, so from a removal on
-  // the size is not shown.
-  var offlineUsedStale = false;
-
       progress.textContent = result.failed
-    if (offlineUsedStale) return;
         ? t(locale, "offline.savedSome", { saved: result.saved, count: queue.length })
         : t(locale, "offline.savedEach", { count: result.saved });
       return refreshOfflineSettings();
@@ -7695,7 +7701,6 @@
   // A download tapped on a connection the browser names and that is not Wi-Fi asks first. Where
   // the browser doesn't tell (most but Chrome on Android), it goes ahead. Rejects on "cancel".
   function confirmWithoutWifi(items) {
-    offlineDeleteStatus.hidden = true;
     var type = OfflineStore.connectionType();
     if (!type || type === "unknown" || type === "none" || OfflineStore.onWifi()) return Promise.resolve();
     var dialog = document.getElementById("offline-wifi-confirm");
@@ -7883,6 +7888,14 @@
     document.getElementById("offline-dialog-close").addEventListener("click", closeOfflineDialog);
     offlineDialog.addEventListener("close", function () { offlineDialogBook = null; });
     window.addEventListener(LOCALE_CHANGED_EVENT, refreshOfflineSettings);
+    var showOfflineDeleted = function () {
+      offlineUsedStale = true;
+      offlineUsed.hidden = true;
+      offlineProgress.hidden = true;
+      offlineDeleteStatus.hidden = false;
+      offlineDeleteStatus.textContent = t(locale, "offline.deleted");
+      return refreshOfflineSettings();
+    };
     offlineDeleteAll.addEventListener("click", function () {
       Promise.all([
         offlineStore.removeAll(),
@@ -7905,14 +7918,6 @@
   apiFetch("/api/health")
     .catch(function () {})
     .then(disarmHealthWaking);
-    var showOfflineDeleted = function () {
-      offlineUsedStale = true;
-      offlineUsed.hidden = true;
-      offlineProgress.hidden = true;
-      offlineDeleteStatus.hidden = false;
-      offlineDeleteStatus.textContent = t(locale, "offline.deleted");
-      return refreshOfflineSettings();
-    };
 
   // Once the page has settled, keep the days ahead ready on the device.
   // The coming days are kept ready only when the visitor turns it on in the settings

@@ -55,6 +55,8 @@ var SHELL = [
   "/fonts/fonts.css",
   "/theme.js",
   "/manifest.json",
+  "/calendar/cycles.json",
+  "/calendar/rambam-1.json",
 ];
 
 self.addEventListener("install", function (event) {

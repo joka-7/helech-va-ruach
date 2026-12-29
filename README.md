@@ -204,7 +204,8 @@ ignored. The mark and its counter are repeated below the text (`#reader-done-bot
 Coming back from Az Kavanu marks the day only, not its pages: a day is often a few halakhot of a siman, so the siman is marked learned, and counted, only by its own buttons. The same holds for a page opened from the daily calendar: its button marks the day, except in the Rambam, which goes by whole chapters. The way back is offered only on the day Az Kavanu sent the visitor to. Learned marks are synced by Google Drive when it is connected.
 
 While the network is slow the service worker (`static/sw.js`) shows the saved copy after `NETWORK_WAIT_MS`,
-and for the next `SLOW_MODE_MS` it answers from the saved copies at once.
+and for the next `SLOW_MODE_MS` it answers from the saved copies at once. The list of daily cycles and the first
+cycle's days are kept from the first visit; another cycle's days, once it has been opened.
 
 Known gaps, which show in the app rather than hiding:
 
