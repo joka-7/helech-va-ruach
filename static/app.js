@@ -3071,8 +3071,21 @@
   function renderBookPanel() {
     var wanted = bookNameKey(readerBookFilter.value);
     readerBookList.textContent = "";
+  // The books of the other fields, one shelf a field: a book looked for by name is found wherever it is.
+  function otherFieldShelves() {
+    return readerGroupButtons.map(function (button) { return button.getAttribute("data-group"); })
+      .filter(function (group) { return group !== readerGroup; })
+      .map(function (group) {
+        return {
+          label: t(locale, "reader.group." + group),
+          books: readerBooks.filter(function (book) { return readerGroupOf(book) === group; }),
+        };
+      });
+  }
+
     var any = false;
-    (readerBookView === "author" ? readerShelvesByAuthor() : readerShelves()).forEach(function (shelf) {
+    var shelves = readerBookView === "author" ? readerShelvesByAuthor() : readerShelves();
+    (wanted ? shelves.concat(otherFieldShelves()) : shelves).forEach(function (shelf) {
       var found = shelf.books.filter(function (book) {
         var author = book.author ? [book.author.he, book.author.en] : [];
         return !wanted || [book.he, book.en || ""].concat(book.aliases || [], author).some(function (name) {
@@ -3086,7 +3099,7 @@
         var item = el("button", "book-picker-item", localizedName(book.he, book.en));
         item.type = "button";
         item.setAttribute("aria-current", String(book.id === readerBookSelect.value));
-        item.addEventListener("click", function () { chooseBook(book.id); });
+        item.addEventListener("click", function () { chooseBook(book); });
         readerBookList.appendChild(item);
       });
     });
@@ -3098,8 +3111,12 @@
     readerBookButton.setAttribute("aria-expanded", "false");
   }
 
-  function chooseBook(id) {
-    readerBookSelect.value = id;
+  function chooseBook(book) {
+    if (readerGroupOf(book) !== readerGroup) {
+      readerGroup = readerGroupOf(book);
+      populateReaderBooks();
+    }
+    readerBookSelect.value = book.id;
     syncBookButton();
     closeBookPanel();
     readerBookSelect.dispatchEvent(new Event("change"));
