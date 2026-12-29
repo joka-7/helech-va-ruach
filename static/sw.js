@@ -38,10 +38,12 @@ var SEARCH_CACHE = "helech-va-ruach-search-v1";
 var SHELL = [
   "/",
   "/index.html",
+  "/telemetry.js",
   "/config.js",
   "/i18n.js",
   "/drive-sync.js",
   "/offline-store.js",
+  "/saved-first.js",
   "/bookmarks.js",
   "/reader-menu.js",
   "/guide.js",
@@ -109,7 +111,8 @@ self.addEventListener("fetch", function (event) {
     return response;
   });
   function fromCache() {
-    return caches.match(request).then(function (hit) {
+    // The kept file is the same whoever asks: a host's `Vary: Origin` would hide it from a module's import.
+    return caches.match(request, { ignoreVary: true }).then(function (hit) {
       if (hit) return hit;
       // A navigation with nothing cached for that exact URL still deserves
       // the app rather than the browser's offline page.

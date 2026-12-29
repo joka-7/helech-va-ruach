@@ -303,8 +303,7 @@
   // Nothing is saved without the visitor's tap. The settings list the books, to save one with all its
   // pages (and, by a checkbox, its commentaries and English); the reader can save the book it shows;
   // the first visit points once to the settings. A saved book is the API's own answers, kept by
-  // static/offline-store.js, and answered from there when the API can't be reached (no network, or no
-  // server after the wake budget).
+  // static/offline-store.js, and opened from there before the API is asked.
   var offlineStore = window.OfflineStore
     ? window.OfflineStore.create("helech-va-ruach-offline-v1", function (path) { return networkFetch(path, {}); })
     : null;
@@ -330,27 +329,25 @@
       .catch(function () { return null; });
   }
 
+  // What is saved on this device comes before the server (static/saved-first.js).
+  var savedFirst = window.SavedFirst
+    ? window.SavedFirst.create({
+      store: offlineStore,
+      network: networkFetch,
+      device: searchSaved,
+      apiBase: window.API_BASE,
+      gatewayStatuses: GATEWAY_STATUSES,
+    })
+    : networkFetch;
+
   function apiFetch(path, options) {
-    options = options || {};
-    var saved = function () {
-      if (!offlineStore || (options.method || "GET").toUpperCase() !== "GET") return Promise.resolve(null);
-      return offlineStore.answer(path).then(function (hit) { return hit || searchSaved(path, options); });
-    };
     // The Android app answers from the books it carries; null means this is for the server.
-    var held = window.DEVICE_ANSWER ? window.DEVICE_ANSWER(path, options) : null;
-    return (held || networkFetch(path, options)).then(function (response) {
-      if (GATEWAY_STATUSES.indexOf(response.status) === -1) return response;
-      return saved().then(function (local) { return local || response; });
-    }, function (error) {
-      if (error && error.name === "AbortError") throw error;
-      return saved().then(function (local) {
-        if (local) return local;
-        throw error;
-      });
-    });
+    var held = window.DEVICE_ANSWER ? window.DEVICE_ANSWER(path, options || {}) : null;
+    return held || savedFirst(path, options);
   }
 
-  function networkFetch(path, options) {
+  // `onTrouble`, if given, is called each time a try fails and another is coming.
+  function networkFetch(path, options, onTrouble) {
     options = options || {};
     // With no connection at all there is no server to wake: fail now rather than retry.
     if (navigator.onLine === false && (window.PAGE_ORIGIN || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
@@ -402,6 +399,7 @@
         throw error;
       }
       if (options.signal && options.signal.aborted) throw new Error("aborted");
+      if (onTrouble) onTrouble();
       return new Promise(function (resolve) { setTimeout(resolve, waitMs); })
         .then(function () { return attempt(n + 1); });
     }
@@ -2484,6 +2482,8 @@
     try {
       localStorage.removeItem(SEARCH_LANG_KEY);
     } catch (err) { /* nothing to forget */ }
+  }
+
   function setSearchLang(lang) {
     try { localStorage.setItem(SEARCH_LANG_KEY, lang); } catch (err) { /* not remembered */ }
     syncSearchLang();
@@ -2498,8 +2498,6 @@
     if (hebrew === latin) return; // both, or neither: the visitor's choice stands
     var lang = hebrew ? "he" : "en";
     if (searchLang() !== lang) setSearchLang(lang);
-  }
-
   }
 
   function syncSearchLang() {
@@ -2589,9 +2587,9 @@
     if (!query) {
       input.focus();
       return;
-    matchSearchLang(query);
     }
 
+    matchSearchLang(query);
     input.value = query;
     autosizeInput();
     if (pushHash !== false) {
@@ -3756,23 +3754,25 @@
   function loadPageFromNetwork(place, params) {
     var first = ((readerUnits[place.book] || {}).units || [])[0];
     var isFirstPage = first && first.he === place.unit && first.pages[0] === place.page;
+    var path = "/api/read?" + params.toString();
     var fromServer = function () {
-      return apiFetch("/api/read?" + params.toString()).then(function (r) {
+      return apiFetch(path).then(function (r) {
         return r.json().then(function (body) {
           if (!r.ok) throw new Error(codeMessage(body) || body.error || t(locale, "error.generic"));
           return body;
         });
       });
     };
-    var ready = isFirstPage
-      ? fetch("/first-pages/" + encodeURIComponent(place.book) + ".json")
-          .then(function (r) {
-            if (!r.ok) throw new Error("first page " + r.status);
-            return r.json();
-          })
-          .catch(fromServer)
-      : fromServer();
-    return ready;
+    if (!isFirstPage) return fromServer();
+    return (offlineStore ? offlineStore.answer(path) : Promise.resolve(null)).then(function (saved) {
+      if (saved) return fromServer(); // saved with its book: no file to wait for
+      return fetch("/first-pages/" + encodeURIComponent(place.book) + ".json")
+        .then(function (r) {
+          if (!r.ok) throw new Error("first page " + r.status);
+          return r.json();
+        })
+        .catch(fromServer);
+    });
   }
 
   // Shows a page. Where the place named is not a real one, the book's first page opens.
@@ -5528,7 +5528,15 @@
 
   function ensureReaderLibrary() {
     if (readerBooks) return Promise.resolve();
-    return loadShippedLibrary()
+    var shipped = loadShippedLibrary();
+    // A visitor with a saved book has its list saved too, and does not wait on a file that may never come.
+    var kept = offlineStore ? offlineStore.answer("/api/library") : Promise.resolve(null);
+    return kept.then(function (saved) {
+      if (!saved) return shipped;
+      return Promise.race([shipped, new Promise(function (resolve, reject) {
+        setTimeout(function () { reject(new Error("library.json is slow")); }, 2000);
+      })]);
+    })
       .catch(loadLibraryFromServer)
       .then(function (books) {
         readerBooks = books;
