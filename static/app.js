@@ -3359,7 +3359,7 @@
         if (!words) return;
         words.textContent = section.text;
         words.lang = "en";
-        words.dir = "ltr";
+        words.closest(".reader-segment").dir = "ltr";
       });
       pageCredits(readerText).appendChild(el("p", "attribution", t(locale, "reader.translationCredit", { license: loaded.license || "" })));
     }).catch(function () { /* the Hebrew stays, as it came with the page */ });
