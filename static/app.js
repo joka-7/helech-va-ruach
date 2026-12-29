@@ -7574,6 +7574,7 @@
   }
 
   function loadOfflineSizes() {
+  var offlineDeleteStatus = document.getElementById("offline-delete-status");
     if (offlineSizes) return Promise.resolve(offlineSizes);
     return fetch(OFFLINE_SIZES_FILE).then(function (response) {
       if (!response.ok) throw new Error("sizes " + response.status);
@@ -7662,7 +7663,12 @@
     }).then(function (result) {
       offlineSettingsChooser.busy(false);
       offlineDialogChooser.busy(false);
+  // The browser goes on counting what was removed until the page is opened again, so from a removal on
+  // the size is not shown.
+  var offlineUsedStale = false;
+
       progress.textContent = result.failed
+    if (offlineUsedStale) return;
         ? t(locale, "offline.savedSome", { saved: result.saved, count: queue.length })
         : t(locale, "offline.savedEach", { count: result.saved });
       return refreshOfflineSettings();
@@ -7672,6 +7678,7 @@
   // A download tapped on a connection the browser names and that is not Wi-Fi asks first. Where
   // the browser doesn't tell (most but Chrome on Android), it goes ahead. Rejects on "cancel".
   function confirmWithoutWifi(items) {
+    offlineDeleteStatus.hidden = true;
     var type = OfflineStore.connectionType();
     if (!type || type === "unknown" || type === "none" || OfflineStore.onWifi()) return Promise.resolve();
     var dialog = document.getElementById("offline-wifi-confirm");
@@ -7863,7 +7870,7 @@
       Promise.all([
         offlineStore.removeAll(),
         canSaveSearch ? loadSavedSearch().then(function (search) { return search.removeAll(); }) : null,
-      ]).then(refreshOfflineSettings);
+      ]).then(showOfflineDeleted);
     });
     document.getElementById("offline-offer-open").addEventListener("click", function () {
       offlineOffer.hidden = true;
@@ -7881,6 +7888,14 @@
   apiFetch("/api/health")
     .catch(function () {})
     .then(disarmHealthWaking);
+    var showOfflineDeleted = function () {
+      offlineUsedStale = true;
+      offlineUsed.hidden = true;
+      offlineProgress.hidden = true;
+      offlineDeleteStatus.hidden = false;
+      offlineDeleteStatus.textContent = t(locale, "offline.deleted");
+      return refreshOfflineSettings();
+    };
 
   // Once the page has settled, keep the days ahead ready on the device.
   // The coming days are kept ready only when the visitor turns it on in the settings
