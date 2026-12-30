@@ -444,10 +444,13 @@ helech-va-ruach/
 │   └── STRUCTURE.md
 ├── frontend/
 │   ├── src/
+│   │   ├── FreeChat.tsx
 │   │   ├── browserAi.ts
-│   │   ├── currentConfig.ts
+│   │   ├── failureCause.ts
 │   │   ├── main.tsx
-│   │   └── modelDiscovery.ts
+│   │   ├── modelDiscovery.ts
+│   │   ├── modelName.ts
+│   │   └── names.ts
 │   ├── .gitignore
 │   ├── .prettierrc
 │   ├── README.md          # frontend/
@@ -935,7 +938,7 @@ helech-va-ruach/
 │   ├── vendor/
 │   │   └── model-picker/
 │   │       ├── browser-ai.js
-│   │       ├── chunk-currentConfig.js
+│   │       ├── chunk-config.js
 │   │       ├── main.css
 │   │       └── main.js
 │   ├── app.js
@@ -944,6 +947,7 @@ helech-va-ruach/
 │   ├── device-answer.mjs
 │   ├── device-search.mjs
 │   ├── drive-sync.js
+│   ├── fresh-copy.js
 │   ├── guide-lessons.js
 │   ├── guide.js
 │   ├── i18n.js
@@ -965,11 +969,15 @@ helech-va-ruach/
 ├── tests/
 │   ├── static/
 │   │   ├── bookmarks.test.js
+│   │   ├── failure-cause.test.js
+│   │   ├── fresh-copy.test.js
 │   │   ├── guide-lessons.test.js
 │   │   ├── guide.test.js
 │   │   ├── install-offer.test.js
+│   │   ├── model-name.test.js
 │   │   ├── saved-first.test.js
 │   │   ├── saved-search.test.js
+│   │   ├── sw.test.js
 │   │   └── telemetry.test.js
 │   ├── conftest.py                 # Test configuration: every book is enabled, so the API tests can reach them.
 │   ├── test_access_log.py          # Tests for app/access_log.py: visitors' details stay out of the access log.
