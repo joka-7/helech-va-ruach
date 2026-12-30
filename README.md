@@ -384,6 +384,8 @@ helech-va-ruach/
 ├── scripts/
 ├── static/
 ├── tests/
+├── .ai
+├── .ai-sync-state.json
 ├── .env.example
 ├── .gitignore
 ├── .gitmodules

@@ -1008,6 +1008,8 @@ helech-va-ruach/
 │   ├── test_search.py              # Tests for the corpus, matching logic, and API -- against the real committed corpus rather than a fixture, the same way פסוק לשם's tests do.
 │   ├── test_static_page.py         # Tests for the page's stylesheet and strings: a readable header, a message for each failure.
 │   └── test_translation_store.py   # Tests for app/translation_store.py, on archives written as scripts/build_english.py does.
+├── .ai
+├── .ai-sync-state.json
 ├── .env.example
 ├── .gitignore
 ├── .gitmodules
