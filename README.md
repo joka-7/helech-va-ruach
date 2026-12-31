@@ -226,7 +226,8 @@ Known gaps, which show in the app rather than hiding:
 
 - **Exact**: the query, normalized, equals the word.
 - **With an attached prefix**: the word *ends with* the query, so `שבת` also
-  finds `בשבת` and `לשבת`.
+  finds `בשבת` and `לשבת`. What stands before it must be prefix letters
+  (ו ה ב כ ל מ ש, Aramaic ד), so `מחשבת` is not a match.
 - **Exact phrase**: several words match that consecutive sequence; the first
   word also gets the attached-prefix treatment.
 

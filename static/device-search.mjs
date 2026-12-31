@@ -11,6 +11,7 @@ const ABBREVIATION_MARKS = /[\u05f3\u05f4'"\u2019]/g;
 const MARKS = /[\u0591-\u05BD\u05BF-\u05C7]/g;
 const HEBREW_LETTER = /[א-ת]/;
 const FINALS = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
+const PREFIX = /^[והבכלמשד]{1,4}$/; // is_prefix in app/hebrew.py
 const SEPARATORS = /[,،;]/;
 const MAX_QUERIES = 5;
 const DEFAULT_LIMIT = 50;
@@ -148,6 +149,7 @@ function matchesIn(unit, query) {
     const wordStart = words.lastIndexOf(" ", at) + 1;
     const start = lastAtMost(offsets, wordStart);
     const isExact = wordStart === at;
+    if (!isExact && !PREFIX.test(words.slice(wordStart, at))) continue;
     if (!pointingAgrees(unit, start, query.pointed, isExact)) continue;
     if (isExact) exact.push({ unit, start, kind: "exact" });
     else prefixed.push({ unit, start, kind: "withPrefix", first: words.slice(wordStart, at + query.words[0].length) });

@@ -63,6 +63,15 @@ class TestTokenization:
         assert not any(0x05B0 <= ord(ch) <= 0x05C7 for ch in kitzur.tokens[0])
 
 
+class TestPrefixLetters:
+    def test_only_attached_prefix_letters_make_a_prefix_match(self, corpus):
+        """מחשבת and נחשבת end with שבת but are other words."""
+        found = {m.unit.tokens[m.start] for m in find_with_prefix(corpus, "שבת")}
+
+        assert found
+        assert all(set(word[: -len("שבת")]) <= set("והבכלמשד") for word in found)
+
+
 class TestFindExactWord:
     def test_a_common_word_has_a_plausible_count(self, corpus):
         assert len(find_exact_word(corpus, "שבת")) > 300
