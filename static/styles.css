@@ -89,6 +89,10 @@ body {
   padding-right: max(1rem, env(safe-area-inset-right));
 }
 
+@media (min-width: 1200px) {
+  .wrap { max-width: 56rem; }
+}
+
 /* --- Header --- */
 
 .header {
@@ -876,7 +880,8 @@ html:not([lang="he"]) .title { font-size: clamp(1.05rem, 4vw, 2.2rem); white-spa
 .ai-settings-form { padding: 1.25rem; overflow-y: auto; }
 .feedback-field { display: flex; flex-direction: column; gap: .3rem; margin-bottom: .75rem; font-weight: 600; }
 .feedback-field .select { font-weight: 500; width: 100%; box-sizing: border-box; }
-.feedback-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+/* Not moved off screen: in a right-to-left dialog that makes a sideways scrollbar. */
+.feedback-trap { position: absolute; width: 1px; height: 1px; opacity: 0; clip-path: inset(50%); pointer-events: none; }
 .feedback-status { min-height: 1.4em; margin: 0 0 .6rem; }
 
 .ai-settings-head {
@@ -1950,6 +1955,8 @@ button.tag-link:disabled { cursor: progress; opacity: .7; }
 /* Moving between a page's paragraphs: a small bar at the foot of the screen, with a list above it. */
 .reader-paras-fab { position: fixed; left: 12px; bottom: calc(.9rem + env(safe-area-inset-bottom, 0px)); z-index: 41; min-width: 48px; height: 48px; padding: 0 .8rem; font: 700 1rem var(--font); color: var(--accent-text); background: var(--surface); border: 1px solid var(--line); border-radius: 99px; box-shadow: var(--shadow); cursor: pointer; }
 .reader-paras-fab[hidden], .reader-paras[hidden] { display: none; }
+/* Room under the last line, so the button never covers it or the footer's links. */
+body:has(.reader-paras-fab:not([hidden])) { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
 .reader-paras { position: fixed; left: 68px; bottom: calc(.9rem + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; flex-direction: column-reverse; width: min(17rem, calc(100vw - 80px)); padding: .35rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .reader-paras-row { display: flex; align-items: center; gap: .5rem; }
 .reader-paras-step { flex: 1; height: 40px; font: inherit; font-size: 1.3rem; color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
