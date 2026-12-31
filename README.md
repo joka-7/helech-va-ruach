@@ -83,7 +83,7 @@ behind a memory guard (`MEMORY_SOFT_LIMIT_MB`, `MEMORY_HARD_LIMIT_MB`, `MAX_CACH
 (`code: "memory"`) rather than a killed server.
 A grid button in the header opens a menu of the author's other apps, copied from the settings dialog's list each time it opens. Above a search's results, "Search the Talmud too" and "Search the Tanakh too" open Shas Radar (`#q=<term>`) and Ot va-Ot (`#t=<term>`) in a new tab, which run the search on arrival (`SHAS_RADAR_BASE`, `OT_VA_OT_BASE` in `static/config.js`); only the first of several comma-separated terms is carried over. In a search's results the count of matches with a prefix letter is a button: it opens those matches below the exact ones (they come after every exact match, often past the first page), as a list with its own "show more", and the main list stops short of them. The search term has the same four tools as in the other apps (save, share, download, a list of saved and recent searches); a search is kept as the response it got, in the same IndexedDB store as the pages (`kind: "search"`), so it shows again offline.
 
-**Saved for use with no network, on the visitor's tap.** The settings' "שימוש בלי אינטרנט" section lists the books of `/api/library` by group, each on a row with its own choices and their sizes before anything is tapped: the book, its English where there is one, and the commentaries on it where there are any (`static/offline/sizes.json`, from `python -m scripts.build_offline_sizes`; `tests/test_offline_sizes.py` checks it is current). The ones ticked are saved by one button, as `/api/read` and its translation and commentary endpoints answer them; switches that only change behaviour sit apart under "download settings". The reader's "save on this device" opens the same choices for the book it shows, and a bar points to the settings once, on a later day than the first visit. Nothing is saved without a tap. `static/offline-store.js` (shared with shas-radar and ot-va-ot) does the saving: six requests a second, a 404 skipped, a 429 or gateway error retried; the answers go into the `helech-va-ruach-offline-v1` cache under the request with its query sorted, which the service worker never clears, and the browser is asked to keep it. A saved answer opens at once and the server is asked for it again behind it, to refresh the copy for the next time; what is on screen stays. A search in a saved book is answered by the device when the server fails or takes over four seconds (`static/saved-first.js`, shared by the three apps). Each row shows its size once saved, with a delete; the section shows what the site uses on the device and a delete-all. The same section holds "להוריד לבד את הלימוד של הימים הקרובים" (`helech-va-ruach:keep-ahead`, off by default): only when it is on does the page keep the coming days' pages ready in the background, as it used to do on every visit. With "רק כשיש Wi-Fi" (`helech-va-ruach:keep-ahead-wifi`, on by default) it runs only where the browser reports Wi-Fi or ethernet, which only Chrome on Android does, so on an iPhone it does not run until that box is cleared.
+**Saved for use with no network, on the visitor's tap.** The settings' "שימוש בלי אינטרנט" section lists the books of `/api/library` by group, each on a row with its own choices and their sizes before anything is tapped: the book, its English where there is one, and the commentaries on it where there are any (`static/offline/sizes.json`, from `python -m scripts.build_offline_sizes`; `tests/test_offline_sizes.py` checks it is current). The ones ticked are saved by one button, as `/api/read` and its translation and commentary endpoints answer them; switches that only change behaviour sit apart under "download settings". The reader's "save on this device" opens the same choices for the book it shows, and a bar points to the settings once, on a later day than the first visit. Nothing is saved without a tap. `static/offline-store.js` (shared with shas-radar and ot-va-ot) does the saving: six requests a second, a 404 skipped, a 429 or gateway error retried; the answers go into the `helech-va-ruach-offline-v1` cache under the request with its query sorted, which the service worker never clears, and the browser is asked to keep it. A saved answer opens at once and the server is asked for it again behind it, to refresh the copy for the next time; what is on screen stays. A search in a saved book is answered by the device when the server fails or takes over four seconds (`static/saved-first.js`, shared by the three apps). Each row shows its size once saved, with a delete; the section shows what the site uses on the device and a delete-all. The same section holds "הורדה אוטומטית של הימים הקרובים" (`helech-va-ruach:keep-ahead`, off by default): only when it is on does the page keep the coming days' pages ready in the background, as it used to do on every visit. With "רק כשיש Wi-Fi" (`helech-va-ruach:keep-ahead-wifi`, on by default) it runs only where the browser reports Wi-Fi or ethernet, which only Chrome on Android does, so on an iPhone it does not run until that box is cleared.
 
 ```bash
 pip install -r requirements-dev.txt ruff mypy pytest-cov
@@ -154,9 +154,11 @@ Tur and Arukh HaShulchan). See [`docs/LLD.md`](docs/LLD.md).
 
 Beside the page's name there is one button, "⋯", and under it "mark as learned". Saving, sharing, a
 note, the AI, downloads and the saved list open from the menu, each with its name. What is in use stays
-on the page: the ribbon of a saved page, a note that was written, the AI while it is on. The menu's last
-entry puts all the buttons back on the page in place of "⋯"; the small arrow beside the page's name, or
-the checkbox in the settings, hides them again. The choice is remembered on the device. The menu is
+on the page: the ribbon of a saved page, a note that was written, the AI while it is on. The small arrow
+beside the page's name shows all the buttons on the page in place of "⋯", and hides them again; so does the
+switch in the settings. The hidden buttons keep their room in the line, so nothing in it moves. Only the
+book's name stands beside them (smaller, if it would take more than two lines); the rest, with the chapter, is on
+a line of its own under them (`static/page-name.js`). The choice is remembered on the device. The menu is
 `static/reader-menu.js` (shared by the three apps).
 
 ## Coming back to where you stopped
@@ -173,7 +175,7 @@ left), so the page read last on one device opens on the other. The storage and t
 
 ## Position line
 
-Under the title of an open page the reader shows a quiet line (`positionNote` in `static/app.js`, `.reader-position`): the page's place among its unit's pages ("3 of 221", from `/api/read/units`) and the words on the page and, once any page of the unit is marked learned, "n of N learned". The "הצג מספרים" checkbox in the settings (`helech-va-ruach:show-numbers`, off by default) shows it. Outside Hebrew the header title and logo are set smaller on a narrow screen (`html:not([lang="he"])` rules in `static/styles.css`) so they keep clear of the buttons on both sides. The line also shows a learning streak ("n-day streak", from the dates of the learned marks, once it is two days or more); a thin bar at the top of the screen (`.reader-progress`) shows how far down the page the visitor has come. It follows the same checkbox.
+Under the title of an open page the reader shows a quiet line (`positionNote` in `static/app.js`, `.reader-position`): the page's place among its unit's pages ("3 of 221", from `/api/read/units`) and the words on the page and, once any page of the unit is marked learned, "n of N learned". The "מקום בספר, גודל וזמן קריאה" switch in the settings (`helech-va-ruach:show-numbers`, off by default) shows it. Outside Hebrew the header title and logo are set smaller on a narrow screen (`html:not([lang="he"])` rules in `static/styles.css`) so they keep clear of the buttons on both sides. The line also shows a learning streak ("n-day streak", from the dates of the learned marks, once it is two days or more); a thin bar at the top of the screen (`.reader-progress`) shows how far down the page the visitor has come. It follows the same checkbox.
 
 The reader's search box (`#reader-search-form`) has a scope menu on the button beside it (`#reader-scope-button`): "this page" looks in the text on screen, ignoring niqqud and cantillation, marks every match and steps through them with the arrows that appear inside the box, with the book and chapter line fixed at the top once the title has scrolled away (`updateCiteBar` in `static/app.js`; a tap goes back up; it clears the phone's status bar with `env(safe-area-inset-top)`) and the search row sticking just below it during a find, so the arrows stay where they were pressed, and the match stays marked when the page turns (`findOnScreen` in `static/app.js`; a match inside one text node only); "this book" and "all books" run the text search.
 
@@ -183,7 +185,7 @@ In the Shulchan Arukh the Rema's glosses, which sit inside the seif and each ope
 
 In the reader the left and right arrow keys (toward the button: with Hebrew, left is next) and a quick sideways swipe turn the page (`turnReaderPage` in `static/app.js`); keys are ignored in a field or while a dialog is open, and a swipe is ignored over a button, link or selected text.
 
-An ⓘ button in the reader (`#reader-info`, `renderReaderInfo` in `static/app.js`) opens a dialog with the numbers of what is on screen (the open book: group, period, parts, pages in the part) and of the library by group, from `/api/library` and `/api/read/units`. It is hidden while the "הצג מספרים" checkbox is off, and that checkbox is the first setting in the dialog, with an explanation (`settings.showNumbersHelp`). It also gives the book's author (`author` in `library.json`, where known) and a list of its parts with their chapter counts (the first 12, then "and n more parts").
+An ⓘ button in the reader (`#reader-info`, `renderReaderInfo` in `static/app.js`) opens a dialog with the numbers of what is on screen (the open book: group, period, parts, pages in the part) and of the library by group, from `/api/library` and `/api/read/units`. It is hidden while the "מקום בספר, גודל וזמן קריאה" switch in the settings is off. It also gives the book's author (`author` in `library.json`, where known) and a list of its parts with their chapter counts (the first 12, then "and n more parts").
 
 ## Calendar
 
@@ -283,6 +285,12 @@ The AI settings dialog is a small React island in [`frontend/`](frontend/)
 whose only output is `static/vendor/model-picker/`, committed like any other
 asset (`cd frontend && npm ci && npm run build`). The rest of `static/` has no
 build step, and CI fails if the committed bundle differs from a fresh build.
+The free chat that a visitor without a key picks (`frontend/src/FreeChat.tsx`) is
+in a box above the steps while there is no key, and under the keys once there is
+one, when the steps are folded. Models are listed by readable names
+(`frontend/src/names.ts`); their ids are what is saved. When every provider of the
+visitor's fails, the app says why as far as the providers' own words tell
+(`frontend/src/failureCause.ts`), with a button to the keys in the settings.
 
 ## Deploying
 
@@ -321,7 +329,7 @@ page of one version and a script of the other, and then the app does not start (
 
 shas-radar, helech-va-ruach and ot-va-ot copy some files from one another byte for
 byte: the Drive sync (`static/drive-sync.js`), the model picker's logic
-(`frontend/src/currentConfig.ts`, `modelDiscovery.ts`), the rate limiter
+(`frontend/src/modelDiscovery.ts`), the rate limiter
 (`app/rate_limit.py`) and others. `shared-files.sha256` lists them with their SHA-256.
 To change one, make the same change in every app that lists it, then run
 `python scripts/check_shared_files.py --write` in each and commit the list with the
