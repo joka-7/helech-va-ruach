@@ -1133,14 +1133,9 @@ button.settings-row:hover, summary.settings-row:hover { background: var(--surfac
 
 /* The "⋯" menu of the reader (static/reader-menu.js). What is in use stays on the page: a saved page's
    ribbon, a failure, a note that was written, an open list, the AI signs.
-   The names here are long ("משנה תורה, הלכות יסודי התורה א"), so the icons that the arrow shows go under a name
-   that has no room for them beside it. The name keeps room for "⋯" alone, hidden or shown, so it breaks the same
-   way and the arrow stays in its place. */
-.reader-head { --beside: 38px; flex-wrap: wrap; row-gap: .4rem; }
-.is-tidy .reader-head { flex-wrap: nowrap; }
-.reader-head:has(#reader-save[aria-pressed="true"]) { --beside: calc(76px + .15rem); } /* its ribbon stays beside "⋯" */
-.reader-head .reader-citation { max-width: calc(100% - 26px - .4rem - var(--beside)); }
-.is-tidy .reader-icons > .ibtn:not([aria-pressed="true"], .failed),
+   The hidden icons keep their room, so the page's name breaks the same way and nothing moves when the arrow
+   shows them. "⋯" stands where the icon of the saved list does, and leaves it the place while the list is open. */
+.is-tidy .reader-icons > .ibtn:not([aria-pressed="true"], .failed) { visibility: hidden; }
 .is-tidy .reader-icons > .reader-saved:not([open], .reader-more),
 .is-tidy .reader-saved[open] ~ .reader-more,
 .reader:not(.is-tidy) .reader-more,
@@ -1423,6 +1418,7 @@ button.settings-row:hover, summary.settings-row:hover { background: var(--surfac
   padding: 1rem;
 }
 .reader-citation { margin: 0; flex: 0 1 auto; min-width: 0; font-size: 1.1rem; color: var(--accent-text); }
+.reader-citation.is-long { line-height: 1.35; overflow-wrap: anywhere; } /* its size is set by static/reader-menu.js */
 .reader-segment {
   scroll-margin-top: 5rem;
   margin: 0 0 .6rem;
@@ -1641,6 +1637,10 @@ mark.find-hit.current { background: color-mix(in srgb, var(--accent) 60%, transp
 .reader-icons .ibtn { width: 38px; height: 38px; }
 .reader-icons .ibtn svg { width: 18px; height: 18px; }
 .reader-icons #reader-offline svg { width: 22px; height: 22px; stroke-width: 2; }
+@media (max-width: 374px) { /* the narrowest phones: a little more room for the name */
+  .reader-icons { gap: 1px; }
+  .reader-icons .ibtn { width: 36px; }
+}
 /* Marking a page learned, spelled out: an icon alone left it unclear on a phone. */
 .reader-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .9rem; }
 /* the repeat of the done button below the text */
