@@ -161,6 +161,9 @@ book's name stands beside them (smaller, if it would take more than two lines); 
 a line of its own under them (`static/page-name.js`). The choice is remembered on the device. The menu is
 `static/reader-menu.js` (shared by the three apps).
 
+"Previous" and "next" stand above the text and at its end, in the same size, and each says where it goes.
+A long name is written smaller, so the buttons do not grow (`static/reader-steps.js`, shared by the three apps).
+
 ## Coming back to where you stopped
 
 The reader remembers the line at the top of the screen as it is scrolled, one for each part of a

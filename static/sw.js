@@ -46,6 +46,7 @@ var SHELL = [
   "/saved-first.js",
   "/bookmarks.js",
   "/reader-menu.js",
+  "/reader-steps.js",
   "/guide.js",
   "/guide-lessons.js",
   "/install-offer.js",
