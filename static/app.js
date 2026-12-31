@@ -2654,6 +2654,7 @@
   var readerUnitSelect = document.getElementById("reader-unit");
   var readerPick = document.getElementById("reader-pick");
   var readerCitation = document.getElementById("reader-citation");
+  var readerCitationRest = document.getElementById("reader-citation-rest");
   var readerText = document.getElementById("reader-text");
   var readerPrev = [document.getElementById("reader-prev"), document.getElementById("reader-prev-bottom")];
   var readerNext = [document.getElementById("reader-next"), document.getElementById("reader-next-bottom")];
@@ -3636,13 +3637,27 @@
       previous.ref.slice(0, -1).join(".") === section.ref.slice(0, -1).join(".");
   }
 
+  // The heading holds the whole name, for a screen reader and for sharing. What stands under the buttons is
+  // drawn again below it (static/page-name.js), so the heading keeps it out of sight.
+  function writeCitation(data) {
+    var inHebrew = locale === "he";
+    var name = inHebrew ? data.citation : data.citationEn;
+    var parts = inHebrew ? PageName.split(name, data.unit.he, data.book.he) : PageName.split(name, data.unit.en, data.book.en);
+    readerCitation.textContent = parts.book;
+    if (parts.rest) readerCitation.appendChild(el("span", "reader-citation-unseen", name.slice(parts.book.length)));
+    readerCitationRest.textContent = parts.rest;
+    readerCitationRest.hidden = !parts.rest;
+    [readerCitation, readerCitationRest].forEach(function (node) {
+      node.lang = inHebrew ? "he" : "en";
+      node.dir = inHebrew ? "rtl" : "ltr";
+    });
+  }
+
   function renderReaderPage(data) {
     readerData = data;
     paraTarget = null;
     readerNavigation = { prev: data.prev, next: data.next };
-    readerCitation.textContent = locale === "he" ? data.citation : data.citationEn;
-    readerCitation.lang = locale === "he" ? "he" : "en";
-    readerCitation.dir = locale === "he" ? "rtl" : "ltr";
+    writeCitation(data);
     readerText.textContent = "";
     var position = positionNote(data);
     if (position) readerText.appendChild(position);
