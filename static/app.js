@@ -2656,8 +2656,7 @@
   var readerCitation = document.getElementById("reader-citation");
   var readerCitationRest = document.getElementById("reader-citation-rest");
   var readerText = document.getElementById("reader-text");
-  var readerPrev = [document.getElementById("reader-prev"), document.getElementById("reader-prev-bottom")];
-  var readerNext = [document.getElementById("reader-next"), document.getElementById("reader-next-bottom")];
+  var readerSteps = ReaderSteps.create(readerEl); // static/reader-steps.js
   var readerSearchForm = document.getElementById("reader-search-form");
   var readerSearchInput = document.getElementById("reader-search-input");
   var readerSearchResults = document.getElementById("reader-search-results");
@@ -3209,8 +3208,20 @@
     readerPick.value = String(position.page);
   }
 
-  function setReaderNav(button, target) {
-    button.disabled = !target;
+  // Where a button goes: {unit, page} -> its names, the fullest first (static/reader-steps.js takes the first that
+  // fits). The book is the one that is open, so its name is left out: "אורח חיים ב".
+  function neighborNames(data, target) {
+    if (!target) return null;
+    var inHebrew = locale === "he";
+    var unit = readerUnitInfo(data.book.id, target.unit);
+    var part = (unit && !inHebrew && unit.en) || target.unit;
+    var number = unit && unit.pages.length < 2 ? "" : " " + (inHebrew ? hebrewNumeral(target.page).replace("׳", "") : target.page);
+    var name = PageName.split(part + number, part, inHebrew ? data.book.he : data.book.en);
+    var full = name.rest || name.book;
+    var names = [full, full.slice(full.lastIndexOf(", ") + 1).trim()];
+    // Within one part the chapter alone is enough.
+    if (target.unit === data.unit.he && number) names.push(t(locale, "reader.page") + number);
+    return names;
   }
 
   // Sites and apps that go further with the same texts, shown folded under the page. External addresses,
@@ -3698,8 +3709,7 @@
     }
     appendStudyLinks();
     showReaderTranslation(data);
-    readerPrev.forEach(function (button) { setReaderNav(button, data.prev); });
-    readerNext.forEach(function (button) { setReaderNav(button, data.next); });
+    readerSteps.show(neighborNames(data, data.prev), neighborNames(data, data.next));
     readerText.setAttribute("aria-busy", "false");
     syncReaderCommentaries();
     renderReaderCommentaries();
@@ -3709,7 +3719,7 @@
 
   function showReaderError(error) {
     readerNavigation = { prev: null, next: null };
-    readerPrev.concat(readerNext).forEach(function (button) { button.disabled = true; });
+    readerSteps.show(null, null);
     readerText.textContent = "";
     readerText.appendChild(errorNotice(error));
     readerText.setAttribute("aria-busy", "false");
@@ -5988,8 +5998,10 @@
   readerPick.addEventListener("change", function () {
     openReaderPage({ book: readerPosition.book, unit: readerPosition.unit, page: Number(readerPick.value) }, undefined, undefined, true);
   });
-  readerPrev.forEach(function (button) { button.addEventListener("click", function () { stepReader("prev"); }); });
-  readerNext.forEach(function (button) { button.addEventListener("click", function () { stepReader("next"); }); });
+  readerEl.addEventListener("click", function (event) {
+    if (event.target.closest(".reader-prev")) stepReader("prev");
+    if (event.target.closest(".reader-next")) stepReader("next");
+  });
 
   // --- Daily study ----------------------------------------------------------------
   //
