@@ -259,21 +259,23 @@ Error contract: HTTP 400 with `{"error": <Hebrew message>, "code": <stable>}`
 for `empty`, `too_many`, `invalid_query`, `unknown_book`, `unknown_unit`, `page_not_found`, `unknown_cycle`, `no_reading`, `unknown_commentary`; 422 for a malformed body or `invalid_date`; for a malformed
 analyze body. `http_exception_handler` is the single place that shapes it.
 
-## Daily reminder — `dailyReminderIcs`, `googleReminderUrl` and `armAppReminder` in `static/app.js`
+## Daily reminder — `dailyReminderIcs` and `googleReminderUrl` in `static/app.js`
 
 A collapsed "Daily reminder" row below the calendar opens a card that is set up as in the Az Kavanu
 app: up to six reminders, each with a time of day (hour and minutes typed or picked with the phone's clock, 24-hour) and its own days ("every day", or chosen weekdays) and, under "More options", a title, the first date, an end (never, a date, after a
-number of times), the calendar alert and details. It can then be used three ways:
+number of times), the calendar alert (for the file) and details. It can then be used in these ways:
 
-- **Add to calendar** downloads `daily-reminder.ics`: one repeating event per reminder (`RRULE`
+- **Open in Google Calendar**, the main button, is a link per reminder (`googleReminderUrl`) that opens Google
+  Calendar's new-event screen with the same settings. Such a link cannot carry an alert, so Google Calendar
+  uses the person's own default.
+- **File for another calendar** downloads `daily-reminder.ics`: one repeating event per reminder (`RRULE`
   `FREQ=DAILY`, or `FREQ=WEEKLY;BYDAY=…` when days are chosen; `UNTIL` or `COUNT` when it ends), with
   an alarm as chosen and a link back to the app. The times have no time zone, so they follow the phone's.
-- **Open in Google Calendar** is a link per reminder (`googleReminderUrl`) that opens Google Calendar's
-  new-event screen with the same settings and no file.
-- **Remind me in the app** asks for notification permission, stores `{items: [{time, days}]}` under
-  `helech-va-ruach:reminder-time` and sets a timer per reminder (`armAppReminder`) that shows a notification through
-  the service worker (`notificationclick` in `static/sw.js` brings the app forward). It only fires
-  while the app is open in a browser; nothing runs on a server.
+- **Remind me in the app** shows only in the Android app (`window.SCHEDULES_REMINDERS`). A web page is stopped
+  once it is closed or the phone sleeps, so it cannot remind.
+
+The reminders are stored as `{items: [{time, days}]}` under `helech-va-ruach:reminder-time`. On the web that only fills
+the card in on the next visit; in the Android app it is what reminds, so there only the button saves it.
 
 In the Android app `mobile/src/native.js` hears the page's `reminder-changed` event and schedules the
 saved times with Android (`notificationsFor` in `mobile/src/reminders.js`, one weekly notification per
