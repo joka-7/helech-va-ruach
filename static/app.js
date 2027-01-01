@@ -3758,6 +3758,9 @@
         Object.keys(saved.commentaries).forEach(function (id) {
           readerCommentaryCache[id + "|" + savedKey(place)] = saved.commentaries[id];
         });
+        // A copy readied ahead, or read before, counts as read now: without this it never entered the
+        // recent list, and one readied ahead was later dropped with the other days that passed.
+        if (!peek && !isKept(saved)) rememberRecent(place, saved.data);
         return saved.data;
       }
       return loadPageFromNetwork(place, params).then(function (data) {
@@ -4092,7 +4095,7 @@
         var existing = read.result;
         store.put(existing && isKept(existing)
           ? Object.assign({}, existing, { data: data })
-          : recentItem(place, data));
+          : Object.assign(recentItem(place, data), { commentaries: (existing && existing.commentaries) || {} }));
       };
       return read;
     }).then(pruneRecent).then(renderSavedList).then(function () {
