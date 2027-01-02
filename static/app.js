@@ -4378,7 +4378,7 @@
     // Any tap renews a sign-in that has run out or is about to, but not in the middle of the guide; the sync
     // controls handle their own taps.
     document.addEventListener("click", function (event) {
-      if (!event.target.closest("#sync-chip, #drive-section, #settings-guide, .guide-dialog, .guide-overlay")) drive.renewOnGesture();
+      if (!event.target.closest("#sync-chip, #drive-section, [id^=\"settings-guide\"], .guide-dialog, .guide-overlay")) drive.renewOnGesture();
     }, true);
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "visible") drive.refreshIfStale();
@@ -7770,7 +7770,7 @@
     },
     storage: function () { return localStorage; },
     // "tour-seen" is from the first of these guides: who saw one is not asked again.
-    keys: { seen: "helech-va-ruach:tour-seen", tried: "helech-va-ruach:guide-tried" },
+    keys: { seen: "helech-va-ruach:tour-seen", tried: "helech-va-ruach:guide-tried", stopped: "helech-va-ruach:guide-stopped" },
     text: function (key, vars) { return t(locale, key, vars); },
     unitSelector: READER_UNIT,
     calendar: {

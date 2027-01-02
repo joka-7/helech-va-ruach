@@ -64,6 +64,7 @@ COVERED_BY = {
     "helech-va-ruach:recent-hidden": OTHER_DEVICES,
     "helech-va-ruach:tour-seen": MARKS,
     "helech-va-ruach:guide-tried": MARKS,
+    "helech-va-ruach:guide-stopped": MARKS,
     "helech-va-ruach:reminder-time": MARKS,
     "helech-va-ruach:installed": MARKS,
     "helech-va-ruach:install-offer": MARKS,
