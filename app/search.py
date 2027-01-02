@@ -30,7 +30,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .corpus import Corpus, Unit
-from .hebrew import has_hebrew, has_marks, pointed_form, tokenize
+from .hebrew import has_hebrew, has_marks, is_prefix, pointed_form, tokenize
 
 DEFAULT_LIMIT = 50
 MAX_LIMIT = 200
@@ -128,7 +128,9 @@ def find_with_prefix(
     """
     matches: list[Match] = []
     for tr in corpus.units:
-        for _, positions in tr.by_word.suffix_matches(word_norm):
+        for word, positions in tr.by_word.suffix_matches(word_norm):
+            if not is_prefix(word[: -len(word_norm)]):
+                continue
             matches.extend(
                 Match(unit=tr, start=p, length=1, kind="withPrefix")
                 for p in positions
@@ -170,7 +172,9 @@ def find_phrase_with_prefix(
     first, rest = words_norm[0], words_norm[1:]
     matches = []
     for tr in corpus.units:
-        for _, positions in tr.by_word.suffix_matches(first):
+        for word, positions in tr.by_word.suffix_matches(first):
+            if not is_prefix(word[: -len(first)]):
+                continue
             for pos in positions:
                 end = pos + len(words_norm)
                 if end > len(tr):

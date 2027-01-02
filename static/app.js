@@ -675,7 +675,10 @@
     if (book && lastBooks.length > 1) {
       head.appendChild(el("span", "badge", localizedName(book.he, book.en)));
     }
-    head.appendChild(el("span", "badge badge-unit", localizedName(result.unit.he, result.unit.en)));
+    // A book of one part is named like that part: the badge above already says it.
+    if (!(book && lastBooks.length > 1 && result.unit.he === book.he)) {
+      head.appendChild(el("span", "badge badge-unit", localizedName(result.unit.he, result.unit.en)));
+    }
     head.appendChild(hebrewSpan("span", "badge", result.citation));
     var kindLabel = t(locale, result.kind === "exact" ? "matchKind.exact" : "matchKind.withPrefix");
     if (result.lang !== "en") head.appendChild(el("span", "badge", kindLabel));
@@ -2258,6 +2261,11 @@
       feedbackStatus.textContent = t(locale, "feedback.tooShort");
       return;
     }
+    var contact = document.getElementById("feedback-contact").value.trim();
+    if (contact && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)) {
+      feedbackStatus.textContent = t(locale, "feedback.badContact");
+      return;
+    }
     feedbackSend.disabled = true;
     feedbackStatus.textContent = t(locale, "feedback.sending");
     apiFetch("/api/feedback", {
@@ -2266,7 +2274,7 @@
       body: JSON.stringify({
         kind: document.getElementById("feedback-kind").value,
         message: message,
-        contact: document.getElementById("feedback-contact").value.trim(),
+        contact: contact,
         website: document.getElementById("feedback-website").value,
       }),
     })
@@ -3750,6 +3758,9 @@
         Object.keys(saved.commentaries).forEach(function (id) {
           readerCommentaryCache[id + "|" + savedKey(place)] = saved.commentaries[id];
         });
+        // A copy readied ahead, or read before, counts as read now: without this it never entered the
+        // recent list, and one readied ahead was later dropped with the other days that passed.
+        if (!peek && !isKept(saved)) rememberRecent(place, saved.data);
         return saved.data;
       }
       return loadPageFromNetwork(place, params).then(function (data) {
@@ -3816,6 +3827,11 @@
             if (!peek) saveReaderPosition(place);
             renderReaderPage(data);
             readerHighlight = null;
+            var asked = readerPositionFromHash();
+            if (pushHash === false && !peek && asked && readerHash(asked) !== readerHash(place)) {
+              toast(t(locale, "route.notFound"));
+              history.replaceState(null, "", readerHash(place));
+            }
             if (pushHash !== false && location.hash !== readerHash(place)) history.pushState(null, "", readerHash(place));
             var hit = document.getElementById("reader-hit");
             if (hit || !stayPut) (hit || readerEl).scrollIntoView({ block: hit ? "center" : "start" });
@@ -4079,7 +4095,7 @@
         var existing = read.result;
         store.put(existing && isKept(existing)
           ? Object.assign({}, existing, { data: data })
-          : recentItem(place, data));
+          : Object.assign(recentItem(place, data), { commentaries: (existing && existing.commentaries) || {} }));
       };
       return read;
     }).then(pruneRecent).then(renderSavedList).then(function () {
@@ -4338,10 +4354,11 @@
       var phase = drive.state().phase;
       if (phase === "signedOut" || phase === "needsSignIn") drive.preload();
     });
-    // Not connected: the tap signs in. Failed: it tries again. Otherwise it opens the sync settings.
+    // Signed in before and run out: the tap signs in again. Failed: it tries again. Otherwise it opens the
+    // sync settings, which say what connecting does before Google's window opens.
     syncChip.addEventListener("click", function () {
       var phase = drive.state().phase;
-      if (phase === "signedOut" || phase === "needsSignIn") {
+      if (phase === "needsSignIn") {
         drive.preload().then(function () { return drive.connect(); });
       } else if (phase === "error") {
         drive.syncNow();
@@ -4905,6 +4922,8 @@
     });
     if (!anchor.classList.contains("reader-head")) anchor.classList.add("copy-row-anchor");
     anchor.after(row);
+    // The row can open below the screen's edge, under a long line: bring its buttons into view.
+    row.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
   readerText.addEventListener("click", function (event) {
@@ -5747,15 +5766,42 @@
   var findScope = "page";
   var findState = { query: "", hits: [], index: -1, anchor: null };
 
-  function foldMarks(text) {
+  // With `full`, a kubutz or a holam on a letter other than vav also reads as the vav that unpointed
+  // spelling writes there.
+  function foldMarks(text, full) {
     var folded = "";
     var map = [];
+    var letter = "";
     for (var i = 0; i < text.length; i += 1) {
-      if (/[֑-ׇ]/.test(text[i])) continue;
-      folded += text[i].toLowerCase();
+      if (/[֑-ׇ]/.test(text[i])) {
+        var vowel = text[i] === "\u05BB" || (text[i] === "\u05B9" && letter !== "ו");
+        if (full && vowel && text[i + 1] !== "ו") {
+          folded += "ו";
+          map.push(i);
+        }
+        continue;
+      }
+      letter = text[i];
+      folded += letter.toLowerCase();
       map.push(i);
     }
     return { folded: folded, map: map };
+  }
+
+  // Where `needle` stands in the text as printed, or else in its fuller spelling: [from, to) pairs.
+  function findSpans(text, needle) {
+    var spansIn = function (seen) {
+      var spans = [];
+      for (var at = seen.folded.indexOf(needle); at !== -1; at = seen.folded.indexOf(needle, at + needle.length)) {
+        spans.push([seen.map[at], seen.map[at + needle.length - 1] + 1]);
+      }
+      return spans;
+    };
+    var spans = spansIn(foldMarks(text));
+    spansIn(foldMarks(text, true)).forEach(function (span) {
+      if (!spans.some(function (other) { return span[0] < other[1] && other[0] < span[1]; })) spans.push(span);
+    });
+    return spans.sort(function (a, b) { return a[0] - b[0]; });
   }
 
   function clearFindMarks() {
@@ -5781,13 +5827,10 @@
     while (walker.nextNode()) nodes.push(walker.currentNode);
     var hits = [];
     nodes.forEach(function (node) {
-      var seen = foldMarks(node.data);
-      var starts = [];
-      for (var at = seen.folded.indexOf(needle); at !== -1; at = seen.folded.indexOf(needle, at + needle.length)) starts.push(at);
       var made = [];
-      starts.reverse().forEach(function (at) {
-        var from = seen.map[at];
-        var to = seen.map[at + needle.length - 1] + 1;
+      findSpans(node.data, needle).reverse().forEach(function (span) {
+        var from = span[0];
+        var to = span[1];
         while (to < node.data.length && /[֑-ׇ]/.test(node.data[to])) to += 1;
         var range = document.createRange();
         range.setStart(node, from);
@@ -5878,7 +5921,7 @@
     var stale = findState.anchor !== readerData || findState.hits.some(function (hit) { return !hit.isConnected; }) ||
       changes.some(function (change) {
         return change.type === "attributes" || Array.prototype.some.call(change.addedNodes, function (node) {
-          return foldMarks(node.textContent).folded.indexOf(needle) !== -1;
+          return findSpans(node.textContent, needle).length > 0;
         });
       });
     if (!stale) return;
@@ -6305,6 +6348,11 @@
 
   function openDailyDay(position, pushHash) {
     dailyPosition = position;
+    if (pushHash !== false && location.hash !== dailyHash(position)) history.pushState(null, "", dailyHash(position));
+    // An answer for a day or cycle the visitor has already left must not be drawn over the newer one.
+    var show = function (data, error) {
+      if (position === dailyPosition) renderDaily(position, data, error);
+    };
     dailyCycleSelect.value = position.cycle;
     saveDailyCycle(position.cycle);
     renderReminderTexts(); // the calendar event is named after the study shown
@@ -6320,19 +6368,16 @@
     return loadDailyWindow(position.cycle)
       .then(function (shipped) {
         var day = shipped && shipped.days[position.date];
-        if (day) return renderDaily(position, day, null);
+        if (day) return show(day, null);
         return apiFetch("/api/daily?" + params.toString()).then(function (r) {
           return r.json().then(function (body) {
-            if (r.ok) return renderDaily(position, body, null);
-            renderDaily(position, null, body.code === "no_reading" ? t(locale, "daily.none") : body.error);
+            if (r.ok) return show(body, null);
+            show(null, body.code === "no_reading" ? t(locale, "daily.none") : body.error);
           });
         });
       })
-      .catch(function (err) { renderDaily(position, null, errorMessage(err)); })
-      .then(disarm)
-      .then(function () {
-        if (pushHash !== false && location.hash !== dailyHash(position)) history.pushState(null, "", dailyHash(position));
-      });
+      .catch(function (err) { show(null, errorMessage(err)); })
+      .then(disarm);
   }
 
   // The cycles as shipped with the page (scripts/build_calendar.py), so the picker and the calendar
@@ -6457,6 +6502,10 @@
         var cycle = position && known(position.cycle) ? position.cycle : null;
         cycle = cycle || (dailyPosition && dailyPosition.cycle) || (known(loadDailyCycle()) ? loadDailyCycle() : dailyCycles[0].id);
         var day = (position && position.date) || (dailyPosition && dailyPosition.date) || isoDate(new Date());
+        if (position && position.cycle && !known(position.cycle)) {
+          toast(t(locale, "route.notFound"));
+          history.replaceState(null, "", dailyHash({ cycle: cycle, date: day }));
+        }
         return openDailyDay({ cycle: cycle, date: day }, pushHash);
       })
       .catch(function (err) { renderDaily({ cycle: "", date: isoDate(new Date()) }, null, errorMessage(err)); });

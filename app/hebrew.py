@@ -78,6 +78,15 @@ def strip_marks(text: str) -> str:
 # removing it would split the range into two unrelated letters.
 
 
+# The letters that attach to the front of a word, alone or together: ו ה ב כ ל מ ש, and Aramaic ד.
+_PREFIX = re.compile("[והבכלמשד]{1,4}")
+
+
+def is_prefix(letters: str) -> bool:
+    """True if ``letters`` can stand attached before a word, as in ו, וכש or דמ."""
+    return _PREFIX.fullmatch(letters) is not None
+
+
 def pointed_form(raw: str) -> str:
     """A word with its niqqud in one canonical form, for comparing pointed words.
 
